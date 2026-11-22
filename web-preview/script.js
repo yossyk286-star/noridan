@@ -1910,7 +1910,9 @@ function rfPlan(level) {
 }
 const rfWho = (rf) => (rf.k + rf.round - 1) % S.members.length;
 function rfBegin() { const rf = S.game.rf; rf.who = rfWho(rf); S.game.doer = rf.who; rf.phase = "hand"; }
-function rfGo() {
+// 「準備OK」のあと、3・2・1のカウントダウン（この間は押しても反応せえへん）。0になったら待ちが始まる
+function rfGo() { count3(S.game.rf, rfLive, 800); }
+function rfLive() {
   const rf = S.game.rf, now = Date.now();
   // フェイク（緑になる前に出る）
   const W = rf.style === "multi" ? "mwait" : "wait";

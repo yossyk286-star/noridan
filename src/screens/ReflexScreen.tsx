@@ -3,7 +3,8 @@ import type React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
-import { HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
+import { CountCard, CountHint, HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
+import { useReady } from '../lib/useReady';
 import { soleBest } from '../lib/game';
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
@@ -47,6 +48,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
   const n = members.length;
   const P = usePenalty(members, level, night, 'reflex');
   const H = useHold();
+  const ready = useReady();
   const RV = useReveal();
   const [phase, setPhase] = useState<Phase>('intro');
   const phaseRef = useRef<Phase>('intro');
@@ -287,7 +289,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
           <Note fg={fg}>{'画面が緑になった瞬間にタップ。\n緑になる前に押したらフライングで罰'}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="準備OK" onPress={go} />;
+      controls = <BigButton pal={pal} label="準備OK → 3・2・1" onPress={() => ready.run(go)} />;
       break;
     case 'wait':
       card = (
@@ -320,7 +322,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
           <Note fg={fg}>{'スマホを真ん中に置いて、自分のエリアの上に指1本で構えて（まだ触らんといて）。\n緑になる前に触ったらフライング'}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="準備OK" onPress={go} />;
+      controls = <BigButton pal={pal} label="準備OK → 3・2・1" onPress={() => ready.run(go)} />;
       break;
     case 'mwait':
       card = (
@@ -374,6 +376,11 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       break;
   }
   // ため（ドラムロール）の間は「結果は…」を出す
+  // 3・2・1の間は、押しても反応せえへん（緑の待ちはまだ始まってへん）
+  if (ready.count) {
+    card = <CountCard pal={pal} n={ready.count} fg={fg} prog={`${style === 'multi' ? heats[h].map((i) => members[i].name).join('・') : members[who].name}、構えて…`} note="緑になったらタップ。それまでは押したらアカン" />;
+    controls = <CountHint pal={pal}>まだ押さんといて</CountHint>;
+  }
   const pv = phase === 'batsu' ? pickView(pal, members, P.pick, P.choose) : null;
   if (pv) { card = pv.card; controls = pv.controls; }
   const hv = H.view(pal);

@@ -4213,7 +4213,9 @@ function rfPlan(level) {
 }
 const rfWho = (rf) => (rf.k + rf.round - 1) % S.members.length;
 function rfBegin() { const rf = S.game.rf; rf.who = rfWho(rf); S.game.doer = rf.who; rf.phase = "hand"; }
-function rfGo() {
+// 「準備OK」のあと、3・2・1のカウントダウン（この間は押しても反応せえへん）。0になったら待ちが始まる
+function rfGo() { count3(S.game.rf, rfLive, 800); }
+function rfLive() {
   const rf = S.game.rf, now = Date.now();
   // フェイク（緑になる前に出る）
   const W = rf.style === "multi" ? "mwait" : "wait";
@@ -7490,6 +7492,7 @@ function vReflex() {
         <button data-act="rfStyle" data-v="solo" aria-pressed="${rf.style !== "multi"}"><b>1人ずつ</b><small>${n >= 5 ? "5人以上はこっちがおすすめ" : "順番にじっくり"}</small></button>
         <button data-act="rfStyle" data-v="multi" aria-pressed="${rf.style === "multi"}"><b>みんな同時</b><small>${n > 4 ? `4人までの${rfHeats().length}組に分けて` : "画面を分けて一斉に"}</small></button>
       </div>`, btn: "スタート", act: "rfStart" });
+  if (rf.phase === "count") return countStage(rf.n, rf.style === "multi" ? `${rf.heats[rf.h].map(mName).join("・")}、構えて…` : `${mName(rf.who)}、構えて…`, "<b class=\"rf-g\">緑</b>になったらタップ。それまでは押したらアカン", "まだ押さんといて");
   if (rf.phase === "mhand" || rf.phase === "mwait" || rf.phase === "mdone") return vReflexMulti();
   if (rf.phase === "batsu") return stageWrap(vCard(), roundEnd("rfAccept", true));
   let card, controls;
@@ -9179,7 +9182,7 @@ function onClick(e) {
     case "rfStyle": g.rf.style = b.dataset.v === "multi" ? "multi" : "solo"; store.set("nd_rfstyle", g.rf.style); render(); break;
     case "rfStart": rfRound(); render(true); break;
     case "rfMNext": g.rf.h++; g.rf.phase = "mhand"; render(true); break;
-    case "rfGo": rfGo(); break;
+    case "rfGo": rfGo(); render(true); break;
     case "rfNext": g.rf.k++; rfBegin(); render(true); break;
     case "rfGacha": startGacha(g.rf.losers, 1, "reflex", g.rf, soleBest(S.members.map((_, i) => i), (i) => (g.rf.res[i] && !g.rf.res[i].fly && g.rf.res[i].ms < RF_LATE ? -g.rf.res[i].ms : null))); render(true); break;
     case "rfAccept": applyAdds(); g.gacha = []; g.phase = "play"; rfRound(); render(true); break;
