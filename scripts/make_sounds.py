@@ -39,6 +39,64 @@ def save(name, buf, norm=0):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x * scale)) * 32767)) for x in buf))
 
+def add_band(buf, dur, vol, freq, q=1.0, delay=0, att=0.003, to=0):
+    """帯域をしぼった雑音（紙・木・火・息など、ものの音の元）。Web版の band() と同じ"""
+    start, n, a = int(SR * delay), max(1, int(SR * dur)), max(1, int(SR * att))
+    x1 = x2 = y1 = y2 = 0.0
+    for i in range(n):
+        env = i / a if i < a else 0.001 ** ((i - a) / max(1, n - a))
+        x = (random.random() * 2 - 1) * env
+        f = freq * ((to / freq) ** (i / n)) if to else freq
+        w = 2 * math.pi * min(f, SR * 0.45) / SR; al = math.sin(w) / (2 * q); a0 = 1 + al
+        b0, b2, a1, a2 = al / a0, -al / a0, -2 * math.cos(w) / a0, (1 - al) / a0
+        y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, x, y1, y
+        if start + i < len(buf): buf[start + i] += y * vol
+
+def add_strike(buf, freq, rs, vol, dur, delay=0):
+    """叩いた物の響き（金属・ベル・木）。Web版の strike() と同じ"""
+    for i, r in enumerate(rs):
+        add_tone(buf, freq * r, dur / (1 + i * 0.7), 'sine', vol / (1 + i * 0.8), 0, delay)
+
+def _rms_of(name):
+    with wave.open(os.path.join(OUT, name + '.wav'), 'rb') as w:
+        d = w.readframes(w.getnframes())
+    xs = struct.unpack('<%dh' % (len(d) // 2), d)
+    return math.sqrt(sum((x / 32767) ** 2 for x in xs) / max(1, len(xs)))
+
+def save_like(name, buf, boost=1.0):
+    """前の音と同じくらいの聞こえ方（RMS）にそろえて保存。割れんように上限0.98"""
+    target = _rms_of(name) * boost
+    rms = math.sqrt(sum(x * x for x in buf) / len(buf)) or 1e-6
+    peak = max(1e-6, max(abs(x) for x in buf))
+    save(name, buf, min(0.98, peak * target / rms))
+
+def realistic():
+    """2026-11-22 リアル寄りに作り直した音（Web版の SFX と同じ作り方）。前の音の大きさにそろえる"""
+    b = blank(0.2); add_band(b, .11, .9, 2000, .9, 0, .02, 5500); add_band(b, .05, .7, 1300, 1.2, .1); add_tone(b, 150, .06, 'sine', .12, 90, .1); save_like('flip', b)
+    b = blank(0.06); add_band(b, .012, 1.0, 3200, 2.5); add_strike(b, 1900, (1, 2.43), .06, .04); save_like('tick', b)
+    b = blank(1.2)
+    for d, v in ((0, 1), (.14, .6), (.24, .35), (.3, .2)):
+        add_band(b, .006, .8 * v, 6000, 2, d); add_strike(b, 2794, (1, 1.52, 2.34, 2.95, 3.86), .09 * v, .9 * v + .1, d)
+    save_like('coin', b)
+    b = blank(0.15); add_band(b, .018, 1.2, 1000, 3); add_tone(b, 620, .07, 'sine', .22, 320); add_strike(b, 1400, (1, 1.9), .04, .08, .01); save_like('pop', b)
+    b = blank(0.9)
+    for g in (0, .3, .6):
+        for k in range(7):
+            add_strike(b, 2600, (1, 1.48, 2.1), .05, .06, g + k * .035); add_band(b, .004, .4, 5000, 2, g + k * .035)
+    save_like('alarm', b)
+    b = blank(1.4); add_band(b, .03, .8, 1800, 1); add_tone(b, 75, .55, 'sine', .7, 38); add_band(b, .35, 1.2, 220, .8, 0, .004); add_noise(b, 1.3, .18, 450, .04); save_like('boom', b)
+    b = blank(0.1); add_strike(b, 2600, (1, 1.48, 2.1), .06, .08); add_band(b, .005, .6, 5000, 2); save_like('hurry', b)
+    b = blank(0.05); add_band(b, .01, 1.0, 5200, 4); add_strike(b, 3400, (1, 2.7), .035, .03); save_like('tik', b)
+    b = blank(0.06); add_band(b, .012, 1.0, 2600, 4); add_strike(b, 1900, (1, 2.7), .035, .04); save_like('tok', b)
+    b = blank(0.45); add_tone(b, 58, .14, 'sine', .8, 38); add_band(b, .07, .9, 110, 1.2); add_tone(b, 52, .16, 'sine', .55, 35, .21); add_band(b, .08, .6, 95, 1.2, .21); save_like('heart', b)
+    b = blank(1.4); add_strike(b, 1319, (1, 2, 3.01, 4.2), .18, .7); add_strike(b, 1047, (1, 2, 3.01, 4.2), .18, 1.0, .3); save_like('pinpon', b)
+    b = blank(2.3); add_band(b, .008, .5, 6000, 2); add_strike(b, 2093, (1, 2.76, 5.4, 8.93), .18, 2.2); add_tone(b, 2093 * 1.004, 2.0, 'sine', .08); save_like('chin', b)
+    b = blank(0.06); add_band(b, .015, .9, 2200, 2.5); add_strike(b, 1080, (1, 2.76), .06, .04); save_like('clack', b)
+    b = blank(0.1); add_band(b, .02, .8, 900, 2); add_strike(b, 420, (1, 2.76), .12, .08); save_like('step', b)
+    b = blank(0.45); add_band(b, .025, .9, 700, 1.6); add_strike(b, 300, (1, 2.76), .16, .12); add_strike(b, 1320, (1, 2, 3), .06, .35, .06); save_like('land', b)
+    b = blank(0.85); add_band(b, .7, 1.0, 250, .7, 0, .12, 1800); add_band(b, .5, .6, 600, .5, .1, .08, 2600); add_tone(b, 80, .45, 'sine', .4, 40, .25); save_like('streak', b)
+
 b = blank(0.15); add_noise(b, .09, .5, 3500); add_tone(b, 420, .07, 'triangle', .12, 700, .02); save('flip', b)
 b = blank(0.04); add_tone(b, 1500, .025, 'square', .2); save('tick', b)
 b = blank(0.3); add_tone(b, 1320, .07, 'square', .2); add_tone(b, 1760, .16, 'square', .2, 0, .08); save('coin', b)
@@ -140,10 +198,11 @@ save('laugh', b, 0.75)
 # 連続罰の「ボウッ」
 b = blank(0.85); add_noise(b, .6, .35, 1800); add_voice(b, 180, .55, 'saw', .1, 0, .05, 2000, slide=520); add_tone(b, 80, .45, 'sine', .45, 40, .32); save('streak', b, 0.8)
 # 爆弾パスの大爆発：ドッカーン＋ゴゴゴ…＋パラパラ
-b = blank(2.0); add_noise(b, .08, .9, 8000); add_noise(b, 1.8, .85, 900, .02); add_tone(b, 70, 1.4, 'sine', .7, 28, .02); add_tone(b, 140, .5, 'saw', .18, 40, .02); add_noise(b, 1.2, .3, 300, .4)
+b = blank(2.0); add_band(b, .05, 1.4, 2500, .7); add_noise(b, .08, .9, 8000); add_noise(b, 1.8, .85, 900, .02); add_tone(b, 70, 1.4, 'sine', .7, 28, .02); add_tone(b, 140, .5, 'saw', .18, 40, .02); add_noise(b, 1.2, .3, 300, .4)
 r = seeded(3)
 for k in range(14):
     vol = .18 + r() * .15; cut = 3000 + r() * 3000; d = .5 + r() * 1.1
     add_noise(b, .03, vol, cut, d)
 save('bigboom', b, .95)
+realistic()
 print('ok')
