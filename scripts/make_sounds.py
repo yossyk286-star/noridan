@@ -204,5 +204,44 @@ for k in range(14):
     vol = .18 + r() * .15; cut = 3000 + r() * 3000; d = .5 + r() * 1.1
     add_noise(b, .03, vol, cut, d)
 save('bigboom', b, .95)
+def realistic_mid():
+    """2026-11-22 「中」の音：拍子木・太鼓・銅鑼・ハープ・カプセル・スネア・ラッパ・トロンボーン（Web版の SFX と同じ作り方）"""
+    def harp(b, notes, vol, d0, step, dur=.7):
+        for i, f in enumerate(notes): add_strike(b, f, (1, 2, 3), vol, dur, d0 + i * step)
+    b = blank(0.5); add_band(b, .012, 1.2, 2500, 3); add_strike(b, 1650, (1, 2.76, 5.4), .25, .3); add_band(b, .01, .7, 2700, 3, .11); add_strike(b, 1720, (1, 2.76, 5.4), .16, .25, .11); save_like('jan1', b)
+    b = blank(0.65); add_band(b, .02, .9, 1800, 1); add_tone(b, 110, .55, 'sine', .7, 68); add_band(b, .08, 1.1, 240, 1); add_band(b, .3, .35, 700, .6, .005); save_like('jan2', b)
+    b = blank(1.7); add_band(b, .02, 1.0, 3000, .8); add_band(b, 1.3, .8, 5200, .5, 0, .004); add_strike(b, 320, (1, 1.47, 2.09, 2.56, 3.18, 3.9), .12, 1.6); add_band(b, .9, .5, 1500, .7, .01, .01); save_like('jan3', b)
+    b = blank(1.1)
+    for i, f in enumerate((523, 587, 659, 784, 880, 1047, 1175, 1319)):
+        add_strike(b, f, (1, 2, 3), .07, .7, i * .045); add_band(b, .004, .25, f * 3, 3, i * .045)
+    add_strike(b, 2637, (1, 2.76, 5.4), .04, .6, .38); save_like('lucky', b)
+    b = blank(1.7); harp(b, (523, 587, 659, 784, 880, 1047, 1175, 1319, 1568), .06, 0, .05, .8)
+    for i, d in enumerate((.45, .6, .75)): add_strike(b, 2637 + i * 300, (1, 2.76, 5.4), .035, .5, d)
+    [add_voice(b, f, 1.5, 'triangle', .03, .1, .35, 3000, vib=5, rate=5) for f in (523, 659, 784, 1047)]; save_like('kira', b)
+    def rattle2(b, T):
+        r = seeded(21); t, k = 0.0, 0
+        while t < T:
+            add_band(b, .006, .9, 2600 + r() * 1800, 5, t); add_strike(b, 1900 + r() * 700, (1, 2.3), .03, .03, t); t += .045 + k * .004; k += 1
+    b = blank(GT + 0.4); rattle2(b, .5); add_band(b, .01, .9, 1500, 3, .45); add_strike(b, 900, (1, 2.3), .12, .12, .45); add_band(b, .018, 1.2, 1800, 1.5, .76); add_band(b, .04, .6, 3500, 2, .78)
+    add_band(b, .25, 1.0, 300, .8, GT); add_tone(b, 140, .35, 'sine', .4, 60, GT); save_like('gacha', b)
+    b = blank(GT + 0.4); rattle2(b, .5); add_band(b, .01, .9, 1500, 3, .45); add_strike(b, 900, (1, 2.3), .12, .12, .45); add_band(b, .018, 1.0, 1800, 1.5, .76); harp(b, (784, 880, 1047, 1175, 1319, 1568), .07, .8, .045); save_like('gachaLucky', b)
+    b = blank(DT + 1.8); t = 0.0
+    while t < DT:
+        add_band(b, .05, .35 + .6 * (t / DT), 2600, .7, t); add_tone(b, 190, .04, 'sine', .05 + .05 * (t / DT), 0, t); t += .05
+    add_band(b, .04, 1.2, 180, 1, DT); add_tone(b, 80, .4, 'sine', .5, 50, DT); add_band(b, 1.6, .9, 6500, .4, DT, .004); add_strike(b, 420, (1, 1.47, 2.09, 2.56, 3.18), .06, 1.4, DT)
+    for i, f in enumerate((523, 659, 784, 1047)):
+        L = .6 if i == 3 else .14
+        add_voice(b, f, L, 'saw', .09, DT + i * .1, .03, 2400); add_voice(b, f / 2, L, 'saw', .05, DT + i * .1, .03, 1600)
+    save_like('drumroll', b)
+    b = blank(1.5)
+    for f, d, L in ((523, 0, .12), (523, .14, .12), (523, .28, .12), (784, .42, .55)):
+        add_voice(b, f, L, 'saw', .1, d, .025, 2400); add_voice(b, f * 1.5, L, 'saw', .04, d, .025, 2000); add_voice(b, f / 2, L, 'saw', .05, d, .025, 1400)
+    add_band(b, 1.0, .5, 6500, .4, .42, .004); save_like('fanfare', b)
+    b = blank(2.1)
+    for i, f in enumerate((392, 370, 349)):
+        add_voice(b, f, .32, 'saw', .12, i * .3, .06, 1100); add_voice(b, f / 2, .32, 'saw', .06, i * .3, .06, 700)
+    add_voice(b, 330, 1.1, 'saw', .12, .9, .06, 1100, vib=9, rate=6, slide=290); add_voice(b, 165, 1.1, 'saw', .06, .9, .06, 700, vib=4.5, rate=6, slide=145); save_like('sad', b)
+
 realistic()
+realistic_mid()
 print('ok')
