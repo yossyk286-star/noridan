@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Haptics } from '../lib/vibe';
@@ -25,7 +25,7 @@ type Props = {
   onFinish: (pen: number[], turns: number, stats: Stats, words?: string[], scores?: number[]) => void;
 };
 type MCard = { id: number; ch: string; tpl?: string; yoru?: boolean; deep?: boolean; skull?: boolean; up: boolean; gone: boolean; owner: number | null };
-type Phase = 'intro' | 'pick' | 'miss' | 'match' | 'skull' | 'fail' | 'over' | 'low' | 'end';
+type Phase = 'intro' | 'pick' | 'miss' | 'matchShow' | 'match' | 'skullShow' | 'skull' | 'fail' | 'over' | 'low' | 'end';
 /** 人数で枚数を自動で調整（12・16・20枚） */
 const pairsFor = (n: number) => (n <= 2 ? 5 : n >= 6 ? 9 : 7);
 const SKULLS = 2;
@@ -84,6 +84,9 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
     setOpen([]);
     setPhase('pick');
   };
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const startGacha = (who: number[], w: Why, ph: Phase) => {
     const items = who.map((i) => ({ i, n: 1, ...decks.batsu(members, i) }));
     setGacha(items);
@@ -98,13 +101,19 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
     const cs = cards.slice();
     cs[k] = { ...c, up: true };
     if (c.skull) {
-      // ドクロ：その場で罰ガチャ。開いてた1枚目は裏に戻す
-      cs[k] = { ...cs[k], gone: true };
-      open.forEach((x) => (cs[x] = { ...cs[x], up: false }));
+      // ドクロ：まず札を1.4秒しっかり見せて（赤く光る）から罰ガチャへ。開いてた1枚目は罰ガチャに入る時に裏に戻す
       setCards(cs);
-      setOpen([]);
+      setPhase('skullShow');
       play('boom');
-      startGacha([cur], 'skull', 'skull');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+      later(() => {
+        const c2 = cs.slice();
+        c2[k] = { ...c2[k], gone: true };
+        open.forEach((x) => (c2[x] = { ...c2[x], up: false }));
+        setCards(c2);
+        setOpen([]);
+        startGacha([cur], 'skull', 'skull');
+      }, 1400);
       return;
     }
     const op = [...open, k];
@@ -117,7 +126,8 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
     const [a, b] = op.map((x) => cs[x]);
     if (a.id === b.id) {
       setCard(makeCard(a.deep ? '深夜お題' : a.yoru ? '夜お題' : `アホお題・${LEVEL_LABEL[level]}`, a.tpl!, members, cur, { noNg: a.yoru, yoru: a.yoru }));
-      setPhase('match');
+      setPhase('matchShow'); // 揃った2枚をちょっと見せてから、お題の画面へ
+      later(() => setPhase('match'), 1000);
       play('pinpon');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } else {
@@ -209,7 +219,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
             {c.gone ? (
               <View style={[s.mc, s.gone, { borderColor: alpha('#f7f3ea', 0.15) }]}>{c.owner != null && c.owner >= 0 && <View style={[s.ownerDot, { backgroundColor: colorOf(c.owner) }]} />}</View>
             ) : c.up ? (
-              <View style={[s.mc, { backgroundColor: c.skull ? '#1a0606' : c.yoru ? '#1c1328' : pal.cardBg, borderColor: c.skull ? '#e8202a' : c.yoru ? C.night : colorOf(cur), borderWidth: 3 }]}>
+              <View style={[s.mc, { backgroundColor: c.skull ? '#1a0606' : c.yoru ? '#1c1328' : pal.cardBg, borderColor: c.skull ? '#e8202a' : c.yoru ? C.night : colorOf(cur), borderWidth: c.skull && phase === 'skullShow' ? 6 : 3 }, c.skull && phase === 'skullShow' && { transform: [{ scale: 1.1 }], zIndex: 2, shadowColor: '#e8202a', shadowOpacity: 0.9, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } }]}>
                 {c.skull ? <View style={{ transform: [{ scale: 0.55 }] }}><Skull /></View> : <View style={[s.mk, { borderColor: markColor(c.ch), backgroundColor: alpha(markColor(c.ch), 0.12) }]}><Text style={[s.ch, { color: c.yoru ? alpha('#ffffff', 0.92) : markColor(c.ch) }]}>{c.ch}</Text></View>}
               </View>
             ) : (
