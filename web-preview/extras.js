@@ -183,9 +183,18 @@ function toast(text, kind = "") {
 // 席替え・役割決め・順番決め・二次会の投票。名前はもう入ってるので、そのまま使える
 const KJ_ROLES = ["注文係", "会計係", "写真係", "乾杯の音頭", "二次会の店探し", "タクシー呼ぶ係", "お水を配る係", "盛り上げ係"];
 const KJ_NEXT = ["カラオケ", "ラーメン", "もう1軒", "帰る"];
+// 二次会の候補は自分らで足せる（最大8こ・アプリを閉じるまで覚えとく）
+const KJ_NEXT_MAX = 8;
+const kjNext = () => (S.kjNext ||= [...KJ_NEXT]);
+function kjAddNext() {
+  const el = document.getElementById("kjNextIn"), t = (el?.value || "").trim().slice(0, 12), k = S.kanji, list = kjNext();
+  if (!t || list.includes(t) || list.length >= KJ_NEXT_MAX) { if (el) { el.value = ""; el.focus(); } return; }
+  list.push(t); k.votes.push(0); play("pop"); render();
+  document.getElementById("kjNextIn")?.focus();
+}
 function kjOpen(tab) {
   const n = S.members.length;
-  S.kanji = { tab, shape: S.kanji?.shape || "face", seat: shuffle(S.members.map((_, i) => i)), roles: shuffle(S.members.map((_, i) => i)), order: shuffle(S.members.map((_, i) => i)), votes: Array(KJ_NEXT.length).fill(0), voted: 0, show: false, n };
+  S.kanji = { tab, shape: S.kanji?.shape || "face", seat: shuffle(S.members.map((_, i) => i)), roles: shuffle(S.members.map((_, i) => i)), order: shuffle(S.members.map((_, i) => i)), votes: Array(kjNext().length).fill(0), voted: 0, show: false, n };
 }
 function vKanji() {
   const k = S.kanji, ms = S.members;
@@ -206,8 +215,8 @@ function vKanji() {
   } else {
     const max = Math.max(...k.votes);
     body = k.show
-      ? `<ul class="kj-list">${KJ_NEXT.map((t, j) => `<li class="${k.votes[j] === max && max > 0 ? "top" : ""}"><small>${k.votes[j]}票</small><b>${t}</b></li>`).join("")}</ul><button class="big" data-act="kjVoteReset">もう1回投票</button>`
-      : `<p class="sheet-note">スマホを回して、1人ずつこっそり押す（${k.voted}/${ms.length}人）</p><div class="kj-vote">${KJ_NEXT.map((t, j) => `<button class="ghost" data-act="kjVote" data-i="${j}" ${k.voted >= ms.length ? "disabled" : ""}>${t}</button>`).join("")}</div><button class="big" data-act="kjVoteShow" ${k.voted ? "" : "disabled"}>結果を見る</button>`;
+      ? `<ul class="kj-list">${kjNext().map((t, j) => `<li class="${k.votes[j] === max && max > 0 ? "top" : ""}"><small>${k.votes[j]}票</small><b>${esc(t)}</b></li>`).join("")}</ul><button class="big" data-act="kjVoteReset">もう1回投票</button>`
+      : `<p class="sheet-note">スマホを回して、1人ずつこっそり押す（${k.voted}/${ms.length}人）</p><div class="kj-vote">${kjNext().map((t, j) => `<span class="kj-opt"><button class="ghost" data-act="kjVote" data-i="${j}" ${k.voted >= ms.length ? "disabled" : ""}>${esc(t)}</button>${!k.voted && j >= KJ_NEXT.length ? `<button class="kj-del" data-act="kjDelNext" data-i="${j}" aria-label="${esc(t)}を消す">×</button>` : ""}</span>`).join("")}</div>${!k.voted && kjNext().length < KJ_NEXT_MAX ? `<div class="kj-add"><input id="kjNextIn" maxlength="12" placeholder="ほかの行き先を書く（例：ダーツ）" autocomplete="off" enterkeyhint="done"><button class="ghost" data-act="kjAddNext">足す</button></div>` : ""}<button class="big" data-act="kjVoteShow" ${k.voted ? "" : "disabled"}>結果を見る</button>`;
   }
   return `<div class="sheet-back" data-act="kanjiClose">
     <div class="sheet" role="dialog" aria-label="幹事の道具" data-stop>
@@ -312,6 +321,8 @@ function extraClick(act, b, g, i) {
     case "kjShape": S.kanji.shape = b.dataset.v; render(); return true;
     case "kjShuffle": { const t = S.kanji.tab, sh = S.kanji.shape; kjOpen(t); S.kanji.shape = sh; play("pop"); render(); return true; }
     case "kjVote": S.kanji.votes[i]++; S.kanji.voted++; play("tick"); vib(20); render(); return true;
+    case "kjAddNext": kjAddNext(); return true;
+    case "kjDelNext": if (!S.kanji.voted) { kjNext().splice(i, 1); S.kanji.votes.splice(i, 1); render(); } return true;
     case "kjVoteShow": S.kanji.show = true; play("fanfare"); render(); return true;
     case "kjVoteReset": S.kanji.votes = S.kanji.votes.map(() => 0); S.kanji.voted = 0; S.kanji.show = false; render(); return true;
     case "qr": S.qr = true; render(); return true;

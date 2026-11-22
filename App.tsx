@@ -50,7 +50,7 @@ import { PrefsContext } from './src/lib/prefs';
 import { DATE, DOUBLE, Decks, PASS, setContent } from './src/lib/game';
 import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
-import { InoutSheet, KanjiSheet, LeftResult, QrSheet, RouletteSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
+import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
 import { MODE_TITLE } from './src/components/ModeParts';
 import { speak, stopSpeak } from './src/lib/speech';
 import type { Stats } from './src/lib/titles';
@@ -115,7 +115,6 @@ export default function App() {
   const [carry, setCarry] = useState<Record<string, number> | null>(null); // メンバーの出入りで引き継ぐ罰
   const [inout, setInout] = useState(false);
   const [kanji, setKanji] = useState(false);
-  const [roul, setRoul] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [tally, setTally] = useState<Tally | null>(null);
   const [teamBatsu, setTeamBatsu] = useState('');
@@ -481,7 +480,6 @@ export default function App() {
               onMembers={updateMembers}
               onExample={() => { setMembers(EXAMPLE); setIsExample(true); }}
               onKanji={() => setKanji(true)}
-              onRoulette={() => setRoul(true)}
               team={{ on: teamOn, onToggle: updateTeam }}
               onLevel={updateLevel}
               onNight={updateNight}
@@ -572,7 +570,6 @@ export default function App() {
         />
         <InoutSheet visible={inout && onStageNow} members={members} pen={totals()} left={left} onJoin={join} onLeave={leave} onClose={() => setInout(false)} />
         <KanjiSheet visible={kanji} members={members} onClose={() => setKanji(false)} />
-        <RouletteSheet visible={roul} members={members} onClose={() => setRoul(false)} />
         <QrSheet visible={qrOpen} onClose={() => setQrOpen(false)} />
         <Modal visible={backAsk && stageRef.current} transparent animationType="fade" onRequestClose={() => setBackAsk(false)}>
           <View style={s.askBack}>

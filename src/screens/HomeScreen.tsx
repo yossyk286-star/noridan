@@ -35,9 +35,8 @@ type Props = {
   nightAskReq?: { n: number; kind: 'yoru' | 'shinya' } | null;
   /** モード選択の上に出す道具（帰る時間・幹事の道具・チーム戦） */
   tools?: React.ReactNode;
-  /** 上の細いボタン列（幹事の道具・誰が罰・チーム戦） */
+  /** 上の細いボタン列（幹事の道具・チーム戦） */
   onKanji?: () => void;
-  onRoulette?: () => void;
   team?: { on: boolean; onToggle: () => void };
   /** 「前回のメンバー」に出すひとこと（前回の戦犯・通算） */
   lastNote?: string;
@@ -275,7 +274,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
   );
 }
 
-function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, onRoulette, team }: Props & { onBack: () => void; onAskDeep: () => void }) {
+function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, team }: Props & { onBack: () => void; onAskDeep: () => void }) {
   const [medOpen, setMedOpen] = useState(false);
   const { date, setDate } = usePrefs();
   // デートモード：2人の時だけ、オンなら2人用のお題と罰
@@ -369,7 +368,6 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
           </Tap>
         )}
         {onKanji && <Tap onPress={onKanji} style={s.quick}><Text style={s.quickText}>幹事の道具</Text></Tap>}
-        {onRoulette && <Tap onPress={onRoulette} style={s.quick}><Text style={s.quickText}>誰が罰？</Text></Tap>}
         {team && members.length >= 4 && (
           <Tap onPress={team.onToggle} accessibilityState={{ selected: team.on }} style={[s.quick, team.on && { backgroundColor: C.paper }]}>
             <Text style={[s.quickText, team.on && { color: C.ink }]}>{team.on ? 'チーム戦 ON' : 'チーム戦'}</Text>

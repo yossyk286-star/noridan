@@ -1890,6 +1890,12 @@ body.dealing .controls, body.dealing .dock, body.dealing #card { pointer-events:
 .kj-list li.top { background: var(--yuru); color: var(--ink); }
 .kj-list li.top small { color: var(--ink); }
 .kj-vote { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kj-opt { position: relative; display: grid; }
+.kj-del { position: absolute; top: -6px; right: -6px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: var(--card-fg, #f7f3ea); color: var(--ink, #141210); font-weight: 900; font-size: 16px; line-height: 1; }
+.kj-del::before { content: ""; position: absolute; inset: -8px; }
+.kj-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.kj-add input { min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid rgba(247,243,234,.25); background: rgba(247,243,234,.06); color: inherit; font: inherit; font-weight: 700; font-size: 16px; }
+.kj-add .ghost { padding: 0 16px; }
 /* QR */
 .qr-sheet { align-items: center; text-align: center; }
 .qr-sheet h2, .qr-sheet .ghost { align-self: stretch; }

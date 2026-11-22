@@ -380,7 +380,6 @@ function vHome2() {
   <div class="quick-row" role="group" aria-label="ゲーム以外の道具">
     <button data-act="medOpen" aria-pressed="${!!S.medOpen}">メドレー</button>
     <button data-act="kanji" data-v="seat">幹事の道具</button>
-    <button data-act="prl">誰が罰？</button>
     ${S.members.length >= 4 ? `<button data-act="team" aria-pressed="${teamOn()}">チーム戦${teamOn() ? " ON" : ""}</button>` : ""}
   </div>
   ${S.medOpen ? vMedBox() : ""}
@@ -3673,6 +3672,7 @@ app.addEventListener("click", onClick);
 // 全力シェイクの連打モード：click だと遅いので押した瞬間に数える
 // ピタッとストップ：パソコンはスペース（かEnter）でも止められる
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.id === "kjNextIn" && !e.isComposing) { e.preventDefault(); kjAddNext(); return; }
   if ((e.code === "Space" || e.key === "Enter") && S.game?.sp?.phase === "play" && S.screen === "stop" && !e.target.closest?.("input,textarea")) { e.preventDefault(); spStop(); }
 });
 // 反射神経バトル：押した瞬間に判定

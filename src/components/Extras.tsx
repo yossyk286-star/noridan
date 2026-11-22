@@ -238,6 +238,8 @@ export function Toast({ text, kind, onHide }: { text: string; kind: string; onHi
 // ---------- 17 幹事の道具 ----------
 const ROLES = ['注文係', '会計係', '写真係', '乾杯の音頭', '二次会の店探し', 'タクシー呼ぶ係', 'お水を配る係', '盛り上げ係'];
 const NEXT = ['カラオケ', 'ラーメン', 'もう1軒', '帰る'];
+// 二次会の候補は自分らで足せる（最大8こ）
+const NEXT_MAX = 8;
 type KTab = 'seat' | 'role' | 'order' | 'next';
 export function KanjiSheet({ visible, members, onClose }: { visible: boolean; members: Member[]; onClose: () => void }) {
   const [tab, setTab] = useState<KTab>('seat');
@@ -246,12 +248,27 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
   const [seat, setSeat] = useState(mk);
   const [roles, setRoles] = useState(mk);
   const [order, setOrder] = useState(mk);
+  const [next, setNext] = useState<string[]>(NEXT);
   const [votes, setVotes] = useState(() => NEXT.map(() => 0));
+  const [nextIn, setNextIn] = useState('');
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (visible) { setSeat(mk()); setRoles(mk()); setOrder(mk()); }
   }, [visible, members.length]);
   const voted = votes.reduce((a, b) => a + b, 0);
+  const addNext = () => {
+    const t = nextIn.trim().slice(0, 12);
+    setNextIn('');
+    if (!t || next.includes(t) || next.length >= NEXT_MAX) return;
+    play('pop');
+    setNext((l) => [...l, t]);
+    setVotes((v) => [...v, 0]);
+  };
+  const delNext = (j: number) => {
+    if (voted) return;
+    setNext((l) => l.filter((_, k) => k !== j));
+    setVotes((v) => v.filter((_, k) => k !== j));
+  };
   const again = () => {
     play('pop');
     if (tab === 'seat') setSeat(mk());
@@ -304,7 +321,7 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
   } else {
     const max = Math.max(...votes);
     body = show ? (
-      NEXT.map((t, j) => (
+      next.map((t, j) => (
         <View key={t} style={[s.kRow, votes[j] === max && max > 0 && { backgroundColor: C.paper }]}>
           <Text style={[s.kLabel, votes[j] === max && max > 0 && { color: C.ink }]}>{`${votes[j]}票`}</Text>
           <Text style={[s.inName, votes[j] === max && max > 0 && { color: C.ink }]}>{t}</Text>
@@ -314,17 +331,32 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
       <>
         <Text style={s.note}>{`スマホを回して、1人ずつこっそり押す（${voted}/${members.length}人）`}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {NEXT.map((t, j) => (
-            <Tap key={t} disabled={voted >= members.length} onPress={() => { play('tik'); setVotes((v) => v.map((x, k) => (k === j ? x + 1 : x))); }} style={[s.voteBtn, voted >= members.length && { opacity: 0.35 }]}>
-              <Text style={s.ghostText}>{t}</Text>
-            </Tap>
+          {next.map((t, j) => (
+            <View key={t} style={{ width: '48%' }}>
+              <Tap disabled={voted >= members.length} onPress={() => { play('tik'); setVotes((v) => v.map((x, k) => (k === j ? x + 1 : x))); }} style={[s.voteBtn, { width: '100%' }, voted >= members.length && { opacity: 0.35 }]}>
+                <Text style={s.ghostText}>{t}</Text>
+              </Tap>
+              {!voted && j >= NEXT.length && (
+                <Tap onPress={() => delNext(j)} accessibilityLabel={`${t}を消す`} hitSlop={8} style={s.kDel}>
+                  <Text style={{ color: C.ink, fontWeight: '900', fontSize: 16, lineHeight: 18 }}>×</Text>
+                </Tap>
+              )}
+            </View>
           ))}
         </View>
+        {!voted && next.length < NEXT_MAX && (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TextInput value={nextIn} onChangeText={setNextIn} onSubmitEditing={addNext} placeholder="ほかの行き先を書く（例：ダーツ）" placeholderTextColor={C.muted} maxLength={12} returnKeyType="done" style={s.input} />
+            <Tap style={[s.voteBtn, { width: 'auto', paddingHorizontal: 16, justifyContent: 'center' }]} onPress={addNext}>
+              <Text style={s.ghostText}>足す</Text>
+            </Tap>
+          </View>
+        )}
       </>
     );
   }
   const bigLabel = tab === 'next' ? (show ? 'もう1回投票' : '結果を見る') : tab === 'seat' ? 'もう1回シャッフル' : 'もう1回決める';
-  const bigPress = tab === 'next' ? (show ? () => { setVotes(NEXT.map(() => 0)); setShow(false); } : () => { if (voted) { setShow(true); play('fanfare'); } }) : again;
+  const bigPress = tab === 'next' ? (show ? () => { setVotes(next.map(() => 0)); setShow(false); } : () => { if (voted) { setShow(true); play('fanfare'); } }) : again;
   return (
     <Sheet visible={visible} title="幹事の道具" onClose={onClose}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
@@ -507,6 +539,7 @@ const s = StyleSheet.create({
   tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },
   kRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(247,243,234,0.05)' },
   kLabel: { color: C.muted, fontWeight: '900', fontSize: 13 },
+  kDel: { position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 14, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' },
   voteBtn: { width: '48%', borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 14, alignItems: 'center' },
   qrUrl: { color: C.paper, fontWeight: '900', fontSize: 18, textAlign: 'center' },
 });
