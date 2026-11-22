@@ -190,7 +190,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
           </Text>
           <Text style={[s.q, { color: fg }]}>{item.q}</Text>
           <Text style={[s.tip, { color: fg }]}>{`${members[buzz].name}、下の4つから`}<Text style={s.tipB}>答えを1つ押して</Text></Text>
-          <View style={{ gap: 8, width: '100%' }}>
+          <View style={{ gap: 10, width: '100%', flex: 1 }}>
             {opts.map((o) => (
               <Pressable key={o} onPress={() => answer(o)} style={({ pressed }) => [s.opt, { borderColor: colorOf(buzz), backgroundColor: tileColors(fg).bg }, pressed && s.optDown]}>
                 <Text style={[s.optT, { color: tileColors(fg).fg }]}>{o}</Text>
@@ -272,7 +272,7 @@ const s = StyleSheet.create({
   zone: { flex: 1, minHeight: 56, borderWidth: 3, borderStyle: 'dashed', borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   zName: { fontFamily: F.display, fontSize: 20 },
   zPt: { fontSize: 13, fontWeight: '900' },
-  opt: { borderWidth: 2, borderBottomWidth: 6, borderRadius: 14, paddingVertical: 13, paddingHorizontal: 14 },
+  opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
-  optT: { fontSize: 17, fontWeight: '900' },
+  optT: { fontSize: 23, fontWeight: '900' },
 });

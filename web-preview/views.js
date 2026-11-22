@@ -1349,7 +1349,7 @@ const rvCard = (count) => `data-act="rvSkip" data-rv="${(RV_START + count * RV_S
 const rvLate = (count) => `rv-late" style="--d:${(RV_START + count * RV_STEP).toFixed(2)}s`;
 
 // ---------- ピタッとストップ（画面） ----------
-const SP_RATE_TXT = { 0.5: "ゆっくり進む", 1.5: "ちょっと速く進む", 2: "倍の速さで進む" };
+const SP_RATE_TXT = { 0.5: "ゆっくり進む", 1.5: "ちょっと速く進む", 2: "倍の速さで進む", 3: "3倍の速さで進む" };
 const spRateBox = (sp) => `<p class="sp-rate-box ${sp.rate > 1 ? "fast" : "slow"}"><small>今回の速さ</small><b>×${sp.rate}</b><span>${SP_RATE_TXT[sp.rate] || ""}（最後までこの速さ）</span></p>`;
 const spGoal = (sp) => sp.dir === "down" ? "0.00" : `${sp.target}.00`;
 const spDiffText = (r) => r.exact ? "ピッタリ！" : r.over ? `${Math.abs(r.diff).toFixed(2)}秒オーバー` : `あと${r.diff.toFixed(2)}秒`;
@@ -1373,7 +1373,7 @@ function vStopCard() {
       ${bigWho(sp.who, "の番")}
       <p class="sp-goal">${sp.dir === "down" ? `${sp.target}.00 から減っていく` : sp.dir === "blind" ? `${SP_PEEK[S.level] ? `数字が見えるのは最初の${SP_PEEK[S.level]}秒だけ` : "数字は最初から見えへん"}。頭の中で数えて` : "0.00 から増えていく"}<br><b>${spGoal(sp)}</b>ちょうどで止めろ</p>
       ${sp.rate !== 1 ? spRateBox(sp) : ""}
-      <p class="hand-note">${S.level === "jigoku" ? "数字が消えたり邪魔が入ったりする。" : ""}行き過ぎたらオーバーでアウト</p>
+      <p class="hand-note">行き過ぎたらオーバーでアウト</p>
     </div>`;
     case "count": return `<div class="odai mode-card center" id="card">
       <p class="prog">${mName(sp.who)}、準備して…</p>
@@ -1382,7 +1382,8 @@ function vStopCard() {
     </div>`;
     case "play": return `<div class="odai mode-card center sp-play" id="card">
       <p class="prog">${mName(sp.who)}・<b>${spGoal(sp)}</b>で止めろ</p>
-      <div class="sp-box ${sp.dir === "blind" && !SP_PEEK[S.level] ? "hide" : ""}" id="spBox"><p class="sp-num" id="spNum">${sp.dir === "blind" && !SP_PEEK[S.level] ? "??.??" : spFmt(spShown(sp, 0))}</p><span class="sp-rate" id="spRate"></span></div>
+      <div class="sp-box ${sp.dir === "blind" && !SP_PEEK[S.level] ? "hide" : ""}" id="spBox"><p class="sp-num" id="spNum">${sp.dir === "blind" && !SP_PEEK[S.level] ? "??.??" : spFmt(spShown(sp, 0))}</p></div>
+      ${sp.rate !== 1 ? `<p class="sp-rate" id="spRate">速さ ×${sp.rate}</p>` : ""}
       <p class="hand-note">${sp.dir === "down" ? "0を過ぎたらオーバー" : `${sp.target}秒を過ぎたらオーバー`}</p>
     </div>`;
     case "check": { const r = sp.res[sp.who]; return `<div class="odai mode-card center" id="card">
@@ -1421,7 +1422,7 @@ function vStopControls() {
 function vStop() {
   const sp = S.game.sp;
   if (sp.phase === "intro") {
-    const lv = S.level === "yurume" ? "ふつうの速さ" : S.level === "futsu" ? "番ごとに速さが×0.5・×1.5・×2のどれか" : "番ごとに速さが変わる（×0.5〜×2）＋数字が消える＋邪魔が入る";
+    const lv = S.level === "yurume" ? "ふつうの速さ" : S.level === "futsu" ? "番ごとに速さが×0.5・×1.5・×2のどれか" : "番ごとに速さが×0.5・×1.5・×2・×3のどれか";
     return vIntroStage("stop", { extra: `${lvBox(lv, false)}<div class="sp-dir" role="group" aria-label="モード">
         <button data-act="spDir" data-v="down" aria-pressed="${sp.dir === "down"}"><b>減る</b><small>0.00で止める</small></button>
         <button data-act="spDir" data-v="up" aria-pressed="${sp.dir === "up"}"><b>増える</b><small>目標の秒数で止める</small></button>

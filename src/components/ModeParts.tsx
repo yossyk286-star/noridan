@@ -283,19 +283,19 @@ export function tileColors(fg: string) {
 }
 
 /** 人を選ぶボタン：本人の色の枠と下の厚み＋頭文字の丸。押したら沈む */
-export function NameTiles({ members, list, fg, onPress, count, cols = 3 }: { members: Member[]; list: number[]; fg: string; onPress: (i: number) => void; count?: (i: number) => string; cols?: number }) {
+export function NameTiles({ members, list, fg, onPress, count, cols = 3, fill }: { members: Member[]; list: number[]; fg: string; onPress: (i: number) => void; count?: (i: number) => string; cols?: number; /** 残りの高さいっぱいに縦に伸ばす（1列） */ fill?: boolean }) {
   const tc = tileColors(fg);
   return (
-    <View style={s.tiles}>
+    <View style={[s.tiles, fill && { flex: 1, flexDirection: 'column', flexWrap: 'nowrap', gap: 10 }]}>
       {list.map((i) => {
         const ini = initialOf(members, i);
         return (
-          <Tap key={i} onPress={() => onPress(i)} style={({ pressed }) => [s.tile, { width: `${100 / cols - 2}%` as const, borderColor: colorOf(i), backgroundColor: tc.bg }, pressed && s.tileDown]}>
+          <Tap key={i} onPress={() => onPress(i)} style={({ pressed }) => [s.tile, { width: `${100 / cols - 2}%` as const, borderColor: colorOf(i), backgroundColor: tc.bg }, fill && { width: '100%', flex: 1 }, pressed && s.tileDown]}>
             <View style={[s.tileDot, { backgroundColor: colorOf(i) }]}>
               <Text style={[s.tileIni, iniFit(ini)]} numberOfLines={1}>{ini}</Text>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[s.tileName, { color: tc.fg }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.tileName, { color: tc.fg }, fill && { fontSize: 22 }]} numberOfLines={1}>{members[i].name}</Text>
               {count && <Text style={[s.tileCount, { color: tc.fg }]}>{count(i)}</Text>}
             </View>
           </Tap>

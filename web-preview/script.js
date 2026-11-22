@@ -1176,9 +1176,10 @@ function skRound() {
 
 // ---------- ピタッとストップ ----------
 // 数字が減っていく（or 増えていく）のを、0（or 目標の秒数）ちょうどで止める。行き過ぎたらオーバーでアウト。
-// ゆるめ＝ふつうの速さ／普通＝最初に見せた倍率（×0.5・×1.5・×2）でずっと進む／地獄＝それに加えて数字が消えたり邪魔が入ったり
+// ゆるめ＝ふつうの速さ／普通＝最初に見せた倍率（×0.5・×1.5・×2）でずっと進む／地獄＝×3も出る。数字はずっと見える（消したり偽の数字を出したりはせえへん）
 // 全員1回ずつ止めたら答え合わせ：オーバーした人が罰。誰もオーバーしてへんかったら一番遠い人が罰。ピッタリが出たら罰2倍
 const SP_RATES = [0.5, 1.5, 2];
+const SP_RATES_J = [0.5, 1.5, 2, 3]; // 地獄は×3も出る
 const SP_OVER = 1.5; // これだけ行き過ぎたら勝手に止まる
 const spLen = (sp) => sp.target; // 動く秒数（表示上）
 function spRound() {
@@ -1191,7 +1192,7 @@ function spBegin() {
   const sp = S.game.sp;
   sp.who = spWho(sp); S.game.doer = sp.who;
   // 普通・地獄はこの番の倍率を先に決めて見せる。止めるまでずっとこの倍率（体内時計はふつうの速さ）
-  sp.rate = S.level === "yurume" || sp.dir === "blind" ? 1 : SP_RATES[rnd(SP_RATES.length)];
+  { const L = S.level === "jigoku" ? SP_RATES_J : SP_RATES; sp.rate = S.level === "yurume" || sp.dir === "blind" ? 1 : L[rnd(L.length)]; }
   // 目標の秒数は1人ずつ。実際にかかる時間が10秒を超えんように（×0.5の時は3〜5、それ以外は6〜10）
   sp.target = sp.rate < 1 ? 3 + rnd(3) : 6 + rnd(5);
   sp.phase = "hand";
@@ -1201,8 +1202,6 @@ function spCount() { count3(S.game.sp, spGo, 700); }
 function spGo() {
   const sp = S.game.sp, now = performance.now();
   sp.phase = "play"; sp.el = 0; sp.t0 = now; sp.prev = now;
-  sp.hideUntil = 0; sp.nextHide = now + 1400 + Math.random() * 1500;
-  sp.jamUntil = 0; sp.jamVal = 0; sp.nextJam = now + 1100 + Math.random() * 1600;
   play("coin");
   render(true);
   cancelAnimationFrame(sp.raf);
@@ -1210,12 +1209,6 @@ function spGo() {
     if (S.game?.sp !== sp || sp.phase !== "play") return;
     const dt = (t - sp.prev) / 1000; sp.prev = t;
     sp.el += dt * sp.rate;
-    if (S.level === "jigoku" && sp.dir !== "blind") {
-      // 数字が消える
-      if (t > sp.nextHide && sp.hideUntil < t) { sp.hideUntil = t + 600 + Math.random() * 900; sp.nextHide = sp.hideUntil + 900 + Math.random() * 1500; }
-      // 邪魔：ウソの数字がチラッと出る・画面がブレる
-      if (t > sp.nextJam && sp.jamUntil < t) { sp.jamUntil = t + 220 + Math.random() * 200; sp.jamVal = Math.random() * sp.target; sp.jamKind = rnd(2); sp.nextJam = sp.jamUntil + 700 + Math.random() * 1400; if (sp.jamKind === 1) play("tick"); }
-    }
     if (sp.el - spLen(sp) > SP_OVER) { spStop(true); return; }
     spPaint(t);
     sp.raf = requestAnimationFrame(loop);
@@ -1229,13 +1222,10 @@ const SP_PEEK = { yurume: 3, futsu: 1, jigoku: 0 };
 function spPaint(t) {
   const sp = S.game.sp, num = document.getElementById("spNum"), box = document.getElementById("spBox");
   if (!num || !box) return;
-  const hide = t < sp.hideUntil || (sp.dir === "blind" && sp.el >= (SP_PEEK[S.level] ?? 1)), jam = t < sp.jamUntil;
-  num.textContent = hide ? "??.??" : jam && sp.jamKind === 0 ? spFmt(spShown(sp, sp.jamVal)) : spFmt(spShown(sp, sp.el));
+  const hide = sp.dir === "blind" && sp.el >= (SP_PEEK[S.level] ?? 1); // 体内時計のモードだけ、最初の数秒のあと数字を隠す
+  num.textContent = hide ? "??.??" : spFmt(spShown(sp, sp.el));
   box.classList.toggle("hide", hide);
-  box.classList.toggle("jam", jam);
   box.classList.toggle("over", !hide && sp.el > spLen(sp));
-  const badge = document.getElementById("spRate");
-  if (badge) { const on = sp.rate !== 1; badge.classList.toggle("on", on); if (on) badge.textContent = `×${sp.rate}`; }
 }
 function spStop(auto = false) {
   const g = S.game, sp = g.sp;

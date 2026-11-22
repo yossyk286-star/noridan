@@ -127,7 +127,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`「${topic}」`}</Prog>
           <Text style={[s.lead, { color: fg }]}>本当？嘘？</Text>
-          <View style={{ gap: 6, width: '100%' }}>
+          <View style={{ gap: 8, width: '100%', flex: 1 }}>
             {voters.map((i) => (
               <View key={i} style={[s.vrow, { borderLeftColor: colorOf(i) }]}>
                 <Text style={[s.vname, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
@@ -186,8 +186,8 @@ const s = StyleSheet.create({
   mode: { alignSelf: 'center', marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, overflow: 'hidden', color: '#fff', fontSize: 18, fontWeight: '900' },
   lead: { fontFamily: F.display, fontSize: 26, lineHeight: 34, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 56, lineHeight: 64 },
-  vrow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, borderLeftWidth: 5, backgroundColor: 'rgba(136,136,136,0.08)' },
-  vname: { flex: 1, fontSize: 16, fontWeight: '900' },
-  vbtn: { width: 70, paddingVertical: 9, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(136,136,136,0.4)', alignItems: 'center' },
-  vbtnT: { fontSize: 14, fontWeight: '900' },
+  vrow: { flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'stretch', gap: 8, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, borderLeftWidth: 5, backgroundColor: 'rgba(136,136,136,0.08)' },
+  vname: { flex: 1, alignSelf: 'center', fontSize: 20, fontWeight: '900' },
+  vbtn: { width: 84, borderRadius: 12, borderWidth: 1.5, borderColor: 'rgba(136,136,136,0.4)', alignItems: 'center', justifyContent: 'center' },
+  vbtnT: { fontSize: 17, fontWeight: '900' },
 });

@@ -178,7 +178,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.voter, { color: fg }]}>{members[voter].name}<Text style={s.voterSub}> の投票</Text></Text>
           <Text style={[s.qSmall, { color: fg }]}>{round.q}</Text>
           <View style={{ flex: 1 }} />
-          <NameTiles members={members} list={round.cands.filter((i) => i !== voter)} fg={fg} cols={2} onPress={vote} />
+          <NameTiles members={members} list={round.cands.filter((i) => i !== voter)} fg={fg} cols={2} fill={round.cands.length <= 6} onPress={vote} />
         </ModeCard>
       );
       controls = <Text style={[s.hint, { color: pal.muted }]}>押したらすぐ次の人へ。誰に入れたかは出えへん</Text>;

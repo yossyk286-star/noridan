@@ -134,7 +134,7 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{prog}</Prog>
           <Text style={[s.lead, { color: fg }]}>{`${members[who].name}の気持ちは？`}</Text>
-          <View style={{ gap: 8, width: '100%' }}>
+          <View style={{ gap: 10, width: '100%', flex: 1 }}>
             {opts.map((o) => (
               <Pressable key={o} onPress={() => guess(o)} style={({ pressed }) => [s.opt, { borderColor: colorOf(who), backgroundColor: tileColors(fg).bg }, pressed && s.optDown]}>
                 <Text style={[s.optT, { color: tileColors(fg).fg }]}>{o}</Text>
@@ -196,7 +196,7 @@ const s = StyleSheet.create({
   lead: { fontFamily: F.display, fontSize: 26, lineHeight: 34, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 36, lineHeight: 44 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  opt: { borderWidth: 2, borderBottomWidth: 6, borderRadius: 14, paddingVertical: 13, paddingHorizontal: 14 },
+  opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
-  optT: { fontSize: 16, fontWeight: '900' },
+  optT: { fontSize: 22, fontWeight: '900' },
 });
