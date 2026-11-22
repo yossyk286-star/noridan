@@ -1764,7 +1764,7 @@ body[data-level="jigoku"] .odai { --tile-fg: #f7f3ea; }
 .mem-pill { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 6px 12px 6px 6px; border-radius: 14px; background: rgba(247,243,234,.08); color: var(--paper); }
 .mem-pill .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px; color: var(--ink); flex: none; }
 .mem-pill b { margin-left: 4px; font-size: 14px; font-weight: 900; }
-.mem-pill small { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); }
+.mem-pill small { flex: none; white-space: nowrap; margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); }
 .seg-lv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: rgba(247,243,234,.08); }
 .seg-lv button { padding: 8px 0; border-radius: 10px; font-weight: 900; font-size: 15px; color: var(--muted); line-height: 1.2; }
 .seg-lv button small { display: block; font-size: 13px; font-weight: 700; opacity: .8; }
@@ -2295,6 +2295,26 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 .koma-more, .link, .res-link, .rule-out, .coach button, .av.more { position: relative; }
 .koma-more::after, .link::after, .res-link::after, .rule-out::after, .coach button::after, .av.more::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .pen-tile .doer-lbl, .pen-tile .meta em { white-space: nowrap; }
+/* ===== 見直し案5：読みやすさ（長い文の字・小さい字・色・改行） ===== */
+.odai .txt, .vote-q, .qz-q, .odai .txt span { font-family: var(--body) !important; font-weight: 900 !important; line-height: 1.5 !important; letter-spacing: .02em; }
+.qz-opt .nm, .mode-card .ng-lead { font-family: var(--body) !important; font-weight: 900 !important; }
+.mode small, .mode p, .hand-note, .how-note { font-weight: 700; }
+small, .hint, .hand-note, .how-note, .prog, .meta, .mode p, .mode span, .tag, .cat button, .seg-lv button { font-size: max(14px, 1em) !important; opacity: 1 !important; font-weight: 700 !important; }
+.hint { font-size: 15px !important; }
+.mode b { font-size: 30px !important; }
+:root { --muted: #cfc8bb; }
+body.stage[data-level="yurume"], body.stage[data-level="futsu"] { --muted: rgba(20,18,16,.82); }
+body.stage[data-level="jigoku"] { --fg: #ff5b4d; --muted: rgba(255,150,140,.95); --card-fg: #ff6a5c; }
+.hand-note, .hint, .prog, .how-note, .mode small { opacity: 1 !important; color: var(--muted); }
+.mode small, .mode p { color: #d8d1c4 !important; }
+html { line-break: strict; } /* word-break:auto-phrase は jaWrap の切れ目とけんかして「の|は」で割るので使わへん */
+.odai .txt, .vote-q, .qz-q, h1, h2, .big, .ng-lead, .prog { text-wrap: balance; }
+.big, .go, .tag, button b { white-space: nowrap; }
+.nm, .name, .prog b, .who b { white-space: nowrap; }
+#card .txt, .odai .txt { overflow-wrap: normal; } /* 長い文節は途中で割らずに、字を小さくして収める（fitCard） */
+mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん */
+@media (max-width: 360px) { .mem-pill .dot:nth-child(n+5) { display: none; } } /* 狭い画面は丸を4つまで（人数は「N人」で分かる） */
+.round-end .ghost { flex: 0 0 auto; } .round-end .ghost span { white-space: nowrap; } /* 「結果発表へ」を「へ」だけ次の行に落とさへん */
 </style>
 
 <div class="frame" aria-hidden="true"></div>

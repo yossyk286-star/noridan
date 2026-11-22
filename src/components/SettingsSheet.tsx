@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type React from 'react';
-import { LayoutAnimation, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, UIManager, View } from 'react-native';
+import { LayoutAnimation, Modal, Platform, Pressable, ScrollView, StyleSheet, UIManager, View } from 'react-native';
+import { Text } from './JaText';
 import { Icon } from './Icon';
 import { isCalm, Switch, SwipeSheet } from './Motion';
 import { Tap } from './Tap';

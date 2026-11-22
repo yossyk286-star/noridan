@@ -2834,22 +2834,88 @@ function render(anim) {
   const f = document.getElementById("addForm");
   if (f) f.addEventListener("submit", onAdd);
 }
-// 日本語の文を文節の切れ目にだけ折り返し位置（ゼロ幅スペース）を入れる。「王/様」「罰ガ/チャ」みたいな泣き別れを防ぐ。
+// 日本語の文を「読みやすい切れ目」にだけ折り返す。BudouX で文節に分けたあと、読みにくい切れ目をつぶして、折り返し位置（ゼロ幅スペース）を入れる。
+// 文ごとに（名前の <mark> や <b> をまたいで）まとめて分けるので、「、」や助詞だけ行頭に残ったり、名前が割れたりしにくい。
 // CSS の word-break: keep-all とセット。短い文字・入力欄・絵は触らへん
-const JA_RE = /[\u3040-\u30ff\u4e00-\u9fff]/;
+const JA_RE = /[぀-ヿ一-鿿]/;
+const WRAP_INLINE = /^(MARK|B|I|EM|STRONG|SPAN|SMALL|U|S)$/;
+const WRAP_CLOSE = /^[？！?!。、，．」』）〕…ー～〜]/;
+const WRAP_UNIT = /^[秒回個つ周°％%分円人枚年度日時間件杯本問番歳]/;
+const WRAP_TAIL = /^[とをにがはもでへのや]|^(って|から|まで|より|だけ|など|ほど|ので|のに|けど)/;
+// chunks（文節の配列）を読みやすい単位にまとめ直す。cap = 1行に入る文字数の目安
+function jaMerge(parts, cap) {
+  const vis = (s) => [...s.replace(/[、。，．！？!?」』）〕…ー～〜\s]/g, "")].length;
+  const a = [], q = [...parts];
+  while (q.length) {
+    let p = q.shift();
+    const prev = a[a.length - 1];
+    if (prev !== undefined) {
+      const m = p.match(WRAP_CLOSE);
+      if (m) { a[a.length - 1] += m[0]; if (p.length > m[0].length) q.unshift(p.slice(m[0].length)); continue; } // 「？」「、」「」」だけの切れ端は前にくっつける
+      if (/^(へん|ど[、。]?$)/.test(p)) { a[a.length - 1] += p; continue; }                                    // 関西弁の「〜へん」
+      if (/\d$/.test(prev) && WRAP_UNIT.test(p)) { a[a.length - 1] += p; continue; }                           // 10|秒間 を割らん
+      if (/[」』）]$/.test(prev) && WRAP_TAIL.test(p)) { a[a.length - 1] += p; continue; }                      // 「…」|と言う を割らん
+    }
+    a.push(p);
+  }
+  // かぎ括弧の中身は、1行に入る長さなら1かたまり（「さすが|やわ」「結婚してくださ|い」を割らん）。入らんほど長いなら文節のまま
+  const out = []; let buf = null;
+  for (const p of a) {
+    if (buf === null) { const i = p.lastIndexOf("「"); if (i >= 0 && !p.includes("」", i)) { buf = [p]; continue; } out.push(p); }
+    else { buf.push(p); const j = buf.join(""); if (j.includes("」", j.lastIndexOf("「"))) { const q = j.length - j.lastIndexOf("「"); if (q <= cap + 2) out.push(j); else out.push(...buf); buf = null; } }
+  }
+  if (buf !== null) out.push(...buf);
+  // 1字だけの切れ端と、最後の1〜2字（「は？」「つぐ」「OK」）は隣とくっつける。読点・句点で終わる切れ端はそのまま独立
+  const r = [];
+  for (let k = 0; k < out.length; k++) {
+    const p = out[k], last = k === out.length - 1;
+    if (r.length && last && vis(p) <= 2) { r[r.length - 1] += p; continue; }
+    if (vis(p) <= 1 && !/[、。！？!?]$/.test(p)) { if (!last) { out[k + 1] = p + out[k + 1]; continue; } if (r.length) { r[r.length - 1] += p; continue; } }
+    r.push(p);
+  }
+  while (r.length > 1 && vis(r[r.length - 1]) <= 3 && !/[、。]$/.test(r[r.length - 2]) && r[r.length - 2].length + r[r.length - 1].length <= cap) r.splice(r.length - 2, 2, r[r.length - 2] + r[r.length - 1]);
+  // 1行に入らんほど長い切れ端は、漢字・カナの後ろの助詞のところで割る（途中で「方|向音痴」と割れるより読みやすい）
+  const fin = [];
+  for (const p of r) {
+    if (p.length <= cap) { fin.push(p); continue; }
+    let st = 0;
+    for (let i = 1; i < p.length - 2; i++) if (/[をにがはでともの]/.test(p[i]) && /[一-龥ァ-ヶー0-9A-Za-z]/.test(p[i - 1]) && /[一-龥ァ-ヶ0-9A-Za-z「]/.test(p[i + 1]) && i + 1 - st >= 3) { fin.push(p.slice(st, i + 1)); st = i + 1; }
+    fin.push(p.slice(st));
+  }
+  return fin;
+}
 function jaWrap(root) {
   if (!root || !window.BUDOUX) return;
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.length < 7 || !JA_RE.test(n.nodeValue) || n.nodeValue.includes("\u200b") || n.parentElement?.closest("textarea,script,style,svg,.no-bx") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
-  const list = []; let n;
-  while ((n = w.nextNode())) list.push(n);
-  for (const t of list) {
-    const parts = window.BUDOUX.parse(t.nodeValue).reduce((a, p) => { if (a.length && /^(へん|ど[、。]?$)/.test(p)) a[a.length - 1] += p;
-      else if (a.length && /^[？！?!。、，．」』）〕…ー～〜]/.test(p)) { const m = p.match(/^[？！?!。、，．」』）〕…ー～〜]+/)[0]; a[a.length - 1] += m; if (p.length > m.length) a.push(p.slice(m.length)); } else a.push(p); return a; }, [])
-      .map((q) => q.replace(/^(.{3,}?)(.[？！?!。、，．」』）〕…]+)$/u, "$1\u200b$2")); // 関西弁の「〜へん」は前とくっつける。「？」「！」だけの切れ端も前の1文字とくっつけて、そこで折れるようにする（行頭に？だけ残らんように）
-    // 名前などの <mark>・<b> との境目でも折れるように（境目で折れへんと、句読点の前で無理やり折れてまう）
-    const pre = t.previousSibling?.nodeType === 1 && !/^[？！?!。、，．」』）〕…ー～〜ぁ-ゖ]/.test(parts[0]) ? "\u200b" : "";
-    const post = t.nextSibling?.nodeType === 1 ? "\u200b" : "";
-    if (pre || post || parts.length > 1 || parts[0] !== t.nodeValue) t.nodeValue = pre + parts.join("\u200b") + post;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!JA_RE.test(n.nodeValue) || n.nodeValue.includes("\u200b") || n.parentElement?.closest("textarea,script,style,svg,.no-bx") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  const blocks = new Map(); let n;
+  while ((n = w.nextNode())) {
+    let b = n.parentElement;
+    while (b && b !== root && WRAP_INLINE.test(b.tagName)) b = b.parentElement;
+    if (!blocks.has(b)) blocks.set(b, []);
+    blocks.get(b).push(n);
+  }
+  for (const [blk, nodes] of blocks) {
+    const S = nodes.map((t) => t.nodeValue).join("");
+    if (S.length < 7) continue;
+    const fs = parseFloat(getComputedStyle(blk).fontSize) || 16, cw = blk.clientWidth;
+    const cap = cw > 0 ? Math.max(4, Math.floor(cw / fs)) : 99;   // 1行に入る文字数の目安
+    const P = nodes.map((t) => (t.parentElement?.closest("mark") && t.nodeValue.length >= 2 ? "名".repeat(t.nodeValue.length) : t.nodeValue)).join(""); // 名前は「名名名」にして分ける（名前の中で分けられんように）
+    const parts = jaMerge(window.BUDOUX.parse(P), cap);
+    const cut = new Set(); let pos = 0;
+    for (let k = 0; k < parts.length - 1; k++) { pos += parts[k].length; cut.add(pos); }
+    let off = 0;
+    nodes.forEach((t, idx) => {
+      const v = t.nodeValue, inName = !!t.parentElement?.closest("mark"); let res = "";
+      for (let i = 0; i < v.length; i++) {
+        if (cut.has(off + i) && !inName) res += "\u200b";   // 名前（mark）の中では切らへん
+        else if (i > 0 && ((/[」』）]/.test(v[i - 1]) && WRAP_TAIL.test(v.slice(i))) || /[〜～・]/.test(v[i - 1]))) res += "\u2060"; // 「…」と の間はブラウザ標準でも折れるので、糊（WJ）で止める
+        res += v[i];
+      }
+      // 次のノードの頭が切れ目で、そっちが名前の中なら、こっちの最後に置く
+      if (cut.has(off + v.length) && nodes[idx + 1]?.parentElement?.closest("mark") && !inName) res += "\u200b";
+      off += v.length;
+      if (res !== v) t.nodeValue = res;
+    });
   }
 }
 // 1人ずつ出す演出の準備：ボタンも全部出てから押せるように。描き直しの時（anim なし）は最初から全部出しとく
@@ -3028,8 +3094,12 @@ function cue() {
 function fitCard() {
   document.querySelectorAll("#card .txt").forEach((t) => {
     let px = parseFloat(getComputedStyle(t).fontSize);
+    const px0 = px;
     let guard = 0;
-    while (t.scrollHeight > t.clientHeight + 1 && px > 13 && guard++ < 30) { px -= 1.5; t.style.fontSize = px + "px"; }
+    // 1行に入らん長い文節（「…」ごと）は、字を4割までなら縮めてでも割らずに収める。それ以上縮めるくらいなら途中で割る
+    while (t.scrollWidth > t.clientWidth + 1 && px > Math.max(13, px0 * 0.62) && guard++ < 30) { px -= 1; t.style.fontSize = px + "px"; }
+    if (t.scrollWidth > t.clientWidth + 1) t.style.overflowWrap = "anywhere";
+    while (t.scrollHeight > t.clientHeight + 1 && px > 13 && guard++ < 60) { px -= 1.5; t.style.fontSize = px + "px"; }
   });
 }
 window.addEventListener("resize", () => { if (document.body.classList.contains("stage")) { document.querySelectorAll("#card .txt").forEach((t) => (t.style.fontSize = "")); render(); } });

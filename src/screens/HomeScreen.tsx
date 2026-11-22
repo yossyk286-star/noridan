@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
-import { Animated, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Text } from '../components/JaText';
 import { C, F, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf } from '../theme';
 import { Icon } from '../components/Icon';
 import { Pop, Switch, expandFrom, useBootOnce } from '../components/Motion';
@@ -297,6 +298,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
     return { m: e.m, label: t.k === 'late' ? '深夜のおすすめ' : '今の時間のおすすめ' };
   })();
   const heroRef = useRef<View>(null);
+  const { width } = useWindowDimensions();
   return (
     <ScrollView contentContainerStyle={s.wrap}>
       <View style={[s.top, { alignItems: 'center' }]}>
@@ -304,7 +306,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
           <Icon name="back" color={C.paper} />
         </Tap>
         <Tap onPress={onBack} style={s.memPill} accessibilityLabel="メンバーを変える">
-          {members.slice(0, 6).map((m, i) => (
+          {members.slice(0, width < 361 ? 4 : 6).map((m, i) => (
             <Dot key={i} i={i} name={initialOf(members, i)} size={28} />
           ))}
           <Text style={s.memPillText}>{members.length}人</Text>
@@ -632,7 +634,7 @@ const s = StyleSheet.create({
   rowMeta: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'right' },
   memPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingLeft: 6, paddingRight: 12, borderRadius: 14, backgroundColor: 'rgba(247,243,234,0.08)' },
   memPillText: { color: C.paper, fontWeight: '900', fontSize: 14, marginLeft: 4 },
-  memPillSub: { color: C.muted, fontWeight: '700', fontSize: 13, marginLeft: 'auto' },
+  memPillSub: { flexShrink: 0, color: C.muted, fontWeight: '700', fontSize: 13, marginLeft: 'auto' },
   lastNote: { color: '#141210', fontSize: 13, fontWeight: '700', lineHeight: 19 },
   seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: 'rgba(247,243,234,0.08)' },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },

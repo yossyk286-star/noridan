@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './JaText';
 import { Tap } from './Tap';
 import { C } from '../theme';
 import { Icon, type IconName } from './Icon';

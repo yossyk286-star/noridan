@@ -1,5 +1,6 @@
 import type React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from './JaText';
 import { RevealItem, type useReveal } from './Reveal';
 import { F } from '../theme';
 import type { Member } from '../types';

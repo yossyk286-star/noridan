@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { iniFit, initialOf } from '../lib/game';
 import type React from 'react';
-import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './JaText';
 import { Haptics } from '../lib/vibe';
 import { play } from '../lib/sound';
 import { Tap } from './Tap';

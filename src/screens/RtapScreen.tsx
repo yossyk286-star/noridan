@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import type React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { IntroCard, LevelBox, ModeCard, Prog } from '../components/ModeParts';

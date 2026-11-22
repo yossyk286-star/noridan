@@ -27,11 +27,11 @@ const AUDIT = () => {
     const tn = [...el.childNodes].filter((c) => c.nodeType === 3 && c.textContent.trim());
     if (!tn.length) continue;
     const lines = new Map();
-    for (const t of tn) for (let k = 0; k < t.textContent.length; k++) { const ch = t.textContent[k]; if (/\s|\u200b/.test(ch)) continue; const rg = document.createRange(); rg.setStart(t, k); rg.setEnd(t, k + 1); const rc = rg.getClientRects()[0]; if (!rc || !rc.width) continue; const key = Math.round(rc.top / 4); if (!lines.has(key)) lines.set(key, ''); lines.set(key, lines.get(key) + ch); }
+    for (const t of tn) for (let k = 0; k < t.textContent.length; k++) { const ch = t.textContent[k]; if (/\s|\u200b|\u2060/.test(ch)) continue; const rg = document.createRange(); rg.setStart(t, k); rg.setEnd(t, k + 1); const rc = rg.getClientRects()[0]; if (!rc || !rc.width) continue; const key = Math.round(rc.top / 4); if (!lines.has(key)) lines.set(key, ''); lines.set(key, lines.get(key) + ch); }
     const L = [...lines.entries()].sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     if (L.length < 2) continue;
     const last = L[L.length - 1];
-    const bad = L.some((l, i) => i > 0 && /^[、。？！?!」』）ーっゃゅょ]/.test(l)) || [...last].length === 1;
+    const bad = L.some((l, i) => i > 0 && (/^[、。？！?!」』）ーっゃゅょ]/.test(l) || (/^(は|が|を|に|で|と|も|へ|の|から|まで|って|だけ)/.test(l) && /[一-龥ァ-ヶー0-9」』）]$/.test(L[i - 1])))) || [...last.replace(/[、。！？!?）」]/g, '')].length <= 1;
     if (bad) r.orphan.push(L.join(' / ').slice(0, 80));
   }
   r.orphan = [...new Set(r.orphan)];
@@ -42,7 +42,7 @@ const AUDIT = () => {
   const browser = await chromium.launch();
   const report = {};
   for (const m of (only || MODES)) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+    const ctx = await browser.newContext({ viewport: { width: +(process.env.W || 390), height: +(process.env.H || 844) }, deviceScaleFactor: 1, hasTouch: true });
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));

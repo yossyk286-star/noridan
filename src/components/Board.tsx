@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { iniFit, initialOf } from '../lib/game';
 import { Tap } from './Tap';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Text } from './JaText';
 import { BOARD, GOAL } from '../lib/game';
 import { F, STAGE, alpha, colorOf } from '../theme';
 import type { Cell, Level, Member } from '../types';

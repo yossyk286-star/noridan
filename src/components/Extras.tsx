@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from './JaText';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Switch, isCalm } from './Motion';
 import { Tap } from './Tap';

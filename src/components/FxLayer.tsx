@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from './JaText';
 import Svg, { Path, Polygon } from 'react-native-svg';
 import { onFx } from '../lib/fx';
 import { C, F } from '../theme';

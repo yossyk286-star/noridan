@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './JaText';
 import { Frame, PickCard, RulesSheet, ScoreBar } from './Stage';
 import GameMenu from './GameMenu';
 import { Decks, type BatsuPick } from '../lib/game';

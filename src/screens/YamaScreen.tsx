@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import { Tap } from '../components/Tap';
 import { Icon } from '../components/Icon';

@@ -5,7 +5,8 @@ import { isCalm, Plus1 } from './Motion';
 import { Tap } from './Tap';
 import { Haptics } from '../lib/vibe';
 import type React from 'react';
-import { Alert, Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from './JaText';
 import { PASS, doubleSegments, iniFit, initialOf, isSituational, mustPick, needsPick, othersOf, passItem, penHead } from '../lib/game';
 import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
@@ -21,11 +22,13 @@ import { capOf, isSpun, markSpun, useLive } from '../lib/live';
 import { releaseCue } from '../lib/fx';
 import { setClockPaused, useClockHold } from '../lib/useCountdown';
 import { CAP_COLOR, CamButton, RareLabel, SpinWait } from './Live';
+import { wrapSegments } from '../lib/jawrap';
 
 type Pal = (typeof STAGE)[Level];
 
 /** お題の文章。名前はその人の色でマーカーを引く */
-export function SegText({ segments, style, underline, fit }: { segments: Segment[]; style?: object; underline?: boolean; /** 札からはみ出す時は自動で縮める */ fit?: boolean }) {
+export function SegText({ segments: raw, style, underline, fit }: { segments: Segment[]; style?: object; underline?: boolean; /** 札からはみ出す時は自動で縮める */ fit?: boolean }) {
+  const segments = useMemo(() => wrapSegments(raw), [raw]); // 読みやすい切れ目だけで折り返す
   return (
     <Text style={style} lineBreakStrategyIOS="standard" {...(fit ? { adjustsFontSizeToFit: true, numberOfLines: 9, minimumFontScale: 0.45 } : null)}>
       {segments.map((s, i) => {

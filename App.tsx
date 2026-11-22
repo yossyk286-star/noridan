@@ -1,6 +1,8 @@
+import { setWrapNames } from './src/lib/jawrap';
 import { ExpandLayer, shrinkBack } from './src/components/Motion';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { Animated, BackHandler, Easing, Modal, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Easing, Modal, StyleSheet, View } from 'react-native';
+import { Text } from './src/components/JaText';
 import { Tap } from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -82,6 +84,7 @@ type Screen = { name: 'home'; step?: 1 | 2 } | { name: Mode; key: number; again?
 export default function App() {
   useFonts({ DelaGothicOne_400Regular }); // 読み込み前はシステムフォントで表示
   const [members, setMembers] = useState<Member[]>([]); // 最初は空。例の3人は「例で試す」を押した時だけ
+  useEffect(() => { setWrapNames(members.map((m) => m.name)); }, [members]); // 折り返しで名前を割らんように
   const [isExample, setIsExample] = useState(false);
   const [level, setLevel] = useState<Level>('futsu');
   const [night, setNight] = useState<Night>(false);
