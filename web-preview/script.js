@@ -1285,11 +1285,12 @@ function rtTap(t) {
   rt.open.push(t); g.turn++;
   if (t === rt.bomb) {
     rt.loser = rt.who; rt.phase = "boom";
-    play("boom"); vib([120, 60, 220]);
+    play("bigboom"); vib([300, 60, 120, 60, 400]);
   } else {
     play("pop"); rt.who = (rt.who + 1) % S.members.length; g.doer = rt.who; rt.recv = -1; rt.passedBy = -1;
   }
   render(true);
+  if (rt.phase === "boom") bigBoom(); // 爆弾パスと同じ大爆発（光る→火の玉→破片→画面がガタガタ、約2秒）
 }
 
 // ---------- 山手線ゲーム ----------

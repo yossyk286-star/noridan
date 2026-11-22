@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import type React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Vibration } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { IntroCard, LevelBox, ModeCard, Prog } from '../components/ModeParts';
@@ -10,6 +9,7 @@ import { StageShell, usePenalty } from '../components/StageShell';
 import { Tap } from '../components/Tap';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
+import { bigBoom } from '../lib/fx';
 import { usePrefs } from '../lib/prefs';
 import type { Stats } from '../lib/titles';
 import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
@@ -64,8 +64,7 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
     setTurns((x) => x + 1);
     if (t === bomb) {
       setPhase('boom');
-      play('boom');
-      Vibration.vibrate([0, 120, 60, 220]);
+      bigBoom(); // 爆弾パスと同じ大爆発（光る→火の玉→破片→画面がガタガタ、約2秒）
     } else {
       play('pop');
       setWho((who + 1) % n);
