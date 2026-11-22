@@ -266,7 +266,7 @@ function newGame(mode, again = false) {
   if (mode === "voice") { S.game.doer = -1; S.game.vc = { phase: "intro", round: 0, k: 0, res: Array(n).fill(null), best: Array(n).fill(null), losers: [] }; render(true); return; }
   if (mode === "stop") { S.game.doer = -1; S.game.sp = { phase: "intro", dir: ((v) => (["up", "blind"].includes(v) ? v : "down"))(store.get("nd_spdir", "down")), round: 0, k: 0, res: Array(n).fill(null), best: Array(n).fill(null), exact: Array(n).fill(0), losers: [] }; render(true); return; }
   if (mode === "shake") { S.game.doer = -1; S.game.sk = { phase: "intro", round: 0, k: 0, cnt: Array(n).fill(null), best: Array(n).fill(null), tapped: Array(n).fill(false), losers: [] }; render(true); return; }
-  if (mode === "tilt") { S.game.doer = -1; S.game.tl = { phase: "intro", k: 0, pair: false, mate: null, max: Array(n).fill(null), tries: Array(n).fill(0), outs: Array(n).fill(0) }; render(true); return; }
+  if (mode === "tilt") { S.game.doer = -1; S.game.tl = { phase: "intro", k: 0, pass: 0, round: 1, missed: false, sc: Array(n).fill(0).map(() => []), losers: [], pair: false, mate: null, max: Array(n).fill(null), tries: Array(n).fill(0), outs: Array(n).fill(0) }; render(true); return; }
   if (mode === "pittari") { S.game.doer = -1; S.game.pt = { phase: "intro", round: 0 }; if (again) ptRound(); render(true); return; }
   if (mode === "ito") { S.game.doer = -1; S.game.it = { phase: "intro", round: 0 }; render(true); return; }
   if (mode === "gesture") { S.game.doer = 0; S.game.gs = { phase: "intro", sec: oneOf(store.get("nd_gs_sec", 60), [30, 60, 90], 60), score: Array(n).fill(0), actor: 0, acted: 0, word: null, got: 0, endAt: 0 }; render(true); return; }
@@ -392,7 +392,7 @@ function drawBatsu(i, n = 1, noLucky = false) {
   const tpl = dateOn() ? drawBatsuFrom("batsu_date", DATA.date.batsu, n) : drawBatsuFrom("batsu", DATA.batsu.bad, n);
   return { lucky: false, tpl, fo: {}, html: fill(tpl, i) };
 }
-// 1位の特権：1位が1人に決まってる時は、罰を2つ見せて「最下位にやらせる方」を1位が選ぶ（天使が出たらいつも通りセーフ）
+// 1位の特権：3人以上で、1位が1人に決まってる時は、罰を2つ見せて「最下位にやらせる方」を1位が選ぶ（天使が出たらいつも通りセーフ）
 // 一番の人が1人だけならその人、同点なら -1。score(i) が大きいほど上、null は数えへん
 function soleBest(idx, score) {
   const s = idx.map((i) => [i, score(i)]).filter(([, v]) => v != null);
@@ -403,7 +403,7 @@ function soleBest(idx, score) {
 function makeGacha(losers, n, winner = -1) {
   const g = S.game;
   g.pick = null;
-  if (winner >= 0 && losers.length && !losers.includes(winner) && Math.random() >= CHANCE.lucky) {
+  if (S.members.length > 2 && winner >= 0 && losers.length && !losers.includes(winner) && Math.random() >= CHANCE.lucky) { // 2人の時は選ばせんと、いつも通りランダム
     // 下ネタNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
     const ref = losers.find((t) => S.members[t].ng) ?? losers[0];
     const opts = [];
@@ -942,6 +942,24 @@ function count3(st, go, ms) {
   };
   play("heart"); setTimeout(step, ms); // 3・2・1は心臓の音でドクン
 }
+// 次の人へ。1周が終わった時：誰もアウトじゃなかったら2周目、そうじゃなかったら次の回戦
+function tiltAdvance() {
+  const tl = S.game.tl, n = tiltPool().length;
+  tl.k++;
+  if (tl.k % n === 0) {
+    if (tl.pass === 0 && !tl.missed && !tl.manual) tl.pass = 1;
+    else { tl.pass = 0; tl.missed = false; tl.round++; tl.sc = S.members.map(() => []); }
+  }
+  tiltBegin();
+}
+// 2周とも誰も超えへんかった：2回の平均が一番アウトに近い人（組）が罰
+function tiltAvg(tl) {
+  const rows = tiltPool().map((i) => { const a = tl.sc[i] || []; return { i, a, avg: a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0 }; });
+  rows.sort((x, y) => y.avg - x.avg);
+  const top = rows[0].avg;
+  tl.losers = rows.filter((r) => top - r.avg < 0.05).map((r) => r.i);
+  return rows;
+}
 function tiltCount() { count3(S.game.tl, tiltGo, 800); }
 function tiltGo() {
   const tl = S.game.tl;
@@ -1028,7 +1046,7 @@ function tiltOut() {
   if (tl.practice) { tiltPracticeEnd(true); return; }
   stopTimer();
   tiltHeat(1);
-  tl.phase = "judge"; tl.outAt = Date.now();
+  tl.phase = "judge"; tl.outAt = Date.now(); tl.missed = true;
   tiltDuo(tl).forEach((i) => { tl.tries[i]++; tl.outs[i]++; if (!tl.manual) tl.max[i] = Math.max(tl.max[i] ?? 0, tl.peak); });
   g.turn++;
   // ちょっとためてから判定を出す
@@ -1041,7 +1059,7 @@ function tiltSafe() {
   stopTimer();
   tiltHeat(0);
   tl.phase = "judge";
-  tiltDuo(tl).forEach((i) => { tl.tries[i]++; if (!tl.manual) tl.max[i] = Math.max(tl.max[i] ?? 0, tl.peak); });
+  tiltDuo(tl).forEach((i) => { tl.tries[i]++; if (!tl.manual) { tl.max[i] = Math.max(tl.max[i] ?? 0, tl.peak); tl.sc[i].push(tl.peak); } });
   g.turn++;
   tl.phase = "safe"; play("fanfare");
   render(true);

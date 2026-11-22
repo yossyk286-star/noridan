@@ -26,7 +26,7 @@ type Props = {
   onFinish: (pen: number[], turns: number, stats: Stats) => void;
   skipIntro?: boolean;
 };
-type Phase = 'intro' | 'hand' | 'count' | 'play' | 'out' | 'safe' | 'batsu';
+type Phase = 'intro' | 'hand' | 'count' | 'play' | 'out' | 'safe' | 'total' | 'batsu';
 
 const SEC = 10;
 const LIMIT: Record<Level, number> = { yurume: 5, futsu: 3, jigoku: 1 };
@@ -54,6 +54,12 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
   decks.level = level;
   const [phase, setPhase] = useState<Phase>(skipIntro ? 'hand' : 'intro');
   const [k, setK] = useState(0); // 何人目（何組目）か
+  // 1周目：超えた人はその場でアウト。誰も超えへんかったら2周目をやって、2回の平均が一番アウトに近い人が罰
+  const [pass, setPass] = useState(0);
+  const [round, setRound] = useState(1);
+  const missed = useRef(false);
+  const sc = useRef<number[][]>(members.map(() => [])).current;
+  const [losers, setLosers] = useState<number[]>([]);
   // 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタNGの人は入らへん）
   const pairOk = night === 'shinya' && members.filter((m) => !m.ng).length >= 2;
   const [pairOn, setPairOn] = useState(false);
@@ -212,6 +218,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
     if (phaseRef.current !== 'play') return;
     if (practice.current) return endPractice(true);
     phaseRef.current = 'out';
+    missed.current = true;
     clear();
     setOutSec((Date.now() - startAt.current) / 1000);
     record(!base.current);
@@ -224,13 +231,40 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
     if (practice.current) return endPractice(false);
     phaseRef.current = 'safe';
     clear();
+    if (base.current) duo.forEach((i) => sc[i].push(peakRef.current));
     record(!base.current);
     setPhase('safe');
     play('fanfare');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
+  /** 次の人へ。1周が終わった時：誰もアウトやなかったら2周目、そうやなかったら次の回戦 */
+  const advance = () => {
+    const nk = k + 1;
+    if (nk % pn === 0) {
+      if (pass === 0 && !missed.current && !manual) setPass(1);
+      else {
+        setPass(0);
+        missed.current = false;
+        sc.forEach((_, i) => { sc[i] = []; });
+        setRound((r) => r + 1);
+      }
+    }
+    begin(nk);
+  };
+  /** 2周とも誰も超えへんかった：2回の平均が一番アウトに近い人（組）が罰 */
+  const avgRows = () => {
+    const rows = pool.map((i) => ({ i, a: sc[i], avg: sc[i].length ? sc[i].reduce((x, y) => x + y, 0) / sc[i].length : 0 }));
+    rows.sort((x, y) => y.avg - x.avg);
+    return rows;
+  };
+  const showTotal = () => {
+    const rows = avgRows();
+    setLosers(rows.filter((r) => rows[0].avg - r.avg < 0.05).map((r) => r.i));
+    setPhase('total');
+    play('drumroll');
+  };
   const doGacha = () => {
-    const items = duo.map((i) => ({ i, n: 1, ...decks.batsu(members, i) })); // ふたりモードは2人とも罰
+    const items = (phase === 'total' ? losers : duo).map((i) => ({ i, n: 1, ...decks.batsu(members, i) })); // ふたりモードは2人とも罰
     setGacha(items);
     setPhase('batsu');
     batsuCue(items, members);
@@ -249,7 +283,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
   };
   const accept = () => {
     setPen(applyGacha());
-    begin(k + 1);
+    advance();
   };
   /** 罰ガチャを受け入れて、そのまま結果発表 */
   const endNow = () => finish(applyGacha());
@@ -300,6 +334,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
             </View>
           )}
           <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：${lim}°を超えたらアウト`} note="ゆるめ5°・普通3°・地獄1°" />
+          <Text style={[s.small, { color: fg }]}>超えたらその場でアウト。全員セーフやったら2回目をやって、2回の平均が一番アウトに近い人が罰</Text>
           {sensor === 'none' && <Text style={[s.small, { color: fg }]}>このスマホは角度がとられへんので、みんなの目で判定するモードになる</Text>}
         </IntroCard>
       );
@@ -309,7 +344,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       card = (
         duo.length > 1 ? (
           <ModeCard pal={pal} center bg="#120c1d" edge={C.deep}>
-            <Prog fg="#fff">{`第${Math.floor(k / pn) + 1}回戦・${(k % pn) + 1}/${pn}組目`}</Prog>
+            <Prog fg="#fff">{`第${round}回戦・${pass + 1}回目・${(k % pn) + 1}/${pn}組目`}</Prog>
             <View style={s.duo}>
               <View style={{ flex: 1 }}><HandWho members={members} i={duo[0]} fg="#fff" /></View>
               <Text style={s.x}>×</Text>
@@ -321,7 +356,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
           </ModeCard>
         ) : (
           <ModeCard pal={pal} center>
-            <Prog fg={fg}>{`第${Math.floor(k / pn) + 1}回戦・${(k % pn) + 1}/${pn}人目`}</Prog>
+            <Prog fg={fg}>{`第${round}回戦・${pass + 1}回目・${(k % pn) + 1}/${pn}人目`}</Prog>
             <HandWho members={members} i={who} sub="の番" fg={fg} />
             <Note fg={fg}>{'画面を上にして、手のひらに平らに乗せて。\n周りは触らへんかったら、しゃべって邪魔してOK'}</Note>
             <Text style={[s.lim, { color: fg }]}>{lim}°</Text>
@@ -420,11 +455,44 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
               <Text style={s.degSub}>° まで（最大）</Text>
             </Text>
           )}
-          <Note fg={fg}>{`${SEC}秒キープ成功。${duoName}は罰なし`}</Note>
+          <Note fg={fg}>{manual ? `${SEC}秒キープ成功。${duoName}は罰なし` : `${SEC}秒キープ成功。${pass + 1}回目の記録は${peak.toFixed(1)}°`}</Note>
         </ModeCard>
       );
-      controls = last ? <RoundEnd pal={pal} next="もう1回戦" onNext={() => begin(k + 1)} onEnd={() => finish()} /> : <BigButton pal={pal} label={`次は${nextName}`} onPress={() => begin(k + 1)} />;
+      controls = last ? (
+        !missed.current && !manual ? (
+          pass === 0 ? <BigButton pal={pal} label={`全員セーフ → 2回目いくで（${nextName}から）`} onPress={advance} /> : <BigButton pal={pal} label="2回の平均を見る" onPress={showTotal} />
+        ) : (
+          <RoundEnd pal={pal} next="もう1回戦" onNext={advance} onEnd={() => finish()} />
+        )
+      ) : (
+        <BigButton pal={pal} label={`次は${nextName}`} onPress={advance} />
+      );
       break;
+    case 'total': {
+      const rows = avgRows();
+      const mx = Math.max(lim, ...rows.map((r) => r.avg));
+      card = (
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+          <Text style={[s.bigName, { color: '#ff2a2a' }]}>{losers.map((i) => members[i].name).join('と')}</Text>
+          <Note fg="#f7f3ea">2回の平均が一番アウトに近かった</Note>
+          <View style={s.rank}>
+            {rows.map((r) => {
+              const worst = losers.includes(r.i);
+              return (
+                <View key={r.i} style={s.rankRow}>
+                  <Text numberOfLines={1} style={[s.rankName, { color: worst ? '#ff2a2a' : '#f7f3ea' }]}>{members[r.i].name}</Text>
+                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: 6, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e8202a' : 'rgba(247,243,234,0.55)' }} /></View>
+                  <Text style={[s.rankVal, { color: worst ? '#ff2a2a' : '#f7f3ea' }]}>{r.avg.toFixed(1)}°</Text>
+                  <Text style={s.rankSub}>{r.a.map((v) => v.toFixed(1)).join(' / ')}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </ModeCard>
+      );
+      controls = <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('と')}に罰ガチャ`} onPress={doGacha} />;
+      break;
+    }
     case 'batsu':
       card = (
         <DeckStack pal={pal} minHeight={0}>
@@ -491,6 +559,13 @@ const s = StyleSheet.create({
   deg: { fontFamily: F.display, fontSize: 56, lineHeight: 64 },
   degSub: { fontSize: 16, opacity: 0.6 },
   big: { fontFamily: F.display, fontSize: 64, lineHeight: 72 },
+  bigName: { fontFamily: F.display, fontSize: 40, lineHeight: 48, textAlign: 'center' },
+  rank: { width: '100%', gap: 8, marginTop: 8 },
+  rankRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, columnGap: 8 },
+  rankName: { width: 84, fontSize: 14, fontWeight: '800' },
+  rankBar: { flex: 1, height: 10, borderRadius: 6, backgroundColor: 'rgba(247,243,234,0.14)', overflow: 'hidden' },
+  rankVal: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  rankSub: { width: '100%', paddingLeft: 92, fontSize: 12, fontWeight: '700', color: 'rgba(247,243,234,0.6)' },
   pairSel: { flexDirection: 'row', gap: 8, width: '100%' },
   pairBtn: { flex: 1, paddingVertical: 9, borderRadius: 12, borderWidth: 1.5, alignItems: 'center' },
   pairText: { fontSize: 13, fontWeight: '900' },

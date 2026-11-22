@@ -428,12 +428,12 @@ export class Decks {
   }
 
   /**
-   * 1位の特権：1位が1人に決まってたら、罰を2つ出して「最下位にやらせる方」を1位が選ぶ。
+   * 1位の特権：3人以上で1位が1人に決まってたら（2人の時は選ばせんとランダム）、罰を2つ出して「最下位にやらせる方」を1位が選ぶ。
    * 天使が出た時・1位が決まらん時は、いつもの罰ガチャ（items）を返す
    */
   gachaOrPick(members: Member[], losers: number[], cnt: (i: number) => number, winner = -1): { items: GachaItem[] } | { pick: BatsuPick } {
     const items = () => ({ items: losers.map((i) => ({ i, n: cnt(i), ...this.batsu(members, i, cnt(i)) })) });
-    if (winner < 0 || !losers.length || losers.includes(winner) || Math.random() < CHANCE.lucky) return items();
+    if (members.length <= 2 || winner < 0 || !losers.length || losers.includes(winner) || Math.random() < CHANCE.lucky) return items();
     // 下ネタNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
     const ref = losers.find((i) => members[i].ng) ?? losers[0];
     const n = cnt(ref);

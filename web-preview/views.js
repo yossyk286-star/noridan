@@ -2013,12 +2013,12 @@ function vTiltCard() {
   const g = S.game, tl = g.tl, lim = tiltLimit();
   switch (tl.phase) {
     case "hand": { const pn = tiltPool().length; return tl.mate != null ? `<div class="odai mode-card center deep" id="card">
-      <p class="prog">第${Math.floor(tl.k / pn) + 1}回戦・${tl.k % pn + 1}/${pn}組目</p>
+      <p class="prog">第${tl.round}回戦・${tl.pass + 1}回目・${tl.k % pn + 1}/${pn}組目</p>
       <div class="tl-duo">${bigWho(tl.who)}<span class="tl-x">×</span>${bigWho(tl.mate)}</div>
       <p class="hand-note">2人で向かい合って、片手ずつ<b>手のひらをぴったり合わせて</b>並べる。<br>その上にスマホを平らに乗せて10秒キープ。<br>どっちが傾けても<b>2人ともアウト</b></p>
       <p class="tl-lim">${lim}°<small>超えたら2人ともアウト</small></p>
     </div>` : `<div class="odai mode-card center" id="card">
-      <p class="prog">第${Math.floor(tl.k / pn) + 1}回戦・${tl.k % pn + 1}/${pn}人目</p>
+      <p class="prog">第${tl.round}回戦・${tl.pass + 1}回目・${tl.k % pn + 1}/${pn}人目</p>
       ${bigWho(tl.who, "の番")}
       <p class="hand-note">画面を上にして、手のひらに平らに乗せて。<br>周りは触らへんかったら、しゃべって邪魔してOK</p>
       <p class="tl-lim">${lim}°<small>超えたらアウト</small></p>
@@ -2048,8 +2048,13 @@ function vTiltCard() {
     case "safe": return `<div class="odai lucky mode-card center" id="card">
       <p class="tl-big q-ok">セーフ！</p>
       ${tl.manual ? "" : `<p class="tl-deg"><b>${tl.peak.toFixed(1)}</b>°<small> まで（最大）</small></p>`}
-      <p class="hand-note">${TILT_SEC}秒キープ成功。${tiltNames(tl)}は罰なし</p>
+      <p class="hand-note">${TILT_SEC}秒キープ成功。${tl.manual ? `${tiltNames(tl)}は罰なし` : `${tl.pass + 1}回目の記録は${tl.peak.toFixed(1)}°`}</p>
     </div>`;
+    case "total": { const rows = tiltAvg(tl), mx = Math.max(lim, ...rows.map((r) => r.avg)); return `<div class="odai batsu mode-card center" id="card">
+      <p class="tl-big q-ng">${tl.losers.map(mName).join("と")}</p>
+      <p class="hand-note">2回の平均が一番アウトに近かった</p>
+      <ul class="tl-rank">${rows.map((r) => `<li class="${tl.losers.includes(r.i) ? "worst" : ""}"><span class="tl-rn">${esc(mName(r.i))}</span><span class="tl-rb"><i style="width:${Math.max(4, (r.avg / mx) * 100)}%"></i></span><b>${r.avg.toFixed(1)}°</b><small>${r.a.map((v) => v.toFixed(1)).join(" / ")}</small></li>`).join("")}</ul>
+    </div>`; }
     case "batsu": return vCard();
   }
   return "";
@@ -2062,7 +2067,8 @@ function vTiltControls() {
     case "count": return `<p class="hint">スマホを動かさんといて</p>`;
     case "play": return tl.manual ? `<button class="big has-pen" data-act="tiltManualOut">傾いた！アウト</button>` : `<p class="hint">${lim0()}</p>`;
     case "out": return `<button class="big has-pen" data-act="tiltGacha">${tiltNames(tl)}に罰ガチャ</button>`;
-    case "safe": return last ? roundEnd("tiltNext") : `<button class="big" data-act="tiltNext">次は${nextName}</button>`;
+    case "safe": return last ? (!tl.missed && !tl.manual ? (tl.pass === 0 ? `<button class="big" data-act="tiltNext">全員セーフ → 2回目いくで（${nextName}から）</button>` : `<button class="big" data-act="tiltTotal">2回の平均を見る</button>`) : roundEnd("tiltNext")) : `<button class="big" data-act="tiltNext">次は${nextName}</button>`;
+    case "total": return `<button class="big has-pen" data-act="tiltGacha">${tl.losers.map(mName).join("と")}に罰ガチャ</button>`;
     case "batsu": return last ? roundEnd("tiltAccept", true) : `<button class="big" data-act="tiltAccept">${g.gacha.every((x) => x.lucky) ? "ラッキー！" : "受け入れた"} → 次は${nextName}</button>`;
   }
   return "";
@@ -2073,7 +2079,7 @@ function vTilt() {
   if (tl.phase === "intro") {
     const none = typeof window.DeviceOrientationEvent === "undefined";
     const pairSel = tiltPairOk() ? `<div class="tl-pairsel" role="group" aria-label="遊び方"><button data-act="tiltPair" data-v="0" aria-pressed="${!tl.pair}">ひとりで</button><button data-act="tiltPair" data-v="1" aria-pressed="${tl.pair}">ふたりで手を合わせて</button></div>` : "";
-    return vIntroStage("tilt", { extra: `${pairSel}${lvBox(`${tiltLimit()}°を超えたらアウト（ゆるめ5°・普通3°・地獄1°）`, false)}<p class="how-note">${none ? "このブラウザは角度がとられへんので、みんなの目で判定するモードになる" : "iPhoneは次に「動きと方向へのアクセス」を聞かれるので「許可」を押してな"}</p>`, btn: "スタート", act: "tiltStart" });
+    return vIntroStage("tilt", { extra: `${pairSel}${lvBox(`${tiltLimit()}°を超えたらアウト（ゆるめ5°・普通3°・地獄1°）`, false)}<p class="how-note">超えたらその場でアウト。全員セーフやったら2回目をやって、2回の平均が一番アウトに近い人が罰</p><p class="how-note">${none ? "このブラウザは角度がとられへんので、みんなの目で判定するモードになる" : "iPhoneは次に「動きと方向へのアクセス」を聞かれるので「許可」を押してな"}</p>`, btn: "スタート", act: "tiltStart" });
   }
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
     ${vBar()}
@@ -3408,13 +3414,14 @@ function onClick(e) {
     case "tiltManualOut": if (g.tl.phase === "play") tiltOut(); break;
     case "tiltPair": g.tl.pair = b.dataset.v === "1" && tiltPairOk(); render(); break;
     case "tiltGacha": {
-      const duo = tiltDuo(g.tl); // ふたりモードは2人とも罰
+      const duo = g.tl.phase === "total" ? g.tl.losers : tiltDuo(g.tl); // ふたりモードは2人とも罰
       g.add = new Map(duo.map((t) => [t, 1])); g.addReason = "tilt";
       g.gacha = duo.map((t) => ({ i: t, n: 1, ...drawBatsu(t) }));
       g.phase = "batsu"; g.tl.phase = "batsu"; render(true); break;
     }
-    case "tiltNext": g.tl.k++; tiltBegin(); render(true); break;
-    case "tiltAccept": applyAdds(); g.gacha = []; g.phase = "play"; g.tl.k++; tiltBegin(); render(true); break;
+    case "tiltNext": tiltAdvance(); render(true); break;
+    case "tiltTotal": g.tl.phase = "total"; play("drumroll"); render(true); break;
+    case "tiltAccept": applyAdds(); g.gacha = []; g.phase = "play"; tiltAdvance(); render(true); break;
 
     // ロシアンタップ
     case "rtStart": rtRound(); render(true); break;
