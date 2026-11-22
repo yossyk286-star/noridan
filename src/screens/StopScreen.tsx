@@ -44,11 +44,11 @@ const fmt = (v: number) => {
   return (r < 0 ? '-' : '') + Math.abs(r).toFixed(2);
 };
 const rnd = (n: number) => Math.floor(Math.random() * n);
-const LV_TEXT: Record<Level, string> = { yurume: 'ふつうの速さ', futsu: '番ごとに速さが×0.5・×1.5・×2のどれか', jigoku: '番ごとに速さが×0.5・×1.5・×2・×3のどれか' };
+const LV_TEXT: Record<Level, string> = { yurume: 'ふつうの速さ', futsu: '番ごとに速さが×0.5・×1.5・×2のどれか', jigoku: '番ごとに速さが変わる（×0.5〜×3）＋数字が消える＋邪魔が入る' };
 
 /**
  * ピタッとストップ：数字が減っていく（or 増えていく）のを、0（or 目標の秒数）ちょうどで止める。行き過ぎたらオーバーでアウト。
- * ゆるめ＝ふつうの速さ／普通＝番の最初に見せた倍率（×0.5・×1.5・×2）でずっと進む／地獄＝×3も出る。数字はずっと見える（消したり偽の数字を出したりはせえへん）。
+ * ゆるめ＝ふつうの速さ／普通＝番の最初に見せた倍率（×0.5・×1.5・×2）でずっと進む／地獄＝×3も出て、数字が消えたり邪魔が入ったり（数字は折らへん・バッジは重ねへん）。
  * 全員1回ずつ止めたら答え合わせ：オーバーした人が罰。誰もオーバーしてへんかったら一番遠い人が罰。ピッタリが出たら罰2倍
  */
 export default function StopScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
@@ -127,7 +127,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
   const go = () => {
     const now = performance.now();
     const R = run.current;
-    Object.assign(R, { el: 0, prev: now, rate });
+    Object.assign(R, { el: 0, prev: now, rate, hideUntil: 0, nextHide: now + 1400 + Math.random() * 1500, jamUntil: 0, jamVal: 0, nextJam: now + 1100 + Math.random() * 1600 });
     setView({ text: fmt(shown(0)), hide: false, jam: false, over: false, badge: '' });
     setPhase('play');
     phaseRef.current = 'play';
@@ -137,12 +137,30 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
       const dt = (t - R.prev) / 1000;
       R.prev = t;
       R.el += dt * R.rate;
+      if (level === 'jigoku' && dir !== 'blind') {
+        // 地獄：数字が消える／邪魔：ウソの数字がチラッと出る＋画面がブレる
+        if (t > R.nextHide && R.hideUntil < t) {
+          R.hideUntil = t + 600 + Math.random() * 900;
+          R.nextHide = R.hideUntil + 900 + Math.random() * 1500;
+        }
+        if (t > R.nextJam && R.jamUntil < t) {
+          R.jamUntil = t + 220 + Math.random() * 200;
+          R.jamVal = Math.random() * target;
+          R.nextJam = R.jamUntil + 700 + Math.random() * 1400;
+          Animated.sequence([
+            Animated.timing(shake, { toValue: 1, duration: 50, useNativeDriver: true }),
+            Animated.timing(shake, { toValue: -1, duration: 80, useNativeDriver: true }),
+            Animated.timing(shake, { toValue: 0, duration: 50, useNativeDriver: true }),
+          ]).start();
+        }
+      }
       if (R.el - target > OVER) return stop();
-      const hide = dir === 'blind' && R.el >= PEEK[level]; // 体内時計のモードだけ、最初の数秒のあと数字を隠す
+      const hide = t < R.hideUntil || (dir === 'blind' && R.el >= PEEK[level]);
+      const jam = t < R.jamUntil;
       setView({
-        text: hide ? '??.??' : fmt(shown(R.el)),
+        text: hide ? '??.??' : fmt(shown(jam ? R.jamVal : R.el)),
         hide,
-        jam: false,
+        jam,
         over: !hide && R.el > target,
         badge: '',
       });
@@ -322,7 +340,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
               <Text style={s.rateSmall}>{RATE_TXT[rate] ?? ''}（最後までこの速さ）</Text>
             </View>
           )}
-          <Note fg={fg}>行き過ぎたらオーバーでアウト</Note>
+          <Note fg={fg}>{`${level === 'jigoku' ? '数字が消えたり邪魔が入ったりする。' : ''}行き過ぎたらオーバーでアウト`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label="スタート" onPress={() => countdown()} />;
@@ -347,7 +365,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
           <Prog fg={fg}>{`${members[who].name}・${goal}で止めろ`}</Prog>
           <Animated.View style={[s.box, { transform: [{ translateX: Animated.multiply(shake, 6) }] }]}>
             <Text
-              style={[s.num, { color: view.over ? '#ff3b3b' : fg, opacity: view.hide ? 0.35 : 1 }]}
+              style={[s.num, { color: view.over ? '#ff3b3b' : view.jam ? '#b69cff' : fg, opacity: view.hide ? 0.35 : 1 }, view.jam && { textShadowColor: '#ff5d8f', textShadowOffset: { width: 3, height: 0 }, textShadowRadius: 0 }]}
               adjustsFontSizeToFit
               numberOfLines={1}
             >

@@ -1179,7 +1179,7 @@ function skRound() {
 
 // ---------- ピタッとストップ ----------
 // 数字が減っていく（or 増えていく）のを、0（or 目標の秒数）ちょうどで止める。行き過ぎたらオーバーでアウト。
-// ゆるめ＝ふつうの速さ／普通＝最初に見せた倍率（×0.5・×1.5・×2）でずっと進む／地獄＝×3も出る。数字はずっと見える（消したり偽の数字を出したりはせえへん）
+// ゆるめ＝ふつうの速さ／普通＝最初に見せた倍率（×0.5・×1.5・×2）でずっと進む／地獄＝×3も出て、数字が消えたり邪魔が入ったり（数字は折らへん・バッジは重ねへん）
 // 全員1回ずつ止めたら答え合わせ：オーバーした人が罰。誰もオーバーしてへんかったら一番遠い人が罰。ピッタリが出たら罰2倍
 const SP_RATES = [0.5, 1.5, 2];
 const SP_RATES_J = [0.5, 1.5, 2, 3]; // 地獄は×3も出る
@@ -1205,6 +1205,8 @@ function spCount() { count3(S.game.sp, spGo, 700); }
 function spGo() {
   const sp = S.game.sp, now = performance.now();
   sp.phase = "play"; sp.el = 0; sp.t0 = now; sp.prev = now;
+  sp.hideUntil = 0; sp.nextHide = now + 1400 + Math.random() * 1500;
+  sp.jamUntil = 0; sp.jamVal = 0; sp.nextJam = now + 1100 + Math.random() * 1600;
   play("coin");
   render(true);
   cancelAnimationFrame(sp.raf);
@@ -1212,6 +1214,12 @@ function spGo() {
     if (S.game?.sp !== sp || sp.phase !== "play") return;
     const dt = (t - sp.prev) / 1000; sp.prev = t;
     sp.el += dt * sp.rate;
+    if (S.level === "jigoku" && sp.dir !== "blind") {
+      // 地獄：数字が消える
+      if (t > sp.nextHide && sp.hideUntil < t) { sp.hideUntil = t + 600 + Math.random() * 900; sp.nextHide = sp.hideUntil + 900 + Math.random() * 1500; }
+      // 邪魔：ウソの数字がチラッと出る・画面がブレる
+      if (t > sp.nextJam && sp.jamUntil < t) { sp.jamUntil = t + 220 + Math.random() * 200; sp.jamVal = Math.random() * sp.target; sp.jamKind = rnd(2); sp.nextJam = sp.jamUntil + 700 + Math.random() * 1400; if (sp.jamKind === 1) play("tick"); }
+    }
     if (sp.el - spLen(sp) > SP_OVER) { spStop(true); return; }
     spPaint(t);
     sp.raf = requestAnimationFrame(loop);
@@ -1225,9 +1233,10 @@ const SP_PEEK = { yurume: 3, futsu: 1, jigoku: 0 };
 function spPaint(t) {
   const sp = S.game.sp, num = document.getElementById("spNum"), box = document.getElementById("spBox");
   if (!num || !box) return;
-  const hide = sp.dir === "blind" && sp.el >= (SP_PEEK[S.level] ?? 1); // 体内時計のモードだけ、最初の数秒のあと数字を隠す
-  num.textContent = hide ? "??.??" : spFmt(spShown(sp, sp.el));
+  const hide = t < sp.hideUntil || (sp.dir === "blind" && sp.el >= (SP_PEEK[S.level] ?? 1)), jam = t < sp.jamUntil; // 地獄は数字が消える・ウソの数字が出る。体内時計は最初の数秒のあと隠す
+  num.textContent = hide ? "??.??" : jam && sp.jamKind === 0 ? spFmt(spShown(sp, sp.jamVal)) : spFmt(spShown(sp, sp.el));
   box.classList.toggle("hide", hide);
+  box.classList.toggle("jam", jam);
   box.classList.toggle("over", !hide && sp.el > spLen(sp));
 }
 function spStop(auto = false) {
@@ -2151,13 +2160,9 @@ function mmFlip(k) {
   c.up = true;
   mm.open.push(k);
   if (c.skull) {
-    // ドクロ：その場で罰ガチャ。開いてた1枚目は裏に戻す
-    c.gone = true;
-    mm.open.filter((x) => x !== k).forEach((x) => (mm.cards[x].up = false));
-    mm.open = [];
-    g.add = new Map([[g.doer, 1]]); g.addReason = "skull";
-    g.gacha = [{ i: g.doer, n: 1, ...drawBatsu(g.doer) }];
-    g.phase = "batsu"; mm.phase = "skull";
+    // ドクロ：まず札を1.4秒しっかり見せて（揺れて赤く光る）から罰ガチャへ
+    mm.phase = "skullShow";
+    setTimeout(() => { if (S.game?.mm === mm && mm.phase === "skullShow") { mmSkullGo(k); render(true); } }, 1400);
     return;
   }
   if (mm.open.length < 2) return;
@@ -2165,8 +2170,19 @@ function mmFlip(k) {
   if (a.id === b.id) {
     // 揃った！お題の全文を出す（{P}はめくった人）
     mm.card = makeCard(a.deep ? "深夜お題" : a.yoru ? "夜お題" : `アホお題・${LV[S.level]}`, a.tpl, g.doer, { noNg: a.yoru }, { yoru: a.yoru });
-    mm.phase = "match";
+    mm.phase = "matchShow"; // 揃った2枚をちょっと見せてから、お題の画面へ
+    setTimeout(() => { if (S.game?.mm === mm && mm.phase === "matchShow") { mm.phase = "match"; render(true); } }, 1000);
   } else mm.phase = "miss";
+}
+// ドクロを見せ終わった：罰ガチャへ。開いてた1枚目は裏に戻す
+function mmSkullGo(k) {
+  const g = S.game, mm = g.mm;
+  mm.cards[k].gone = true;
+  mm.open.filter((x) => x !== k).forEach((x) => (mm.cards[x].up = false));
+  mm.open = [];
+  g.add = new Map([[g.doer, 1]]); g.addReason = "skull";
+  g.gacha = [{ i: g.doer, n: 1, ...drawBatsu(g.doer) }];
+  g.phase = "batsu"; mm.phase = "skull";
 }
 // 揃ったお題の結果。答えたら+1点でもう1回、答えられへんかったら罰ガチャで次の人へ
 function mmAnswer(ok) {

@@ -509,6 +509,8 @@ body.stage .odai.board-card { overflow-y: auto; justify-content: flex-start !imp
 .sp-box { position: relative; display: grid; place-items: center; width: 100%; padding: 18px 0; border-radius: 18px; background: color-mix(in srgb, currentColor 6%, transparent); }
 .sp-num { margin: 0; font-family: var(--display); font-size: clamp(56px, 21vw, 118px); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; }
 .sp-box.over .sp-num { color: #ff3b3b; }
+.sp-box.jam { animation: tlShake .1s linear infinite; }
+.sp-box.jam .sp-num { color: #b69cff; text-shadow: 3px 0 #ff5d8f, -3px 0 #4dd4ff; }
 .sp-box.hide .sp-num { opacity: .35; filter: blur(2px); }
 .sp-rate { margin: 0; align-self: center; padding: 4px 14px; border-radius: 999px; background: #ff5d8f; color: #fff; font-weight: 900; font-size: 15px; white-space: nowrap; }
 .sp-rate-box { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 6px 0 0; padding: 8px 18px; border-radius: 16px; color: #fff; }
@@ -1392,6 +1394,9 @@ body.stage .vote-grid .pen-tile .nm { font-size: clamp(19px, 5.6vw, 26px); }
 .mm-card.up.is-skull svg { width: 70% !important; height: 70% !important; max-width: 70%; max-height: 70%; position: static; }
 .mm-card.gone { background: color-mix(in srgb, var(--fg) 5%, transparent); border: 1.5px dashed color-mix(in srgb, var(--fg) 15%, transparent); }
 .mm-card.gone i { width: 14px; height: 14px; border-radius: 50%; background: var(--mc); opacity: .7; }
+.mm-card.up.is-skull.show { z-index: 2; animation: mmflip .28s ease-out, mmSkShake .12s linear .3s 6, mmSkGlow .5s ease-in-out .3s 3 alternate; }
+@keyframes mmSkShake { 0%, 100% { transform: translateX(0) scale(1.08); } 25% { transform: translateX(-4px) scale(1.08); } 75% { transform: translateX(4px) scale(1.08); } }
+@keyframes mmSkGlow { from { box-shadow: 0 0 0 3px #e8202a, 0 0 6px 2px rgba(232,32,42,.5); } to { box-shadow: 0 0 0 4px #ff5a5a, 0 0 28px 10px rgba(232,32,42,.85); } }
 @keyframes mmflip { from { transform: rotateY(90deg); } to { transform: none; } }
 .mm-foot { margin: 0; }
 #stage.mm .deck { min-height: 0; }

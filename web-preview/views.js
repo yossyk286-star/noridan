@@ -1373,7 +1373,7 @@ function vStopCard() {
       ${bigWho(sp.who, "の番")}
       <p class="sp-goal">${sp.dir === "down" ? `${sp.target}.00 から減っていく` : sp.dir === "blind" ? `${SP_PEEK[S.level] ? `数字が見えるのは最初の${SP_PEEK[S.level]}秒だけ` : "数字は最初から見えへん"}。頭の中で数えて` : "0.00 から増えていく"}<br><b>${spGoal(sp)}</b>ちょうどで止めろ</p>
       ${sp.rate !== 1 ? spRateBox(sp) : ""}
-      <p class="hand-note">行き過ぎたらオーバーでアウト</p>
+      <p class="hand-note">${S.level === "jigoku" ? "数字が消えたり邪魔が入ったりする。" : ""}行き過ぎたらオーバーでアウト</p>
     </div>`;
     case "count": return `<div class="odai mode-card center" id="card">
       <p class="prog">${mName(sp.who)}、準備して…</p>
@@ -1422,7 +1422,7 @@ function vStopControls() {
 function vStop() {
   const sp = S.game.sp;
   if (sp.phase === "intro") {
-    const lv = S.level === "yurume" ? "ふつうの速さ" : S.level === "futsu" ? "番ごとに速さが×0.5・×1.5・×2のどれか" : "番ごとに速さが×0.5・×1.5・×2・×3のどれか";
+    const lv = S.level === "yurume" ? "ふつうの速さ" : S.level === "futsu" ? "番ごとに速さが×0.5・×1.5・×2のどれか" : "番ごとに速さが変わる（×0.5〜×3）＋数字が消える＋邪魔が入る";
     return vIntroStage("stop", { extra: `${lvBox(lv, false)}<div class="sp-dir" role="group" aria-label="モード">
         <button data-act="spDir" data-v="down" aria-pressed="${sp.dir === "down"}"><b>減る</b><small>0.00で止める</small></button>
         <button data-act="spDir" data-v="up" aria-pressed="${sp.dir === "up"}"><b>増える</b><small>目標の秒数で止める</small></button>
@@ -2168,7 +2168,7 @@ function vPittari() {
 function vMmCell(c, k) {
   const g = S.game;
   if (c.gone) return `<div class="mm-card gone" ${c.owner != null && c.owner >= 0 ? `style="--mc:${colorOf(c.owner)}"` : ""}>${c.owner != null && c.owner >= 0 ? `<i></i>` : ""}</div>`;
-  if (c.up) return `<div class="mm-card up ${c.skull ? "is-skull" : ""} ${c.yoru ? "yoru" : ""}">${c.skull ? SKULL : `<b class="mm-mk" style="--mk:${MARK_COLOR[c.ch] || "#141210"}">${esc(c.ch)}</b>`}</div>`;
+  if (c.up) return `<div class="mm-card up ${c.skull ? "is-skull" : ""} ${c.skull && g.mm.phase === "skullShow" ? "show" : ""} ${c.yoru ? "yoru" : ""}">${c.skull ? SKULL : `<b class="mm-mk" style="--mk:${MARK_COLOR[c.ch] || "#141210"}">${esc(c.ch)}</b>`}</div>`;
   return `<button class="mm-card down" data-act="mmFlip" data-i="${k}" ${g.mm.phase !== "pick" ? "disabled" : ""} aria-label="カードをめくる"><span>?</span></button>`;
 }
 function vMmInfo() {
@@ -2994,7 +2994,7 @@ function cue() {
   if (sc === "gesture") { const p = S.game.gs.phase; play(p === "low" ? batsuCue() : p === "over" ? "fanfare" : p === "act" ? "coin" : "flip"); return; }
   if (sc === "homeru") { const p = S.game.hm.phase; play(p === "batsu" ? batsuCue() : p === "go" ? "coin" : "flip"); return; }
   if (sc === "ito") { const p = S.game.it.phase; play(p === "batsu" ? batsuCue() : p === "reveal" ? (S.game.it.bad.length ? "buzzer" : "pinpon") : "flip"); return; }
-  if (sc === "memory") { const p = S.game.mm.phase; play(p === "skull" ? "boom" : p === "fail" || p === "low" ? batsuCue() : p === "match" ? "pinpon" : p === "miss" ? "buzzer" : p === "over" ? "fanfare" : "flip"); if (p === "skull") boomFlash(); return; }
+  if (sc === "memory") { const p = S.game.mm.phase; play(p === "skullShow" ? "boom" : p === "fail" || p === "low" ? batsuCue() : p === "matchShow" ? "pinpon" : p === "miss" ? "buzzer" : p === "over" ? "fanfare" : "flip"); if (p === "skullShow") boomFlash(); return; }
   if (["rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice"].includes(sc)) { if (S.game.phase === "batsu") batsuCue(); return; }
   if (sc === "blind") { const p = S.game.bl.phase; if (p === "batsu") batsuCue(); else if (p === "close" || p === "secret") play("flip"); return; }
   if (sc === "king") { const p = S.game.kg.phase; if (p === "batsu") batsuCue(); else if (p === "order") play("fanfare"); else if (p === "call") play("drumroll"); return; }
