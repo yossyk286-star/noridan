@@ -93,8 +93,8 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
             <Toggle label="お酒なし" sub="「飲む」罰やお題を出さへん" on={sober} onPress={() => onSober(!sober)} />
             <Toggle label="お題の読み上げ" sub="札が出たら声で読む（爆弾の中身は読まへん）" on={voice} onPress={() => onVoice(!voice)} />
             <Text style={s.sec}>まとまりごと</Text>
-            <Group title="遊びのルール" count={6} sub="倍プッシュ・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム">
-              <Toggle label="倍プッシュ" sub="お題の前にたまに「倍プッシュするか？」が出る" on={dblOn} onPress={() => onDbl(!dblOn)} />
+            <Group title="遊びのルール" count={6} sub="ダブルチャンス・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム">
+              <Toggle label="ダブルチャンス" sub="お題の前にたまに「ダブルチャンスに挑戦するか？」が出る" on={dblOn} onPress={() => onDbl(!dblOn)} />
               <Toggle label="駆け引きあり" sub="ハイ&ローで降りられる・ロシアンタップで1回パス" on={gamble} onPress={() => onGamble(!gamble)} />
               <Toggle label="体に触るのなし" sub="くすぐり・ハグ・肩もみ系の罰と命令を出さへん" on={noTouch} onPress={() => onNoTouch(!noTouch)} />
               <Toggle label="パス券" sub="1人1回、罰をゆるい罰に替えられる" on={passOn} onPress={() => onPass(!passOn)} />

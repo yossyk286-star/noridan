@@ -93,7 +93,7 @@ export default function App() {
   const [handoff, setHandoff] = useState(true); // お題の前に「つぎは○○」をはさむ
   const [sober, setSober] = useState(false); // お酒なし
   const [noTouch, setNoTouch] = useState(false); // 体に触るのなし
-  const [dblOn, setDblOn] = useState(true); // 倍プッシュ
+  const [dblOn, setDblOn] = useState(true); // ダブルチャンス
   const [passOn, setPassOn] = useState(true); // パス券（1人1回）
   const [date, setDate] = useState(true); // デートモード（2人の時だけ）
   const [gamble, setGamble] = useState(true); // 駆け引きあり

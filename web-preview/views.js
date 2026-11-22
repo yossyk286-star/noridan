@@ -440,8 +440,8 @@ function vSheet() {
       <button class="toggle" data-act="sober" role="switch" aria-checked="${S.sober}" aria-pressed="${S.sober}"><span>お酒なし<small>「飲む」罰やお題を出さへん</small></span><b>${S.sober ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="voice" role="switch" aria-checked="${S.voice}" aria-pressed="${S.voice}"><span>お題の読み上げ<small>札が出たら声で読む（爆弾の中身は読まへん）</small></span><b>${S.voice ? "ON" : "OFF"}</b></button>
       <p class="sheet-sec">まとまりごと</p>
-      ${sgGroup("rule", "遊びのルール", 6, "倍プッシュ・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム", `
-      <button class="toggle" data-act="dblOn" role="switch" aria-checked="${S.dblOn}" aria-pressed="${S.dblOn}"><span>倍プッシュ<small>お題の前にたまに「倍プッシュするか？」が出る</small></span><b>${S.dblOn ? "ON" : "OFF"}</b></button>
+      ${sgGroup("rule", "遊びのルール", 6, "ダブルチャンス・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム", `
+      <button class="toggle" data-act="dblOn" role="switch" aria-checked="${S.dblOn}" aria-pressed="${S.dblOn}"><span>ダブルチャンス<small>お題の前にたまに「ダブルチャンスに挑戦するか？」が出る</small></span><b>${S.dblOn ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="gamble" role="switch" aria-checked="${S.gamble}" aria-pressed="${S.gamble}"><span>駆け引きあり<small>ハイ&ローで降りられる・ロシアンタップで1回パス</small></span><b>${S.gamble ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="noTouch" role="switch" aria-checked="${S.noTouch}" aria-pressed="${S.noTouch}"><span>体に触るのなし<small>くすぐり・ハグ・肩もみ系の罰と命令を出さへん</small></span><b>${S.noTouch ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}" aria-pressed="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
@@ -533,7 +533,7 @@ function vControls() {
   switch (g.phase) {
     case "offer":
       return `<div class="choices">
-        <button class="choice hot" data-act="double" data-v="1">倍プッシュ<small><span class="nw">成功→誰かに罰</span><span class="nw">失敗→罰2倍</span></small></button>
+        <button class="choice hot" data-act="double" data-v="1">ダブルチャンス<small><span class="nw">成功→誰かに罰</span><span class="nw">失敗→罰2倍</span></small></button>
         <button class="choice" data-act="double" data-v="0">普通に見る<small>いつも通り</small></button>
       </div>`;
     case "revenge":
@@ -610,7 +610,7 @@ function vCard() {
     </div>`;
   }
   const c = g.card;
-  const badge = g.double && g.phase === "play" ? `<span class="badge">倍プッシュ中</span>` : "";
+  const badge = g.double && g.phase === "play" ? `<span class="badge">ダブルチャンス中</span>` : "";
   const art = g.phase === "bombSet" || g.phase === "bombPeek" ? BOMB_ART
     : g.phase === "offer" ? `<div class="coin-wrap"><div class="coin">倍</div></div>` : "";
   // 向かい合わせ：同じお題を上下逆さにもう1枚（仕掛け人だけが見る爆弾の中身は出さない）
@@ -688,7 +688,7 @@ function vBar() {
   const rv = (i) => g.rev[i] && (g.mode === "odai" || g.mode === "sugoroku");
   return `<div class="bar">
     <div class="score" aria-label="罰スコア">${shown.map((i) => `
-      <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${g.pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今の番の人" : ""}、罰${g.pen[i]}回">
+      <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${g.pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${g.pen[i]}回">
         ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${g.pen[i] ? `<b class="cnt">罰${g.pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">↺</i>` : ""}
       </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る">…<b class="cnt">${hidden}</b></button>` : ""}</div>
     ${S.hist.length && !busyGame() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : ""}
@@ -843,7 +843,7 @@ function tagLabel(t, doer) {
 }
 // 初めて出てきた仕組みだけ、札の下にひとこと説明（1回見たら二度と出えへん）
 const COACH = {
-  double: "倍プッシュ：できたら誰かに罰、できへんかったら罰2回",
+  double: "ダブルチャンス：できたら誰かに罰、できへんかったら罰2回",
   bomb: "時限爆弾：仕掛け人だけがNG行動を知ってる。やった人は後で全員罰",
   rule: "このルールは上に出しとく。破った人が出たら「違反者に罰」",
   event: "緊急指令：アウトの人を下で選ぶ",
@@ -2580,7 +2580,7 @@ function vResult() {
 }
 
 // 結果画面のひとこと（豆知識）
-const TIPS = ["罰ガチャの天使はだいたい7回に1回", "リベンジ権は罰を食らった人だけのご褒美", "倍プッシュは勝てば誰かに罰、負けたら罰2倍", "⋯の「向かい合わせ表示」で机の真ん中に置ける", "20歳以上だけなら、設定から夜モードをオンにできる"];
+const TIPS = ["罰ガチャの天使はだいたい7回に1回", "リベンジ権は罰を食らった人だけのご褒美", "ダブルチャンスは勝てば誰かに罰、負けたら罰2倍", "⋯の「向かい合わせ表示」で机の真ん中に置ける", "20歳以上だけなら、設定から夜モードをオンにできる"];
 let tipCache = null;
 function resultTip() {
   if (tipCache && tipCache.key === S.game) return tipCache.t;

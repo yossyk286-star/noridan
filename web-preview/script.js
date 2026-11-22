@@ -59,7 +59,7 @@ const S = {
   medley: null, // メドレー中 {list:[モード名], idx}
   shareAnon: store.get("nd_shareanon", false) === true, // 結果画像に名前を出さん（Aさん・Bさん）
   itCoop: store.get("nd_itcoop", false) === true, // 価値観ナンバーを協力型（みんなで並べてライフ制）にする
-  dblOn: store.get("nd_double", true) !== false, // 倍プッシュ：お題の前にたまに「倍プッシュするか？」を出す
+  dblOn: store.get("nd_double", true) !== false, // ダブルチャンス：お題の前にたまに「ダブルチャンスに挑戦するか？」を出す
   passOn: store.get("nd_pass", true) !== false, // パス券：1人1回、罰をゆるい罰に替えられる
   step: 1,          // ホーム: 1=メンバー 2=モード選択
   sheet: false,     // 設定シート
@@ -284,7 +284,7 @@ function present(card) {
   if (S.dblOn && card.solo && g.turn > 1 && Math.random() < CHANCE.double) {
     g.pending = card;
     g.phase = "offer";
-    g.card = { kind: "倍プッシュのチャンス", html: `${nm(g.doer)}、お題を見る前に倍プッシュするか？` };
+    g.card = { kind: "ダブルチャンスのチャンス", html: `${nm(g.doer)}、お題を見る前にダブルチャンスに挑戦するか？` };
   } else {
     g.phase = "play";
     g.card = card;
@@ -638,7 +638,7 @@ function titles() {
   if (g.mode === "shake" && g.sk) { const b = g.sk.best.map((v) => v ?? 0); const t = top(b, 1); if (t && S.members.length > 1) add("シェイク王", t, `10秒で ${b[t[0]]}回`); }
   if (g.mode === "wolf") { const w = top(st.wolf, 1); if (w) add("名演技", w, `ウルフで逃げ切り ${st.wolf[w[0]]}回`); }
   if (g.mode === "vote" && st.votes) { const v = top(st.votes, 2); if (v) add("みんなの的", v, `合計 ${st.votes[v[0]]}票`); }
-  const d = top(st.dbl, 1); if (d) add("ギャンブラー", d, `倍プッシュ ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
+  const d = top(st.dbl, 1); if (d) add("ギャンブラー", d, `ダブルチャンス ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
   const p = top(st.pass, 2); if (p) add("パス魔", p, `パス ${st.pass[p[0]]}回`);
   const nm2 = top(st.notme, 2); if (nm2) add("当てはまらん人生", nm2, `当てはまらん ${st.notme[nm2[0]]}回`);
   // 準戦犯：罰が2番目に多い（戦犯とは別の人）
@@ -658,7 +658,7 @@ function titles() {
   whyTop("skull", 2, "ドクロの申し子", "ドクロ");
   whyTop("ng", 2, "口がすべる人", "NGワード");
   whyTop("hmlaugh", 1, "笑いの沸点ゼロ", "笑った");
-  whyTop("double", 1, "倍プッシュ爆死", "失敗");
+  whyTop("double", 1, "ダブルチャンス爆死", "失敗");
   whyTop("stop", 2, "止まられへん人", "止め負け");
   whyTop("reflex", 2, "反応遅め", "負け");
   whyTop("rtap", 2, "爆弾に好かれる人", "爆弾");

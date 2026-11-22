@@ -115,7 +115,7 @@ export function ScoreBar({
     <View style={styles.bar}>
       <View style={[styles.score, { flex: 1, flexDirection: 'row', overflow: 'hidden', paddingTop: 14 }]}>
         {shown.map((i) => (
-          <Bump key={i} n={pen[i]} label={`${members[i].name}${i === doer ? '、今の番の人' : ''}、罰${pen[i]}回`} style={[styles.av, { backgroundColor: colorOf(i) }, i === doer && { borderWidth: 3 }]} big={i === doer}>
+          <Bump key={i} n={pen[i]} label={`${members[i].name}${i === doer ? '、今やる人' : ''}、罰${pen[i]}回`} style={[styles.av, { backgroundColor: colorOf(i) }, i === doer && { borderWidth: 3 }]} big={i === doer}>
             {kings.includes(i) && <Crown />}
             {teams && teams[i] != null && <View style={[styles.teamLine, { backgroundColor: TEAM[teams[i]].color }]} />}
             <Text style={[styles.avText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
@@ -414,7 +414,7 @@ export function OdaiCard({
           })()}
           {doubled ? (
             <View style={[styles.badge, { backgroundColor: look.fg, flexShrink: 0 }]}>
-              <Text style={[styles.badgeText, { color: look.bg }]} numberOfLines={1}>倍プッシュ中</Text>
+              <Text style={[styles.badgeText, { color: look.bg }]} numberOfLines={1}>ダブルチャンス中</Text>
             </View>
           ) : null}
         </View>
@@ -766,7 +766,7 @@ export function Controls({
     case 'offer':
       return (
         <View style={styles.choices}>
-          <Choice pal={pal} hot title="倍プッシュ" sub={"成功→誰かに罰\n失敗→罰2倍"} onPress={() => flow.chooseDouble(true)} />
+          <Choice pal={pal} hot title="ダブルチャンス" sub={"成功→誰かに罰\n失敗→罰2倍"} onPress={() => flow.chooseDouble(true)} />
           <Choice pal={pal} title="普通に見る" sub="いつも通り" onPress={() => flow.chooseDouble(false)} />
         </View>
       );
@@ -913,7 +913,7 @@ export function cardTag(c: Card): string {
 
 /** 初めて出てきた仕組みだけ、札の下にひとこと説明（1回見たら二度と出えへん） */
 const COACH: Record<string, string> = {
-  double: '倍プッシュ：できたら誰かに罰、できへんかったら罰2回',
+  double: 'ダブルチャンス：できたら誰かに罰、できへんかったら罰2回',
   bomb: '時限爆弾：仕掛け人だけがNG行動を知ってる。やった人は後で全員罰',
   rule: 'このルールは上に出しとく。破った人が出たら「違反者に罰」',
   event: '緊急指令：アウトの人を下で選ぶ',

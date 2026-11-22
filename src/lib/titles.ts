@@ -4,9 +4,9 @@ export type Stats = {
   lucky: number[]; // 天使でセーフになった回数
   pass: number[]; // 夜お題をパスした回数
   rev: number[]; // リベンジ権で押し付けた回数
-  hit: number[]; // 押し付けられた回数（リベンジ・倍プッシュ成功）
-  dbl: number[]; // 倍プッシュした回数
-  dwin: number[]; // 倍プッシュ成功
+  hit: number[]; // 押し付けられた回数（リベンジ・ダブルチャンス成功）
+  dbl: number[]; // ダブルチャンスに挑戦した回数
+  dwin: number[]; // ダブルチャンス成功
   notme: number[]; // 当てはまらんで回した回数
   solo: number[]; // 自分のお題をやった枚数
   votes?: number[]; // ぶっちゃけ投票で集めた票
@@ -140,7 +140,7 @@ export function titles(pen: number[], st: Stats | undefined): Title[] {
     if (t) add('シェイク王', t, `10秒で ${sb[t[0]]}回`);
   }
   const d = top(st.dbl, 1);
-  if (d) add('ギャンブラー', d, `倍プッシュ ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
+  if (d) add('ギャンブラー', d, `ダブルチャンス ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
   const p = top(st.pass, 2);
   if (p) add('パス魔', p, `パス ${st.pass[p[0]]}回`);
   const nm = top(st.notme, 2);
@@ -173,7 +173,7 @@ export function titles(pen: number[], st: Stats | undefined): Title[] {
   whyTop('skull', 2, 'ドクロの申し子', 'ドクロ');
   whyTop('ng', 2, '口がすべる人', 'NGワード');
   whyTop('hmlaugh', 1, '笑いの沸点ゼロ', '笑った');
-  whyTop('double', 1, '倍プッシュ爆死', '失敗');
+  whyTop('double', 1, 'ダブルチャンス爆死', '失敗');
   whyTop('stop', 2, '止まられへん人', '止め負け');
   whyTop('reflex', 2, '反応遅め', '負け');
   whyTop('rtap', 2, '爆弾に好かれる人', '爆弾');
