@@ -2303,7 +2303,9 @@ small, .hint, .hand-note, .how-note, .prog, .meta, .mode p, .mode span, .tag, .c
 .hint { font-size: 15px !important; }
 .mode b { font-size: 30px !important; }
 :root { --muted: #cfc8bb; }
-body.stage[data-level="yurume"], body.stage[data-level="futsu"] { --muted: rgba(20,18,16,.82); }
+/* A 薄い字は「どの面の上か」で決める（shadcn の muted-foreground と同じ考え）。暗い舞台の上=明るい薄字、札の上=札の字の色から作る */
+body.stage[data-level="yurume"], body.stage[data-level="futsu"] { --muted: rgba(247,243,234,.72); }
+body.stage .odai, body.stage .sg-cell .in, body.stage .mm-card.up { --muted: color-mix(in srgb, var(--card-fg) 75%, transparent); }
 body.stage[data-level="jigoku"] { --fg: #ff5b4d; --muted: rgba(255,150,140,.95); --card-fg: #ff6a5c; }
 .hand-note, .hint, .prog, .how-note, .mode small { opacity: 1 !important; color: var(--muted); }
 .mode small, .mode p { color: #d8d1c4 !important; }
