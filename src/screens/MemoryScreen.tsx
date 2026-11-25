@@ -13,7 +13,7 @@ import GameMenu from '../components/GameMenu';
 import { Decks, PERSONAL, makeCard, markColor, shuffle } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats, type Why } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { Card, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -331,7 +331,7 @@ const s = StyleSheet.create({
   title: { fontFamily: F.display, fontSize: 24 },
   how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
-  lvBox: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
+  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
   lvText: { fontSize: 14, fontWeight: '900' },
   info: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   who: { fontFamily: F.display, fontSize: 22, flexShrink: 1 },
@@ -344,7 +344,7 @@ const s = StyleSheet.create({
   scV: { fontFamily: F.display, fontSize: 15 },
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'stretch' },
   cell: { width: '25%', padding: 4 },
-  mc: { flex: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  mc: { flex: 1, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   down: { borderWidth: 3, borderColor: 'rgba(0,0,0,0.18)' },
   q: { fontFamily: F.display, fontSize: 26, color: 'rgba(0,0,0,0.35)' },
   ch: { fontFamily: F.display, fontSize: 34, lineHeight: 40 },
@@ -352,7 +352,7 @@ const s = StyleSheet.create({
   gone: { borderWidth: 1.5, borderStyle: 'dashed' },
   ownerDot: { width: 14, height: 14, borderRadius: 7, opacity: 0.7 },
   foot: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, borderLeftWidth: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderRadius: R.lg, borderLeftWidth: 6 },
   rowName: { fontWeight: '900', fontSize: 16, flexShrink: 1 },
   rowV: { fontFamily: F.display, fontSize: 22 },
   sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },

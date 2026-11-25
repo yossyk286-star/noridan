@@ -16,7 +16,7 @@ import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -339,12 +339,12 @@ const s = StyleSheet.create({
   dispNum: { fontFamily: F.display, fontSize: 68, flexShrink: 1 },
   dispUnit: { fontWeight: '900', fontSize: 18 },
   pad: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  key: { width: '31.5%', height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  key: { width: '31.5%', height: 50, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: F.display, fontSize: 24 },
   keyFn: { fontSize: 18, fontWeight: '900', opacity: 0.8 },
   ansRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8 },
   ansNum: { fontFamily: F.display, fontSize: 48 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
   rowName: { flex: 1, fontWeight: '900', fontSize: 15 },
   rowNum: { fontFamily: F.display, fontSize: 22 },
   rowDiff: { width: 76, textAlign: 'right', fontSize: 13, fontWeight: '900', opacity: 0.8 },

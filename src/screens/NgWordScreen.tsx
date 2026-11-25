@@ -18,7 +18,7 @@ import { clockRunning, clockNow, isClockPaused, subscribeClock } from '../lib/us
 import { load, save } from '../lib/storage';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -406,7 +406,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  gRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, borderLeftWidth: 4 },
+  gRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R.md, borderLeftWidth: 4 },
   gName: { width: 70, fontSize: 15, fontWeight: '800' },
   gWord: { flex: 1, fontSize: 16, fontWeight: '700' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
@@ -415,14 +415,14 @@ const s = StyleSheet.create({
   how: { fontSize: 17, fontWeight: '700', lineHeight: 26 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
   mins: { flexDirection: 'row', gap: 6 },
-  min: { flex: 1, borderWidth: 1.5, borderRadius: 12, paddingVertical: 11, alignItems: 'center' },
-  lvBox: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
+  min: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 11, alignItems: 'center' },
+  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
   lvText: { fontSize: 14, fontWeight: '900' },
   minText: { fontWeight: '900', fontSize: 15 },
   lookHead: { fontFamily: F.display, fontSize: 22 },
   lookSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 92, fontVariant: ['tabular-nums'] },
-  topic: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center' },
+  topic: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center' },
   topicLabel: { fontSize: 13, fontWeight: '900', opacity: 0.6, letterSpacing: 2 },
   topicText: { fontSize: 17, fontWeight: '900' },
   q: { fontSize: 15, fontWeight: '900' },

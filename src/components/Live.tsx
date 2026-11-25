@@ -13,7 +13,7 @@ import { addPhoto, CAP_LABEL, LIVE, mlog, nickList, setLive, useLive, usePhotos,
 import type { Tally } from '../lib/extras';
 import { play } from '../lib/sound';
 import { Haptics, Vibration } from '../lib/vibe';
-import { C, F, LEVEL_LABEL, ROLE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, ROLE, colorOf, R, SH } from '../theme';
 import type { GachaItem, Level, Member, Mode } from '../types';
 
 /** ノリダンのキャラ：黄色い四角の顔 */
@@ -454,7 +454,7 @@ export function LiveSettings({ Toggle, hideHead }: { hideHead?: boolean; Toggle:
 
 const ls = StyleSheet.create({
   host: { position: 'absolute', left: 16, right: 16, top: 64, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  bubble: { flex: 1, backgroundColor: C.paper, borderRadius: 18, borderTopLeftRadius: 4, paddingVertical: 11, paddingHorizontal: 15, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  bubble: { flex: 1, backgroundColor: C.paper, borderRadius: R.lg, borderTopLeftRadius: 4, paddingVertical: 11, paddingHorizontal: 15, ...SH.press },
   bubbleText: { color: C.ink, fontWeight: '900', fontSize: 16, lineHeight: 22 },
   rare: { position: 'absolute', left: 0, right: 0, top: '56%', textAlign: 'center', fontFamily: F.display, fontSize: 30, color: '#ffd23f', textShadowColor: '#141210', textShadowRadius: 1, textShadowOffset: { width: 0, height: 3 } },
   en: { backgroundColor: '#1c0f17', zIndex: 50 },
@@ -462,22 +462,22 @@ const ls = StyleSheet.create({
   enMode: { color: '#ff5d8f', fontWeight: '900', letterSpacing: 4 },
   enHead: { color: C.paper, fontFamily: F.display, fontSize: 48, lineHeight: 60 },
   enList: { alignSelf: 'stretch', gap: 10, marginTop: 12, justifyContent: 'space-between' },
-  enRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 20 },
+  enRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingHorizontal: 16, borderRadius: R.xl },
   enAv: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   enAvText: { fontFamily: F.display, fontSize: 24, color: C.ink },
   enName: { fontFamily: F.display, fontSize: 26, color: C.paper },
   enNick: { fontWeight: '900', fontSize: 13 },
   enSkip: { marginTop: 16, color: C.muted, fontSize: 13, fontWeight: '900' },
-  faceCard: { flex: 1, borderRadius: 26, borderWidth: 3, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20 },
+  faceCard: { flex: 1, borderRadius: R.xl, borderWidth: 3, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20 },
   prog: { fontWeight: '900', fontSize: 13, opacity: 0.7 },
-  ph: { width: 66, height: 110, borderRadius: 14, borderWidth: 3.5, alignItems: 'center', justifyContent: 'center' },
+  ph: { width: 66, height: 110, borderRadius: R.lg, borderWidth: 3.5, alignItems: 'center', justifyContent: 'center' },
   phText: { fontWeight: '900', fontSize: 13 },
   faceH: { fontFamily: F.display, fontSize: 30, lineHeight: 40, textAlign: 'center' },
   note: { fontWeight: '700', fontSize: 14, textAlign: 'center', opacity: 0.75, lineHeight: 21 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   swArt: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#e8202a', alignItems: 'center', justifyContent: 'center' },
   swH: { fontFamily: F.display, fontSize: 34 },
-  swBtn: { alignSelf: 'stretch', marginTop: 6, backgroundColor: C.paper, borderRadius: 18, paddingVertical: 16, alignItems: 'center' },
+  swBtn: { alignSelf: 'stretch', marginTop: 6, backgroundColor: C.paper, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
   swBtnText: { color: C.ink, fontWeight: '900', fontSize: 18 },
   camBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 2, opacity: 0.85 },
   camText: { fontWeight: '900', fontSize: 13 },
@@ -496,12 +496,12 @@ const ls = StyleSheet.create({
   stripIn: { height: '100%', borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   qBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   qSheet: { backgroundColor: '#fffaf0', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 34, gap: 12 },
-  qBubble: { flex: 1, backgroundColor: '#efe8da', borderRadius: 16, borderBottomLeftRadius: 4, paddingVertical: 9, paddingHorizontal: 13 },
+  qBubble: { flex: 1, backgroundColor: '#efe8da', borderRadius: R.lg, borderBottomLeftRadius: 4, paddingVertical: 9, paddingHorizontal: 13 },
   qH: { fontFamily: F.display, fontSize: 26, lineHeight: 34, color: C.ink, textAlign: 'center' },
   qP: { fontWeight: '700', fontSize: 14, color: C.ink, opacity: 0.7, textAlign: 'center' },
-  qBtn: { flex: 1, paddingVertical: 15, borderRadius: 16, backgroundColor: '#2a2622', alignItems: 'center' },
+  qBtn: { flex: 1, paddingVertical: 15, borderRadius: R.lg, backgroundColor: '#2a2622', alignItems: 'center' },
   qBtnText: { color: C.paper, fontWeight: '900', fontSize: 16 },
-  graph: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: 18, padding: 12, gap: 4 },
-  peak: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: 16, padding: 12, gap: 2 },
+  graph: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: R.lg, padding: 12, gap: 4 },
+  peak: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: R.lg, padding: 12, gap: 2 },
   sec: { color: C.muted, fontWeight: '900', fontSize: 13, letterSpacing: 1, marginTop: 6 },
 });

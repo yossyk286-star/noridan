@@ -14,7 +14,7 @@ import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, ROLE, STAGE, alpha, colorOf, neonPal, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, ROLE, STAGE, alpha, colorOf, neonPal, T, textOn, R } from '../theme';
 import { Icon } from '../components/Icon';
 import { Tap } from '../components/Tap';
 import type { GachaItem, Level, Member, Night } from '../types';
@@ -348,7 +348,7 @@ const s = StyleSheet.create({
   title: { fontFamily: F.display, fontSize: 22 },
   how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
-  lvBox: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
+  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
   lvText: { fontSize: 14, fontWeight: '900' },
   num: { fontFamily: F.display, fontSize: 120, lineHeight: 132 },
   topicSmall: { fontSize: 18, fontWeight: '900' },
@@ -358,14 +358,14 @@ const s = StyleSheet.create({
   scaleNum: { fontFamily: F.display, fontSize: 22 },
   scaleText: { fontSize: 13, fontWeight: '900', textAlign: 'center' },
   scaleBar: { flex: 1, height: 6, borderRadius: 3 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 6 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
   lineEmpty: { borderWidth: 1.5, borderStyle: 'dashed', borderLeftWidth: 1.5 },
   lineNo: { width: 22, fontWeight: '900', opacity: 0.55 },
   lineName: { flex: 1, fontWeight: '900', fontSize: 16 },
   lineNum: { fontFamily: F.display, fontSize: 24 },
   verdict: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
   verdictBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
-  modeBtn: { flex: 1, paddingVertical: 10, borderRadius: 14, borderWidth: 2, alignItems: 'center' },
+  modeBtn: { flex: 1, paddingVertical: 10, borderRadius: R.lg, borderWidth: 2, alignItems: 'center' },
   modeBtnT: { fontWeight: '900', fontSize: 17 },
   modeBtnS: { fontWeight: '700', fontSize: 13, opacity: 0.75, marginTop: 2 },
   verdictGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },

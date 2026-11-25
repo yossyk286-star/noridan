@@ -6,7 +6,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Switch, isCalm } from './Motion';
 import { Tap } from './Tap';
 import { Icon } from './Icon';
-import { C, F, colorOf } from '../theme';
+import { C, F, colorOf, R } from '../theme';
 import { TEAM, minsLeft, shiftTime, teamScore, type Tally } from '../lib/extras';
 import { play } from '../lib/sound';
 import { Haptics } from '../lib/vibe';
@@ -429,7 +429,7 @@ export function QrSheet({ visible, onClose }: { visible: boolean; onClose: () =>
   return (
     <Sheet visible={visible} title="隣の人にもノリダン" onClose={onClose}>
       <Text style={s.note}>カメラで読むとWeb版がすぐ開く。アプリを入れんでも遊べる</Text>
-      <View style={{ alignSelf: 'center', borderRadius: 14, overflow: 'hidden' }}>
+      <View style={{ alignSelf: 'center', borderRadius: R.lg, overflow: 'hidden' }}>
         <Svg width={240} height={240} viewBox={`-2 -2 ${n} ${n}`}>
           <Rect x={-2} y={-2} width={n} height={n} fill="#fff" />
           <Path d={qr.path} fill="#141210" />
@@ -475,7 +475,7 @@ export function ToolButton({ label, sub, onPress, icon = 'users' }: { label: str
 }
 
 const s = StyleSheet.create({
-  rlItem: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 2, borderColor: 'rgba(247,243,234,0.18)' },
+  rlItem: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.18)' },
   rlOn: { backgroundColor: C.paper, borderColor: C.paper },
   rlWin: { backgroundColor: C.blood, borderColor: C.blood },
   rlDot: { width: 14, height: 14, borderRadius: 7 },
@@ -487,60 +487,60 @@ const s = StyleSheet.create({
   title: { fontFamily: F.display, fontSize: 24, color: C.paper },
   note: { color: C.muted, fontSize: 13, fontWeight: '700', lineHeight: 19 },
   err: { color: '#ff6b6b', fontSize: 13, fontWeight: '800' },
-  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 14, alignItems: 'center' },
+  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 14, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
-  big: { backgroundColor: C.paper, borderRadius: 16, padding: 16, alignItems: 'center' },
+  big: { backgroundColor: C.paper, borderRadius: R.lg, padding: 16, alignItems: 'center' },
   bigText: { fontFamily: F.display, fontSize: 18, color: C.ink },
   link: { color: C.futsu, fontSize: 13, fontWeight: '900' },
   h2: { color: C.muted, fontSize: 13, fontWeight: '900', marginTop: 18 },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)' },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)' },
   toggleText: { color: C.paper, fontWeight: '900', fontSize: 15 },
   toggleSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
   state: { color: C.paper, fontWeight: '900', fontSize: 13, paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
   stateOn: { backgroundColor: C.yuru, color: C.ink },
-  teamCol: { flex: 1, borderWidth: 2, borderRadius: 14, padding: 10, gap: 4 },
+  teamCol: { flex: 1, borderWidth: 2, borderRadius: R.lg, padding: 10, gap: 4 },
   teamHead: { fontSize: 13, fontWeight: '900' },
   teamNames: { color: C.paper, fontWeight: '900', fontSize: 14, lineHeight: 20 },
   vs: { color: C.muted, fontFamily: F.display, fontSize: 16 },
-  tv: { flex: 1, borderWidth: 3, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 2 },
+  tv: { flex: 1, borderWidth: 3, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 2 },
   tvHead: { fontWeight: '900', fontSize: 13 },
   tvNum: { fontFamily: F.display, fontSize: 44, color: C.paper, lineHeight: 52 },
   tvNames: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
   tvRes: { color: C.paper, fontWeight: '900', paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden', marginTop: 4 },
-  teamBatsu: { padding: 12, borderRadius: 14, backgroundColor: '#1a0606', borderWidth: 2, borderColor: '#e8202a', gap: 2 },
+  teamBatsu: { padding: 12, borderRadius: R.lg, backgroundColor: '#1a0606', borderWidth: 2, borderColor: '#e8202a', gap: 2 },
   teamBatsuHead: { color: '#ff6b62', fontSize: 13, fontWeight: '900' },
   teamBatsuText: { color: C.paper, fontWeight: '900', fontSize: 15, lineHeight: 22 },
-  input: { flex: 1, fontSize: 16, padding: 13, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', backgroundColor: 'rgba(247,243,234,0.06)', color: C.paper },
-  addBtn: { width: 50, borderRadius: 12, backgroundColor: C.yuru, alignItems: 'center', justifyContent: 'center' },
-  inRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingRight: 8, paddingLeft: 14, borderRadius: 12, backgroundColor: 'rgba(247,243,234,0.06)', borderLeftWidth: 6 },
+  input: { flex: 1, fontSize: 16, padding: 13, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', backgroundColor: 'rgba(247,243,234,0.06)', color: C.paper },
+  addBtn: { width: 50, borderRadius: R.md, backgroundColor: C.yuru, alignItems: 'center', justifyContent: 'center' },
+  inRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingRight: 8, paddingLeft: 14, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.06)', borderLeftWidth: 6 },
   inName: { flex: 1, color: C.paper, fontWeight: '900', fontSize: 15 },
   inPen: { color: C.muted, fontSize: 13 },
-  smBtn: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12 },
+  smBtn: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 12 },
   smText: { color: C.paper, fontWeight: '900', fontSize: 13 },
   tallyN: { fontFamily: F.display, fontSize: 18, color: C.paper },
-  tool: { padding: 12, borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.16)', gap: 6 },
+  tool: { padding: 12, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.16)', gap: 6 },
   toolHead: { color: C.paper, fontWeight: '900', fontSize: 14 },
   toolSub: { color: C.muted, fontSize: 13, fontWeight: '700' },
-  step: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(247,243,234,0.1)', alignItems: 'center', justifyContent: 'center' },
+  step: { width: 36, height: 36, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.1)', alignItems: 'center', justifyContent: 'center' },
   stepText: { color: C.paper, fontSize: 20, fontWeight: '900' },
   time: { flex: 1, textAlign: 'center', fontFamily: F.display, fontSize: 24, color: C.paper },
   toastWrap: { position: 'absolute', top: 50, left: 12, right: 12, alignItems: 'center', zIndex: 100 },
-  toast: { maxWidth: 520, paddingVertical: 14, paddingHorizontal: 18, borderRadius: 16, backgroundColor: C.paper, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
+  toast: { maxWidth: 520, paddingVertical: 14, paddingHorizontal: 18, borderRadius: R.lg, backgroundColor: C.paper, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
   toastText: { color: C.ink, fontWeight: '900', fontSize: 15, lineHeight: 22 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingLeft: 4, paddingRight: 10, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)', maxWidth: '100%' },
   chipDot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   chipIni: { color: C.ink, fontWeight: '900', fontSize: 13 },
   chipName: { color: C.paper, fontWeight: '900', fontSize: 14, flexShrink: 1 },
-  table: { width: 44, borderRadius: 12, backgroundColor: '#5a3d27' },
-  seg: { flex: 1, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
+  table: { width: 44, borderRadius: R.md, backgroundColor: '#5a3d27' },
+  seg: { flex: 1, paddingVertical: 9, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
   segOn: { backgroundColor: C.yuru, borderColor: 'transparent' },
   segText: { color: C.muted, fontWeight: '900', fontSize: 13 },
   tab: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
   tabOn: { backgroundColor: C.yuru },
   tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },
-  kRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(247,243,234,0.05)' },
+  kRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.05)' },
   kLabel: { color: C.muted, fontWeight: '900', fontSize: 13 },
   kDel: { position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 14, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' },
-  voteBtn: { width: '48%', borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 14, alignItems: 'center' },
+  voteBtn: { width: '48%', borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 14, alignItems: 'center' },
   qrUrl: { color: C.paper, fontWeight: '900', fontSize: 18, textAlign: 'center' },
 });

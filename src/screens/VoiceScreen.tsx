@@ -13,7 +13,7 @@ import { HELP } from '../lib/help';
 import { RevealItem, useHold, useReveal } from '../components/Reveal';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -309,7 +309,7 @@ const s = StyleSheet.create({
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   lead: { fontFamily: F.display, fontSize: 22, lineHeight: 30, textAlign: 'center', marginVertical: 8 },
   pickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', alignSelf: 'stretch' },
-  pickBtn: { width: '31%', paddingVertical: 12, borderRadius: 12, borderWidth: 2, alignItems: 'center' },
+  pickBtn: { width: '31%', paddingVertical: 12, borderRadius: R.md, borderWidth: 2, alignItems: 'center' },
   pickText: { fontSize: 14, fontWeight: '900' },
   sec: { fontFamily: F.display, fontSize: 80, lineHeight: 88, fontVariant: ['tabular-nums'] },
   secSub: { fontSize: 18, opacity: 0.6 },
@@ -318,7 +318,7 @@ const s = StyleSheet.create({
   peak: { fontFamily: F.display, fontSize: 72, lineHeight: 80, fontVariant: ['tabular-nums'] },
   boardScroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 },
   board: { gap: 6, marginTop: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent', borderRadius: 8, paddingHorizontal: 4, paddingVertical: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent', borderRadius: R.sm, paddingHorizontal: 4, paddingVertical: 2 },
   rk: { width: 18, textAlign: 'center', fontFamily: F.display, opacity: 0.55 },
   nm: { flex: 1, fontSize: 15, fontWeight: '800' },
   v: { fontFamily: F.display, fontSize: 18 },

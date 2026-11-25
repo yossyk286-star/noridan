@@ -4,7 +4,7 @@ import { Tap } from './Tap';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { BOARD, GOAL } from '../lib/game';
-import { F, STAGE, alpha, colorOf, T } from '../theme';
+import { F, STAGE, alpha, colorOf, T, R, SH } from '../theme';
 import type { Cell, Level, Member } from '../types';
 
 type Pal = (typeof STAGE)[Level];
@@ -258,18 +258,18 @@ export function Die({ value, rolling, disabled, onPress }: { value: number | nul
 const s = StyleSheet.create({
   arrow: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: '#ffd23f', alignItems: 'center', justifyContent: 'center', zIndex: 2, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
   arrowHead: { width: 0, height: 0, marginLeft: 2, borderTopWidth: 4, borderBottomWidth: 4, borderLeftWidth: 7, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: '#141210' },
-  path: { position: 'absolute', borderRadius: 7 },
+  path: { position: 'absolute', borderRadius: R.sm },
   cell: { position: 'absolute', padding: 4 },
   cellIn: {
-    flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2,
-    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 0, shadowOffset: { width: 0, height: 3 }, elevation: 2,
+    flex: 1, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2,
+    ...SH.pressSm,
   },
   no: { position: 'absolute', left: 5, top: 3, fontSize: 10, fontWeight: '900', opacity: 0.5 },
   label: { fontFamily: F.display, fontSize: 17, textAlign: 'center' },
   labelSmall: { fontSize: 13, fontWeight: '900', textAlign: 'center' },
   bubble: {
-    position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 3, borderColor: '#141210',
-    shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+    position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.lg, borderWidth: 3, borderColor: '#141210',
+    ...SH.press,
   },
   bubbleText: { fontFamily: F.display, fontSize: 20 },
   token: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: '#141210' },
@@ -280,11 +280,11 @@ const s = StyleSheet.create({
   rankFill: { height: '100%', borderRadius: 4 },
   rankPos: { width: 40, textAlign: 'right', fontSize: 13, fontWeight: '900', fontVariant: ['tabular-nums'] },
   die: {
-    width: 84, height: 84, borderRadius: 18, backgroundColor: '#fff', padding: 12, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 0, shadowOffset: { width: 0, height: 7 }, elevation: 5,
+    width: 84, height: 84, borderRadius: R.lg, backgroundColor: '#fff', padding: 12, alignItems: 'center', justifyContent: 'center',
+    ...SH.press,
   },
   pips: { width: '100%', height: '100%', flexDirection: 'row', flexWrap: 'wrap' },
   pipBox: { width: '33.33%', height: '33.33%', alignItems: 'center', justifyContent: 'center' },
-  pip: { width: 13, height: 13, borderRadius: 7, backgroundColor: '#141210' },
+  pip: { width: 13, height: 13, borderRadius: R.sm, backgroundColor: '#141210' },
   dieQ: { fontFamily: F.display, fontSize: 40, color: '#141210' },
 });

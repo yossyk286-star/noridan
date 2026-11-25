@@ -16,7 +16,7 @@ import { useCountdown } from '../lib/useCountdown';
 import { play } from '../lib/sound';
 import { Haptics, Vibration } from '../lib/vibe';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -263,12 +263,12 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
 const s = StyleSheet.create({
   lim: { fontFamily: F.display, fontSize: 44, lineHeight: 50 },
   hud: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  pill: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 9, borderRadius: 16, backgroundColor: '#141210', overflow: 'hidden' },
+  pill: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 9, borderRadius: R.lg, backgroundColor: '#141210', overflow: 'hidden' },
   lbl: { color: 'rgba(247,243,234,0.65)', fontSize: 13, fontWeight: '900', marginBottom: 3, maxWidth: 64 },
   pillNum: { color: '#f7f3ea', fontFamily: F.display, fontSize: 26, lineHeight: 28 },
   tbar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(255,255,255,0.12)' },
   tbarIn: { height: 4 },
-  board: { flex: 1, padding: 12, borderRadius: 24, backgroundColor: '#3aa0e0', borderWidth: 3, borderColor: 'rgba(255,255,255,0.3)', borderBottomWidth: 8, borderBottomColor: '#1d5f94', justifyContent: 'center' },
+  board: { flex: 1, padding: 12, borderRadius: R.xl, backgroundColor: '#3aa0e0', borderWidth: 3, borderColor: 'rgba(255,255,255,0.3)', borderBottomWidth: 8, borderBottomColor: '#1d5f94', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
   cell: { width: '31%', aspectRatio: 1, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', borderBottomLeftRadius: 40, borderBottomRightRadius: 40 },
   hole: { position: 'absolute', bottom: '10%', width: '88%', height: '24%', borderRadius: 999, backgroundColor: '#0b2a44', borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)' },

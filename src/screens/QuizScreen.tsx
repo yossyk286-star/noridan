@@ -13,7 +13,7 @@ import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import { Haptics } from '../lib/vibe';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import quizJson from '../data/quiz.json';
 
@@ -270,10 +270,10 @@ const s = StyleSheet.create({
   whoName: { fontFamily: F.display, fontSize: 30 },
   zones: { flex: 1, width: '100%', gap: 8 },
   zRow: { flex: 1, flexDirection: 'row', gap: 8 },
-  zone: { flex: 1, minHeight: 56, borderWidth: 3, borderStyle: 'dashed', borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  zone: { flex: 1, minHeight: 56, borderWidth: 3, borderStyle: 'dashed', borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   zName: { fontFamily: F.display, fontSize: 20 },
   zPt: { fontSize: 13, fontWeight: '900' },
-  opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 16 },
+  opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: R.lg, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
   optT: { fontSize: 23, fontWeight: '900' },
 });

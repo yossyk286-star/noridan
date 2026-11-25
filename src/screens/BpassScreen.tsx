@@ -10,7 +10,7 @@ import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf, T } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, T, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import bpassJson from '../data/bpass.json';
 import { bigBoom } from '../lib/fx';
@@ -248,7 +248,7 @@ const s = StyleSheet.create({
   topic: { fontFamily: F.display, fontSize: 38, lineHeight: 46, textAlign: 'center' },
   bombBox: { alignSelf: 'center', marginVertical: 6 },
   boom: { fontFamily: F.display, fontSize: 56, lineHeight: 64, color: '#ff2a2a' },
-  safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: 12, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
+  safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: R.md, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
   safeTitle: { color: T.warnText, fontSize: 14, fontWeight: '900' },
   safeText: { fontSize: 13, lineHeight: 20, fontWeight: '600' },
 });

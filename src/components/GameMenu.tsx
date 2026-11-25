@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { Tap } from './Tap';
-import { C } from '../theme';
+import { C, R } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { SwipeSheet } from './Motion';
 import { usePrefs } from '../lib/prefs';
@@ -118,7 +118,7 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
 
 const s = StyleSheet.create({
   bigRow: { flexDirection: 'row', gap: 8 },
-  big: { flex: 1, minHeight: 76, borderRadius: 16, backgroundColor: 'rgba(247,243,234,0.08)', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 },
+  big: { flex: 1, minHeight: 76, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.08)', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 },
   bigText: { color: C.paper, fontWeight: '900', fontSize: 13 },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 34, gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center' },
@@ -126,14 +126,14 @@ const s = StyleSheet.create({
   meta: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 2, marginBottom: 4 },
   hold: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
   holdText: { color: C.muted, fontSize: 13, fontWeight: '800' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 14, backgroundColor: 'rgba(247,243,234,0.06)' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.06)' },
   hot: { backgroundColor: '#ffd23f' },
   askTitle: { color: C.paper, fontSize: 22, fontWeight: '900' },
-  askBtn: { borderRadius: 16, padding: 18, alignItems: 'center', marginTop: 8 },
+  askBtn: { borderRadius: R.lg, padding: 18, alignItems: 'center', marginTop: 8 },
   askBtnText: { fontSize: 18, fontWeight: '900' },
   title: { color: C.paper, fontWeight: '900', fontSize: 16 },
   sub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
   state: { color: C.paper, fontSize: 13, fontWeight: '900', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
-  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 14, alignItems: 'center', marginTop: 4 },
+  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 14, alignItems: 'center', marginTop: 4 },
   ghostText: { color: C.paper, fontWeight: '900' },
 });

@@ -17,7 +17,7 @@ import { play } from '../lib/sound';
 import { load, save } from '../lib/storage';
 import { useCountdown } from '../lib/useCountdown';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, R } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -267,20 +267,20 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
 }
 
 const s = StyleSheet.create({
-  quota: { alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 22, borderRadius: 18 },
+  quota: { alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 22, borderRadius: R.lg },
   quotaRes: { fontFamily: F.display, fontSize: 22 },
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   title: { fontFamily: F.display, fontSize: 22 },
   how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
-  lvBox: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
+  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
   lvText: { fontSize: 14, fontWeight: '900' },
-  sec: { flex: 1, borderWidth: 1.5, borderRadius: 12, paddingVertical: 11, alignItems: 'center' },
+  sec: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 11, alignItems: 'center' },
   secText: { fontWeight: '900', fontSize: 15 },
   timer: { fontFamily: F.display, fontSize: 64, lineHeight: 74 },
   word: { fontFamily: F.display, fontSize: 48, lineHeight: 60, textAlign: 'center' },
   q: { fontSize: 15, fontWeight: '900' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, borderLeftWidth: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderRadius: R.lg, borderLeftWidth: 6 },
   rowName: { fontWeight: '900', fontSize: 16, flexShrink: 1 },
   rowV: { fontFamily: F.display, fontSize: 22 },
 });

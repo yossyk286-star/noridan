@@ -12,7 +12,7 @@ import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import yama from '../data/yama.json';
 
@@ -134,7 +134,7 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  topic: { alignSelf: 'stretch', backgroundColor: '#4dd4ff', borderRadius: 18, paddingVertical: 14, paddingHorizontal: 18, alignItems: 'center' },
+  topic: { alignSelf: 'stretch', backgroundColor: '#4dd4ff', borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 18, alignItems: 'center' },
   topicSmall: { fontSize: 13, fontWeight: '900', color: '#141210' },
   topicText: { fontFamily: F.display, fontSize: 28, color: '#141210', textAlign: 'center' },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, marginTop: 12 },

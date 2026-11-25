@@ -14,7 +14,7 @@ import { HELP } from '../lib/help';
 import { useCountdown } from '../lib/useCountdown';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import facesJson from '../data/faces.json';
 
@@ -197,7 +197,7 @@ const s = StyleSheet.create({
   lead: { fontFamily: F.display, fontSize: 26, lineHeight: 34, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 36, lineHeight: 44 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 16 },
+  opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: R.lg, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
   optT: { fontSize: 22, fontWeight: '900' },
 });

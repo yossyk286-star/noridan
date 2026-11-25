@@ -7,7 +7,7 @@ import { isCalm, Switch, SwipeSheet } from './Motion';
 import { Tap } from './Tap';
 import { ALLOW_SHINYA } from '../lib/game';
 import { useSeen } from '../lib/coach';
-import { C, F } from '../theme';
+import { C, F, R } from '../theme';
 import type { Night } from '../types';
 import { GoHome } from './Extras';
 import { LiveSettings } from './Live';
@@ -233,35 +233,35 @@ function Toggle({ label, sub, on, onPress }: { label: string; sub: string; on: b
 }
 
 const s = StyleSheet.create({
-  grp: { borderRadius: 14, backgroundColor: 'rgba(247,243,234,0.05)' },
+  grp: { borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.05)' },
   grpHead: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
   grpCount: { color: C.muted, fontSize: 13, fontWeight: '800' },
   sec: { color: C.paper, opacity: 0.6, fontSize: 13, fontWeight: '900', letterSpacing: 1, marginTop: 4 },
   volRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   volLabel: { color: C.muted, fontSize: 13, fontWeight: '800', paddingHorizontal: 4 },
-  volBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
+  volBtn: { flex: 1, paddingVertical: 9, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
   volOn: { backgroundColor: C.cream, borderColor: 'transparent' },
   volText: { color: C.paper, fontSize: 14, fontWeight: '900' },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 34, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center' },
   grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(247,243,234,0.25)', alignSelf: 'center' },
   title: { fontFamily: F.display, fontSize: 24, color: C.paper },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)' },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)' },
   toggleText: { color: C.paper, fontWeight: '900', fontSize: 15 },
   toggleSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
   state: { color: C.paper, fontWeight: '900', fontSize: 13, paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
   stateOn: { backgroundColor: C.yuru, color: C.ink },
-  nightBox: { borderWidth: 1, borderColor: C.night, borderRadius: 12, padding: 14, gap: 10 },
+  nightBox: { borderWidth: 1, borderColor: C.night, borderRadius: R.md, padding: 14, gap: 10 },
   nightHead: { color: C.night, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
   nightHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   age: { color: C.ink, backgroundColor: C.night, fontSize: 13, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
   foot: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center', textDecorationLine: 'underline' },
   row: { flexDirection: 'row', gap: 8 },
-  lv: { flex: 1, borderWidth: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  lv: { flex: 1, borderWidth: 1, borderRadius: R.md, paddingVertical: 12, alignItems: 'center' },
   lvText: { color: C.paper, fontWeight: '900', fontSize: 16 },
   lvSub: { color: C.paper, fontSize: 13, fontWeight: '700' },
   note: { color: C.muted, fontSize: 13, lineHeight: 20 },
-  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 14, alignItems: 'center' },
+  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 14, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
   ghostSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
 });

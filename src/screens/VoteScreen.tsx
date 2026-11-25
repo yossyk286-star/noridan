@@ -15,7 +15,7 @@ import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { useVoteCount } from '../lib/useVoteCount';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -291,7 +291,7 @@ const s = StyleSheet.create({
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   barName: { width: 96, fontWeight: '900', fontSize: 15 },
   barTrack: { flex: 1, height: 18, borderRadius: 9, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 9 },
+  barFill: { height: '100%', borderRadius: R.sm },
   barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 22 },
   stamp: { position: 'absolute', right: 40, width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 25, fontFamily: F.display, fontSize: 14, transform: [{ rotate: '-14deg' }] },
 });

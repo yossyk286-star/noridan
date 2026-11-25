@@ -29,6 +29,15 @@ export const T = {
   skip: '#56688f',
 } as const;
 
+/** E 角丸は5段だけ（Web版 --r-sm〜--r-full と同じ）。2〜5 の細い線と、丸（幅の半分）はそのまま */
+export const R = { sm: 8, md: 12, lg: 16, xl: 22, full: 999 } as const;
+/** E 影は3段だけ（ノリダンの沈むボタンの影）。光る演出は別 */
+export const SH = {
+  press: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  pressSm: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  pressed: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+} as const;
+
 /** 2色を混ぜる（Web版の color-mix(in srgb, a p%, b) と同じ） */
 export const mix = (a: string, b: string, p: number) => {
   const h = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));

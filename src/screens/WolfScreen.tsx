@@ -20,7 +20,7 @@ import { load, save } from '../lib/storage';
 import { useCountdown } from '../lib/useCountdown';
 import { useVoteCount } from '../lib/useVoteCount';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -676,7 +676,7 @@ const s = StyleSheet.create({
   no: { fontFamily: F.display, fontSize: 22 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
   mins: { flexDirection: 'row', gap: 8 },
-  min: { flex: 1, borderWidth: 2, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
+  min: { flex: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 10, alignItems: 'center' },
   minText: { fontWeight: '900', fontSize: 15 },
   bigWord: { fontFamily: F.display, fontSize: 48, lineHeight: 60, textAlign: 'center' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 90 },
@@ -688,7 +688,7 @@ const s = StyleSheet.create({
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   words: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
-  wordBox: { flex: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
+  wordBox: { flex: 1, borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
   wordLab: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
   wordText: { fontFamily: F.display, fontSize: 22, lineHeight: 30, textAlign: 'center' },
   wordWho: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
@@ -700,11 +700,11 @@ const s = StyleSheet.create({
   segText: { fontSize: 13, fontWeight: '900' },
   wolfTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, maxWidth: '90%' },
   wolfTagText: { fontWeight: '900', fontSize: 14 },
-  stamp: { position: 'absolute', top: 4, right: -64, borderWidth: 3, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  stamp: { position: 'absolute', top: 4, right: -64, borderWidth: 3, borderRadius: R.sm, paddingHorizontal: 8, paddingVertical: 2 },
   stampText: { fontFamily: F.display, fontSize: 17 },
   win: { fontFamily: F.display, fontSize: 32, lineHeight: 40 },
   verdict: { flexDirection: 'row', gap: 10 },
-  vd: { flex: 1, borderRadius: 18, paddingVertical: 14, alignItems: 'center' },
+  vd: { flex: 1, borderRadius: R.lg, paddingVertical: 14, alignItems: 'center' },
   vdText: { fontFamily: F.display, fontSize: 22 },
   vdSub: { fontSize: 13, fontWeight: '900', opacity: 0.85 },
   groupHead: { fontFamily: F.display, fontSize: 26 },
@@ -712,6 +712,6 @@ const s = StyleSheet.create({
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   barName: { width: 96, fontWeight: '900', fontSize: 15 },
   barTrack: { flex: 1, height: 18, borderRadius: 9, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 9 },
+  barFill: { height: '100%', borderRadius: R.sm },
   barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 22 },
 });

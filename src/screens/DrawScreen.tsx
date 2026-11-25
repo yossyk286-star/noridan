@@ -12,7 +12,7 @@ import { HELP } from '../lib/help';
 import { useCountdown } from '../lib/useCountdown';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import dekoJson from '../data/deko.json';
 
@@ -292,9 +292,9 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
 
 const s = StyleSheet.create({
   src: { fontSize: 18, fontWeight: '900', textAlign: 'center' },
-  canvas: { width: '100%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden', backgroundColor: '#fff' },
+  canvas: { width: '100%', aspectRatio: 1, borderRadius: R.md, overflow: 'hidden', backgroundColor: '#fff' },
   time: { fontSize: 15, fontWeight: '900', textAlign: 'center' },
-  input: { borderWidth: 2, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, fontSize: 20, fontWeight: '900', textAlign: 'center' },
+  input: { borderWidth: 2, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 14, fontSize: 20, fontWeight: '900', textAlign: 'center' },
   row: { flexDirection: 'row', gap: 8 },
   by: { fontSize: 13, fontWeight: '900' },
   word: { fontFamily: F.display, fontSize: 26, lineHeight: 34 },
@@ -304,7 +304,7 @@ const s = StyleSheet.create({
   chipT: { fontSize: 14, fontWeight: '900' },
   q: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: '#e8202a', textAlign: 'center' },
   pick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' },
-  pickBtn: { width: '48%', flexGrow: 1, minHeight: 64, borderRadius: 14, borderWidth: 2.5, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  pickBtn: { width: '48%', flexGrow: 1, minHeight: 64, borderRadius: R.lg, borderWidth: 2.5, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
   pickTag: { fontSize: 11, fontWeight: '900', color: '#e8202a', backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 8, overflow: 'hidden' },
   pickName: { fontFamily: F.display, fontSize: 20, lineHeight: 26 },
   pickSub: { fontSize: 12, fontWeight: '900', opacity: 0.75 },

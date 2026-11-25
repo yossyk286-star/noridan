@@ -15,7 +15,7 @@ import { Decks, soleBest, type BatsuPick } from '../lib/game';
 import { play } from '../lib/sound';
 import { load, save } from '../lib/storage';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -471,26 +471,26 @@ const s = StyleSheet.create({
   goalLead: { fontSize: 15, fontWeight: '800', marginTop: 6 },
   goal: { fontFamily: F.display, fontSize: 40, lineHeight: 48 },
   goalSub: { fontSize: 15, fontFamily: undefined, fontWeight: '800' },
-  box: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 18, paddingHorizontal: 8, borderRadius: 18, backgroundColor: 'rgba(136,136,136,0.1)', marginVertical: 12 },
+  box: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 18, paddingHorizontal: 8, borderRadius: R.lg, backgroundColor: 'rgba(136,136,136,0.1)', marginVertical: 12 },
   num: { fontFamily: F.display, fontSize: 110, lineHeight: 120, fontVariant: ['tabular-nums'] },
   badge: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999, backgroundColor: '#ff5d8f', color: '#fff', fontWeight: '900', fontSize: 15, overflow: 'hidden' },
-  stopBtn: { minHeight: 84, borderRadius: 20, backgroundColor: T.danger, alignItems: 'center', justifyContent: 'center' },
+  stopBtn: { minHeight: 84, borderRadius: R.xl, backgroundColor: T.danger, alignItems: 'center', justifyContent: 'center' },
   stopText: { color: '#fff', fontSize: 26, fontWeight: '900' },
   resNum: { fontFamily: F.display, fontSize: 84, lineHeight: 92, fontVariant: ['tabular-nums'] },
   verdict: { fontFamily: F.display, fontSize: 44, lineHeight: 50 },
   boardScroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 },
   board: { gap: 6, marginTop: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 2, borderColor: 'transparent', borderRadius: 8, paddingHorizontal: 4, paddingVertical: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 2, borderColor: 'transparent', borderRadius: R.sm, paddingHorizontal: 4, paddingVertical: 2 },
   rk: { width: 16, textAlign: 'center', fontFamily: F.display, opacity: 0.55 },
   nm: { width: 68, fontSize: 15, fontWeight: '800' },
   v: { flex: 1, textAlign: 'right', fontFamily: F.display, fontSize: 14, opacity: 0.7, fontVariant: ['tabular-nums'] },
   d: { fontSize: 13, fontWeight: '800' },
   lose: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginTop: 8 },
-  rateBox: { alignItems: 'center', paddingVertical: 8, paddingHorizontal: 18, borderRadius: 16, marginTop: 6 },
+  rateBox: { alignItems: 'center', paddingVertical: 8, paddingHorizontal: 18, borderRadius: R.lg, marginTop: 6 },
   rateSmall: { color: '#fff', fontSize: 13, fontWeight: '800' },
   rateBig: { color: '#fff', fontFamily: F.display, fontSize: 44, lineHeight: 50 },
   dirRow: { flexDirection: 'row', gap: 8 },
-  dirBtn: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 14, borderWidth: 2 },
+  dirBtn: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 4, borderRadius: R.lg, borderWidth: 2 },
   dirT: { fontSize: 16, fontWeight: '900' },
   dirS: { fontSize: 13, opacity: 0.65 },
 });

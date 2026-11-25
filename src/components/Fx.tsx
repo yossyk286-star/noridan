@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './JaText';
 import Svg, { Circle, Ellipse, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
-import { F } from '../theme';
+import { F, R } from '../theme';
 
 const loop = (v: Animated.Value, duration: number, to = 1) =>
   Animated.loop(Animated.timing(v, { toValue: to, duration, easing: Easing.linear, useNativeDriver: true }));
@@ -459,7 +459,7 @@ const fx = StyleSheet.create({
   crown: { position: 'absolute', top: -13, alignSelf: 'center', transform: [{ rotate: '-8deg' }], zIndex: 2 },
   hurry: { borderWidth: 6, borderColor: '#ff2a2a', shadowColor: '#ff2a2a', shadowOpacity: 1, shadowRadius: 30, zIndex: 50 },
   angel: { width: 128, height: 104, alignSelf: 'center' },
-  wing: { position: 'absolute', top: 40, width: 40, height: 28, borderRadius: 18, backgroundColor: '#fff', borderWidth: 2.5, borderColor: '#9ab0ff' },
+  wing: { position: 'absolute', top: 40, width: 40, height: 28, borderRadius: R.lg, backgroundColor: '#fff', borderWidth: 2.5, borderColor: '#9ab0ff' },
   halo: { position: 'absolute', left: 42, top: 4, width: 44, height: 12, borderRadius: 22, borderWidth: 5, borderColor: '#ffd23f' },
   face: { position: 'absolute', left: 37, top: 28, width: 54, height: 54, borderRadius: 27, backgroundColor: '#fff3d6', borderWidth: 3, borderColor: '#141210', alignItems: 'center', justifyContent: 'center', gap: 6 },
   eyes: { flexDirection: 'row', gap: 10 },

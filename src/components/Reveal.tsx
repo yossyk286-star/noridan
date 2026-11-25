@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { Vibration } from '../lib/vibe';
 import { play } from '../lib/sound';
-import { F, type Pal } from '../theme';
+import { F, type Pal, R } from '../theme';
 import { ModeCard, Note } from './ModeParts';
 
 /** 1人ずつ出す間隔（秒）と最初の待ち */
@@ -147,7 +147,7 @@ export function RevealItem({ k, rv, lose, children }: { k: number; rv: ReturnTyp
     <Animated.View
       style={{
         opacity: v,
-        borderRadius: 8,
+        borderRadius: R.sm,
         backgroundColor: lose ? flash.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,59,59,0)', 'rgba(255,59,59,0.55)'] }) : 'transparent',
         transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
       }}

@@ -10,7 +10,7 @@ import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -197,10 +197,10 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  play: { flex: 1, backgroundColor: '#1fc95b', borderRadius: 22, padding: 10 },
+  play: { flex: 1, backgroundColor: '#1fc95b', borderRadius: R.xl, padding: 10 },
   zones: { flex: 1, gap: 12, alignSelf: 'stretch' },
   zoneRow: { flex: 1, flexDirection: 'row', gap: 12 },
-  zone: { flex: 1, borderRadius: 14, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  zone: { flex: 1, borderRadius: R.lg, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   zoneName: { fontFamily: F.display, fontSize: 22, textAlign: 'center' },
   zoneV: { color: '#fff', fontWeight: '900', fontSize: 15, textAlign: 'center' },
   count: { position: 'absolute', alignSelf: 'center', top: '45%', fontFamily: F.display, fontSize: 40, color: '#fff', textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },

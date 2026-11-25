@@ -13,7 +13,7 @@ import GameMenu from '../components/GameMenu';
 import { Decks, sexPrefer } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 import { Tap } from '../components/Tap';
@@ -482,7 +482,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
               return (
                 <View key={r.i} style={s.rankRow}>
                   <Text numberOfLines={1} style={[s.rankName, { color: worst ? '#ff2a2a' : '#f7f3ea' }]}>{members[r.i].name}</Text>
-                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: 6, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e8202a' : 'rgba(247,243,234,0.55)' }} /></View>
+                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: R.sm, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e8202a' : 'rgba(247,243,234,0.55)' }} /></View>
                   <Text style={[s.rankVal, { color: worst ? '#ff2a2a' : '#f7f3ea' }]}>{r.avg.toFixed(1)}°</Text>
                   <Text style={s.rankSub}>{r.a.map((v) => v.toFixed(1)).join(' / ')}</Text>
                 </View>
@@ -564,11 +564,11 @@ const s = StyleSheet.create({
   rank: { width: '100%', gap: 8, marginTop: 8 },
   rankRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, columnGap: 8 },
   rankName: { width: 84, fontSize: 14, fontWeight: '800' },
-  rankBar: { flex: 1, height: 10, borderRadius: 6, backgroundColor: 'rgba(247,243,234,0.14)', overflow: 'hidden' },
+  rankBar: { flex: 1, height: 10, borderRadius: R.sm, backgroundColor: 'rgba(247,243,234,0.14)', overflow: 'hidden' },
   rankVal: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
   rankSub: { width: '100%', paddingLeft: 92, fontSize: 12, fontWeight: '700', color: 'rgba(247,243,234,0.6)' },
   pairSel: { flexDirection: 'row', gap: 8, width: '100%' },
-  pairBtn: { flex: 1, paddingVertical: 9, borderRadius: 12, borderWidth: 1.5, alignItems: 'center' },
+  pairBtn: { flex: 1, paddingVertical: 9, borderRadius: R.md, borderWidth: 1.5, alignItems: 'center' },
   pairText: { fontSize: 13, fontWeight: '900' },
   duo: { flexDirection: 'row', alignItems: 'center', width: '100%' },
   x: { fontFamily: F.display, fontSize: 28, color: C.deep },

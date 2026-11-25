@@ -11,7 +11,7 @@ import { useHold } from '../components/Reveal';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf, T } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, T, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import doubtJson from '../data/doubt.json';
 
@@ -187,8 +187,8 @@ const s = StyleSheet.create({
   mode: { alignSelf: 'center', marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, overflow: 'hidden', color: '#fff', fontSize: 18, fontWeight: '900' },
   lead: { fontFamily: F.display, fontSize: 26, lineHeight: 34, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 56, lineHeight: 64 },
-  vrow: { flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'stretch', gap: 8, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, borderLeftWidth: 5, backgroundColor: 'rgba(136,136,136,0.08)' },
+  vrow: { flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'stretch', gap: 8, paddingVertical: 6, paddingHorizontal: 8, borderRadius: R.md, borderLeftWidth: 5, backgroundColor: 'rgba(136,136,136,0.08)' },
   vname: { flex: 1, alignSelf: 'center', fontSize: 20, fontWeight: '900' },
-  vbtn: { width: 84, borderRadius: 12, borderWidth: 1.5, borderColor: 'rgba(136,136,136,0.4)', alignItems: 'center', justifyContent: 'center' },
+  vbtn: { width: 84, borderRadius: R.md, borderWidth: 1.5, borderColor: 'rgba(136,136,136,0.4)', alignItems: 'center', justifyContent: 'center' },
   vbtnT: { fontSize: 17, fontWeight: '900' },
 });

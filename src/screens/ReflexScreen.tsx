@@ -14,7 +14,7 @@ import { load, save } from '../lib/storage';
 import { Tap } from '../components/Tap';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -395,17 +395,17 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
 }
 
 const s = StyleSheet.create({
-  box: { flex: 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  box: { flex: 1, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   multiBox: { padding: 10, alignItems: 'stretch', justifyContent: 'flex-start' },
   multiLabel: { position: 'absolute', alignSelf: 'center', top: '42%', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8, fontSize: 44, lineHeight: 52 },
   zones: { flex: 1, gap: 12, alignSelf: 'stretch' },
   zoneRow: { flex: 1, flexDirection: 'row', gap: 12 },
-  zone: { flex: 1, borderRadius: 14, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  zone: { flex: 1, borderRadius: R.lg, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   zoneName: { fontFamily: F.display, fontSize: 22, textAlign: 'center' },
   zoneV: { color: '#fff', fontWeight: '900', fontSize: 15, textAlign: 'center' },
   heatNames: { fontFamily: F.display, fontSize: 22, textAlign: 'center' },
   styleRow: { flexDirection: 'row', gap: 8 },
-  styleBtn: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 6, borderRadius: 14, borderWidth: 2 },
+  styleBtn: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 6, borderRadius: R.lg, borderWidth: 2 },
   styleT: { fontSize: 17, fontWeight: '900' },
   styleS: { fontSize: 13, opacity: 0.65 },
   boxText: { fontFamily: F.display, fontSize: 60, lineHeight: 70 },
@@ -413,7 +413,7 @@ const s = StyleSheet.create({
   big: { fontFamily: F.display, fontSize: 64, lineHeight: 72 },
   boardScroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 },
   board: { gap: 6, marginTop: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent', borderRadius: 8, paddingHorizontal: 4, paddingVertical: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent', borderRadius: R.sm, paddingHorizontal: 4, paddingVertical: 2 },
   rk: { width: 18, textAlign: 'center', fontFamily: F.display, opacity: 0.55 },
   nm: { flex: 1, fontSize: 15, fontWeight: '800' },
   v: { fontFamily: F.display, fontSize: 18 },

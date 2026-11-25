@@ -15,7 +15,7 @@ import { pickView } from '../components/StageShell';
 import { Decks, soleBest, type BatsuPick } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -457,7 +457,7 @@ const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18, textAlign: 'center' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: 12, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
+  safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: R.md, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
   safeTitle: { color: T.warnText, fontSize: 14, fontWeight: '900' },
   safeText: { fontSize: 13, lineHeight: 20, fontWeight: '600' },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
@@ -474,7 +474,7 @@ const s = StyleSheet.create({
   meterFill: { height: '100%', backgroundColor: '#ffb02e' },
   boardScroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 },
   board: { gap: 6, marginTop: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent', borderRadius: 8, paddingHorizontal: 4, paddingVertical: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent', borderRadius: R.sm, paddingHorizontal: 4, paddingVertical: 2 },
   rk: { width: 18, textAlign: 'center', fontFamily: F.display, opacity: 0.55 },
   nm: { width: 78, fontSize: 15, fontWeight: '800' },
   barBox: { flex: 1, height: 12 },

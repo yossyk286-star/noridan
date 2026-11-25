@@ -10,7 +10,7 @@ import { HELP } from '../lib/help';
 import { okList, sexPrefer, pick, shuffle } from '../lib/game';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import kingJson from '../data/king.json';
 import { Icon } from '../components/Icon';
@@ -210,7 +210,7 @@ const s = StyleSheet.create({
   small: { fontSize: 13, fontWeight: '800', opacity: 0.6 },
   cmd: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 8 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, borderLeftWidth: 6, backgroundColor: 'rgba(136,136,136,0.08)' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6, backgroundColor: 'rgba(136,136,136,0.08)' },
   no: { fontFamily: F.display, fontSize: 22, minWidth: 56 },
   nm: { fontSize: 20, fontWeight: '900' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },

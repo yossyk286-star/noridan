@@ -18,7 +18,7 @@ import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { useCountdown } from '../lib/useCountdown';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
 import type { GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -253,7 +253,7 @@ const s = StyleSheet.create({
   pName: { fontFamily: F.display, fontSize: 24, maxWidth: '100%' },
   pLabel: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
   arrow: { fontFamily: F.display, fontSize: 26, opacity: 0.6 },
-  theme: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center' },
+  theme: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center' },
   themeLabel: { fontSize: 13, fontWeight: '900', opacity: 0.6, letterSpacing: 2 },
   themeText: { fontSize: 18, fontWeight: '900' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
