@@ -177,9 +177,9 @@ export default function PockyScreen({ members, level, night, onQuit, onSettings,
 
 const s = StyleSheet.create({
   duo: { flexDirection: 'row', alignItems: 'center', width: '100%' },
-  x: { fontFamily: F.display, fontSize: 28, color: C.deep },
+  x: { fontFamily: F.display, fontSize: 30, color: C.deep },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140, color: '#fff' },
-  go: { fontFamily: F.display, fontSize: 44, lineHeight: 52, color: C.deep },
+  go: { fontFamily: F.display, fontSize: 40, lineHeight: 52, color: C.deep },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   verdict: { fontFamily: F.display, fontSize: 56, lineHeight: 64 },
   row: { flexDirection: 'row', gap: 8 },

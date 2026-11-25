@@ -449,7 +449,7 @@ export function HurryFrame({ on }: { on: boolean }) {
 }
 
 const fx = StyleSheet.create({
-  machine: { alignItems: 'center', justifyContent: 'center', gap: 10, zIndex: 5 },
+  machine: { alignItems: 'center', justifyContent: 'center', gap: 12, zIndex: 5 },
   handle: { position: 'absolute', left: 72, top: 152 },
   capHalf: { position: 'absolute', left: 0, right: 0, height: 42, borderWidth: 4, borderColor: '#141210' },
   capT: { top: 0, borderTopLeftRadius: 42, borderTopRightRadius: 42, borderBottomWidth: 2 },
@@ -461,8 +461,8 @@ const fx = StyleSheet.create({
   angel: { width: 128, height: 104, alignSelf: 'center' },
   wing: { position: 'absolute', top: 40, width: 40, height: 28, borderRadius: R.lg, backgroundColor: '#fff', borderWidth: 2.5, borderColor: '#9ab0ff' },
   halo: { position: 'absolute', left: 42, top: 4, width: 44, height: 12, borderRadius: 22, borderWidth: 5, borderColor: '#ffd23f' },
-  face: { position: 'absolute', left: 37, top: 28, width: 54, height: 54, borderRadius: 27, backgroundColor: '#fff3d6', borderWidth: 3, borderColor: '#141210', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  eyes: { flexDirection: 'row', gap: 10 },
+  face: { position: 'absolute', left: 37, top: 28, width: 54, height: 54, borderRadius: 27, backgroundColor: '#fff3d6', borderWidth: 3, borderColor: '#141210', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  eyes: { flexDirection: 'row', gap: 12 },
   happyEye: { width: 10, height: 6, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderWidth: 3, borderBottomWidth: 0, borderColor: '#141210' },
   smile: { width: 18, height: 9, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, borderWidth: 3, borderTopWidth: 0, borderColor: '#141210' },
   skull: { width: 100, height: 100, alignSelf: 'center' },
@@ -479,7 +479,7 @@ const fx = StyleSheet.create({
   bombFuse: { position: 'absolute', left: 60, top: 12, width: 14, height: 3, borderRadius: 2, backgroundColor: '#c9a46a', transform: [{ rotate: '-35deg' }] },
   spark: { position: 'absolute', left: 66, top: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#ffd23f', borderWidth: 3, borderColor: '#ff7a1a' },
   coin: { width: 86, height: 86, borderRadius: 43, backgroundColor: '#ffd23f', borderWidth: 5, borderColor: '#e8b52a', alignItems: 'center', justifyContent: 'center' },
-  coinText: { fontFamily: F.display, fontSize: 34, color: '#6b4a00' },
+  coinText: { fontFamily: F.display, fontSize: 30, color: '#6b4a00' },
   fuse: { width: 46, height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.15)' },
   fuseRow: { flexDirection: 'row', gap: 4, height: 6 },
   fuseDash: { width: 6, height: 6 },

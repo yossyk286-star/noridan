@@ -127,7 +127,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   const head = (
     <View style={s.head}>
       <Text style={[s.no, { color: fg }]}>第{round.no}問</Text>
-      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         {!!round.night && <Text style={[s.kind, { color: fg }]}>{round.night === 'shinya' ? '深夜' : '夜'}の質問</Text>}
         <Text style={[s.tag, { color: fg, borderColor: alpha('#888888', 0.5) }]}>投票</Text>
       </View>
@@ -276,22 +276,22 @@ function Bar({ name, color, v, max, top, fg, delay }: { name: string; color: str
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  no: { fontFamily: F.display, fontSize: 22 },
+  no: { fontFamily: F.display, fontSize: 24 },
   kind: { fontSize: 13, fontWeight: '900', opacity: 0.8 },
   tag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  qBig: { fontFamily: F.display, fontSize: 36, lineHeight: 50 },
-  qSmall: { fontFamily: F.display, fontSize: 21, lineHeight: 30 },
+  qBig: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
+  qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
-  voter: { fontFamily: F.display, fontSize: 22 },
+  voter: { fontFamily: F.display, fontSize: 24 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
-  rule: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
   ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   barName: { width: 96, fontWeight: '900', fontSize: 15 },
   barTrack: { flex: 1, height: 18, borderRadius: 9, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: R.sm },
-  barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 22 },
-  stamp: { position: 'absolute', right: 40, width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 25, fontFamily: F.display, fontSize: 14, transform: [{ rotate: '-14deg' }] },
+  barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 24 },
+  stamp: { position: 'absolute', right: 40, width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 25, fontFamily: F.display, fontSize: 15, transform: [{ rotate: '-14deg' }] },
 });

@@ -149,7 +149,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
         <Text style={s.sub}>{line}</Text>
         <View style={s.ribbon}><Text style={s.ribbonText}>本日の戦犯</Text></View>
         {top === 0 ? (
-          <View style={{ alignItems: 'center', gap: 6, paddingVertical: 10 }}>
+          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
             <Angel />
             <Text style={s.safe}>全員セーフ</Text>
             <Text style={s.sub}>平和すぎる。もう1回いっとく？</Text>
@@ -166,7 +166,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           </>
         )}
       </View>
-      <View style={[{ gap: 10 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
+      <View style={[{ gap: 12 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
         {onStart && nextP.length > 0 && (
           <View style={{ gap: 8 }}>
             <Text style={s.nextH}>{`次はこれどう？　${members.length}人`}</Text>
@@ -189,11 +189,11 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           <Text style={s.againSub}>同じメンバー・同じ遊び方</Text>
         </Tap>
         <View style={s.row}>
-          <Tap style={[s.ghost, { flexDirection: 'row', justifyContent: 'center', gap: 6 }]} onPress={onHome}>
+          <Tap style={[s.ghost, { flexDirection: 'row', justifyContent: 'center', gap: 8 }]} onPress={onHome}>
             <Icon name="back" color={C.paper} size={18} />
             <Text style={s.ghostText}>別の遊び方</Text>
           </Tap>
-          <Tap style={[s.ghost, { flexDirection: 'row', justifyContent: 'center', gap: 6 }]} onPress={() => { setMsg(''); setShareOpen(true); }}>
+          <Tap style={[s.ghost, { flexDirection: 'row', justifyContent: 'center', gap: 8 }]} onPress={() => { setMsg(''); setShareOpen(true); }}>
             <Icon name="share" color={C.paper} size={18} />
             <Text style={s.ghostText}>画像でシェア</Text>
           </Tap>
@@ -201,14 +201,14 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
         {!!msg && <Text style={s.sub}>{msg}</Text>}
         {extraTop}
       </View>
-      <View style={[{ gap: 18 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
+      <View style={[{ gap: 20 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
 
       {ts.length > 0 && (
         <View style={{ gap: 8 }}>
           <Text style={s.h2}>称号</Text>
           <View style={s.titles}>
             {ts.map((t, k) => (
-              <View key={t.title} style={[s.title, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+              <View key={t.title} style={[s.title, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
                 <Medal color={MEDAL_COLORS[k % MEDAL_COLORS.length]} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={s.titleName}>{t.title}</Text>
@@ -270,7 +270,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
         <Text style={s.tip}>{tip}</Text>
       </View>
       {onMembers && (
-        <Tap onPress={onMembers} style={{ alignSelf: 'center', padding: 6 }}>
+        <Tap onPress={onMembers} style={{ alignSelf: 'center', padding: 8 }}>
           <Text style={s.link}>メンバーを変える</Text>
         </Tap>
       )}
@@ -374,7 +374,7 @@ function Podium({ members, rows, landed, land }: { members: Member[]; rows: { m:
               </Animated.View>
             )}
             <View style={[s.podAv, first && { width: 64, height: 64, borderRadius: 32 }, { backgroundColor: hide ? '#2a2622' : colorOf(r.i), borderColor: colorOf(r.i) }]}>
-              <Text style={[s.podAvText, first && { fontSize: 26 }, hide && { color: C.paper }, iniFit(initialOf(members, r.i))]}>{hide ? '？' : initialOf(members, r.i)}</Text>
+              <Text style={[s.podAvText, first && { fontSize: 24 }, hide && { color: C.paper }, iniFit(initialOf(members, r.i))]}>{hide ? '？' : initialOf(members, r.i)}</Text>
             </View>
             <Text style={s.podName} numberOfLines={1}>{hide ? '？？？' : r.m.name}</Text>
             <Animated.View style={[s.podBlock, { backgroundColor: colorOf(r.i), height: rise[k].interpolate({ inputRange: [0, 1], outputRange: [0, hide ? 30 : h] }) }]}>
@@ -466,13 +466,13 @@ function StoryCard({ members, rows, top, who, line, ts, why }: { members: Member
 }
 
 const st = StyleSheet.create({
-  card: { width: 360, height: 640, backgroundColor: '#141210', paddingHorizontal: 30, paddingTop: 40, paddingBottom: 30, overflow: 'hidden' },
+  card: { width: 360, height: 640, backgroundColor: '#141210', paddingHorizontal: 32, paddingTop: 40, paddingBottom: 32, overflow: 'hidden' },
   glow: { position: 'absolute', left: -60, top: 60, width: 480, height: 420, borderRadius: 240, backgroundColor: 'rgba(232,32,42,0.28)' },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   logo: { fontFamily: F.display, fontSize: 24, color: C.yuru },
   date: { color: C.muted, fontSize: 13, fontWeight: '900' },
   line: { color: C.muted, fontSize: 13, fontWeight: '900', marginTop: 2 },
-  title: { fontFamily: F.display, fontSize: 48, lineHeight: 60, color: '#e8202a', marginTop: 14, transform: [{ rotate: '-2deg' }], textShadowColor: C.yuru, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } },
+  title: { fontFamily: F.display, fontSize: 56, lineHeight: 60, color: '#e8202a', marginTop: 14, transform: [{ rotate: '-2deg' }], textShadowColor: C.yuru, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } },
   mvpWrap: { marginTop: 22, transform: [{ rotate: '-1.5deg' }] },
   mvpShadow: { position: 'absolute', left: 4, top: 8, right: -4, bottom: -8, borderRadius: R.lg, backgroundColor: 'rgba(0,0,0,0.5)' },
   mvp: { backgroundColor: C.paper, borderRadius: R.lg, borderWidth: 2, borderColor: '#141210', paddingVertical: 16, paddingHorizontal: 20, gap: 2 },
@@ -486,17 +486,17 @@ const st = StyleSheet.create({
   no: { width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(247,243,234,0.12)', alignItems: 'center', justifyContent: 'center' },
   noText: { fontFamily: F.display, fontSize: 13, color: C.paper },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  name: { width: 100, color: C.paper, fontWeight: '900', fontSize: 14 },
+  name: { width: 100, color: C.paper, fontWeight: '900', fontSize: 15 },
   track: { flex: 1, height: 9, borderRadius: 5, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
   ct: { width: 26, textAlign: 'right', fontFamily: F.display, fontSize: 17, color: C.paper },
   more: { color: C.muted, fontSize: 13, fontWeight: '900', marginLeft: 44 },
-  tsHead: { fontFamily: F.display, fontSize: 16, color: ROLE.info, marginTop: 14, marginBottom: 6 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  badge: { width: '48%', borderRadius: R.sm, borderWidth: 1, borderColor: 'rgba(255,210,63,0.45)', backgroundColor: 'rgba(247,243,234,0.08)', paddingVertical: 6, paddingHorizontal: 9 },
+  tsHead: { fontFamily: F.display, fontSize: 17, color: ROLE.info, marginTop: 14, marginBottom: 6 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badge: { width: '48%', borderRadius: R.sm, borderWidth: 1, borderColor: 'rgba(255,210,63,0.45)', backgroundColor: 'rgba(247,243,234,0.08)', paddingVertical: 8, paddingHorizontal: 8 },
   badgeTitle: { color: ROLE.info, fontSize: 13, fontWeight: '900' },
   badgeWho: { color: C.paper, fontSize: 15, fontWeight: '900' },
-  foot: { flexDirection: 'row', alignItems: 'baseline', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(247,243,234,0.18)', paddingTop: 10, marginBottom: 30 },
+  foot: { flexDirection: 'row', alignItems: 'baseline', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(247,243,234,0.18)', paddingTop: 12, marginBottom: 30 },
   footLogo: { fontFamily: F.display, fontSize: 17, color: C.paper },
   footText: { color: C.muted, fontSize: 13, fontWeight: '900' },
 });
@@ -513,43 +513,43 @@ const s = StyleSheet.create({
   link: { color: C.muted, fontSize: 13, fontWeight: '900', textDecorationLine: 'underline' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tip: { flex: 1, color: C.muted, fontSize: 13, fontWeight: '700' },
-  wrap: { padding: 16, paddingBottom: 40, gap: 18, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  shot: { gap: 18, backgroundColor: C.ink, padding: 4 },
-  hero: { alignItems: 'center', gap: 12, paddingTop: 10, overflow: 'hidden', marginHorizontal: -20, paddingHorizontal: 20 },
+  wrap: { padding: 16, paddingBottom: 40, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  shot: { gap: 20, backgroundColor: C.ink, padding: 4 },
+  hero: { alignItems: 'center', gap: 12, paddingTop: 12, overflow: 'hidden', marginHorizontal: -20, paddingHorizontal: 20 },
   raysWrap: { position: 'absolute', top: -120, alignSelf: 'center' },
   ribbon: { backgroundColor: C.blood, paddingHorizontal: 24, paddingTop: 4, paddingBottom: 8, transform: [{ rotate: '-3deg' }], ...SH.press },
   ribbonText: { fontFamily: F.display, fontSize: 40, lineHeight: 50, color: '#fff' },
-  safe: { fontFamily: F.display, fontSize: 34, color: ROLE.info },
+  safe: { fontFamily: F.display, fontSize: 30, color: ROLE.info },
   podium: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, alignSelf: 'stretch', marginTop: 4 },
-  pod: { alignItems: 'center', gap: 6, minWidth: 0 },
+  pod: { alignItems: 'center', gap: 8, minWidth: 0 },
   podAv: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 3 },
-  podAvText: { color: C.ink, fontWeight: '900', fontSize: 21 },
-  podName: { fontFamily: F.display, fontSize: 16, color: C.paper, maxWidth: '100%' },
-  podBlock: { alignSelf: 'stretch', borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, alignItems: 'center', paddingTop: 6, overflow: 'hidden', ...SH.press },
+  podAvText: { color: C.ink, fontWeight: '900', fontSize: 20 },
+  podName: { fontFamily: F.display, fontSize: 17, color: C.paper, maxWidth: '100%' },
+  podBlock: { alignSelf: 'stretch', borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, alignItems: 'center', paddingTop: 8, overflow: 'hidden', ...SH.press },
   podRank: { fontFamily: F.display, fontSize: 30, lineHeight: 34, color: C.ink },
   podPen: { fontSize: 13, fontWeight: '900', color: 'rgba(20,18,16,0.75)' },
   av: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  avText: { color: C.ink, fontWeight: '900', fontSize: 14 },
+  avText: { color: C.ink, fontWeight: '900', fontSize: 15 },
   noText: { color: C.paper, fontWeight: '900', fontSize: 13 },
   track: { width: '28%', height: 12, borderRadius: 6, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: R.sm },
   shBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  shSheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 34, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  shTitle: { color: C.paper, fontFamily: F.display, fontSize: 22 },
+  shSheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  shTitle: { color: C.paper, fontFamily: F.display, fontSize: 24 },
   shPrev: { width: 180, height: 320, alignSelf: 'center', borderRadius: R.md, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)' },
-  shOpt: { flex: 1, paddingVertical: 10, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
-  shOptT: { color: C.paper, fontWeight: '900', fontSize: 16 },
+  shOpt: { flex: 1, paddingVertical: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
+  shOptT: { color: C.paper, fontWeight: '900', fontSize: 17 },
   shOptS: { color: C.muted, fontWeight: '700', fontSize: 13, marginTop: 2 },
   shBig: { backgroundColor: C.paper, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
-  shBigText: { fontFamily: F.display, fontSize: 19, color: C.ink },
+  shBigText: { fontFamily: F.display, fontSize: 20, color: C.ink },
   shNote: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
   offscreen: { position: 'absolute', left: -2000, top: 0, width: 360, height: 640 },
-  brand: { fontFamily: F.display, fontSize: 28, color: C.yuru },
+  brand: { fontFamily: F.display, fontSize: 30, color: C.yuru },
   share: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16, borderRadius: R.lg, backgroundColor: '#ff6f6f',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 16, borderRadius: R.lg, backgroundColor: '#ff6f6f',
     ...SH.press,
   },
-  head: { fontFamily: F.display, fontSize: 52, lineHeight: 60, color: C.blood, marginTop: 12 },
+  head: { fontFamily: F.display, fontSize: 56, lineHeight: 60, color: C.blood, marginTop: 12 },
   sub: { color: C.muted, fontWeight: '700' },
   mvp: {
     alignSelf: 'stretch', alignItems: 'center', backgroundColor: C.paper, borderRadius: R.xl, borderWidth: 2, borderColor: '#141210', paddingVertical: 12, paddingHorizontal: 16, gap: 2,
@@ -560,14 +560,14 @@ const s = StyleSheet.create({
   mvpLabel: { color: C.ink, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
   mvpName: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: C.ink },
   mvpCount: { color: C.ink, fontWeight: '700' },
-  rank: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(247,243,234,0.16)' },
+  rank: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(247,243,234,0.16)' },
   no: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(247,243,234,0.1)' },
   name: { flex: 1, color: C.paper, fontWeight: '900' },
   ct: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 20, color: C.paper },
-  row: { flexDirection: 'row', gap: 10 },
-  ngRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: R.lg, borderLeftWidth: 6, backgroundColor: 'rgba(247,243,234,0.06)' },
+  row: { flexDirection: 'row', gap: 12 },
+  ngRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6, backgroundColor: 'rgba(247,243,234,0.06)' },
   ngName: { color: C.paper, fontWeight: '900', fontSize: 15, flexShrink: 1 },
-  ngWord: { color: C.paper, fontFamily: F.display, fontSize: 22 },
+  ngWord: { color: C.paper, fontFamily: F.display, fontSize: 24 },
   h2: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
   titles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   title: { flexBasis: '48%', flexGrow: 1, padding: 12, borderRadius: R.lg, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', gap: 2 },
@@ -576,9 +576,9 @@ const s = StyleSheet.create({
   titleDesc: { color: C.muted, fontSize: 13, fontWeight: '700' },
   ghost: { flex: 1, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', padding: 16, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
-  nextH: { color: C.muted, fontSize: 14, fontWeight: '900' },
-  nextTile: { flex: 1, minHeight: 64, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 14, justifyContent: 'center', gap: 3 },
-  nextName: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  nextH: { color: C.muted, fontSize: 15, fontWeight: '900' },
+  nextTile: { flex: 1, minHeight: 64, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', gap: 3 },
+  nextName: { color: C.paper, fontSize: 17, fontWeight: '900' },
   nextMeta: { color: 'rgba(247,243,234,0.75)', fontSize: 13, fontWeight: '700' },
   againBig: { borderRadius: R.lg, backgroundColor: C.yuru, paddingVertical: 16, alignItems: 'center', shadowColor: '#b8901a', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
   againSub: { color: C.ink, fontSize: 13, fontWeight: '900', opacity: 0.75, marginTop: 2 },

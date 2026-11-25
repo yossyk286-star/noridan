@@ -197,14 +197,14 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  play: { flex: 1, backgroundColor: '#1fc95b', borderRadius: R.xl, padding: 10 },
+  play: { flex: 1, backgroundColor: '#1fc95b', borderRadius: R.xl, padding: 12 },
   zones: { flex: 1, gap: 12, alignSelf: 'stretch' },
   zoneRow: { flex: 1, flexDirection: 'row', gap: 12 },
   zone: { flex: 1, borderRadius: R.lg, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  zoneName: { fontFamily: F.display, fontSize: 22, textAlign: 'center' },
+  zoneName: { fontFamily: F.display, fontSize: 24, textAlign: 'center' },
   zoneV: { color: '#fff', fontWeight: '900', fontSize: 15, textAlign: 'center' },
   count: { position: 'absolute', alignSelf: 'center', top: '45%', fontFamily: F.display, fontSize: 40, color: '#fff', textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
-  why: { fontFamily: F.display, fontSize: 48, color: '#ff3b3b', marginBottom: 8 },
-  lose: { color: '#f7f3ea', fontFamily: F.display, fontSize: 22, marginTop: 10 },
+  why: { fontFamily: F.display, fontSize: 56, color: '#ff3b3b', marginBottom: 8 },
+  lose: { color: '#f7f3ea', fontFamily: F.display, fontSize: 24, marginTop: 10 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
 });

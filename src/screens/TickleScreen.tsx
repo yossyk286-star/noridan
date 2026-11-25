@@ -112,7 +112,7 @@ export default function TickleScreen({ members, level, night, onQuit, onSettings
       );
       controls = (
         <View style={s.row}>
-          <Outline label="パス" fg={pal.fg} onPress={() => { last.current = who; round(k + 1); }} style={{ flex: 0, paddingHorizontal: 18 }} />
+          <Outline label="パス" fg={pal.fg} onPress={() => { last.current = who; round(k + 1); }} style={{ flex: 0, paddingHorizontal: 20 }} />
           <View style={{ flex: 1 }}><BigButton pal={pal} label={`3・2・1でスタート（${SEC}秒）`} onPress={() => ready.run(() => { setPhase('play'); play('coin'); clock.start(SEC); })} /></View>
         </View>
       );
@@ -170,7 +170,7 @@ export default function TickleScreen({ members, level, night, onQuit, onSettings
 
 const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '800', color: '#fff', opacity: 0.6 },
-  by: { fontSize: 22, fontWeight: '900', color: '#fff' },
+  by: { fontSize: 24, fontWeight: '900', color: '#fff' },
   part: { fontFamily: F.display, fontSize: 30, lineHeight: 38, color: C.deep, textShadowColor: C.deep, textShadowRadius: 10 },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140, color: '#fff' },
   lead: { fontFamily: F.display, fontSize: 30, lineHeight: 38, color: '#fff' },

@@ -201,7 +201,7 @@ export function Ranks({ pal, members, vpos, skip, cur }: { pal: Pal; members: Me
   // 人数が多い時は2列にして高さを抑える（1画面に収めるため）
   const two = members.length > 6;
   return (
-    <View style={two ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 } : { gap: 4 }}>
+    <View style={two ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 } : { gap: 4 }}>
       {order.map((o) => (
         <View key={o.i} style={[s.rank, two && { width: '47%' }]}>
           <Text style={[s.rankName, { color: pal.fg }, o.i === cur && { fontSize: 13 }]} numberOfLines={1}>
@@ -264,11 +264,11 @@ const s = StyleSheet.create({
     flex: 1, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2,
     ...SH.pressSm,
   },
-  no: { position: 'absolute', left: 5, top: 3, fontSize: 10, fontWeight: '900', opacity: 0.5 },
+  no: { position: 'absolute', left: 5, top: 3, fontSize: 13, fontWeight: '900', opacity: 0.5 },
   label: { fontFamily: F.display, fontSize: 17, textAlign: 'center' },
   labelSmall: { fontSize: 13, fontWeight: '900', textAlign: 'center' },
   bubble: {
-    position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.lg, borderWidth: 3, borderColor: '#141210',
+    position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 16, borderRadius: R.lg, borderWidth: 3, borderColor: '#141210',
     ...SH.press,
   },
   bubbleText: { fontFamily: F.display, fontSize: 20 },

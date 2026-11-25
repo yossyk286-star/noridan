@@ -191,7 +191,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
           </Text>
           <Text style={[s.q, { color: fg }]}>{item.q}</Text>
           <Text style={[s.tip, { color: fg }]}>{`${members[buzz].name}、下の4つから`}<Text style={s.tipB}>答えを1つ押して</Text></Text>
-          <View style={{ gap: 10, width: '100%', flex: 1 }}>
+          <View style={{ gap: 12, width: '100%', flex: 1 }}>
             {opts.map((o) => (
               <Pressable key={o} onPress={() => answer(o)} style={({ pressed }) => [s.opt, { borderColor: colorOf(buzz), backgroundColor: tileColors(fg).bg }, pressed && s.optDown]}>
                 <Text style={[s.optT, { color: tileColors(fg).fg }]}>{o}</Text>
@@ -257,14 +257,14 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  q: { fontFamily: F.display, fontSize: 22, lineHeight: 30, textAlign: 'center', marginVertical: 6 },
-  small: { fontSize: 14, fontWeight: '800', opacity: 0.7, textAlign: 'center' },
-  ans: { fontFamily: F.display, fontSize: 34, lineHeight: 42, textAlign: 'center' },
+  q: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginVertical: 6 },
+  small: { fontSize: 15, fontWeight: '800', opacity: 0.7, textAlign: 'center' },
+  ans: { fontFamily: F.display, fontSize: 30, lineHeight: 42, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 30, lineHeight: 38 },
   note: { fontSize: 13, fontWeight: '700', opacity: 0.7, textAlign: 'center', marginTop: 6 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   how: { fontSize: 13, lineHeight: 21, fontWeight: '700', alignSelf: 'stretch' },
-  tip: { fontSize: 14, lineHeight: 21, textAlign: 'center', fontWeight: '700' },
+  tip: { fontSize: 15, lineHeight: 21, textAlign: 'center', fontWeight: '700' },
   tipB: { color: '#e8202a', fontWeight: '900' },
   who: { fontSize: 20, fontWeight: '900', textAlign: 'center' },
   whoName: { fontFamily: F.display, fontSize: 30 },
@@ -275,5 +275,5 @@ const s = StyleSheet.create({
   zPt: { fontSize: 13, fontWeight: '900' },
   opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: R.lg, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
-  optT: { fontSize: 23, fontWeight: '900' },
+  optT: { fontSize: 24, fontWeight: '900' },
 });

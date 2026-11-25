@@ -339,13 +339,13 @@ export default function SugorokuScreen({ members, level, night, onQuit, onSettin
 
 const s = StyleSheet.create({
   boardArea: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
-  wrap: { flex: 1, padding: 16, paddingBottom: 16, gap: 10, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  wrap: { flex: 1, padding: 16, paddingBottom: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   flipped: { transform: [{ rotate: '180deg' }] },
   dock: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 'auto', paddingTop: 4 },
-  dockText: { fontSize: 18, fontWeight: '900' },
+  dockText: { fontSize: 17, fontWeight: '900' },
   sheetBack: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: {
-    position: 'absolute', left: 0, right: 0, maxHeight: '88%', minHeight: '76%', padding: 16, paddingBottom: 26, borderWidth: 4, maxWidth: 560, alignSelf: 'center', width: '100%',
+    position: 'absolute', left: 0, right: 0, maxHeight: '88%', minHeight: '76%', padding: 16, paddingBottom: 28, borderWidth: 4, maxWidth: 560, alignSelf: 'center', width: '100%',
     shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 20, shadowOffset: { width: 0, height: -8 }, elevation: 12,
   },
   sheetBottom: { bottom: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomWidth: 0 },

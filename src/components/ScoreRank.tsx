@@ -11,7 +11,7 @@ export function ScoreRank({ members, score, losers, rv, fg, title, foot }: { mem
   return (
     <Pressable style={{ flex: 1, width: '100%' }} onPress={rv.skip}>
       <Text style={[s.title, { color: fg }]}>{title}</Text>
-      <ScrollView contentContainerStyle={{ gap: 6 }}>
+      <ScrollView contentContainerStyle={{ gap: 8 }}>
         {idx.map((i, k) => {
           const bad = losers.includes(i);
           const row: React.ReactNode = (
@@ -31,9 +31,9 @@ export function ScoreRank({ members, score, losers, rv, fg, title, foot }: { mem
 
 const s = StyleSheet.create({
   title: { fontSize: 13, fontWeight: '800', opacity: 0.7, textAlign: 'center', marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12 },
   rk: { width: 22, fontSize: 15, fontWeight: '900' },
   nm: { flex: 1, fontSize: 17, fontWeight: '900' },
   v: { fontFamily: F.display, fontSize: 20 },
-  foot: { fontFamily: F.display, fontSize: 22, lineHeight: 30, textAlign: 'center', marginTop: 8 },
+  foot: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginTop: 8 },
 });

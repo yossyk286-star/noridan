@@ -262,9 +262,9 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <IntroCard pal={pal} mode="wolf" tag={`${n}人`}>
           <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」`} note={night ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る${members.some((m) => m.ng) ? '（下ネタNGの人がおるので今回は混ぜへん）' : ''}` : undefined} />
-          <Text style={{ color: fg, fontSize: 14, fontWeight: '800' }}>{`おまかせ：話し合い${minutes}分・ウルフ${Math.min(wolfCount(), maxCount(n))}人${n >= 4 && peace ? '・全員市民の回もたまにある' : ''}`}</Text>
+          <Text style={{ color: fg, fontSize: 15, fontWeight: '800' }}>{`おまかせ：話し合い${minutes}分・ウルフ${Math.min(wolfCount(), maxCount(n))}人${n >= 4 && peace ? '・全員市民の回もたまにある' : ''}`}</Text>
           {!setOpen ? (
-            <Tap onPress={() => setSetOpen(true)} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
+            <Tap onPress={() => setSetOpen(true)} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
               <Text style={{ color: pal.cardFg, fontSize: 13, fontWeight: '900', textDecorationLine: 'underline', textDecorationColor: T.press }}>細かく変える</Text>
             </Tap>
           ) : (
@@ -673,45 +673,45 @@ function Bar({ name, color, v, max, red, fg }: { name: string; color: string; v:
 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  no: { fontFamily: F.display, fontSize: 22 },
+  no: { fontFamily: F.display, fontSize: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
   mins: { flexDirection: 'row', gap: 8 },
-  min: { flex: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 10, alignItems: 'center' },
+  min: { flex: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 12, alignItems: 'center' },
   minText: { fontWeight: '900', fontSize: 15 },
-  bigWord: { fontFamily: F.display, fontSize: 48, lineHeight: 60, textAlign: 'center' },
+  bigWord: { fontFamily: F.display, fontSize: 56, lineHeight: 60, textAlign: 'center' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 90 },
-  qSmall: { fontFamily: F.display, fontSize: 21, lineHeight: 30 },
-  voter: { fontFamily: F.display, fontSize: 22 },
+  qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
+  voter: { fontFamily: F.display, fontSize: 24 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
-  rule: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
   ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   words: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
-  wordBox: { flex: 1, borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
+  wordBox: { flex: 1, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
   wordLab: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
-  wordText: { fontFamily: F.display, fontSize: 22, lineHeight: 30, textAlign: 'center' },
-  wordWho: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
+  wordText: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center' },
+  wordWho: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
   dot: { width: 9, height: 9, borderRadius: 5 },
   setRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   setLabel: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
   seg: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 4, flexShrink: 1 },
-  segBtn: { borderWidth: 1.5, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10 },
+  segBtn: { borderWidth: 1.5, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
   segText: { fontSize: 13, fontWeight: '900' },
-  wolfTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, maxWidth: '90%' },
-  wolfTagText: { fontWeight: '900', fontSize: 14 },
+  wolfTag: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, maxWidth: '90%' },
+  wolfTagText: { fontWeight: '900', fontSize: 15 },
   stamp: { position: 'absolute', top: 4, right: -64, borderWidth: 3, borderRadius: R.sm, paddingHorizontal: 8, paddingVertical: 2 },
   stampText: { fontFamily: F.display, fontSize: 17 },
-  win: { fontFamily: F.display, fontSize: 32, lineHeight: 40 },
-  verdict: { flexDirection: 'row', gap: 10 },
-  vd: { flex: 1, borderRadius: R.lg, paddingVertical: 14, alignItems: 'center' },
-  vdText: { fontFamily: F.display, fontSize: 22 },
+  win: { fontFamily: F.display, fontSize: 30, lineHeight: 40 },
+  verdict: { flexDirection: 'row', gap: 12 },
+  vd: { flex: 1, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
+  vdText: { fontFamily: F.display, fontSize: 24 },
   vdSub: { fontSize: 13, fontWeight: '900', opacity: 0.85 },
-  groupHead: { fontFamily: F.display, fontSize: 26 },
-  groupText: { fontFamily: F.display, fontSize: 22, lineHeight: 32, textAlign: 'center' },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  groupHead: { fontFamily: F.display, fontSize: 24 },
+  groupText: { fontFamily: F.display, fontSize: 24, lineHeight: 32, textAlign: 'center' },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   barName: { width: 96, fontWeight: '900', fontSize: 15 },
   barTrack: { flex: 1, height: 18, borderRadius: 9, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: R.sm },
-  barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 22 },
+  barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 24 },
 });

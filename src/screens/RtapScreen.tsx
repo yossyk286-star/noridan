@@ -142,11 +142,11 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  who: { fontSize: 18, fontWeight: '900', marginBottom: 8 },
+  who: { fontSize: 17, fontWeight: '900', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', width: '100%' },
   tile: { aspectRatio: 1, borderRadius: R.lg, borderWidth: 3, borderColor: 'rgba(136,136,136,0.35)', alignItems: 'center', justifyContent: 'center' },
-  tileText: { fontFamily: F.display, fontSize: 26, color: '#141210' },
+  tileText: { fontFamily: F.display, fontSize: 24, color: '#141210' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  pass: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.2)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
-  passText: { fontWeight: '900', fontSize: 16 },
+  pass: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.2)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  passText: { fontWeight: '900', fontSize: 17 },
 });

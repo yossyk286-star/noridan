@@ -187,7 +187,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
           </View>
         ) : (
           <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
               <View style={{ flex: 1 }}><BigButton pal={pal} danger label="笑った・照れた" onPress={() => lose(target)} /></View>
               <View style={{ flex: 1 }}><BigButton pal={pal} label="褒めるの限界" onPress={() => lose(praiser)} /></View>
             </View>
@@ -242,20 +242,20 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: F.display, fontSize: 22 },
-  how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
+  title: { fontFamily: F.display, fontSize: 24 },
+  how: { fontSize: 17, fontWeight: '700', lineHeight: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
-  timer: { fontFamily: F.display, fontSize: 64, lineHeight: 74 },
+  timer: { fontFamily: F.display, fontSize: 56, lineHeight: 74 },
   vs: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
-  person: { flex: 1, alignItems: 'center', gap: 6 },
+  person: { flex: 1, alignItems: 'center', gap: 8 },
   dot: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  dotText: { fontFamily: F.display, fontSize: 26, color: '#141210' },
+  dotText: { fontFamily: F.display, fontSize: 24, color: '#141210' },
   pName: { fontFamily: F.display, fontSize: 24, maxWidth: '100%' },
   pLabel: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
-  arrow: { fontFamily: F.display, fontSize: 26, opacity: 0.6 },
-  theme: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center' },
+  arrow: { fontFamily: F.display, fontSize: 24, opacity: 0.6 },
+  theme: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
   themeLabel: { fontSize: 13, fontWeight: '900', opacity: 0.6, letterSpacing: 2 },
-  themeText: { fontSize: 18, fontWeight: '900' },
+  themeText: { fontSize: 17, fontWeight: '900' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  result: { fontFamily: F.display, fontSize: 22, textAlign: 'center' },
+  result: { fontFamily: F.display, fontSize: 24, textAlign: 'center' },
 });

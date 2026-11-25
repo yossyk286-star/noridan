@@ -366,10 +366,10 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
         )
       );
       controls = (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           <BigButton pal={pal} label="準備OK → カウントダウン" onPress={() => { practice.current = false; countdown(); }} />
           {tries === 0 && !pair && <Outline label="0°合わせの練習（罰なし・5秒）" fg={pal.fg} onPress={() => { practice.current = true; setPracticeMsg(''); countdown(); }} />}
-          {!!practiceMsg && <Text style={{ color: pal.fg, fontSize: 14, fontWeight: '800', textAlign: 'center' }}>{practiceMsg}</Text>}
+          {!!practiceMsg && <Text style={{ color: pal.fg, fontSize: 15, fontWeight: '800', textAlign: 'center' }}>{practiceMsg}</Text>}
         </View>
       );
       break;
@@ -542,13 +542,13 @@ const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18, textAlign: 'center' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  lim: { fontFamily: F.display, fontSize: 44, lineHeight: 50 },
+  lim: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   clock: { width: '100%', alignItems: 'center', gap: 8, paddingTop: 4 },
   sec: { fontFamily: F.display, fontSize: 96, lineHeight: 100, fontVariant: ['tabular-nums'] },
-  frac: { fontSize: 36, opacity: 0.55 },
-  secUnit: { fontSize: 18, opacity: 0.6 },
-  pips: { flexDirection: 'row', gap: 5, width: '100%', maxWidth: 280 },
+  frac: { fontSize: 40, opacity: 0.55 },
+  secUnit: { fontSize: 17, opacity: 0.6 },
+  pips: { flexDirection: 'row', gap: 4, width: '100%', maxWidth: 280 },
   pip: { flex: 1, height: 10, borderRadius: 5, overflow: 'hidden' },
   mid: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center', gap: 12 },
   level: { width: 240, height: 240, borderRadius: 120, borderWidth: 3, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,42,42,0.16)' },
@@ -558,18 +558,18 @@ const s = StyleSheet.create({
   cross: { position: 'absolute', backgroundColor: 'rgba(136,136,136,0.25)' },
   dot: { width: 60, height: 60, borderRadius: 30, borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 6, shadowOffset: { width: 0, height: 4 } },
   deg: { fontFamily: F.display, fontSize: 56, lineHeight: 64 },
-  degSub: { fontSize: 16, opacity: 0.6 },
-  big: { fontFamily: F.display, fontSize: 64, lineHeight: 72 },
+  degSub: { fontSize: 17, opacity: 0.6 },
+  big: { fontFamily: F.display, fontSize: 56, lineHeight: 72 },
   bigName: { fontFamily: F.display, fontSize: 40, lineHeight: 48, textAlign: 'center' },
   rank: { width: '100%', gap: 8, marginTop: 8 },
   rankRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, columnGap: 8 },
-  rankName: { width: 84, fontSize: 14, fontWeight: '800' },
+  rankName: { width: 84, fontSize: 15, fontWeight: '800' },
   rankBar: { flex: 1, height: 10, borderRadius: R.sm, backgroundColor: 'rgba(247,243,234,0.14)', overflow: 'hidden' },
-  rankVal: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  rankSub: { width: '100%', paddingLeft: 92, fontSize: 12, fontWeight: '700', color: 'rgba(247,243,234,0.6)' },
+  rankVal: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  rankSub: { width: '100%', paddingLeft: 92, fontSize: 13, fontWeight: '700', color: 'rgba(247,243,234,0.6)' },
   pairSel: { flexDirection: 'row', gap: 8, width: '100%' },
-  pairBtn: { flex: 1, paddingVertical: 9, borderRadius: R.md, borderWidth: 1.5, alignItems: 'center' },
+  pairBtn: { flex: 1, paddingVertical: 8, borderRadius: R.md, borderWidth: 1.5, alignItems: 'center' },
   pairText: { fontSize: 13, fontWeight: '900' },
   duo: { flexDirection: 'row', alignItems: 'center', width: '100%' },
-  x: { fontFamily: F.display, fontSize: 28, color: C.deep },
+  x: { fontFamily: F.display, fontSize: 30, color: C.deep },
 });

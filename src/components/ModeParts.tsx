@@ -61,7 +61,7 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
         <Text style={[s.introTitle, { color: fg }]}>{MODE_TITLE[mode]}</Text>
         {!!tag && <Text style={[s.introTag, { color: fg, borderColor: alpha('#888888', 0.5) }]}>{tag}</Text>}
       </View>
-      <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
+      <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
         {HELP[mode].how.map(([ic, big, sub], k) => (
           <View key={k} style={[s.komaRow, { backgroundColor: alpha('#888888', 0.1) }]}>
             <View style={[s.komaIc, { backgroundColor: KOMA[k] }]}>
@@ -77,15 +77,15 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
         {children}
         {medley && (
           <View style={{ gap: 8, marginTop: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Text style={{ color: fg, fontSize: 13, fontWeight: '900' }}>{`メドレー ${medley.idx + 1} / ${medley.total}`}</Text>
               <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: alpha('#888888', 0.2), overflow: 'hidden' }}>
                 <View style={{ width: `${((medley.idx + 1) / medley.total) * 100}%`, height: '100%', borderRadius: 4, backgroundColor: ROLE.info }} />
               </View>
             </View>
-            <View style={{ padding: 10, borderRadius: R.md, backgroundColor: alpha('#888888', 0.1) }}>
+            <View style={{ padding: 12, borderRadius: R.md, backgroundColor: alpha('#888888', 0.1) }}>
               <Text style={{ color: fg, fontSize: 13, fontWeight: '700', opacity: 0.65 }}>このあと</Text>
-              <Text style={{ color: fg, fontSize: 14, fontWeight: '800' }}>{medley.rest.length ? medley.rest.join(' → ') : '最後のゲーム'}</Text>
+              <Text style={{ color: fg, fontSize: 15, fontWeight: '800' }}>{medley.rest.length ? medley.rest.join(' → ') : '最後のゲーム'}</Text>
             </View>
             {medley.rest.length > 0 && !!onMedNext && (
               <Pressable onPress={onMedNext} hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }} style={{ alignSelf: 'flex-start' }}>
@@ -116,7 +116,7 @@ export function LevelBox({ pal, text, note }: { pal: Pal; text: string; note?: s
 /** 大きい丸と名前（「〇〇だけ見て」など、スマホを渡す時の画面） */
 export function HandWho({ members, i, sub, fg }: { members: Member[]; i: number; sub?: string; fg: string }) {
   return (
-    <View style={{ alignItems: 'center', gap: 10 }}>
+    <View style={{ alignItems: 'center', gap: 12 }}>
       <View style={[s.handDot, { backgroundColor: colorOf(i) }]}>
         <Text style={[s.handDotText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
       </View>
@@ -213,7 +213,7 @@ export function Handoff({ members, i, left, right, label, onGo }: { members: Mem
       <View style={s.hoAfter}>
         <Text style={[s.hoAfterText, { opacity: 0.6 }]}>そのあと</Text>
         {after.map((j, k) => (
-          <View key={j} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View key={j} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {k > 0 && <Text style={[s.hoAfterText, { opacity: 0.6 }]}>→</Text>}
             <View style={[s.hoAv, { backgroundColor: colorOf(j) }]}>
               <Text style={s.hoAvText}>{initialOf(members, j)}</Text>
@@ -287,7 +287,7 @@ export function tileColors(fg: string) {
 export function NameTiles({ members, list, fg, onPress, count, cols = 3, fill }: { members: Member[]; list: number[]; fg: string; onPress: (i: number) => void; count?: (i: number) => string; cols?: number; /** 残りの高さいっぱいに縦に伸ばす（1列） */ fill?: boolean }) {
   const tc = tileColors(fg);
   return (
-    <View style={[s.tiles, fill && { flex: 1, flexDirection: 'column', flexWrap: 'nowrap', gap: 10 }]}>
+    <View style={[s.tiles, fill && { flex: 1, flexDirection: 'column', flexWrap: 'nowrap', gap: 12 }]}>
       {list.map((i) => {
         const ini = initialOf(members, i);
         return (
@@ -296,7 +296,7 @@ export function NameTiles({ members, list, fg, onPress, count, cols = 3, fill }:
               <Text style={[s.tileIni, iniFit(ini)]} numberOfLines={1}>{ini}</Text>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[s.tileName, { color: tc.fg }, fill && { fontSize: 22 }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.tileName, { color: tc.fg }, fill && { fontSize: 24 }]} numberOfLines={1}>{members[i].name}</Text>
               {count && <Text style={[s.tileCount, { color: tc.fg }]}>{count(i)}</Text>}
             </View>
           </Tap>
@@ -310,12 +310,12 @@ export function NameTiles({ members, list, fg, onPress, count, cols = 3, fill }:
 export function WordList({ members, words, skip, fg, big, compact }: { members: Member[]; words: string[]; skip?: number; fg: string; /** 大きめ（覚える画面用） */ big?: boolean; /** 人数が多い時の2列（長押ししたまま全部見えるように） */ compact?: boolean }) {
   if (compact) {
     return (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {members.map((m, j) =>
           j === skip ? null : (
             <View key={j} style={[s.wordCell, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#141210', 0.07) }]}>
               <Text style={[s.wordName, { color: fg, fontSize: 13 }]} numberOfLines={1}>{m.name}</Text>
-              <Text style={[s.word, { color: fg, fontSize: 18 }]} numberOfLines={2}>{words[j]}</Text>
+              <Text style={[s.word, { color: fg, fontSize: 17 }]} numberOfLines={2}>{words[j]}</Text>
             </View>
           ),
         )}
@@ -326,7 +326,7 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
     <View style={{ gap: 8 }}>
       {members.map((m, j) =>
         j === skip ? null : (
-          <View key={j} style={[s.wordRow, big && { paddingVertical: 18 }, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#141210', 0.07) }]}>
+          <View key={j} style={[s.wordRow, big && { paddingVertical: 20 }, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#141210', 0.07) }]}>
             <Text style={[s.wordName, { color: fg }]} numberOfLines={1}>{m.name}</Text>
             <Text style={[s.word, big && { fontSize: 30 }, { color: fg, flexShrink: 1, textAlign: 'right' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{words[j]}</Text>
           </View>
@@ -382,63 +382,63 @@ const s = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   prog: { fontSize: 13, fontWeight: '900', letterSpacing: 1, opacity: 0.65, textAlign: 'center' },
   note: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center' },
-  lead: { fontFamily: F.display, fontSize: 26, lineHeight: 36, textAlign: 'center' },
+  lead: { fontFamily: F.display, fontSize: 24, lineHeight: 36, textAlign: 'center' },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   countHint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   handDot: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  handDotText: { fontFamily: F.display, fontSize: 32, color: '#141210' },
+  handDotText: { fontFamily: F.display, fontSize: 30, color: '#141210' },
   handName: { fontFamily: F.display, fontSize: 40, maxWidth: '100%' },
-  handSub: { fontSize: 18, fontWeight: '900' },
+  handSub: { fontSize: 17, fontWeight: '900' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { minHeight: 58, borderRadius: R.lg, borderWidth: 2, borderBottomWidth: 6, paddingHorizontal: 8, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tile: { minHeight: 58, borderRadius: R.lg, borderWidth: 2, borderBottomWidth: 6, paddingHorizontal: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   tileDown: { borderBottomWidth: 3, marginTop: 3 },
   tileDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  tileIni: { fontSize: 14, fontWeight: '900', color: '#141210' },
-  tileName: { fontSize: 16, fontWeight: '900' },
+  tileIni: { fontSize: 15, fontWeight: '900', color: '#141210' },
+  tileName: { fontSize: 17, fontWeight: '900' },
   tileCount: { fontSize: 13, fontWeight: '900', opacity: 0.7, alignSelf: 'flex-end' },
-  wordCell: { width: '48.5%', paddingVertical: 6, paddingHorizontal: 10, borderRadius: R.md, borderLeftWidth: 5 },
+  wordCell: { width: '48.5%', paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 5 },
   peek: { alignSelf: 'stretch', minHeight: 120, justifyContent: 'center', alignItems: 'center' },
   peekCover: { borderRadius: R.lg, borderWidth: 2.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  peekText: { fontFamily: F.display, fontSize: 22 },
+  peekText: { fontFamily: F.display, fontSize: 24 },
   peekSub: { fontSize: 13, fontWeight: '900', opacity: 0.6 },
-  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: R.lg, borderLeftWidth: 6 },
+  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6 },
   wordName: { fontWeight: '900', fontSize: 15, flexShrink: 1 },
-  word: { fontFamily: F.display, fontSize: 22 },
-  introTitle: { fontFamily: F.display, fontSize: 22 },
+  word: { fontFamily: F.display, fontSize: 24 },
+  introTitle: { fontFamily: F.display, fontSize: 24 },
   introTag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  ho: { ...StyleSheet.absoluteFillObject, zIndex: 30, paddingHorizontal: 22, paddingTop: 20, paddingBottom: 24 },
+  ho: { ...StyleSheet.absoluteFillObject, zIndex: 30, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24 },
   hoTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  hoTopText: { fontWeight: '900', fontSize: 14, color: '#141210', opacity: 0.75 },
-  hoMid: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  hoNext: { fontWeight: '900', fontSize: 22, letterSpacing: 4, color: '#141210' },
+  hoTopText: { fontWeight: '900', fontSize: 15, color: '#141210', opacity: 0.75 },
+  hoMid: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  hoNext: { fontWeight: '900', fontSize: 24, letterSpacing: 4, color: '#141210' },
   hoDot: { width: 140, height: 140, borderRadius: 70, alignItems: 'center', justifyContent: 'center' },
   hoDotText: { fontFamily: F.display, fontSize: 70 },
   hoName: { fontFamily: F.display, fontSize: 76, lineHeight: 90, color: '#141210', maxWidth: '100%' },
-  hoPassBox: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(20,18,16,0.12)', paddingVertical: 8, paddingHorizontal: 18, borderRadius: 999 },
-  hoPass: { fontWeight: '900', fontSize: 18, color: '#141210' },
-  hoBtn: { backgroundColor: '#141210', borderRadius: R.xl, paddingVertical: 18, alignItems: 'center' },
-  hoBtnText: { fontFamily: F.display, fontSize: 22, color: '#fff8e7' },
+  hoPassBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(20,18,16,0.12)', paddingVertical: 8, paddingHorizontal: 20, borderRadius: 999 },
+  hoPass: { fontWeight: '900', fontSize: 17, color: '#141210' },
+  hoBtn: { backgroundColor: '#141210', borderRadius: R.xl, paddingVertical: 20, alignItems: 'center' },
+  hoBtnText: { fontFamily: F.display, fontSize: 24, color: '#fff8e7' },
   hoAfter: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' },
-  hoAfterText: { fontWeight: '900', fontSize: 14, color: '#141210' },
+  hoAfterText: { fontWeight: '900', fontSize: 15, color: '#141210' },
   hoAv: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#141210' },
   hoAvText: { fontWeight: '900', fontSize: 13, color: '#141210' },
   dealCover: { ...StyleSheet.absoluteFillObject, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16 },
   dealDot: { width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center' },
-  dealDotText: { fontFamily: F.display, fontSize: 52 },
-  dealName: { fontFamily: F.display, fontSize: 60, lineHeight: 72, color: '#141210', maxWidth: '100%' },
-  komaRow: { flexDirection: 'row', gap: 14, alignItems: 'center', borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 12 },
+  dealDotText: { fontFamily: F.display, fontSize: 56 },
+  dealName: { fontFamily: F.display, fontSize: 56, lineHeight: 72, color: '#141210', maxWidth: '100%' },
+  komaRow: { flexDirection: 'row', gap: 16, alignItems: 'center', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 12 },
   komaIc: { width: 58, height: 58, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   komaNo: { position: 'absolute', left: -7, top: -7, width: 24, height: 24, borderRadius: 12, overflow: 'hidden', backgroundColor: '#141210', color: '#fff8e7', fontFamily: F.display, fontSize: 13, lineHeight: 24, textAlign: 'center' },
-  komaBig: { fontSize: 19, lineHeight: 26, fontWeight: '900' },
+  komaBig: { fontSize: 20, lineHeight: 26, fontWeight: '900' },
   komaSub: { fontSize: 13, lineHeight: 18, fontWeight: '700', opacity: 0.62 },
   komaMore: { fontSize: 13, fontWeight: '900', opacity: 0.7, textDecorationLine: 'underline', paddingVertical: 4 },
-  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
-  lvText: { fontSize: 14, fontWeight: '900' },
+  lvBox: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, gap: 2 },
+  lvText: { fontSize: 15, fontWeight: '900' },
   lvNote: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
-  roul: { borderWidth: 2, borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', gap: 4 },
+  roul: { borderWidth: 2, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', gap: 4 },
   roulDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   roulDotText: { fontFamily: F.display, fontSize: 20, color: '#141210' },
   roulName: { fontSize: 13, fontWeight: '900' },
-  outline: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },
-  outlineText: { fontWeight: '900', fontSize: 14 },
+  outline: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center' },
+  outlineText: { fontWeight: '900', fontSize: 15 },
 });

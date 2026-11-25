@@ -60,7 +60,7 @@ export function SwipeSheet({ onClose, style, children }: { onClose: () => void; 
   );
 }
 const sh = StyleSheet.create({
-  hit: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 2, paddingBottom: 14, marginTop: -10 },
+  hit: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 2, paddingBottom: 16, marginTop: -10 },
   grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(247,243,234,0.25)', marginTop: 10 },
 });
 
@@ -149,7 +149,7 @@ export function Plus1({ v }: { v: Animated.Value }) {
   return (
     <Animated.Text
       pointerEvents="none"
-      style={{ position: 'absolute', top: -15, alignSelf: 'center', fontFamily: F.display, fontSize: 16, color: C.blood, opacity: v.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, -12] }) }, { scale: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.5, 1.25, 1] }) }] }}
+      style={{ position: 'absolute', top: -15, alignSelf: 'center', fontFamily: F.display, fontSize: 17, color: C.blood, opacity: v.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, -12] }) }, { scale: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.5, 1.25, 1] }) }] }}
     >
       +1
     </Animated.Text>

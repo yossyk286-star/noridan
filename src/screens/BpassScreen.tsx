@@ -242,13 +242,13 @@ export default function BpassScreen({ members, level, night, onQuit, onSettings,
 
 const s = StyleSheet.create({
   burnt: { color: '#ffe14a', textShadowColor: '#ff3a00', textShadowRadius: 18, textShadowOffset: { width: 0, height: 0 }, transform: [{ rotate: '-4deg' }] },
-  topicRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  topicRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tier: { color: '#fff', fontSize: 13, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
   topicL: { fontSize: 13, fontWeight: '800', opacity: 0.6 },
-  topic: { fontFamily: F.display, fontSize: 38, lineHeight: 46, textAlign: 'center' },
+  topic: { fontFamily: F.display, fontSize: 40, lineHeight: 46, textAlign: 'center' },
   bombBox: { alignSelf: 'center', marginVertical: 6 },
   boom: { fontFamily: F.display, fontSize: 56, lineHeight: 64, color: '#ff2a2a' },
   safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: R.md, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
-  safeTitle: { color: T.warnText, fontSize: 14, fontWeight: '900' },
+  safeTitle: { color: T.warnText, fontSize: 15, fontWeight: '900' },
   safeText: { fontSize: 13, lineHeight: 20, fontWeight: '600' },
 });

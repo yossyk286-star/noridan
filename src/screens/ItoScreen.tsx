@@ -219,7 +219,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
         <ModeCard pal={pal}>
           <Text style={[s.title, { color: fg }]}>第{round}問{nightQ ? `（${nightQ === 'shinya' ? '深夜' : '夜'}のお題）` : ''}</Text>
           <View style={{ flex: 1, justifyContent: 'center', gap: 16 }}>
-            <Text style={[s.big, { color: fg }, Array.from(topic.t).length > 9 && { fontSize: 29, lineHeight: 37 }]}>{topic.t}</Text>
+            <Text style={[s.big, { color: fg }, Array.from(topic.t).length > 9 && { fontSize: 30, lineHeight: 37 }]}>{topic.t}</Text>
             {scale}
             <Text style={[s.small, { color: fg, textAlign: 'center' }]}>1人ずつ、自分の数字っぽい「{topic.t}」を言え。数字は言うたらアカン</Text>
             {coop && <Life n={life} fg={fg} />}
@@ -236,7 +236,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
             <BigButton pal={pal} label="言い終わった → 並べる" onPress={() => setPhase('order')} />
           </View>
         ) : (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             <Text style={[s.small, { color: pal.muted }]}>誰が数字を見直す？</Text>
             <NameTiles members={members} list={members.map((_, i) => i)} fg={pal.fg} onPress={(i) => { setViewer(i); setPhase('hand'); }} />
             <Outline label="やめる" fg={pal.fg} onPress={() => setPhase('talk')} style={{ flex: 0 }} />
@@ -250,7 +250,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
           <Text style={[s.title, { color: fg }]}>{coop ? 'みんなで小さい順に並べる' : '小さい順に並べる'}</Text>
           {coop && <Life n={life} fg={fg} />}
           <Text style={[s.small, { color: fg }]}>お題：{topic.t}</Text>
-          <ScrollView contentContainerStyle={{ gap: 6 }} style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={{ gap: 8 }} style={{ flex: 1 }}>
             {order.map((i, k) => (
               <View key={i} style={[s.line, { borderLeftColor: colorOf(i), backgroundColor: alpha('#888888', 0.12) }]}>
                 <Text style={[s.lineNo, { color: fg }]}>{k + 1}</Text>
@@ -290,7 +290,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
           <Text style={[s.title, { color: fg }]}>答え合わせ</Text>
           {coop && <Life n={life} fg={fg} />}
           <Text style={[s.small, { color: fg }]}>お題：{topic.t}</Text>
-          <ScrollView contentContainerStyle={{ gap: 6 }} style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={{ gap: 8 }} style={{ flex: 1 }}>
             {order.map((i, k) => (
               <View key={i} style={[s.line, { borderLeftColor: colorOf(i), backgroundColor: bad.includes(i) ? 'rgba(255,59,59,0.14)' : alpha('#888888', 0.12) }]}>
                 <Text style={[s.lineNo, { color: fg }]}>{k + 1}</Text>
@@ -345,27 +345,27 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: F.display, fontSize: 22 },
-  how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
+  title: { fontFamily: F.display, fontSize: 24 },
+  how: { fontSize: 17, fontWeight: '700', lineHeight: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
-  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
-  lvText: { fontSize: 14, fontWeight: '900' },
+  lvBox: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, gap: 2 },
+  lvText: { fontSize: 15, fontWeight: '900' },
   num: { fontFamily: F.display, fontSize: 120, lineHeight: 132 },
-  topicSmall: { fontSize: 18, fontWeight: '900' },
-  big: { fontFamily: F.display, fontSize: 36, lineHeight: 46, textAlign: 'center' },
-  scale: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch' },
+  topicSmall: { fontSize: 17, fontWeight: '900' },
+  big: { fontFamily: F.display, fontSize: 40, lineHeight: 46, textAlign: 'center' },
+  scale: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
   scaleEnd: { alignItems: 'center', maxWidth: 110 },
-  scaleNum: { fontFamily: F.display, fontSize: 22 },
+  scaleNum: { fontFamily: F.display, fontSize: 24 },
   scaleText: { fontSize: 13, fontWeight: '900', textAlign: 'center' },
   scaleBar: { flex: 1, height: 6, borderRadius: 3 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
   lineEmpty: { borderWidth: 1.5, borderStyle: 'dashed', borderLeftWidth: 1.5 },
   lineNo: { width: 22, fontWeight: '900', opacity: 0.55 },
-  lineName: { flex: 1, fontWeight: '900', fontSize: 16 },
+  lineName: { flex: 1, fontWeight: '900', fontSize: 17 },
   lineNum: { fontFamily: F.display, fontSize: 24 },
-  verdict: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  verdict: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
   verdictBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
-  modeBtn: { flex: 1, paddingVertical: 10, borderRadius: R.lg, borderWidth: 2, alignItems: 'center' },
+  modeBtn: { flex: 1, paddingVertical: 12, borderRadius: R.lg, borderWidth: 2, alignItems: 'center' },
   modeBtnT: { fontWeight: '900', fontSize: 17 },
   modeBtnS: { fontWeight: '700', fontSize: 13, opacity: 0.75, marginTop: 2 },
   verdictGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },

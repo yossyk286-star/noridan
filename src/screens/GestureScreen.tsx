@@ -136,7 +136,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
         <IntroCard pal={pal} mode="gesture" tag={`${n}人`}>
           <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：${LV_DESC[level]}`} note={night && !members.some((m) => m.ng) ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る` : undefined} />
           <Text style={[s.small, { color: fg, fontWeight: '900' }]}>1人の持ち時間</Text>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             {SECS.map((v) => (
               <Tap key={v} onPress={() => { setSec(v); save('nd_gs_sec', v); }} style={[s.sec, { borderColor: alpha('#141210', 0.25) }, sec === v && { backgroundColor: fg, borderColor: fg }]}>
                 <Text style={[s.secText, { color: sec === v ? pal.cardBg : fg }]}>{v}秒</Text>
@@ -177,7 +177,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
         </ModeCard>
       );
       controls = (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           <Text style={[s.q, { color: pal.fg }]}>当てたのは？<Text style={{ color: pal.muted, fontSize: 13 }}>　タップで1点</Text></Text>
           <NameTiles members={members} list={members.map((_, i) => i).filter((i) => i !== actor)} fg={pal.fg} count={(i) => `${score[i]}点`} onPress={hit} />
           <Outline label="パス（次のお題）" fg={pal.fg} onPress={() => { setWord(decks.gesture(level, night, members)); play('tick'); }} style={{ flex: 0 }} />
@@ -195,7 +195,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
               <>
                 <View style={[s.quota, { backgroundColor: alpha('#888888', 0.12) }]}>
                   <Text style={[s.small, { color: fg, opacity: 0.65 }]}>{`ノルマ ${quota}問`}</Text>
-                  <Text style={[s.timer, { color: fg, fontSize: 60, lineHeight: 66 }]}>{got}<Text style={{ fontSize: 16 }}>問正解</Text></Text>
+                  <Text style={[s.timer, { color: fg, fontSize: 56, lineHeight: 66 }]}>{got}<Text style={{ fontSize: 17 }}>問正解</Text></Text>
                   <Text style={[s.quotaRes, { color: ok ? '#1f9d55' : '#ff3b3b' }]}>{ok ? '達成！' : `未達成…あと${Math.max(0, quota - got)}問`}</Text>
                 </View>
                 <Note fg={fg}>{ok ? `当てた数が一番少ない${L.who.map((i) => members[i].name).join('・')}に罰（${L.min}問）` : `ノルマに届かへんかったので、演じた${members[actor].name}に罰`}</Note>
@@ -267,20 +267,20 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
 }
 
 const s = StyleSheet.create({
-  quota: { alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 22, borderRadius: R.lg },
-  quotaRes: { fontFamily: F.display, fontSize: 22 },
+  quota: { alignItems: 'center', gap: 2, paddingVertical: 12, paddingHorizontal: 24, borderRadius: R.lg },
+  quotaRes: { fontFamily: F.display, fontSize: 24 },
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: F.display, fontSize: 22 },
-  how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
+  title: { fontFamily: F.display, fontSize: 24 },
+  how: { fontSize: 17, fontWeight: '700', lineHeight: 24 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
-  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
-  lvText: { fontSize: 14, fontWeight: '900' },
-  sec: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 11, alignItems: 'center' },
+  lvBox: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, gap: 2 },
+  lvText: { fontSize: 15, fontWeight: '900' },
+  sec: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 12, alignItems: 'center' },
   secText: { fontWeight: '900', fontSize: 15 },
-  timer: { fontFamily: F.display, fontSize: 64, lineHeight: 74 },
-  word: { fontFamily: F.display, fontSize: 48, lineHeight: 60, textAlign: 'center' },
+  timer: { fontFamily: F.display, fontSize: 56, lineHeight: 74 },
+  word: { fontFamily: F.display, fontSize: 56, lineHeight: 60, textAlign: 'center' },
   q: { fontSize: 15, fontWeight: '900' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderRadius: R.lg, borderLeftWidth: 6 },
-  rowName: { fontWeight: '900', fontSize: 16, flexShrink: 1 },
-  rowV: { fontFamily: F.display, fontSize: 22 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6 },
+  rowName: { fontWeight: '900', fontSize: 17, flexShrink: 1 },
+  rowV: { fontFamily: F.display, fontSize: 24 },
 });

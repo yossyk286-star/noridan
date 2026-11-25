@@ -221,7 +221,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
       card = (
         <ModeCard pal={pal}>
           <Text style={[s.lookHead, { color: fg }]}>{members[viewer].name}<Text style={s.lookSub}> 以外のNGワード</Text></Text>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 14, paddingBottom: 4 }}>
+          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 16, paddingBottom: 4 }}>
             <Peek fg={fg}>
               <WordList members={members} words={words} skip={viewer} fg={fg} big={n <= 5} compact={n > 5} />
             </Peek>
@@ -247,7 +247,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
       );
       controls =
         phase === 'play' ? (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             <Text style={[s.q, { color: pal.fg }]}>言うてもうたのは？<Text style={{ color: pal.muted, fontSize: 13 }}>　タップでアウト</Text></Text>
             <NameTiles members={members} list={members.map((_, i) => i)} fg={pal.fg} count={(i) => `アウト${pen[i]}`} onPress={(i) => { pause(); setOut(i); setPhase('confirm'); play('warn'); }} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -257,7 +257,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
             <Outline label="ギブアップ（ここでワード当てへ）" fg={pal.fg} onPress={() => { endAt.current = 0; left.current = 0; setPhase('over'); play('timeup'); }} />
           </View>
         ) : (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             <Text style={[s.q, { color: pal.muted, fontSize: 13 }]}>誰がワードを見直す？</Text>
             <NameTiles members={members} list={members.map((_, i) => i)} fg={pal.fg} onPress={(i) => { setViewer(i); setPhase('hand'); }} />
             <Outline label="やめる" fg={pal.fg} onPress={resume} style={{ flex: 0 }} />
@@ -273,7 +273,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
         </ModeCard>
       );
       controls = (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}><BigButton pal={pal} label="言うてない" onPress={resume} /></View>
           <View style={{ flex: 1 }}><BigButton pal={pal} label="アウト！" danger onPress={doOut} /></View>
         </View>
@@ -335,7 +335,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
         </ModeCard>
       );
       controls = (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}><BigButton pal={pal} danger label="ハズレ（罰）" onPress={() => judge(false)} /></View>
           <View style={{ flex: 1 }}><BigButton pal={pal} label="当たり！（勝ち）" onPress={() => judge(true)} /></View>
         </View>
@@ -347,7 +347,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
         <Tap style={{ flex: 1 }} onPress={RV.skip} haptic={false} scaleTo={1}>
           <ModeCard pal={pal} center>
             <Prog fg={fg}>ワード当ての結果</Prog>
-            <ScrollView style={{ alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 6 }}>
+            <ScrollView style={{ alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 8 }}>
               {members.map((m, i) => (
                 <RevealItem key={i} k={i} rv={RV} lose={!ghit[i]}>
                   <View style={[s.gRow, { borderLeftColor: colorOf(i), backgroundColor: ghit[i] ? 'rgba(31,157,85,0.12)' : 'rgba(255,59,59,0.12)' }]}>
@@ -406,26 +406,26 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  gRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R.md, borderLeftWidth: 4 },
+  gRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 4 },
   gName: { width: 70, fontSize: 15, fontWeight: '800' },
-  gWord: { flex: 1, fontSize: 16, fontWeight: '700' },
+  gWord: { flex: 1, fontSize: 17, fontWeight: '700' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   gRes: { fontSize: 13, fontWeight: '900' },
   title: { fontFamily: F.display, fontSize: 24 },
   how: { fontSize: 17, fontWeight: '700', lineHeight: 26 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
-  mins: { flexDirection: 'row', gap: 6 },
-  min: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 11, alignItems: 'center' },
-  lvBox: { borderRadius: R.md, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
-  lvText: { fontSize: 14, fontWeight: '900' },
+  mins: { flexDirection: 'row', gap: 8 },
+  min: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 12, alignItems: 'center' },
+  lvBox: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, gap: 2 },
+  lvText: { fontSize: 15, fontWeight: '900' },
   minText: { fontWeight: '900', fontSize: 15 },
-  lookHead: { fontFamily: F.display, fontSize: 22 },
+  lookHead: { fontFamily: F.display, fontSize: 24 },
   lookSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 92, fontVariant: ['tabular-nums'] },
-  topic: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center' },
+  topic: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
   topicLabel: { fontSize: 13, fontWeight: '900', opacity: 0.6, letterSpacing: 2 },
   topicText: { fontSize: 17, fontWeight: '900' },
   q: { fontSize: 15, fontWeight: '900' },
   reveal: { fontFamily: F.display, fontSize: 40, textAlign: 'center' },
-  pen: { fontFamily: F.display, fontSize: 19, lineHeight: 28, textAlign: 'center' },
+  pen: { fontFamily: F.display, fontSize: 20, lineHeight: 28, textAlign: 'center' },
 });

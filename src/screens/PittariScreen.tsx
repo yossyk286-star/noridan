@@ -258,7 +258,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
             <Text style={[s.ansNum, { color: fg }]}>{num(round.answer ?? 0)}</Text>
             <Text style={[s.dispUnit, { color: fg }]}>{round.u}</Text>
           </View>
-          <View style={{ gap: 6, flexShrink: 1 }}>
+          <View style={{ gap: 8, flexShrink: 1 }}>
             {rows.map((r) => {
               const lose = losers.includes(r.i);
               return (
@@ -326,30 +326,30 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  no: { fontFamily: F.display, fontSize: 22 },
+  no: { fontFamily: F.display, fontSize: 24 },
   tag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  qBig: { fontFamily: F.display, fontSize: 34, lineHeight: 48 },
-  qSmall: { fontFamily: F.display, fontSize: 19, lineHeight: 28 },
+  qBig: { fontFamily: F.display, fontSize: 30, lineHeight: 48 },
+  qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 28 },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
-  voter: { fontFamily: F.display, fontSize: 22 },
+  voter: { fontFamily: F.display, fontSize: 24 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
   disp: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 4 },
   dispLab: { fontSize: 13, fontWeight: '900', opacity: 0.65 },
   dispRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, maxWidth: '100%' },
   dispNum: { fontFamily: F.display, fontSize: 68, flexShrink: 1 },
-  dispUnit: { fontWeight: '900', fontSize: 18 },
+  dispUnit: { fontWeight: '900', fontSize: 17 },
   pad: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   key: { width: '31.5%', height: 50, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: F.display, fontSize: 24 },
-  keyFn: { fontSize: 18, fontWeight: '900', opacity: 0.8 },
+  keyFn: { fontSize: 17, fontWeight: '900', opacity: 0.8 },
   ansRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8 },
-  ansNum: { fontFamily: F.display, fontSize: 48 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
+  ansNum: { fontFamily: F.display, fontSize: 56 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
   rowName: { flex: 1, fontWeight: '900', fontSize: 15 },
-  rowNum: { fontFamily: F.display, fontSize: 22 },
+  rowNum: { fontFamily: F.display, fontSize: 24 },
   rowDiff: { width: 76, textAlign: 'right', fontSize: 13, fontWeight: '900', opacity: 0.8 },
   stamp: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 21, fontFamily: F.display, fontSize: 13, transform: [{ rotate: '-14deg' }] },
-  rule: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
   ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
 });

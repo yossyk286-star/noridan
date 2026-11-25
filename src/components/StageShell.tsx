@@ -102,5 +102,5 @@ export function StageShell({
 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  pickHint: { textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 14 },
+  pickHint: { textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 16 },
 });

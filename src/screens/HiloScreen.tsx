@@ -203,17 +203,17 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 14, justifyContent: 'center', alignItems: 'center', marginVertical: 8 },
+  row: { flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center', marginVertical: 8 },
   card: { width: 104, aspectRatio: 5 / 7, borderRadius: R.lg, backgroundColor: '#fff', borderWidth: 3, borderColor: '#141210', alignItems: 'center', justifyContent: 'center' },
   suit: { position: 'absolute', top: 6, left: 8, fontSize: 20, color: '#141210' },
   face: { fontFamily: F.display, fontSize: 56, lineHeight: 64, color: '#141210' },
   back: { backgroundColor: '#e8202a' },
-  backText: { fontFamily: F.display, fontSize: 48, color: '#fff' },
-  verdict: { fontFamily: F.display, fontSize: 34, lineHeight: 42 },
-  btnRow: { flexDirection: 'row', gap: 10 },
+  backText: { fontFamily: F.display, fontSize: 56, color: '#fff' },
+  verdict: { fontFamily: F.display, fontSize: 30, lineHeight: 42 },
+  btnRow: { flexDirection: 'row', gap: 12 },
   dots: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   dot: { width: 14, height: 14, borderRadius: 7 },
-  stop: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.2)', alignItems: 'center', justifyContent: 'center', padding: 10 },
-  stopText: { fontWeight: '900', fontSize: 16 },
+  stop: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.2)', alignItems: 'center', justifyContent: 'center', padding: 12 },
+  stopText: { fontWeight: '900', fontSize: 17 },
   stopSub: { fontWeight: '700', fontSize: 13, marginTop: 2 },
 });

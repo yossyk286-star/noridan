@@ -261,11 +261,11 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
 }
 
 const s = StyleSheet.create({
-  lim: { fontFamily: F.display, fontSize: 44, lineHeight: 50 },
+  lim: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
   hud: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  pill: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 9, borderRadius: R.lg, backgroundColor: '#141210', overflow: 'hidden' },
+  pill: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, borderRadius: R.lg, backgroundColor: '#141210', overflow: 'hidden' },
   lbl: { color: 'rgba(247,243,234,0.65)', fontSize: 13, fontWeight: '900', marginBottom: 3, maxWidth: 64 },
-  pillNum: { color: '#f7f3ea', fontFamily: F.display, fontSize: 26, lineHeight: 28 },
+  pillNum: { color: '#f7f3ea', fontFamily: F.display, fontSize: 24, lineHeight: 28 },
   tbar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(255,255,255,0.12)' },
   tbarIn: { height: 4 },
   board: { flex: 1, padding: 12, borderRadius: R.xl, backgroundColor: '#3aa0e0', borderWidth: 3, borderColor: 'rgba(255,255,255,0.3)', borderBottomWidth: 8, borderBottomColor: '#1d5f94', justifyContent: 'center' },
@@ -276,7 +276,7 @@ const s = StyleSheet.create({
   lip: { position: 'absolute', left: '6%', right: '6%', bottom: '2%', height: '16%', borderBottomLeftRadius: 999, borderBottomRightRadius: 999, backgroundColor: '#3aa0e0', borderTopWidth: 2, borderTopColor: 'rgba(255,255,255,0.55)' },
   skull: { width: '74%', height: '74%', marginBottom: '8%', alignItems: 'center', justifyContent: 'center' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  verdict: { fontFamily: F.display, fontSize: 44, lineHeight: 52 },
+  verdict: { fontFamily: F.display, fontSize: 40, lineHeight: 52 },
   num: { fontFamily: F.display, fontSize: 84, lineHeight: 92 },
   unit: { fontSize: 20, opacity: 0.6 },
 });

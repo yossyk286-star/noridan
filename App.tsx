@@ -594,12 +594,12 @@ export default function App() {
 
 const s = StyleSheet.create({
   root: { flex: 1 },
-  qrBtn: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 14, alignItems: 'center' },
+  qrBtn: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: 14, padding: 16, alignItems: 'center' },
   qrText: { color: '#f7f3ea', fontWeight: '900' },
   askBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  askBox: { width: '100%', maxWidth: 340, backgroundColor: '#211e1a', borderRadius: 20, padding: 20, gap: 10 },
-  askTitle: { color: '#f7f3ea', fontSize: 18, fontWeight: '900', textAlign: 'center' },
-  askSub: { color: 'rgba(247,243,234,0.6)', fontSize: 14, textAlign: 'center', marginBottom: 6 },
+  askBox: { width: '100%', maxWidth: 340, backgroundColor: '#211e1a', borderRadius: 20, padding: 20, gap: 12 },
+  askTitle: { color: '#f7f3ea', fontSize: 17, fontWeight: '900', textAlign: 'center' },
+  askSub: { color: 'rgba(247,243,234,0.6)', fontSize: 15, textAlign: 'center', marginBottom: 6 },
   askKeep: { backgroundColor: '#ffd23f', borderRadius: 14, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   askKeepText: { color: '#141210', fontSize: 17, fontWeight: '900' },
   askQuit: { borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.3)', borderRadius: 14, minHeight: 48, alignItems: 'center', justifyContent: 'center' },

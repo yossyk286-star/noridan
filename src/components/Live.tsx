@@ -123,10 +123,10 @@ export function Entrance({ members, tally, mode, onDone }: { members: Member[]; 
             return (
               <Animated.View
                 key={m.name}
-                style={[ls.enRow, many && { width: '48%', paddingVertical: 6 }, right && { flexDirection: 'row-reverse' }, { backgroundColor: colorOf(i) + '40', opacity: rows[i], transform: [{ translateX: rows[i].interpolate({ inputRange: [0, 1], outputRange: [right ? 300 : -300, 0] }) }, { skewX: '-6deg' }] }]}
+                style={[ls.enRow, many && { width: '48%', paddingVertical: 8 }, right && { flexDirection: 'row-reverse' }, { backgroundColor: colorOf(i) + '40', opacity: rows[i], transform: [{ translateX: rows[i].interpolate({ inputRange: [0, 1], outputRange: [right ? 300 : -300, 0] }) }, { skewX: '-6deg' }] }]}
               >
                 <View style={[ls.enAv, { backgroundColor: colorOf(i) }, many && { width: 36, height: 36 }]}>
-                  <Text style={[ls.enAvText, many && { fontSize: 16 }]}>{m.name.slice(0, 1)}</Text>
+                  <Text style={[ls.enAvText, many && { fontSize: 17 }]}>{m.name.slice(0, 1)}</Text>
                 </View>
                 <View style={[{ flexShrink: 1 }, right && { alignItems: 'flex-end' }]}>
                   <Text style={[ls.enName, many && { fontSize: 17 }]} numberOfLines={1}>{m.name}</Text>
@@ -365,7 +365,7 @@ export function MeterHost({ active, screen, level, onLevel }: { active: boolean;
       <Modal visible={ask} transparent animationType="slide" onRequestClose={() => setAsk(false)}>
         <Pressable style={ls.qBack} onPress={() => setAsk(false)}>
           <Pressable style={ls.qSheet} onPress={() => {}}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
               <HostFace size={48} />
               <View style={ls.qBubble}>
                 <Text style={{ fontWeight: '900', color: C.ink }}>{LIVE.meter.quiet[Math.floor(Math.random() * LIVE.meter.quiet.length)]}</Text>
@@ -374,7 +374,7 @@ export function MeterHost({ active, screen, level, onLevel }: { active: boolean;
             </View>
             <Text style={ls.qH}>{up ? `地獄度、\n「${LEVEL_LABEL[up]}」に上げる？` : '声を出す系のゲームも\nおすすめやで'}</Text>
             <Text style={ls.qP}>{up ? 'それか、声を出す系のゲーム（声デカ選手権・山手線ゲーム・たけのこニョッキ）もええで' : '声デカ選手権・山手線ゲーム・たけのこニョッキは、結果発表のあとに選べる'}</Text>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
               <Tap style={ls.qBtn} onPress={() => setAsk(false)}><Text style={ls.qBtnText}>このまま</Text></Tap>
               {up && (
                 <Tap style={[ls.qBtn, { backgroundColor: '#ff2a2a' }]} onPress={() => { onLevel(up); setAsk(false); play('warn'); }}>
@@ -453,19 +453,19 @@ export function LiveSettings({ Toggle, hideHead }: { hideHead?: boolean; Toggle:
 }
 
 const ls = StyleSheet.create({
-  host: { position: 'absolute', left: 16, right: 16, top: 64, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  bubble: { flex: 1, backgroundColor: C.paper, borderRadius: R.lg, borderTopLeftRadius: 4, paddingVertical: 11, paddingHorizontal: 15, ...SH.press },
-  bubbleText: { color: C.ink, fontWeight: '900', fontSize: 16, lineHeight: 22 },
+  host: { position: 'absolute', left: 16, right: 16, top: 64, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  bubble: { flex: 1, backgroundColor: C.paper, borderRadius: R.lg, borderTopLeftRadius: 4, paddingVertical: 12, paddingHorizontal: 16, ...SH.press },
+  bubbleText: { color: C.ink, fontWeight: '900', fontSize: 17, lineHeight: 22 },
   rare: { position: 'absolute', left: 0, right: 0, top: '56%', textAlign: 'center', fontFamily: F.display, fontSize: 30, color: '#ffd23f', textShadowColor: '#141210', textShadowRadius: 1, textShadowOffset: { width: 0, height: 3 } },
   en: { backgroundColor: '#1c0f17', zIndex: 50 },
-  enIn: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 18, gap: 6 },
+  enIn: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 8 },
   enMode: { color: '#ff5d8f', fontWeight: '900', letterSpacing: 4 },
-  enHead: { color: C.paper, fontFamily: F.display, fontSize: 48, lineHeight: 60 },
-  enList: { alignSelf: 'stretch', gap: 10, marginTop: 12, justifyContent: 'space-between' },
-  enRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingHorizontal: 16, borderRadius: R.xl },
+  enHead: { color: C.paper, fontFamily: F.display, fontSize: 56, lineHeight: 60 },
+  enList: { alignSelf: 'stretch', gap: 12, marginTop: 12, justifyContent: 'space-between' },
+  enRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.xl },
   enAv: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   enAvText: { fontFamily: F.display, fontSize: 24, color: C.ink },
-  enName: { fontFamily: F.display, fontSize: 26, color: C.paper },
+  enName: { fontFamily: F.display, fontSize: 24, color: C.paper },
   enNick: { fontWeight: '900', fontSize: 13 },
   enSkip: { marginTop: 16, color: C.muted, fontSize: 13, fontWeight: '900' },
   faceCard: { flex: 1, borderRadius: R.xl, borderWidth: 3, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20 },
@@ -473,34 +473,34 @@ const ls = StyleSheet.create({
   ph: { width: 66, height: 110, borderRadius: R.lg, borderWidth: 3.5, alignItems: 'center', justifyContent: 'center' },
   phText: { fontWeight: '900', fontSize: 13 },
   faceH: { fontFamily: F.display, fontSize: 30, lineHeight: 40, textAlign: 'center' },
-  note: { fontWeight: '700', fontSize: 14, textAlign: 'center', opacity: 0.75, lineHeight: 21 },
+  note: { fontWeight: '700', fontSize: 15, textAlign: 'center', opacity: 0.75, lineHeight: 21 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   swArt: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#e8202a', alignItems: 'center', justifyContent: 'center' },
-  swH: { fontFamily: F.display, fontSize: 34 },
+  swH: { fontFamily: F.display, fontSize: 30 },
   swBtn: { alignSelf: 'stretch', marginTop: 6, backgroundColor: C.paper, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
-  swBtnText: { color: C.ink, fontWeight: '900', fontSize: 18 },
-  camBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 2, opacity: 0.85 },
+  swBtnText: { color: C.ink, fontWeight: '900', fontSize: 17 },
+  camBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 2, opacity: 0.85 },
   camText: { fontWeight: '900', fontSize: 13 },
   h2: { color: C.muted, fontWeight: '900', fontSize: 13, letterSpacing: 1, marginTop: 8 },
-  polas: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 },
-  pola: { width: '48%', backgroundColor: '#fff', padding: 7, paddingBottom: 10, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  polas: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 16 },
+  pola: { width: '48%', backgroundColor: '#fff', padding: 8, paddingBottom: 12, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   polaImg: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#333' },
-  polaName: { color: C.ink, fontWeight: '900', fontSize: 14, marginTop: 5 },
+  polaName: { color: C.ink, fontWeight: '900', fontSize: 15, marginTop: 5 },
   polaTxt: { color: C.ink, opacity: 0.7, fontSize: 13, fontWeight: '700' },
   small: { color: C.muted, fontSize: 13, fontWeight: '700' },
-  storyHead: { fontFamily: F.display, fontSize: 16, color: ROLE.info, marginTop: 14 },
-  spola: { width: '31%', backgroundColor: '#fff', padding: 4, paddingBottom: 5 },
+  storyHead: { fontFamily: F.display, fontSize: 17, color: ROLE.info, marginTop: 14 },
+  spola: { width: '31%', backgroundColor: '#fff', padding: 4, paddingBottom: 4 },
   spName: { color: C.ink, fontWeight: '900', fontSize: 13, marginTop: 2 },
   spTxt: { color: C.ink, opacity: 0.6, fontSize: 13, fontWeight: '700' },
   strip: { position: 'absolute', left: 0, right: 0, top: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.15)', zIndex: 30 },
   stripIn: { height: '100%', borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   qBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  qSheet: { backgroundColor: '#fffaf0', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 34, gap: 12 },
-  qBubble: { flex: 1, backgroundColor: '#efe8da', borderRadius: R.lg, borderBottomLeftRadius: 4, paddingVertical: 9, paddingHorizontal: 13 },
-  qH: { fontFamily: F.display, fontSize: 26, lineHeight: 34, color: C.ink, textAlign: 'center' },
-  qP: { fontWeight: '700', fontSize: 14, color: C.ink, opacity: 0.7, textAlign: 'center' },
-  qBtn: { flex: 1, paddingVertical: 15, borderRadius: R.lg, backgroundColor: '#2a2622', alignItems: 'center' },
-  qBtnText: { color: C.paper, fontWeight: '900', fontSize: 16 },
+  qSheet: { backgroundColor: '#fffaf0', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 36, gap: 12 },
+  qBubble: { flex: 1, backgroundColor: '#efe8da', borderRadius: R.lg, borderBottomLeftRadius: 4, paddingVertical: 8, paddingHorizontal: 12 },
+  qH: { fontFamily: F.display, fontSize: 24, lineHeight: 34, color: C.ink, textAlign: 'center' },
+  qP: { fontWeight: '700', fontSize: 15, color: C.ink, opacity: 0.7, textAlign: 'center' },
+  qBtn: { flex: 1, paddingVertical: 16, borderRadius: R.lg, backgroundColor: '#2a2622', alignItems: 'center' },
+  qBtnText: { color: C.paper, fontWeight: '900', fontSize: 17 },
   graph: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: R.lg, padding: 12, gap: 4 },
   peak: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: R.lg, padding: 12, gap: 2 },
   sec: { color: C.muted, fontWeight: '900', fontSize: 13, letterSpacing: 1, marginTop: 6 },

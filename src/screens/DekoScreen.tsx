@@ -263,15 +263,15 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  lim: { fontFamily: F.display, fontSize: 44, lineHeight: 50 },
+  lim: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  time: { fontSize: 16, fontWeight: '900', opacity: 0.8 },
-  cat: { fontSize: 14, fontWeight: '800', opacity: 0.6 },
-  word: { fontFamily: F.display, fontSize: 64, lineHeight: 76, textAlign: 'center' },
+  time: { fontSize: 17, fontWeight: '900', opacity: 0.8 },
+  cat: { fontSize: 15, fontWeight: '800', opacity: 0.6 },
+  word: { fontFamily: F.display, fontSize: 56, lineHeight: 76, textAlign: 'center' },
   num: { fontFamily: F.display, fontSize: 84, lineHeight: 92 },
   unit: { fontSize: 20, opacity: 0.6 },
-  list: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, fontSize: 14, fontWeight: '800' },
+  list: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, fontSize: 15, fontWeight: '800' },
   row: { flexDirection: 'row', gap: 8 },
 });

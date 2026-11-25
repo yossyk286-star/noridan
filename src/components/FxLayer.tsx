@@ -205,10 +205,10 @@ const s = StyleSheet.create({
   red: { borderWidth: 6, borderColor: '#ff2a2a', backgroundColor: 'rgba(255,30,30,0.18)' },
   center: { alignItems: 'center', justifyContent: 'center' },
   dim: { position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(10,0,0,0.72)' },
-  stkBox: { width: 230, paddingTop: 18, paddingBottom: 16, alignItems: 'center' },
+  stkBox: { width: 230, paddingTop: 20, paddingBottom: 16, alignItems: 'center' },
   flame: { position: 'absolute', bottom: 4, backgroundColor: 'rgba(255,74,0,0.75)', overflow: 'hidden' },
   flameIn: { position: 'absolute', left: '20%', right: '20%', bottom: 0, height: '55%', backgroundColor: 'rgba(255,214,80,0.9)' },
-  stkName: { color: '#fff', fontSize: 26, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 },
-  stkN: { fontFamily: F.display, fontSize: 60, lineHeight: 70, color: '#ffe14a', textShadowColor: '#ff3a00', textShadowRadius: 16, transform: [{ rotate: '-6deg' }] },
+  stkName: { color: '#fff', fontSize: 24, fontWeight: '900', textShadowColor: '#000', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 },
+  stkN: { fontFamily: F.display, fontSize: 56, lineHeight: 70, color: '#ffe14a', textShadowColor: '#ff3a00', textShadowRadius: 16, transform: [{ rotate: '-6deg' }] },
   deepEdge: { borderWidth: 3, borderColor: 'rgba(255,79,168,0.7)', shadowColor: C.deep, shadowOpacity: 1, shadowRadius: 24 },
 });

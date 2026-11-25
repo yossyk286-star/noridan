@@ -110,7 +110,7 @@ export function TeamResult({ members, teams, pen, batsu }: { members: Member[]; 
   const v = (x: (typeof sc)[number]) => (uneven ? Math.round(x.avg * 10) / 10 : x.sum);
   const lose = v(sc[0]) === v(sc[1]) ? -1 : v(sc[0]) > v(sc[1]) ? 0 : 1;
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <Text style={s.h2}>{`チーム戦${uneven ? '（人数が違うので1人あたり）' : ''}`}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {sc.map((x, k) => (
@@ -190,10 +190,10 @@ export function GoHome({ time, onChange }: { time: string | null; onChange: (t: 
   const left = minsLeft(time);
   return (
     <View style={[s.tool, !!time && { borderColor: '#4dd4ff' }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="gohome" color="#4dd4ff" size={18} /><Text style={s.toolHead}>帰る時間</Text></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="gohome" color="#4dd4ff" size={18} /><Text style={s.toolHead}>帰る時間</Text></View>
       {time ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Tap style={s.step} onPress={() => onChange(shiftTime(time, -10))} accessibilityLabel="10分早く"><Text style={s.stepText}>−</Text></Tap>
             <Text style={s.time}>{time}</Text>
             <Tap style={s.step} onPress={() => onChange(shiftTime(time, 10))} accessibilityLabel="10分遅く"><Text style={s.stepText}>＋</Text></Tap>
@@ -282,7 +282,7 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
     const half = Math.ceil(seat.length / 2);
     body = (
       <>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
           {(['face', 'round'] as const).map((v) => (
             <Tap key={v} onPress={() => setShape(v)} style={[s.seg, shape === v && s.segOn]}>
               <Text style={[s.segText, shape === v && { color: C.ink }]}>{v === 'face' ? '向かい合わせ' : '丸テーブル'}</Text>
@@ -339,7 +339,7 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
               </Tap>
               {!voted && j >= NEXT.length && (
                 <Tap onPress={() => delNext(j)} accessibilityLabel={`${t}を消す`} hitSlop={8} style={s.kDel}>
-                  <Text style={{ color: C.ink, fontWeight: '900', fontSize: 16, lineHeight: 18 }}>×</Text>
+                  <Text style={{ color: C.ink, fontWeight: '900', fontSize: 17, lineHeight: 18 }}>×</Text>
                 </Tap>
               )}
             </View>
@@ -360,7 +360,7 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
   const bigPress = tab === 'next' ? (show ? () => { setVotes(next.map(() => 0)); setShow(false); } : () => { if (voted) { setShow(true); play('fanfare'); } }) : again;
   return (
     <Sheet visible={visible} title="幹事の道具" onClose={onClose}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {([['seat', '席替え'], ['role', '役割決め'], ['order', '順番決め'], ['next', '二次会']] as const).map(([v, t]) => (
           <Tap key={v} onPress={() => setTab(v)} style={[s.tab, tab === v && s.tabOn]}>
             <Text style={[s.tabText, tab === v && { color: C.ink }]}>{t}</Text>
@@ -464,7 +464,7 @@ export function TallyResult({ members, tally }: { members: Member[]; tally: Tall
 
 export function ToolButton({ label, sub, onPress, icon = 'users' }: { label: string; sub: string; onPress: () => void; icon?: 'users' | 'target' }) {
   return (
-    <Tap style={[s.tool, { flexDirection: 'row', alignItems: 'center', gap: 10 }]} onPress={onPress}>
+    <Tap style={[s.tool, { flexDirection: 'row', alignItems: 'center', gap: 12 }]} onPress={onPress}>
       <Icon name={icon} color={C.paper} />
       <View style={{ flex: 1 }}>
         <Text style={s.toolHead}>{label}</Text>
@@ -475,72 +475,72 @@ export function ToolButton({ label, sub, onPress, icon = 'users' }: { label: str
 }
 
 const s = StyleSheet.create({
-  rlItem: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.18)' },
+  rlItem: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.18)' },
   rlOn: { backgroundColor: C.paper, borderColor: C.paper },
   rlWin: { backgroundColor: C.blood, borderColor: C.blood },
   rlDot: { width: 14, height: 14, borderRadius: 7 },
-  rlName: { flex: 1, color: C.paper, fontSize: 16, fontWeight: '900' },
-  rlMsg: { color: C.paper, fontSize: 18, fontWeight: '900', textAlign: 'center', marginVertical: 14, minHeight: 28 },
+  rlName: { flex: 1, color: C.paper, fontSize: 17, fontWeight: '900' },
+  rlMsg: { color: C.paper, fontSize: 17, fontWeight: '900', textAlign: 'center', marginVertical: 14, minHeight: 28 },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 34, maxHeight: '90%', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, maxHeight: '90%', width: '100%', maxWidth: 560, alignSelf: 'center' },
   grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(247,243,234,0.25)', alignSelf: 'center' },
   title: { fontFamily: F.display, fontSize: 24, color: C.paper },
   note: { color: C.muted, fontSize: 13, fontWeight: '700', lineHeight: 19 },
   err: { color: '#ff6b6b', fontSize: 13, fontWeight: '800' },
-  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 14, alignItems: 'center' },
+  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
   big: { backgroundColor: C.paper, borderRadius: R.lg, padding: 16, alignItems: 'center' },
-  bigText: { fontFamily: F.display, fontSize: 18, color: C.ink },
+  bigText: { fontFamily: F.display, fontSize: 17, color: C.ink },
   link: { color: C.futsu, fontSize: 13, fontWeight: '900' },
   h2: { color: C.muted, fontSize: 13, fontWeight: '900', marginTop: 18 },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)' },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)' },
   toggleText: { color: C.paper, fontWeight: '900', fontSize: 15 },
   toggleSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
-  state: { color: C.paper, fontWeight: '900', fontSize: 13, paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
+  state: { color: C.paper, fontWeight: '900', fontSize: 13, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
   stateOn: { backgroundColor: C.yuru, color: C.ink },
-  teamCol: { flex: 1, borderWidth: 2, borderRadius: R.lg, padding: 10, gap: 4 },
+  teamCol: { flex: 1, borderWidth: 2, borderRadius: R.lg, padding: 12, gap: 4 },
   teamHead: { fontSize: 13, fontWeight: '900' },
-  teamNames: { color: C.paper, fontWeight: '900', fontSize: 14, lineHeight: 20 },
-  vs: { color: C.muted, fontFamily: F.display, fontSize: 16 },
-  tv: { flex: 1, borderWidth: 3, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 2 },
+  teamNames: { color: C.paper, fontWeight: '900', fontSize: 15, lineHeight: 20 },
+  vs: { color: C.muted, fontFamily: F.display, fontSize: 17 },
+  tv: { flex: 1, borderWidth: 3, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
   tvHead: { fontWeight: '900', fontSize: 13 },
-  tvNum: { fontFamily: F.display, fontSize: 44, color: C.paper, lineHeight: 52 },
+  tvNum: { fontFamily: F.display, fontSize: 40, color: C.paper, lineHeight: 52 },
   tvNames: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
   tvRes: { color: C.paper, fontWeight: '900', paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden', marginTop: 4 },
   teamBatsu: { padding: 12, borderRadius: R.lg, backgroundColor: '#1a0606', borderWidth: 2, borderColor: '#e8202a', gap: 2 },
   teamBatsuHead: { color: '#ff6b62', fontSize: 13, fontWeight: '900' },
   teamBatsuText: { color: C.paper, fontWeight: '900', fontSize: 15, lineHeight: 22 },
-  input: { flex: 1, fontSize: 16, padding: 13, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', backgroundColor: 'rgba(247,243,234,0.06)', color: C.paper },
+  input: { flex: 1, fontSize: 17, padding: 12, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', backgroundColor: 'rgba(247,243,234,0.06)', color: C.paper },
   addBtn: { width: 50, borderRadius: R.md, backgroundColor: C.yuru, alignItems: 'center', justifyContent: 'center' },
-  inRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingRight: 8, paddingLeft: 14, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.06)', borderLeftWidth: 6 },
+  inRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 8, paddingRight: 8, paddingLeft: 16, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.06)', borderLeftWidth: 6 },
   inName: { flex: 1, color: C.paper, fontWeight: '900', fontSize: 15 },
   inPen: { color: C.muted, fontSize: 13 },
   smBtn: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 12 },
   smText: { color: C.paper, fontWeight: '900', fontSize: 13 },
-  tallyN: { fontFamily: F.display, fontSize: 18, color: C.paper },
-  tool: { padding: 12, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.16)', gap: 6 },
-  toolHead: { color: C.paper, fontWeight: '900', fontSize: 14 },
+  tallyN: { fontFamily: F.display, fontSize: 17, color: C.paper },
+  tool: { padding: 12, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.16)', gap: 8 },
+  toolHead: { color: C.paper, fontWeight: '900', fontSize: 15 },
   toolSub: { color: C.muted, fontSize: 13, fontWeight: '700' },
   step: { width: 36, height: 36, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.1)', alignItems: 'center', justifyContent: 'center' },
   stepText: { color: C.paper, fontSize: 20, fontWeight: '900' },
   time: { flex: 1, textAlign: 'center', fontFamily: F.display, fontSize: 24, color: C.paper },
   toastWrap: { position: 'absolute', top: 50, left: 12, right: 12, alignItems: 'center', zIndex: 100 },
-  toast: { maxWidth: 520, paddingVertical: 14, paddingHorizontal: 18, borderRadius: R.lg, backgroundColor: C.paper, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
+  toast: { maxWidth: 520, paddingVertical: 16, paddingHorizontal: 20, borderRadius: R.lg, backgroundColor: C.paper, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
   toastText: { color: C.ink, fontWeight: '900', fontSize: 15, lineHeight: 22 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingLeft: 4, paddingRight: 10, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)', maxWidth: '100%' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingLeft: 4, paddingRight: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)', maxWidth: '100%' },
   chipDot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   chipIni: { color: C.ink, fontWeight: '900', fontSize: 13 },
-  chipName: { color: C.paper, fontWeight: '900', fontSize: 14, flexShrink: 1 },
+  chipName: { color: C.paper, fontWeight: '900', fontSize: 15, flexShrink: 1 },
   table: { width: 44, borderRadius: R.md, backgroundColor: '#5a3d27' },
-  seg: { flex: 1, paddingVertical: 9, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
+  seg: { flex: 1, paddingVertical: 8, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
   segOn: { backgroundColor: C.yuru, borderColor: 'transparent' },
   segText: { color: C.muted, fontWeight: '900', fontSize: 13 },
-  tab: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
+  tab: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
   tabOn: { backgroundColor: C.yuru },
   tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },
-  kRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.05)' },
+  kRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.05)' },
   kLabel: { color: C.muted, fontWeight: '900', fontSize: 13 },
   kDel: { position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 14, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' },
-  voteBtn: { width: '48%', borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 14, alignItems: 'center' },
-  qrUrl: { color: C.paper, fontWeight: '900', fontSize: 18, textAlign: 'center' },
+  voteBtn: { width: '48%', borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
+  qrUrl: { color: C.paper, fontWeight: '900', fontSize: 17, textAlign: 'center' },
 });
