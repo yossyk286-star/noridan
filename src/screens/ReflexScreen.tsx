@@ -14,7 +14,7 @@ import { load, save } from '../lib/storage';
 import { Tap } from '../components/Tap';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -212,8 +212,8 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: c }]}>{res[i]!.fly ? '×' : r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? '#ff3b3b' : c }]} numberOfLines={1}>{members[i].name}</Text>
-              <Text style={[s.v, { color: bad ? '#ff3b3b' : c }]}>{label(res[i]!)}</Text>
+              <Text style={[s.nm, { color: bad ? T.dangerBright : c }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.v, { color: bad ? T.dangerBright : c }]}>{label(res[i]!)}</Text>
             </View>,
           );
         })}
@@ -307,7 +307,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       card = (
         <ModeCard pal={pal} center bg={r.fly ? '#1a0606' : undefined} edge={r.fly ? '#e8202a' : undefined}>
           <Prog fg={r.fly ? '#f7f3ea' : fg}>{`${members[who].name}の記録`}</Prog>
-          <Text style={[s.big, { color: r.fly ? '#ff3b3b' : fg }]} numberOfLines={1} adjustsFontSizeToFit>{label(r)}</Text>
+          <Text style={[s.big, { color: r.fly ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1} adjustsFontSizeToFit>{label(r)}</Text>
           {board(who, r.fly)}
         </ModeCard>
       );
@@ -345,7 +345,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
               <View key={i} style={s.row}>
                 <Text style={[s.rk, { color: fg }]}>{res[i]!.fly ? '×' : r + 1}</Text>
                 <Text style={[s.nm, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
-                <Text style={[s.v, { color: res[i]!.fly ? '#ff3b3b' : fg }]}>{label(res[i]!)}</Text>
+                <Text style={[s.v, { color: res[i]!.fly ? textOn(T.dangerBright, fg) : fg }]}>{label(res[i]!)}</Text>
               </View>
             ))}
           </View>

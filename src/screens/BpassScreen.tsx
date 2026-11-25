@@ -10,7 +10,7 @@ import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, T } from '../theme';
 import type { Level, Member, Night } from '../types';
 import bpassJson from '../data/bpass.json';
 import { bigBoom } from '../lib/fx';
@@ -25,7 +25,7 @@ type Tier = 'easy' | 'normal' | 'hard';
 const TOPICS = bpassJson as unknown as Record<Tier, string[]>;
 const TIERS: Tier[] = ['easy', 'normal', 'hard'];
 const TIER_LABEL: Record<Tier, string> = { easy: 'かんたん', normal: 'ふつう', hard: 'むずい' };
-const TIER_COLOR: Record<Tier, string> = { easy: '#1f9d55', normal: '#e8780a', hard: '#e8202a' };
+const TIER_COLOR: Record<Tier, string> = { easy: T.ok, normal: T.warn, hard: '#e8202a' };
 /** パス何回ごとに1段難しくなるか */
 const STEP: Record<Level, number> = { yurume: 5, futsu: 4, jigoku: 3 };
 
@@ -249,6 +249,6 @@ const s = StyleSheet.create({
   bombBox: { alignSelf: 'center', marginVertical: 6 },
   boom: { fontFamily: F.display, fontSize: 56, lineHeight: 64, color: '#ff2a2a' },
   safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: 12, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
-  safeTitle: { color: '#e8780a', fontSize: 14, fontWeight: '900' },
+  safeTitle: { color: T.warnText, fontSize: 14, fontWeight: '900' },
   safeText: { fontSize: 13, lineHeight: 20, fontWeight: '600' },
 });

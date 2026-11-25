@@ -5,7 +5,7 @@ import { iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
 import { Animated, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
-import { C, F, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText } from '../theme';
 import { Icon } from '../components/Icon';
 import { Pop, Switch, expandFrom, useBootOnce } from '../components/Motion';
 import { ALLOW_SHINYA } from '../lib/game';
@@ -267,8 +267,8 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
         )}
       </ScrollView>
       <View style={s.dock}>
-        <Tap style={[s.big, !ok && { opacity: 0.35 }]} disabled={!ok} onPress={onNext}>
-          <Text style={s.bigText}>{ok ? `この${members.length}人で遊ぶ` : '2人以上入れてな'}</Text>
+        <Tap style={[s.big, !ok && disabledBox(C.paper)]} disabled={!ok} onPress={onNext}>
+          <Text style={[s.bigText, !ok && { color: disabledText(C.paper) }]}>{ok ? `この${members.length}人で遊ぶ` : '2人以上入れてな'}</Text>
         </Tap>
       </View>
     </View>
@@ -616,7 +616,7 @@ const s = StyleSheet.create({
   tileIc: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { color: C.paper, fontSize: 16, fontWeight: '900', lineHeight: 20 },
   tileDesc: { color: 'rgba(247,243,234,0.88)', fontSize: 13, fontWeight: '600', lineHeight: 18 },
-  quick: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)' },
+  quick: { minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)' },
   quickText: { color: C.paper, fontSize: 14, fontWeight: '900' },
   tileMeta: { color: 'rgba(247,243,234,0.72)', fontSize: 13, fontWeight: '700' },
   medBox: { gap: 10, padding: 14, borderRadius: 18, backgroundColor: 'rgba(247,243,234,0.07)' },

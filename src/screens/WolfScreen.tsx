@@ -20,7 +20,7 @@ import { load, save } from '../lib/storage';
 import { useCountdown } from '../lib/useCountdown';
 import { useVoteCount } from '../lib/useVoteCount';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -265,7 +265,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
           <Text style={{ color: fg, fontSize: 14, fontWeight: '800' }}>{`おまかせ：話し合い${minutes}分・ウルフ${Math.min(wolfCount(), maxCount(n))}人${n >= 4 && peace ? '・全員市民の回もたまにある' : ''}`}</Text>
           {!setOpen ? (
             <Tap onPress={() => setSetOpen(true)} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
-              <Text style={{ color: pal.cardEdge, fontSize: 13, fontWeight: '900' }}>細かく変える</Text>
+              <Text style={{ color: pal.cardFg, fontSize: 13, fontWeight: '900', textDecorationLine: 'underline', textDecorationColor: T.press }}>細かく変える</Text>
             </Tap>
           ) : (
             <>
@@ -314,7 +314,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
     case 'talk':
       card = (
         <ModeCard pal={pal} center>
-          <Text style={[s.timer, { color: !timeUp && clock.left < 30 ? '#ff3b3b' : fg }]}>{fmt(timeUp ? 0 : clock.left)}</Text>
+          <Text style={[s.timer, { color: !timeUp && clock.left < 30 ? textOn(T.dangerBright, fg) : fg }]}>{fmt(timeUp ? 0 : clock.left)}</Text>
           <Lead fg={fg}>{timeUp ? '時間切れ！\n投票へ' : 'お題の話をして\nウルフを探せ！'}</Lead>
           <Note fg={fg}>{`${n}人のうちウルフは${kTxt}。\n自分がウルフかもしれへん`}</Note>
         </ModeCard>
@@ -464,7 +464,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
           <Prog fg={group?.lucky ? fg : '#f7f3ea'}>市民全員の罰</Prog>
           {group?.lucky ? <Angel /> : <Skull />}
-          <Text style={[s.groupHead, { color: group?.lucky ? fg : '#ff3b3b' }]}>{group?.lucky ? '天使！全員セーフ' : '罰ゲーム'}</Text>
+          <Text style={[s.groupHead, { color: group?.lucky ? fg : textOn(T.dangerBright, fg) }]}>{group?.lucky ? '天使！全員セーフ' : '罰ゲーム'}</Text>
           <Text style={[s.groupText, { color: group?.lucky ? fg : '#f7f3ea' }]}>{group?.segments.map((x) => x.text).join('')}</Text>
           <Note fg={group?.lucky ? fg : '#f7f3ea'}>{losers.map((i) => members[i].name).join('・')}</Note>
         </ModeCard>
@@ -662,7 +662,7 @@ function Bar({ name, color, v, max, red, fg }: { name: string; color: string; v:
   }, [v]);
   return (
     <View style={s.barRow}>
-      <Text style={[s.barName, { color: red ? '#ff3b3b' : fg }]} numberOfLines={1}>{name}</Text>
+      <Text style={[s.barName, { color: red ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{name}</Text>
       <View style={[s.barTrack, { backgroundColor: alpha('#888888', 0.18) }]}>
         <Animated.View style={[s.barFill, { backgroundColor: color, width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
       </View>
@@ -684,7 +684,7 @@ const s = StyleSheet.create({
   voter: { fontFamily: F.display, fontSize: 22 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
   rule: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
-  ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: '#ff3b3b' },
+  ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   words: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },

@@ -13,7 +13,7 @@ import { play } from '../lib/sound';
 import { bigBoom } from '../lib/fx';
 import { usePrefs } from '../lib/prefs';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -95,7 +95,7 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center bg={boom ? '#1a0606' : undefined} edge={boom ? '#e8202a' : undefined}>
           <Prog fg={boom ? '#f7f3ea' : fg}>{`第${round}回戦・残り${tiles - open.length}枚`}</Prog>
-          <Text style={[s.who, { color: boom ? '#ff3b3b' : fg }]}>{boom ? `${members[who].name}がドカン！` : `${members[who].name}の番。1枚めくって`}</Text>
+          <Text style={[s.who, { color: boom ? textOn(T.dangerBright, fg) : fg }]}>{boom ? `${members[who].name}がドカン！` : `${members[who].name}の番。1枚めくって`}</Text>
           <View style={[s.grid, { maxWidth: cols * 76 }]}>
             {Array.from({ length: tiles }, (_, t) => {
               const o = open.includes(t);

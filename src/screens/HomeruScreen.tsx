@@ -18,7 +18,7 @@ import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { useCountdown } from '../lib/useCountdown';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -163,7 +163,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
     case 'go':
       card = (
         <ModeCard pal={pal} center bg={bg} edge={edge}>
-          {phase === 'go' ? <Text style={[s.timer, { color: clock.left <= 10 ? '#ff3b3b' : fg }]}>{clock.left}</Text> : <Prog fg={fg}>{`第${round + 1}戦`}</Prog>}
+          {phase === 'go' ? <Text style={[s.timer, { color: clock.left <= 10 ? textOn(T.dangerBright, fg) : fg }]}>{clock.left}</Text> : <Prog fg={fg}>{`第${round + 1}戦`}</Prog>}
           <View style={s.vs}>
             {person(praiser, '褒める')}
             <Text style={[s.arrow, { color: fg }]}>→</Text>

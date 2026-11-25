@@ -13,7 +13,7 @@ import GameMenu from '../components/GameMenu';
 import { Decks, PERSONAL, makeCard, markColor, shuffle } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats, type Why } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { Card, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -203,7 +203,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
         <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}>
           {rows.map((r) => (
             <View key={r.i} style={[s.row, { borderLeftColor: colorOf(r.i), backgroundColor: alpha('#888888', 0.12) }]}>
-              <Text style={[s.rowName, { color: low.includes(r.i) ? '#ff3b3b' : pal.cardFg }]} numberOfLines={1}>{r.m.name}{low.includes(r.i) ? '　罰' : ''}</Text>
+              <Text style={[s.rowName, { color: low.includes(r.i) ? textOn(T.dangerBright, pal.cardFg) : pal.cardFg }]} numberOfLines={1}>{r.m.name}{low.includes(r.i) ? '　罰' : ''}</Text>
               <Text style={[s.rowV, { color: pal.cardFg }]}>{r.v}点</Text>
             </View>
           ))}

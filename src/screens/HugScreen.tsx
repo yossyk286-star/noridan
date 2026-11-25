@@ -11,7 +11,7 @@ import { useHold } from '../components/Reveal';
 import { sexPrefer, pick } from '../lib/game';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, T, textOn } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -154,7 +154,7 @@ export default function HugScreen({ members, level, night, onQuit, onSettings, o
       card = (
         <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
           <Prog fg={ok ? fg : '#f7f3ea'}>{`目標 ${sec}秒`}</Prog>
-          <Text style={[s.num, { color: ok ? fg : '#ff3b3b' }]}>
+          <Text style={[s.num, { color: ok ? fg : textOn(T.dangerBright, fg) }]}>
             {t.toFixed(2)}
             <Text style={s.unit}> 秒</Text>
           </Text>

@@ -4,7 +4,7 @@ import { Tap } from './Tap';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { BOARD, GOAL } from '../lib/game';
-import { F, STAGE, alpha, colorOf } from '../theme';
+import { F, STAGE, alpha, colorOf, T } from '../theme';
 import type { Cell, Level, Member } from '../types';
 
 type Pal = (typeof STAGE)[Level];
@@ -28,9 +28,9 @@ function cellFace(c: Cell, pal: Pal): { bg: string; fg: string; label: string; s
     case 'odai':
       return { bg: pal.cardBg, fg: alpha(pal.cardFg.slice(0, 7), 0.55), label: 'お題', small: true };
     case 'move':
-      return c.value > 0 ? { bg: '#3fd16b', fg: '#062a12', label: `+${c.value}` } : { bg: '#ff5a4f', fg: '#ffffff', label: `−${-c.value}` };
+      return c.value > 0 ? { bg: '#3fd16b', fg: '#062a12', label: `+${c.value}` } : { bg: T.danger, fg: T.dangerFg, label: `−${-c.value}` };
     case 'skip':
-      return { bg: '#7b8db8', fg: '#ffffff', label: '休' };
+      return { bg: T.skip, fg: '#ffffff', label: '休' };
     case 'swap':
       return { bg: '#b69cff', fg: '#1c1328', label: '⇄' };
     case 'event':
@@ -120,7 +120,7 @@ export function Board({ pal, members, vpos, cur, callout, height }: { pal: Pal; 
   );
 }
 
-const BUBBLE = { plus: { bg: '#3fd16b', fg: '#062a12' }, minus: { bg: '#ff5a4f', fg: '#ffffff' }, swap: { bg: '#b69cff', fg: '#1c1328' } };
+const BUBBLE = { plus: { bg: '#3fd16b', fg: '#062a12' }, minus: { bg: T.danger, fg: T.dangerFg }, swap: { bg: '#b69cff', fg: '#1c1328' } };
 
 /** 止まったマスの上の吹き出し（−3マス戻る…など）。ポンッと出て、ふわっと消える */
 function Bubble({ text, kind, x, y, width }: { text: string; kind: 'plus' | 'minus' | 'swap'; x: number; y: number; width: number }) {

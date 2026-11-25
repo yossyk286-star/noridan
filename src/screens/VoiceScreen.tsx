@@ -13,7 +13,7 @@ import { HELP } from '../lib/help';
 import { RevealItem, useHold, useReveal } from '../components/Reveal';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { Level, Member, Night } from '../types';
 
 type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void; onSettings: () => void; onFinish: (pen: number[], turns: number, stats: Stats) => void; skipIntro?: boolean };
@@ -175,8 +175,8 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: c }]}>{r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? '#ff3b3b' : c }]} numberOfLines={1}>{members[i].name}</Text>
-              <Text style={[s.v, { color: bad ? '#ff3b3b' : c }]}>{mic ? res[i] : bad ? '一番小さい' : ''}</Text>
+              <Text style={[s.nm, { color: bad ? T.dangerBright : c }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.v, { color: bad ? T.dangerBright : c }]}>{mic ? res[i] : bad ? '一番小さい' : ''}</Text>
             </View>,
           );
         })}
@@ -241,7 +241,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
     case 'play':
       card = (
         <ModeCard pal={pal} center>
-          <Text style={[s.sec, { color: left <= 2 ? '#ff3b3b' : fg }]}>
+          <Text style={[s.sec, { color: left <= 2 ? textOn(T.dangerBright, fg) : fg }]}>
             {Math.floor(left)}
             <Text style={s.secSub}>.{Math.floor((left % 1) * 10)} 秒</Text>
           </Text>

@@ -17,6 +17,27 @@ export const C = {
 /** 38 色の役割：1つの色に1つの意味。黄=押すとこ／ピンク=今の番・今の人／赤=罰・危ない／水色=お知らせ・情報／紫=夜（メンバーの色は丸の中だけ） */
 export const ROLE = { press: C.yuru, turn: C.futsu, danger: C.blood, info: '#4dd4ff', night: C.night } as const;
 
+/** D 色は「面」と「その上の字」をペアで持つ（shadcn の background/foreground と同じ考え。Web版 template.html の :root と同じ名前・同じ値）
+ *  ベタ塗りの面には *Fg の字を乗せる。字だけで使う赤・緑は textOn(色, その場所のふつうの字の色) で、明るい面でも暗い面でも読める濃さにする */
+export const T = {
+  press: C.yuru, pressFg: C.ink,
+  turn: C.futsu, turnFg: C.ink,
+  danger: '#e8202a', dangerFg: '#ffffff', dangerBright: '#ff3b3b', dangerDeep: '#c8102e',
+  ok: '#17804a', okFg: '#ffffff', okBright: '#1f9d55',
+  warn: '#a8540f', warnFg: '#ffffff', warnText: '#9c4e0e',
+  info: '#4dd4ff', infoFg: C.ink,
+  skip: '#56688f',
+} as const;
+
+/** 2色を混ぜる（Web版の color-mix(in srgb, a p%, b) と同じ） */
+export const mix = (a: string, b: string, p: number) => {
+  const h = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b.length >= 7 ? b.slice(0, 7) : '#ffffff');
+  return '#' + A.map((v, i) => Math.round(v * p + B[i] * (1 - p)).toString(16).padStart(2, '0')).join('');
+};
+/** 赤・緑の字を、その場所のふつうの字の色（fg）と混ぜて読める濃さにする。暗い面（fg が明るい）→明るめ、札の上（fg が黒）→濃いめ */
+export const textOn = (col: string, fg: string) => (/^#[0-9a-f]{6}/i.test(fg) ? mix(col, fg, 0.7) : col);
+
 export const LEVEL_LABEL: Record<Level, string> = { yurume: 'ゆるめ', futsu: '普通', jigoku: '地獄' };
 export const LEVEL_SUB: Record<Level, string> = { yurume: '軽いお題・軽い罰', futsu: 'ちょい恥ずかしい', jigoku: '容赦なし・重い罰' };
 
@@ -56,3 +77,7 @@ export const colorOf = (i: number) => MEMBER_COLORS[i % MEMBER_COLORS.length];
 export const F = {
   display: 'DelaGothicOne_400Regular',
 };
+
+/** C 使えないボタン：薄くするだけやと理由が読めへん → 点線の枠・影なし・字は読める濃さ（Web版 .big:disabled と同じ） */
+export const disabledBox = (fg: string) => ({ backgroundColor: 'transparent', borderWidth: 2, borderStyle: 'dashed' as const, borderColor: alpha(fg.slice(0, 7), 0.35), shadowOpacity: 0, elevation: 0 });
+export const disabledText = (fg: string) => alpha(fg.slice(0, 7), 0.78);

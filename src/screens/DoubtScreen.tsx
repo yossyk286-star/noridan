@@ -11,7 +11,7 @@ import { useHold } from '../components/Reveal';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, T } from '../theme';
 import type { Level, Member, Night } from '../types';
 import doubtJson from '../data/doubt.json';
 
@@ -106,7 +106,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           <Peek fg={fg}>
             <Text style={[s.label, { color: fg }]}>お題</Text>
             <Text style={[s.topic, { color: fg }]}>{topic}</Text>
-            <Text style={[s.mode, { backgroundColor: lie ? '#e8202a' : '#1f9d55' }]}>{lie ? '嘘をつく' : '本当のことを言う'}</Text>
+            <Text style={[s.mode, { backgroundColor: lie ? '#e8202a' : T.ok }]}>{lie ? '嘘をつく' : '本当のことを言う'}</Text>
           </Peek>
         </ModeCard>
       );

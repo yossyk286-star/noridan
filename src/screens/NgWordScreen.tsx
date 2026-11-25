@@ -18,7 +18,7 @@ import { clockRunning, clockNow, isClockPaused, subscribeClock } from '../lib/us
 import { load, save } from '../lib/storage';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -235,7 +235,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
     case 'who':
       card = (
         <ModeCard pal={pal} center>
-          <Text style={[s.timer, { color: minutes && remaining < 30000 ? '#ff3b3b' : fg }, !minutes && { opacity: 0.5 }]}>{minutes ? fmt(remaining) : '∞'}</Text>
+          <Text style={[s.timer, { color: minutes && remaining < 30000 ? textOn(T.dangerBright, fg) : fg }, !minutes && { opacity: 0.5 }]}>{minutes ? fmt(remaining) : '∞'}</Text>
           <Lead fg={fg}>{'相手にNGワードを\n言わせろ！'}</Lead>
           {!!topic && (
             <View style={[s.topic, { borderColor: alpha('#141210', 0.3) }]}>

@@ -16,7 +16,7 @@ import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night, Segment } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -263,10 +263,10 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
               const lose = losers.includes(r.i);
               return (
                 <View key={r.i} style={[s.row, { borderLeftColor: colorOf(r.i), backgroundColor: alpha('#888888', 0.12) }]}>
-                  <Text style={[s.rowName, { color: lose ? '#ff3b3b' : fg }]} numberOfLines={1}>{members[r.i].name}</Text>
+                  <Text style={[s.rowName, { color: lose ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[r.i].name}</Text>
                   <View style={{ width: 28, alignItems: 'center' }}>{lose && <Text style={s.stamp}>罰</Text>}</View>
                   <Text style={[s.rowNum, { color: fg }]}>{num(r.v)}</Text>
-                  <Text style={[s.rowDiff, { color: r.d === 0 ? '#1f9d55' : fg }]}>{r.d === 0 ? 'ピッタリ！' : `差 ${num(r.d)}`}</Text>
+                  <Text style={[s.rowDiff, { color: r.d === 0 ? textOn(T.okBright, fg) : fg }]}>{r.d === 0 ? 'ピッタリ！' : `差 ${num(r.d)}`}</Text>
                 </View>
               );
             })}
@@ -350,6 +350,6 @@ const s = StyleSheet.create({
   rowDiff: { width: 76, textAlign: 'right', fontSize: 13, fontWeight: '900', opacity: 0.8 },
   stamp: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 21, fontFamily: F.display, fontSize: 13, transform: [{ rotate: '-14deg' }] },
   rule: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
-  ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: '#ff3b3b' },
+  ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
 });

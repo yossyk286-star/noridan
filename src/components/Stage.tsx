@@ -12,7 +12,7 @@ import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
 import { TEAM } from '../lib/extras';
 import { useSeen } from '../lib/coach';
-import { CARD_LOOK, F, ROLE, STAGE, alpha, colorOf } from '../theme';
+import { CARD_LOOK, F, ROLE, STAGE, alpha, colorOf, disabledBox, disabledText } from '../theme';
 import type { Bomb, Card, GachaItem, Level, Member, Rule, Segment } from '../types';
 import type { BatsuPick } from '../lib/game';
 import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Skull, TwinSkulls } from './Fx';
@@ -1081,11 +1081,12 @@ export function BigButton({
       disabled={disabled}
       style={({ pressed }) => [
         styles.big,
-        { backgroundColor: bg, opacity: disabled ? 0.5 : 1, transform: [{ translateY: pressed ? 4 : 0 }] },
+        { backgroundColor: bg, transform: [{ translateY: pressed ? 4 : 0 }] },
         tube,
+        disabled && disabledBox(pal.fg),
       ]}
     >
-      <Text style={[styles.bigText, { color: tube ? '#fff' : fg }, tube && { textShadowColor: pal.neon, textShadowRadius: 8 }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+      <Text style={[styles.bigText, { color: disabled ? disabledText(pal.fg) : tube ? '#fff' : fg }, tube && !disabled && { textShadowColor: pal.neon, textShadowRadius: 8 }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
     </Tap>
   );
 }

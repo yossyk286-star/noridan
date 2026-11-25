@@ -13,7 +13,7 @@ import GameMenu from '../components/GameMenu';
 import { Decks, sexPrefer } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 import { Tap } from '../components/Tap';
@@ -387,7 +387,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <View style={s.clock}>
-            <Animated.Text style={[s.sec, { color: left <= 3 ? '#ff3b3b' : fg, transform: [{ scale: beat }] }]}>
+            <Animated.Text style={[s.sec, { color: left <= 3 ? textOn(T.dangerBright, fg) : fg, transform: [{ scale: beat }] }]}>
               {Math.floor(left)}
               <Text style={s.frac}>.{Math.floor((left % 1) * 10)}</Text>
               <Text style={s.secUnit}> 秒</Text>

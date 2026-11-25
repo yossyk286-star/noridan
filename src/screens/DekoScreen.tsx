@@ -15,7 +15,7 @@ import { useCountdown } from '../lib/useCountdown';
 import { play } from '../lib/sound';
 import { Haptics } from '../lib/vibe';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, colorOf, T, textOn } from '../theme';
 import type { Level, Member, Night } from '../types';
 import dekoJson from '../data/deko.json';
 
@@ -200,7 +200,7 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
       controls = <Text style={[s.hint, { color: pal.muted }]}>0の瞬間の向きがまっすぐ</Text>;
       break;
     case 'play': {
-      const bg = flash === 'ok' ? '#1f9d55' : flash === 'pass' ? '#e8780a' : undefined;
+      const bg = flash === 'ok' ? T.ok : flash === 'pass' ? T.warn : undefined;
       const c = bg ? '#fff' : fg;
       card = (
         <ModeCard pal={pal} center bg={bg}>
@@ -225,7 +225,7 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.num, { color: fg }]}>{score[who]}<Text style={s.unit}> 問正解</Text></Text>
           <View style={s.list}>
             {list.length ? list.map((x, j) => (
-              <Text key={j} style={[s.chip, { color: x.ok ? '#1f9d55' : fg, borderColor: x.ok ? '#1f9d55' : 'rgba(136,136,136,0.4)', opacity: x.ok ? 1 : 0.55 }]}>{`${x.ok ? '○' : '×'} ${x.w}`}</Text>
+              <Text key={j} style={[s.chip, { color: x.ok ? textOn(T.okBright, fg) : fg, borderColor: x.ok ? '#1f9d55' : 'rgba(136,136,136,0.4)', opacity: x.ok ? 1 : 0.55 }]}>{`${x.ok ? '○' : '×'} ${x.w}`}</Text>
             )) : <Text style={[s.chip, { color: fg }]}>なし</Text>}
           </View>
         </ModeCard>

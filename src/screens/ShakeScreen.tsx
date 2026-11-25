@@ -15,7 +15,7 @@ import { pickView } from '../components/StageShell';
 import { Decks, soleBest, type BatsuPick } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -288,11 +288,11 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: fg }]}>{r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? '#ff3b3b' : fg }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[i].name}</Text>
               <View style={s.barBox}>
                 <View style={[s.bar, { width: `${((cnt[i] as number) / max) * 100}%`, backgroundColor: bad ? '#ff3b3b' : colorOf(i) }]} />
               </View>
-              <Text style={[s.num, { color: bad ? '#ff3b3b' : fg }]}>{cnt[i]}</Text>
+              <Text style={[s.num, { color: bad ? textOn(T.dangerBright, fg) : fg }]}>{cnt[i]}</Text>
               {tapped[i] && <Text style={[s.tapTag, { color: fg }]}>連打</Text>}
             </View>,
           );
@@ -348,7 +348,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
         <View style={{ flex: 1 }} onTouchStart={manual ? hit : undefined}>
           <ModeCard pal={pal} center>
             <View style={s.clock}>
-              <Animated.Text style={[s.sec, { color: left <= 3 ? '#ff3b3b' : fg, transform: [{ scale: beat }] }]}>
+              <Animated.Text style={[s.sec, { color: left <= 3 ? textOn(T.dangerBright, fg) : fg, transform: [{ scale: beat }] }]}>
                 {Math.floor(left)}
                 <Text style={s.frac}>.{Math.floor((left % 1) * 10)}</Text>
                 <Text style={s.secUnit}> 秒</Text>
@@ -458,7 +458,7 @@ const s = StyleSheet.create({
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18, textAlign: 'center' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   safe: { alignSelf: 'stretch', gap: 4, padding: 12, borderRadius: 12, borderWidth: 2, borderColor: '#ffb02e', backgroundColor: 'rgba(255,176,46,0.16)' },
-  safeTitle: { color: '#e8780a', fontSize: 14, fontWeight: '900' },
+  safeTitle: { color: T.warnText, fontSize: 14, fontWeight: '900' },
   safeText: { fontSize: 13, lineHeight: 20, fontWeight: '600' },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   clock: { width: '100%', alignItems: 'center', gap: 8, paddingTop: 4 },

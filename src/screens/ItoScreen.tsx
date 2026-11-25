@@ -14,7 +14,7 @@ import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, ROLE, STAGE, alpha, colorOf, neonPal } from '../theme';
+import { C, F, LEVEL_LABEL, ROLE, STAGE, alpha, colorOf, neonPal, T, textOn } from '../theme';
 import { Icon } from '../components/Icon';
 import { Tap } from '../components/Tap';
 import type { GachaItem, Level, Member, Night } from '../types';
@@ -295,7 +295,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
               <View key={i} style={[s.line, { borderLeftColor: colorOf(i), backgroundColor: bad.includes(i) ? 'rgba(255,59,59,0.14)' : alpha('#888888', 0.12) }]}>
                 <Text style={[s.lineNo, { color: fg }]}>{k + 1}</Text>
                 <Text style={[s.lineName, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
-                <Text style={[s.lineNum, { color: bad.includes(i) ? '#ff3b3b' : fg }]}>{nums[i]}</Text>
+                <Text style={[s.lineNum, { color: bad.includes(i) ? textOn(T.dangerBright, fg) : fg }]}>{nums[i]}</Text>
               </View>
             ))}
           </ScrollView>
@@ -364,7 +364,7 @@ const s = StyleSheet.create({
   lineName: { flex: 1, fontWeight: '900', fontSize: 16 },
   lineNum: { fontFamily: F.display, fontSize: 24 },
   verdict: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
-  verdictBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: '#ff3b3b' },
+  verdictBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   modeBtn: { flex: 1, paddingVertical: 10, borderRadius: 14, borderWidth: 2, alignItems: 'center' },
   modeBtnT: { fontWeight: '900', fontSize: 17 },
   modeBtnS: { fontWeight: '700', fontSize: 13, opacity: 0.75, marginTop: 2 },

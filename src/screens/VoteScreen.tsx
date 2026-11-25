@@ -15,7 +15,7 @@ import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
 import { useVoteCount } from '../lib/useVoteCount';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, neonPal, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -263,7 +263,7 @@ function Bar({ name, color, v, max, top, fg, delay }: { name: string; color: str
   }, [v]);
   return (
     <View style={s.barRow}>
-      <Text style={[s.barName, { color: top ? '#ff3b3b' : fg }]} numberOfLines={1}>{name}</Text>
+      <Text style={[s.barName, { color: top ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{name}</Text>
       <View style={[s.barTrack, { backgroundColor: alpha('#888888', 0.18) }]}>
         <Animated.View style={[s.barFill, { backgroundColor: color, width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
       </View>
@@ -285,7 +285,7 @@ const s = StyleSheet.create({
   voter: { fontFamily: F.display, fontSize: 22 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
   rule: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
-  ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: '#ff3b3b' },
+  ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

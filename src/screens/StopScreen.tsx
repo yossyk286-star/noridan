@@ -15,7 +15,7 @@ import { Decks, soleBest, type BatsuPick } from '../lib/game';
 import { play } from '../lib/sound';
 import { load, save } from '../lib/storage';
 import { newStats, type Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
 import { batsuCue } from '../lib/fx';
 
@@ -280,11 +280,11 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
         {rows.map((i, r) => {
           const x = res[i]!;
           const bad = lose.includes(i);
-          const col = bad || x.over ? '#ff3b3b' : x.exact ? '#1f9d55' : fg;
+          const col = bad || x.over ? '#ff3b3b' : x.exact ? textOn(T.okBright, fg) : fg;
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: fg }]}>{x.over ? '×' : r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? '#ff3b3b' : fg }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[i].name}</Text>
               <Text style={[s.v, { color: fg }]}>{fmt(x.v)}</Text>
               <Text style={[s.d, { color: col }]} numberOfLines={1}>{diffText(x)}</Text>
             </View>,
@@ -398,7 +398,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`${members[who].name}の記録`}</Prog>
-          <Text style={[s.resNum, { color: r.over ? '#ff3b3b' : r.exact ? '#1f9d55' : fg }]}>{fmt(r.v)}</Text>
+          <Text style={[s.resNum, { color: r.over ? '#ff3b3b' : r.exact ? textOn(T.okBright, fg) : fg }]}>{fmt(r.v)}</Text>
           <Text style={[s.verdict, { color: r.over ? '#ff3b3b' : '#1f9d55' }]}>{diffText(r)}</Text>
           {board(who)}
         </ModeCard>
@@ -474,7 +474,7 @@ const s = StyleSheet.create({
   box: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 18, paddingHorizontal: 8, borderRadius: 18, backgroundColor: 'rgba(136,136,136,0.1)', marginVertical: 12 },
   num: { fontFamily: F.display, fontSize: 110, lineHeight: 120, fontVariant: ['tabular-nums'] },
   badge: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999, backgroundColor: '#ff5d8f', color: '#fff', fontWeight: '900', fontSize: 15, overflow: 'hidden' },
-  stopBtn: { minHeight: 84, borderRadius: 20, backgroundColor: '#ff3b3b', alignItems: 'center', justifyContent: 'center' },
+  stopBtn: { minHeight: 84, borderRadius: 20, backgroundColor: T.danger, alignItems: 'center', justifyContent: 'center' },
   stopText: { color: '#fff', fontSize: 26, fontWeight: '900' },
   resNum: { fontFamily: F.display, fontSize: 84, lineHeight: 92, fontVariant: ['tabular-nums'] },
   verdict: { fontFamily: F.display, fontSize: 44, lineHeight: 50 },
