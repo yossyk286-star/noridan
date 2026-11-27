@@ -1029,8 +1029,8 @@ body.stage.neon .vd.ok { background: transparent; color: #fff; border: 2px solid
 #card { touch-action: pan-y; }
 #card.dragging { transition: none !important; animation: none !important; user-select: none; }
 .sw-stamp { position: absolute; top: 46px; font-style: normal; font-family: var(--display); font-size: var(--fs-head); padding: 4px 16px; border: 4px solid; border-radius: var(--r-md); pointer-events: none; z-index: 3; opacity: 0; }
-.sw-stamp.ok { left: 18px; color: #1aa64b; transform: rotate(-12deg); opacity: var(--ok, 0); }
-.sw-stamp.ng { right: 18px; color: #e8202a; transform: rotate(12deg); opacity: var(--ng, 0); }
+.sw-stamp.ok { left: 18px; color: #1aa64b; transform: rotate(-12deg); opacity: var(--sw-ok, 0); }
+.sw-stamp.ng { right: 18px; color: #e8202a; transform: rotate(12deg); opacity: var(--sw-ng, 0); }
 
 /* ===== ルール違反 ===== */
 .rule span { flex: 1; min-width: 0; }

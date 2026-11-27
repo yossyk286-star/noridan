@@ -3847,8 +3847,8 @@ window.addEventListener("pointermove", (e) => {
   drag.dx = dx;
   const p = Math.max(-1, Math.min(1, dx / 110));
   drag.card.style.transform = `translateX(${S.flip ? -dx : dx}px) rotate(${(S.flip ? -dx : dx) / 18}deg)`;
-  drag.card.style.setProperty("--ok", Math.max(0, p).toFixed(2));
-  drag.card.style.setProperty("--ng", Math.max(0, -p).toFixed(2));
+  drag.card.style.setProperty("--sw-ok", Math.max(0, p).toFixed(2));
+  drag.card.style.setProperty("--sw-ng", Math.max(0, -p).toFixed(2));
 });
 const endDrag = () => {
   if (!drag) return;
@@ -3866,7 +3866,7 @@ const endDrag = () => {
   } else {
     card.style.transition = "transform .3s cubic-bezier(.3,1.6,.5,1)";
     card.style.transform = "";
-    card.style.setProperty("--ok", 0); card.style.setProperty("--ng", 0);
+    card.style.setProperty("--sw-ok", 0); card.style.setProperty("--sw-ng", 0);
   }
 };
 window.addEventListener("pointerup", endDrag);
