@@ -2400,6 +2400,47 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .mode-tabs button { position: relative; z-index: 1; }
 .mode-tabs button.pill-on { background: transparent !important; transition: none; }
 @media (prefers-reduced-motion: reduce) { .spread-fx, .tab-pill { display: none; } }
+
+/* ===== 第7回見直し 第2弾：罰の瞬間 ===== */
+/* 案57 ガチャが回ってる間「たろうの罰ガチャ」 */
+.gm-who { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: 92%; animation: fade .2s ease both; }
+.gm-who span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 6px; border-radius: 999px; background: var(--mc); color: #141210; font-weight: 900; font-size: var(--fs-body); white-space: nowrap; }
+.gm-who span:not(:has(i)) { padding-left: 16px; }
+.gm-who i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #141210; color: var(--mc); font-style: normal; font-size: var(--fs-cap); }
+.gm-who small { font-size: var(--fs-cap); font-weight: 900; color: rgba(255,255,255,.75); }
+.odai.lucky .gm-who small { color: rgba(20,18,16,.6); }
+/* 案21 罰の画面は罰の文字が主役（1人の時）。名前は本人の色の札 */
+.who-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: 999px; background: var(--mc); color: #141210; font-size: var(--fs-cap); font-weight: 900; letter-spacing: .04em; vertical-align: middle; }
+.who-chip i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #141210; color: var(--mc); font-style: normal; font-size: 11px; letter-spacing: 0; }
+.odai.batsu .gacha-txt b, .odai.batsu .gacha-item.night .gacha-txt b, .odai.batsu .gacha-item.shinya .gacha-txt b { opacity: 1; color: inherit; }
+.gacha-item.night .who-chip { box-shadow: 0 0 0 2px var(--night); }
+.gacha-item.shinya .who-chip { box-shadow: 0 0 0 2px var(--deep); }
+.odai.one .skull { width: 64px; height: 64px; }
+.odai.one .angel { width: 84px; height: 70px; }
+.odai.one .skull-wrap { gap: 4px; }
+.odai.one .skull-wrap b { font-size: var(--fs-body); }
+.odai.one .gacha-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.odai.one .gacha-item .capsule { display: none; }
+.odai.one .gacha-txt { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.odai.one .gacha-txt p { font-size: clamp(24px, 7.2vw, 30px); line-height: 1.4; }
+.odai.one .pass-btn, .odai.one .cam-btn { margin-inline: auto; }
+/* 案28 罰+1が名前へ飛ぶ */
+.av[data-fly] .cnt, .av[data-fly] .plus1 { opacity: 0; }
+.fly-plus { position: fixed; z-index: 70; padding: 6px 14px; border-radius: 999px; background: #e8202a; color: #fff; font-family: var(--display); font-weight: 400; font-size: var(--fs-title-s); white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.35); pointer-events: none; transform: translate(-50%, -50%); }
+/* 案1 罰確定：画面全体が赤く光って「罰」のハンコ。レア：金色が2回光る */
+.redflash .rf-full { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255,60,60,.55), rgba(180,0,10,.35) 60%, rgba(120,0,0,.2)); animation: rfFull .7s var(--ease-out) forwards; }
+.redflash .rf-stamp { position: absolute; left: 50%; top: 42%; display: grid; place-items: center; width: 150px; height: 150px; margin: -75px 0 0 -75px; border: 8px solid #fff; border-radius: 50%; color: #fff; font-family: var(--display); font-weight: 400; font-size: 84px; line-height: 1; transform: rotate(-12deg); animation: rfStamp .75s var(--ease-out) forwards; }
+@keyframes rfFull { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rfStamp { 0% { opacity: 0; transform: rotate(-12deg) scale(1.8); } 22% { opacity: 1; transform: rotate(-12deg) scale(.94); } 34% { transform: rotate(-12deg) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(-12deg) scale(1); } }
+.goldflash { position: fixed; inset: 0; z-index: 26; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255,240,170,.85), rgba(255,210,63,.55) 55%, rgba(220,160,0,.35)); animation: goldflash .85s linear forwards; }
+@keyframes goldflash { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: .1; } 45% { opacity: 1; } 100% { opacity: 0; } }
+/* 案26 ため */
+.tame { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: rgba(6,5,5,.94); animation: fade .1s ease both; }
+.tame.out { opacity: 0; transition: opacity .2s ease; }
+.tame span { display: flex; gap: 10px; }
+.tame i { width: 14px; height: 14px; border-radius: 50%; background: #f7f3ea; animation: tameDot .4s ease-in-out both; }
+.tame i:nth-child(2) { animation-delay: .1s; } .tame i:nth-child(3) { animation-delay: .2s; }
+@keyframes tameDot { 0% { opacity: .2; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

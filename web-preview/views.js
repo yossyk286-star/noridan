@@ -227,9 +227,12 @@ const miniAngel = (x, y) => `<g><ellipse cx="${x}" cy="${y - 12}" rx="6" ry="2" 
 const CAP_SKULL = `<svg viewBox="0 0 100 100"><path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f7f3ea" stroke="#141210" stroke-width="4"/><ellipse cx="36" cy="46" rx="9" ry="10" fill="#e8202a"/><ellipse cx="64" cy="46" rx="9" ry="10" fill="#e8202a"/><path d="M50 56l-5 8h10z" fill="#141210"/></svg>`;
 const CAP_ANGEL = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="14" rx="20" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/><circle cx="50" cy="56" r="30" fill="#fff3d6" stroke="#141210" stroke-width="4"/><path d="M34 52q6-7 12 0M54 52q6-7 12 0" fill="none" stroke="#141210" stroke-width="4" stroke-linecap="round"/><path d="M42 68q8 7 16 0" fill="none" stroke="#141210" stroke-width="4" stroke-linecap="round"/></svg>`;
 // 罰ガチャのマシン：ガタガタ回って、ドクロか天使のカプセルが出てきて、パカッと割れる（約1秒）
-const gachaMachine = (lucky = false, cap = null) => {
+const gachaMachine = (lucky = false, cap = null, who = null) => {
   const balls = [[44, 40, 0], [70, 36, 0], [56, 58, 1], [36, 62, 0], [80, 60, 0], [60, 24, 0], [46, 78, 1], [74, 78, 0]];
-  return `<div class="g-machine ${lucky ? "lucky" : ""} ${cap ? "cap-" + cap.c : ""}" aria-hidden="true">${cap && CAP_LABEL[cap.c] ? `<b class="gm-rare">${CAP_LABEL[cap.c]}</b>` : ""}<svg viewBox="0 0 120 160">
+  // 案57 ガチャが回ってる間も「誰の罰ガチャか」を出す（見てなかった人にも分かる）
+  const ws = who ? [...new Set(who)] : [];
+  const whoChip = ws.length ? `<div class="gm-who" style="--mc:${ws.length === 1 ? colorOf(ws[0]) : "#f7f3ea"}"><span>${ws.length === 1 ? `<i>${ini(ws[0])}</i>` : ""}${ws.length > 2 ? `${ws.slice(0, 2).map(mName).join("・")} ほか${ws.length - 2}人` : ws.map(mName).join("・")}の罰ガチャ</span><small>ガチャッ…何が出る？</small></div>` : "";
+  return `<div class="g-machine ${lucky ? "lucky" : ""} ${cap ? "cap-" + cap.c : ""}" aria-hidden="true">${whoChip}${cap && CAP_LABEL[cap.c] ? `<b class="gm-rare">${CAP_LABEL[cap.c]}</b>` : ""}<svg viewBox="0 0 120 160">
     <g class="gm-body">
       <circle cx="60" cy="56" r="46" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="4"/>
       <g class="gm-balls">${balls.map(([x, y, a]) => (a ? miniAngel(x, y) : miniSkull(x, y))).join("")}</g>
@@ -461,7 +464,7 @@ function vSheet() {
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}" aria-pressed="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}" aria-pressed="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
-      ${sgGroup("live", "演出", 6, "実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
+      ${sgGroup("live", "演出", 7, "ため・実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
       ${sgGroup("view", "画面", 3, "番の交代・向かい合わせ・大画面", `
       <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}" aria-pressed="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="dual" role="switch" aria-checked="${S.dual}" aria-pressed="${S.dual}"><span>向かい合わせ表示<small>机の真ん中に置いて両側から読める</small></span><b>${S.dual ? "ON" : "OFF"}</b></button>
@@ -661,15 +664,15 @@ function vCard() {
     if (spinWaitNow(g.gacha)) { S.spinWait = true; return vSpinWait(allLucky); }
     const drum = S.anim; // 画面が切り替わった時だけマシンを回す（メニュー開閉などの再描画では回さへん）
     if (drum) S.gIntro = true;
-    return `<div class="odai ${allLucky ? "lucky" : "batsu"} ${drum ? "drum" : anim}" id="card">
-      ${drum ? gachaMachine(allLucky, capOf(g.gacha)) : ""}
+    return `<div class="odai ${allLucky ? "lucky" : "batsu"} ${g.gacha.length === 1 && !S.dual ? "one" : ""} ${drum ? "drum" : anim}" id="card">
+      ${drum ? gachaMachine(allLucky, capOf(g.gacha), g.gacha.map((x) => x.i)) : ""}
       <div class="head"><span>罰ガチャ</span></div>
       ${S.dual ? `<div class="mirror-list">${g.gacha.map((x) => `<p><b>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : "の罰"}</b>${x.lucky ? x.html : doubledPlain(x.html, x.n)}</p>`).join("")}</div><hr class="dual-line">` : ""}
       ${(() => { const dbl = !allLucky && g.gacha.some((x) => x.n > 1 && !x.lucky); return `<div class="skull-wrap ${dbl ? "x2" : ""}">${allLucky ? `${ANGEL}<b>ラッキー！セーフ</b><small class="quip">${esc(luckyQuip(g.gacha))}</small>` : dbl ? `<div class="x2-skulls">${SKULL}${SKULL}${X2_BURST}</div><b>罰ゲーム2倍！</b>` : `${SKULL}<b>罰ゲーム確定</b>`}</div>`; })()}
       <div class="gacha">${g.gacha.map((x, k) => `
         <div class="gacha-item ${x.night ? "night " + x.night : ""}" style="--d:calc(var(--gt, 0s) + ${(k * 0.35).toFixed(2)}s);--mc:${colorOf(x.i)}">
           <div class="capsule"><i class="top"></i><i class="bot"></i><i class="res ${x.lucky ? "ok" : ""}">${x.lucky ? "天" : "罰"}</i></div>
-          <div class="gacha-txt"><b>${mixed ? `<span class="mark ${x.lucky ? "ok" : "ng"}">${x.lucky ? "天使" : "ドクロ"}</span>` : ""}${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : x.night === "shinya" ? "の深夜の罰" : x.night ? "の夜の罰" : "の罰"} ${x.n > 1 && !x.lucky ? `<span class="x2-badge">×${x.n}</span>` : ""}</b><p>${x.lucky ? x.html : doubleHtml(x.html, x.n)}</p>${!x.lucky && x.n > 1 ? x2Meter(x.html, x.n) : ""}${canPass(x) ? `<button class="pass-btn" data-act="pass" data-k="${k}">パス券を使う<small>あと1枚・ゆるい罰に替わる</small></button>` : x.passed ? `<span class="pass-done">パス券を使った</span>` : ""}${S.camera && !x.lucky ? `<button class="cam-btn ${x.photo ? "done" : ""}" data-act="camShot" data-i="${k}">${ICON.cam}${x.photo ? "撮った！もう1回" : "罰の瞬間を撮る"}</button>` : ""}</div>
+          <div class="gacha-txt"><b>${mixed ? `<span class="mark ${x.lucky ? "ok" : "ng"}">${x.lucky ? "天使" : "ドクロ"}</span>` : ""}<span class="who-chip"><i>${ini(x.i)}</i>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : x.night === "shinya" ? "の深夜の罰" : x.night ? "の夜の罰" : "の罰"}</span> ${x.n > 1 && !x.lucky ? `<span class="x2-badge">×${x.n}</span>` : ""}</b><p>${x.lucky ? x.html : doubleHtml(x.html, x.n)}</p>${!x.lucky && x.n > 1 ? x2Meter(x.html, x.n) : ""}${canPass(x) ? `<button class="pass-btn" data-act="pass" data-k="${k}">パス券を使う<small>あと1枚・ゆるい罰に替わる</small></button>` : x.passed ? `<span class="pass-done">パス券を使った</span>` : ""}${S.camera && !x.lucky ? `<button class="cam-btn ${x.photo ? "done" : ""}" data-act="camShot" data-i="${k}">${ICON.cam}${x.photo ? "撮った！もう1回" : "罰の瞬間を撮る"}</button>` : ""}</div>
         </div>`).join("")}</div>
     </div>`;
   }
@@ -742,9 +745,16 @@ function vBar() {
   const kings = maxPen > 0 ? g.pen.map((v, i) => (v === maxPen ? i : -1)).filter((i) => i >= 0) : [];
   if (n > fit) kings.forEach((kI) => { if (!shown.includes(kI) && shown.length >= 2) { const slot = shown.length - (shown[shown.length - 1] === g.doer ? 2 : 1); if (slot >= 0 && shown[slot] !== g.doer) shown[slot] = kI; } });
   // 罰が増えた人はポンと跳ねる
-  const prev = S.prevPen && S.prevPen.length === n ? S.prevPen : g.pen;
-  const bump = (i) => g.pen[i] > prev[i];
-  S.prevPen = [...g.pen];
+  // 案28 罰ガチャの時は、罰が出てから「罰+1」が札から顔へ飛んでいって、着いたら数字が増える（受け入れる前でも）
+  const saved = new Set((g.gacha || []).filter((x) => x.lucky).map((x) => x.i));
+  const pend = (i) => (g.phase === "batsu" && !g.pick && !saved.has(i) ? g.add?.get?.(i) || 0 : 0);
+  const landed = g.phase === "batsu" && S.flyLanded === g.gacha;
+  const pen = g.pen.map((v, i) => v + (landed ? pend(i) : 0));
+  const prev = S.prevPen && S.prevPen.length === n ? S.prevPen : pen;
+  const bump = (i) => pen[i] > prev[i];
+  const flyL = g.phase === "batsu" && S.anim && !landed && !matchMedia("(prefers-reduced-motion: reduce)").matches ? S.members.map((_, i) => i).filter((i) => pend(i) > 0) : [];
+  if (flyL.length) { const gs = g.gacha; setTimeout(() => flyPlus(flyL, gs), GACHA_T * 1000 + 1300); }
+  S.prevPen = [...pen];
   // 王冠は新しくついた時だけポンと出す（ボタンを押すたびに描き直しても跳ねへんように）
   const prevKings = S.prevKings || [];
   S.prevKings = kings.slice();
@@ -752,8 +762,8 @@ function vBar() {
   const rv = (i) => g.rev[i] && (g.mode === "odai" || g.mode === "sugoroku");
   return `<div class="bar">
     <div class="score" aria-label="罰スコア">${shown.map((i) => `
-      <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${g.pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${g.pen[i]}回">
-        ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${g.pen[i] ? `<b class="cnt">罰${g.pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">↺</i>` : ""}
+      <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" ${flyL.includes(i) ? `data-fly="${i}"` : ""} style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${pen[i]}回">
+        ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">罰${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">↺</i>` : ""}
       </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る">…<b class="cnt">${hidden}</b></button>` : ""}</div>
     ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : ""}
     ${S.medley && !medLast() ? `<button class="bar-res" data-act="medArm" aria-label="次のゲームへ">${ICON.play}<span>次へ</span></button>` : `<button class="bar-res" data-act="endArm" aria-label="結果発表">${ICON.flag}<span>結果</span></button>`}
@@ -2828,6 +2838,12 @@ const VIEWS = { king: () => vKing(), draw: () => vDraw(), whack: () => vWhack(),
 function render(anim) {
   const sc = S.screen;
   const onStage = isStage(sc);
+  // 案26 罰が決まる瞬間の「ため」：0.4秒だけ暗くしてから罰ガチャ（設定の演出でオフにできる）
+  if (onStage && anim && S.tame && S.game?.phase === "batsu" && !S.game.pick && S.game.gacha?.length && S.tamed !== S.game.gacha && !S.hold && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    S.tamed = S.game.gacha;
+    tameFx(() => render(true));
+    return;
+  }
   // スマホの「戻る」で遊びの途中からサイトを出てしまわんように、遊び中だけ履歴を1つ足しとく
   try {
     if (onStage && !S._gh) { history.pushState({ nd: 1 }, ""); S._gh = true; }
@@ -3059,9 +3075,12 @@ function batsuCue() {
     if (top != null) streak = { i: top, n: g.stk[top] };
     say = jikkyoPick(gs, streak);
   }
+  // 案1 盛り上がる瞬間は3段：ふつう（セーフ）＜罰確定（画面全体が赤く光る・ハンコ・強い振動）＜レア（天使・レアのカプセル：金色が2回光る・ファンファーレ・紙吹雪）
+  const rare = lucky || !!CAP_LABEL[cap.c];
   const fx = () => {
     if (lucky) { play("kira"); goldFx(); }
     else { play(Math.random() < 0.5 ? "sad" : "chin"); quakeFx(); hitFx(); }
+    if (rare) { tierFlash(); S.cueTs.push(setTimeout(() => play("fanfare"), 250)); if (!lucky) goldFx(); }
     if (streak) S.cueTs.push(setTimeout(() => streakFx(streak), 700));
     if (say) S.cueTs.push(setTimeout(() => hostSay(say), streak ? 2700 : 900));
   };
@@ -3073,9 +3092,59 @@ function batsuCue() {
 function quakeFx() {
   const el = document.createElement("div");
   el.className = "redflash"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<i class="rf-full"></i><b class="rf-stamp">罰</b>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 900);
   vib([60, 40, 120]);
+}
+// 案28 「罰+1」が札の真ん中から、その人の顔アイコンへ飛ぶ。着いたら数字がポン
+function flyPlus(list, gs) {
+  const card = document.getElementById("card");
+  if (!card || !isStage(S.screen) || S.game?.gacha !== gs || S.game.phase !== "batsu") return;
+  S.flyLanded = gs;
+  const c = card.getBoundingClientRect();
+  list.forEach((i, k) => {
+    const av = document.querySelector(`.av[data-fly="${i}"]`) || document.querySelector(".av.more");
+    const el = document.createElement("b");
+    el.className = "fly-plus"; el.setAttribute("aria-hidden", "true"); el.textContent = "罰 +1";
+    el.style.left = c.left + c.width / 2 + "px"; el.style.top = c.top + c.height * 0.42 + "px";
+    document.body.appendChild(el);
+    const land = () => {
+      el.remove();
+      if (!av || S.game?.gacha !== gs) return;
+      // 着いたら数字を1つ増やしてポン（受け入れた時にもう1回跳ねへんように、覚えてる数も増やす）
+      const g = S.game, add = g.add?.get?.(i) || 0, now = g.pen[i] + add;
+      if (S.prevPen) S.prevPen[i] = now;
+      if (av.dataset.fly != null) {
+        let c = av.querySelector(".cnt");
+        if (!c) { c = document.createElement("b"); c.className = "cnt"; av.appendChild(c); }
+        c.textContent = `罰${now}`;
+        av.removeAttribute("data-fly");
+      }
+      av.classList.remove("bump"); void av.offsetWidth; av.classList.add("bump");
+    };
+    if (!av) { setTimeout(land, 500); return; }
+    const a = av.getBoundingClientRect();
+    const dx = a.left + a.width / 2 - (c.left + c.width / 2), dy = a.top + a.height / 2 - (c.top + c.height * 0.42);
+    el.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.15)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.45 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.45)`, opacity: 0.9 }], { duration: 650, delay: k * 120, easing: "cubic-bezier(.77,0,.175,1)", fill: "forwards" }).onfinish = land;
+  });
+}
+// 案1 レアの時だけ：画面全体が金色に2回光る
+function tierFlash() {
+  const el = document.createElement("div");
+  el.className = "goldflash"; el.setAttribute("aria-hidden", "true");
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+  vib([30, 40, 30, 40, 80]);
+}
+// 案26 ため：0.4秒、真っ暗にして点3つ
+function tameFx(then) {
+  const el = document.createElement("div");
+  el.className = "tame"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<span><i></i><i></i><i></i></span>`;
+  document.body.appendChild(el);
+  play("tik");
+  setTimeout(() => { then(); el.classList.add("out"); setTimeout(() => el.remove(), 200); }, 400);
 }
 // ラッキー：金色の紙吹雪
 function goldFx() {

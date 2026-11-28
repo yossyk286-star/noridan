@@ -1,4 +1,5 @@
 import { Animated, Easing } from 'react-native';
+import { isCalm as calmNow } from '../components/Motion';
 import { GACHA_MS } from '../components/Fx';
 import { play } from './sound';
 import { Haptics, Vibration } from './vibe';
@@ -9,7 +10,7 @@ import type { GachaItem } from '../types';
  * 罰・ラッキー・連続罰の演出をどこからでも出すための小さな仕組み。
  * 画面は batsuCue(items) を呼ぶだけ。App の一番上にある <FxLayer> が受け取って光らせる
  */
-export type FxEvent = { kind: 'quake' } | { kind: 'gold' } | { kind: 'bigboom' } | { kind: 'streak'; name: string; n: number } | { kind: 'host'; text: string } | { kind: 'rare' } | { kind: 'spread'; x: number; y: number; ng: boolean } | { kind: 'toast'; text: string };
+export type FxEvent = { kind: 'quake' } | { kind: 'gold' } | { kind: 'bigboom' } | { kind: 'streak'; name: string; n: number } | { kind: 'host'; text: string } | { kind: 'rare' } | { kind: 'spread'; x: number; y: number; ng: boolean } | { kind: 'toast'; text: string } | { kind: 'fly'; x: number; y: number; tx: number; ty: number; delay: number } | { kind: 'tier'; rare: boolean } | { kind: 'tame' };
 type Listener = (e: FxEvent) => void;
 const listeners = new Set<Listener>();
 export function onFx(fn: Listener) {
@@ -21,6 +22,10 @@ export function onFx(fn: Listener) {
 const emit = (e: FxEvent) => listeners.forEach((fn) => fn(e));
 /** 案34 アウト／セーフを押した所から色が広がる（x, y は画面の座標） */
 export const spreadFx = (x: number, y: number, ng: boolean) => emit({ kind: 'spread', x, y, ng });
+/** 案26 罰ガチャの前の「ため」の長さ（ms）。設定の演出でオフ、動きを減らす時もなし */
+export const tameMs = () => (liveNow().tame && !calmNow() ? 400 : 0);
+/** 案28 「罰+1」が (x,y) から (tx,ty) へ飛ぶ */
+export const flyFx = (x: number, y: number, tx: number, ty: number, delay = 0) => emit({ kind: 'fly', x, y, tx, ty, delay });
 /** 画面の下に短いお知らせ（案14 離れてる間は時計を止めてた など） */
 export const toastFx = (text: string) => emit({ kind: 'toast', text });
 
@@ -81,6 +86,14 @@ export function batsuCue(items: { i: number; lucky?: boolean }[], members: { nam
       Vibration.vibrate([0, 60, 40, 120]);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
     }
+    // 案1 盛り上がる瞬間は3段：罰確定＝画面全体が赤く光ってハンコ、レア（天使・レアのカプセル）＝金色が2回光る＋ファンファーレ
+    const rare = lucky || !!(cap && CAP_LABEL[cap.c]);
+    if (!calmNow()) emit({ kind: 'tier', rare });
+    if (rare) {
+      timers.push(setTimeout(() => play('fanfare'), 250));
+      if (!lucky) emit({ kind: 'gold' });
+      Vibration.vibrate([0, 30, 40, 30, 40, 80]);
+    }
     if (top != null && members[top]) {
       timers.push(setTimeout(() => {
         play('streak');
@@ -97,7 +110,9 @@ export function batsuCue(items: { i: number; lucky?: boolean }[], members: { nam
     if (gacha) timers.push(setTimeout(fx, GACHA_MS + 60));
     else fx();
   };
-  // 振ってガチャの時は、振るまで待つ
-  if (gacha && liveNow().spinGacha) pending = run;
-  else run();
+  // 振ってガチャの時は、振るまで待つ。案26 ためがある時は0.4秒暗くしてから
+  const T = gacha ? tameMs() : 0;
+  const go = T ? () => { emit({ kind: 'tame' }); play('tik'); timers.push(setTimeout(run, T)); } : run;
+  if (gacha && liveNow().spinGacha) pending = go;
+  else go();
 }

@@ -19,7 +19,7 @@ import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Sku
 import { Icon } from './Icon';
 import { HELP } from '../lib/help';
 import { capOf, isSpun, markSpun, useLive } from '../lib/live';
-import { releaseCue, spreadFx } from '../lib/fx';
+import { flyFx, releaseCue, spreadFx, tameMs } from '../lib/fx';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { setClockPaused, useClockHold } from '../lib/useCountdown';
 import { CAP_COLOR, CamButton, RareLabel, SpinWait } from './Live';
@@ -119,15 +119,15 @@ export function ScoreBar({
     <View style={styles.bar}>
       <View style={[styles.score, { flex: 1, flexDirection: 'row', overflow: 'hidden', paddingTop: 16 }]}>
         {shown.map((i) => (
-          <Bump key={i} n={pen[i]} label={`${members[i].name}${i === doer ? '、今やる人' : ''}、罰${pen[i]}回`} style={[styles.av, { backgroundColor: colorOf(i) }, i === doer && { borderWidth: 3 }]} big={i === doer}>
-            {kings.includes(i) && <Crown />}
-            {teams && teams[i] != null && <View style={[styles.teamLine, { backgroundColor: TEAM[teams[i]].color }]} />}
-            <Text style={[styles.avText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
-            {pen[i] > 0 && (
+          <Bump key={i} who={i} n={pen[i]} label={`${members[i].name}${i === doer ? '、今やる人' : ''}、罰${pen[i]}回`} style={[styles.av, { backgroundColor: colorOf(i) }, i === doer && { borderWidth: 3 }]} big={i === doer}
+            badge={pen[i] > 0 ? (
               <View style={[styles.cnt, { borderColor: pal.bg }]}>
                 <Text style={styles.cntText}>罰{pen[i]}</Text>
               </View>
-            )}
+            ) : undefined}>
+            {kings.includes(i) && <Crown />}
+            {teams && teams[i] != null && <View style={[styles.teamLine, { backgroundColor: TEAM[teams[i]].color }]} />}
+            <Text style={[styles.avText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
             {rev[i] && (
               <View style={[styles.rvDot, { backgroundColor: pal.fg }]}>
                 <Text style={[styles.rvText, { color: pal.bg }]}>↺</Text>
@@ -184,26 +184,43 @@ export function ScoreBar({
 }
 
 /** 罰が増えた時にポンと跳ねる顔アイコン */
-function Bump({ n, style, big, label, children }: { n: number; style: object; big?: boolean; /** 読み上げ用 */ label?: string; children: React.ReactNode }) {
+/** 案28 罰ガチャの間は顔アイコンの「罰+1」を遅らせる（札から飛んできて着いた時にポン）。GachaCard が描く時に決める */
+let flyAt = 0;
+/** 顔アイコンの場所（「罰+1」が飛んでいく先） */
+const avRefs: Record<number, View | null> = {};
+function Bump({ n, style, big, label, children, badge, who }: { n: number; style: object; big?: boolean; /** 読み上げ用 */ label?: string; children: React.ReactNode; /** 罰の数（飛んでくるまで隠す） */ badge?: React.ReactNode; who?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   const plus = useRef(new Animated.Value(1)).current;
   const prev = useRef(n);
+  const [wait, setWait] = useState(false);
   useEffect(() => {
     if (n > prev.current) {
-      v.setValue(0);
-      if (!isCalm()) { plus.setValue(0); Animated.timing(plus, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }
-      Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.spring(v, { toValue: 0, friction: 3, tension: 160, useNativeDriver: true }),
-      ]).start();
+      const go = () => {
+        setWait(false);
+        v.setValue(0);
+        if (!isCalm()) { plus.setValue(0); Animated.timing(plus, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }
+        Animated.sequence([
+          Animated.timing(v, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.spring(v, { toValue: 0, friction: 3, tension: 160, useNativeDriver: true }),
+        ]).start();
+      };
+      const left = flyAt - Date.now();
+      prev.current = n;
+      if (left > 0 && !isCalm()) {
+        setWait(true);
+        const t = setTimeout(go, left);
+        return () => clearTimeout(t);
+      }
+      go();
     }
     prev.current = n;
   }, [n]);
   const base = big ? 1.08 : 1;
   return (
-    <Animated.View accessible={!!label} accessibilityLabel={label} style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [base, base * 1.35] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}>
+    <Animated.View ref={(r) => { if (who != null) avRefs[who] = r as unknown as View; }} accessible={!!label} accessibilityLabel={label} style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [base, base * 1.35] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}>
       {children}
-      <Plus1 v={plus} />
+      {badge && <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: wait ? 0 : 1 }} pointerEvents="none">{badge}</View>}
+      {!wait && <Plus1 v={plus} />}
     </Animated.View>
   );
 }
@@ -495,11 +512,26 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
   const waitSpin = live.spinGacha && !isSpun(raw);
   const cap = capOf(raw);
   const [rolling, setRolling] = useState(true);
+  // 案26 ためがある時は0.4秒暗い札のまま、そのあとマシンが回る
+  const [tameOn, setTameOn] = useState(() => tameMs() > 0);
+  // 案28 罰の数は、札から「罰+1」が飛んでいって着いた時に増やす（それまで上のバーは待つ）
+  useMemo(() => { if (!waitSpin) flyAt = Date.now() + tameMs() + GACHA_MS + 900 + 650; }, [raw, waitSpin]);
+  const cardRef = useRef<View>(null);
   useEffect(() => {
     if (waitSpin) return;
+    const T = tameMs();
+    setTameOn(T > 0);
     setRolling(true);
-    const t = setTimeout(() => setRolling(false), GACHA_MS);
-    return () => clearTimeout(t);
+    const t0 = setTimeout(() => setTameOn(false), T);
+    const t = setTimeout(() => setRolling(false), T + GACHA_MS);
+    // 罰が出て少ししたら「罰+1」を飛ばす
+    const losers = raw.filter((g) => !g.lucky).map((g) => g.i);
+    const t2 = isCalm() ? null : setTimeout(() => {
+      cardRef.current?.measureInWindow((cx, cy, cw, ch) => {
+        losers.forEach((i, k) => avRefs[i]?.measureInWindow?.((ax, ay, aw, ah) => flyFx(cx + cw / 2, cy + ch * 0.42, ax + aw / 2, ay + ah / 2, k * 120)));
+      });
+    }, T + GACHA_MS + 900);
+    return () => { clearTimeout(t0); clearTimeout(t); if (t2) clearTimeout(t2); };
   }, [raw, waitSpin]);
   // 罰が出た瞬間、札がガタッと揺れる
   const hit = useRef(new Animated.Value(0)).current;
@@ -517,15 +549,29 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
       </Animated.View>
     );
   }
+  // 案57 ガチャが回ってる間も「誰の罰ガチャか」を出す
+  const ws = [...new Set(items.map((g) => g.i))];
+  const whoName = ws.length > 2 ? `${ws.slice(0, 2).map((i) => members[i].name).join('・')} ほか${ws.length - 2}人` : ws.map((i) => members[i].name).join('・');
   if (rolling) {
     return (
-      <Animated.View style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge, borderWidth: 3 }, anim]}>
-        <GachaMachine color={look.fg} lucky={allLucky} capColor={CAP_COLOR[cap.c]} rare={<RareLabel cap={cap} />} />
+      <Animated.View ref={cardRef as never} style={[styles.card, { backgroundColor: tameOn ? '#060505' : look.bg, borderColor: look.edge, borderWidth: 3 }, anim]}>
+        {!tameOn && (
+          <View style={styles.gmWho}>
+            <View style={[styles.gmChip, { backgroundColor: ws.length === 1 ? colorOf(ws[0]) : '#f7f3ea', paddingLeft: ws.length === 1 ? 6 : 16 }]}>
+              {ws.length === 1 && <View style={styles.gmIni}><Text style={[styles.gmIniT, { color: colorOf(ws[0]) }]}>{initialOf(members, ws[0])}</Text></View>}
+              <Text style={styles.gmChipT} numberOfLines={1}>{`${whoName}の罰ガチャ`}</Text>
+            </View>
+            <Text style={[styles.gmSub, { color: look.fg }]}>ガチャッ…何が出る？</Text>
+          </View>
+        )}
+        {!tameOn && <GachaMachine color={look.fg} lucky={allLucky} capColor={CAP_COLOR[cap.c]} rare={<RareLabel cap={cap} />} />}
       </Animated.View>
     );
   }
+  // 案21 1人の時は、罰の文字が主役（真ん中に大きく、ドクロは小さく上に）
+  const one = items.length === 1 && !dual;
   return (
-    <Animated.View style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge, borderWidth: 3 }, anim, { transform: [...((anim as { transform?: object[] }).transform ?? []), { translateX: hit }] } as object]}>
+    <Animated.View ref={cardRef as never} style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge, borderWidth: 3 }, anim, { transform: [...((anim as { transform?: object[] }).transform ?? []), { translateX: hit }] } as object]}>
       <Text style={[styles.kind, { color: look.fg }]}>罰ガチャ</Text>
       {dual && (
         <>
@@ -540,7 +586,7 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
           <View style={[styles.dualLine, { borderColor: look.fg }]} />
         </>
       )}
-      <View style={{ alignItems: 'center', gap: 4 }}>
+      <View style={[{ alignItems: 'center', gap: 4 }, one && { transform: [{ scale: 0.62 }], marginVertical: -24 }]}>
         {allLucky ? <Angel /> : items.some((g) => g.n > 1 && !g.lucky) ? <TwinSkulls /> : <Skull />}
         <Text style={[styles.batsuHead, allLucky && { color: '#d99a00' }, !allLucky && items.some((g) => g.n > 1 && !g.lucky) && { fontSize: 24, color: '#ff2a2a' }]}>{allLucky ? 'ラッキー！セーフ' : items.some((g) => g.n > 1 && !g.lucky) ? '罰ゲーム2倍！' : '罰ゲーム確定'}</Text>
         {allLucky && <Text style={styles.quip}>{quip}</Text>}
@@ -548,9 +594,9 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
       <View style={[styles.cardBody, { gap: 16 }]}>
         {items.map((g, k) => (
           <View key={g.i} style={{ gap: 8 }}>
-            <GachaRow name={members[g.i].name} color={colorOf(g.i)} item={g} fg={look.fg} mark={mixed} delay={400 + k * 350} />
+            <GachaRow name={members[g.i].name} initial={initialOf(members, g.i)} color={colorOf(g.i)} item={g} fg={look.fg} mark={mixed} delay={400 + k * 350} one={one} />
             {PASS.on && !g.lucky && !g.passed && !PASS.used.has(g.i) && (
-              <Tap onPress={() => usePass(k)} accessibilityLabel={`${members[g.i].name}がパス券を使う`} style={[styles.passBtn, { borderColor: look.fg }]}>
+              <Tap onPress={() => usePass(k)} accessibilityLabel={`${members[g.i].name}がパス券を使う`} style={[styles.passBtn, { borderColor: look.fg }, one && { alignSelf: 'center', marginLeft: 0 }]}>
                 <Text style={[styles.passText, { color: look.fg }]}>パス券を使う</Text>
                 <Text style={[styles.passSub, { color: look.fg }]}>あと1枚・ゆるい罰に替わる</Text>
               </Tap>
@@ -591,30 +637,32 @@ export function PickCard({ members, pick, onPick }: { pal: Pal; members: Member[
     </View>
   );
 }
-function GachaRow({ name, color, item, delay, fg, mark }: { name: string; color: string; item: GachaItem; delay: number; fg: string; mark: boolean }) {
+function GachaRow({ name, initial, color, item, delay, fg, mark, one }: { name: string; initial: string; color: string; item: GachaItem; delay: number; fg: string; mark: boolean; one?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(v, { toValue: 1, duration: 400, delay: delay + 800, useNativeDriver: true }).start();
   }, []);
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] });
   return (
-    <View style={styles.gachaRow}>
-      <Capsule color={color} delay={delay} result={item.lucky ? 'ok' : 'ng'} />
-      <Animated.View style={{ flex: 1, opacity: v, transform: [{ translateY }] }}>
-        <View style={styles.gachaWhoRow}>
+    <View style={[styles.gachaRow, one && { justifyContent: 'center' }]}>
+      {!one && <Capsule color={color} delay={delay} result={item.lucky ? 'ok' : 'ng'} />}
+      <Animated.View style={[{ flex: 1, opacity: v, transform: [{ translateY }] }, one && { alignItems: 'center', gap: 12 }]}>
+        <View style={[styles.gachaWhoRow, one && { justifyContent: 'center' }]}>
           {mark && (
             <View style={[styles.mark, { backgroundColor: item.lucky ? ROLE.info : '#e8202a' }]}>
               <Text style={[styles.markText, { color: item.lucky ? '#141210' : '#fff' }]}>{item.lucky ? '天使' : 'ドクロ'}</Text>
             </View>
           )}
-          <Text style={[styles.gachaWho, { color: fg }]}>
-            {name}{item.lucky ? 'はセーフ' : item.night === 'shinya' ? 'の深夜の罰' : item.night ? 'の夜の罰' : 'の罰'}
-          </Text>
+          {/* 案21 名前は本人の色の札 */}
+          <View style={[styles.whoChip, { backgroundColor: color }, item.night && { borderWidth: 2, borderColor: item.night === 'shinya' ? '#c58bff' : '#b69cff' }]}>
+            <View style={styles.whoIni}><Text style={[styles.whoIniT, { color }]}>{initial}</Text></View>
+            <Text style={styles.whoChipT}>{name}{item.lucky ? 'はセーフ' : item.night === 'shinya' ? 'の深夜の罰' : item.night ? 'の夜の罰' : 'の罰'}</Text>
+          </View>
           {item.n > 1 && !item.lucky && !item.passed && (
             <View style={styles.x2Badge}><Text style={styles.x2BadgeText}>×{item.n}</Text></View>
           )}
         </View>
-        <SegText segments={item.lucky || item.passed ? item.segments : doubleSegments(item.segments, item.n)} style={[styles.gachaText, { color: fg }]} />
+        <SegText segments={item.lucky || item.passed ? item.segments : doubleSegments(item.segments, item.n)} style={[styles.gachaText, { color: fg }, one && styles.gachaTextOne]} />
         {!item.lucky && !item.passed && item.n > 1 && <X2Meter segments={doubleSegments(item.segments, item.n)} />}
       </Animated.View>
     </View>
@@ -1255,6 +1303,17 @@ const styles = StyleSheet.create({
   verdict: { flex: 1, borderRadius: R.lg, paddingVertical: 16, paddingHorizontal: 8, alignItems: 'center', gap: 2, ...SH.press },
   verdictTitle: { fontSize: 20, fontWeight: '900', lineHeight: 26 },
   verdictSub: { fontSize: 13, fontWeight: '900', opacity: 0.8 },
+  gmWho: { position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center', gap: 8, zIndex: 2 },
+  gmChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingRight: 16, borderRadius: 999, maxWidth: '92%' },
+  gmChipT: { color: '#141210', fontWeight: '900', fontSize: 15 },
+  gmIni: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#141210', alignItems: 'center', justifyContent: 'center' },
+  gmIniT: { fontWeight: '900', fontSize: 13 },
+  gmSub: { fontSize: 13, fontWeight: '900', opacity: 0.75 },
+  whoChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3, paddingLeft: 3, paddingRight: 12, borderRadius: 999, alignSelf: 'flex-start' },
+  whoIni: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#141210', alignItems: 'center', justifyContent: 'center' },
+  whoIniT: { fontWeight: '900', fontSize: 11 },
+  whoChipT: { color: '#141210', fontWeight: '900', fontSize: 13 },
+  gachaTextOne: { fontSize: 27, lineHeight: 38, textAlign: 'center' },
   swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginVertical: -4 },
   verdictHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   verdictFoot: { flexDirection: 'row', alignItems: 'center', marginTop: -4 },

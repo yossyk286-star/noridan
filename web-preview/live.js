@@ -2,6 +2,7 @@
 // アプリ版は src/lib/live.ts と src/components/Live.tsx（同じ考え方）
 
 S.jikkyo = store.get("nd_jikkyo", true) !== false;
+S.tame = store.get("nd_tame", true) !== false; // 案26 罰が決まる前の「ため」
 S.entrance = store.get("nd_entrance", true) !== false;
 S.faceDeal = store.get("nd_facedeal", false) === true;
 S.spinGacha = store.get("nd_spingacha", false) === true;
@@ -398,7 +399,8 @@ function todHero() {
 // ---------- 設定とボタン ----------
 function vLiveSettings() {
   const tg = (act, on, t, s) => `<button class="toggle" data-act="${act}" role="switch" aria-checked="${on}" aria-pressed="${on}"><span>${t}<small>${s}</small></span><b>${on ? "ON" : "OFF"}</b></button>`;
-  return `${tg("jikkyo", S.jikkyo, "実況ひとこと", "連続の罰や首位交代に、ノリダンがツッコむ")}
+  return `${tg("tame", S.tame, "罰の前のため", "罰ガチャの前に0.4秒だけ暗くなる")}
+    ${tg("jikkyo", S.jikkyo, "実況ひとこと", "連続の罰や首位交代に、ノリダンがツッコむ")}
     ${tg("entrance", S.entrance, "選手入場", "ゲームの最初に、二つ名つきでメンバー紹介")}
     ${tg("faceDeal", S.faceDeal, "伏せて出す", "アホお題：伏せたスマホを起こしたらお題が出る")}
     ${tg("spinGacha", S.spinGacha, "振ってガチャ", "罰ガチャをスマホを振って回す（ボタンでもOK）")}
@@ -409,6 +411,7 @@ function liveClick(act, b, g, i) {
   const flip = (key, store_, after) => { S[key] = !S[key]; store.set(store_, S[key]); after?.(); render(); return true; };
   switch (act) {
     case "jikkyo": return flip("jikkyo", "nd_jikkyo");
+    case "tame": return flip("tame", "nd_tame");
     case "entrance": return flip("entrance", "nd_entrance");
     case "faceDeal": return flip("faceDeal", "nd_facedeal", () => { if (S.faceDeal) tiltAsk(); });
     case "spinGacha": return flip("spinGacha", "nd_spingacha", () => { if (S.spinGacha) skAsk(); });

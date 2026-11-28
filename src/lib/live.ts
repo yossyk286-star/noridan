@@ -8,8 +8,8 @@ import type { GachaItem, Level, Member } from '../types';
 export const LIVE = liveJson;
 
 // ---------- 設定（設定シートの「演出」） ----------
-export type LiveSet = { jikkyo: boolean; entrance: boolean; faceDeal: boolean; spinGacha: boolean; camera: boolean; meter: boolean };
-const DEF: LiveSet = { jikkyo: true, entrance: true, faceDeal: false, spinGacha: false, camera: false, meter: false };
+export type LiveSet = { tame: boolean; jikkyo: boolean; entrance: boolean; faceDeal: boolean; spinGacha: boolean; camera: boolean; meter: boolean };
+const DEF: LiveSet = { tame: true, jikkyo: true, entrance: true, faceDeal: false, spinGacha: false, camera: false, meter: false };
 let set: LiveSet = { ...DEF };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());

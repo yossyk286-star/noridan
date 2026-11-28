@@ -19,6 +19,9 @@ export default function FxLayer({ deep }: { deep: boolean }) {
   const [rare, setRare] = useState(0);
   const [spread, setSpread] = useState<{ x: number; y: number; ng: boolean; k: number } | null>(null);
   const [toast, setToast] = useState<{ text: string; k: number } | null>(null);
+  const [flies, setFlies] = useState<{ x: number; y: number; tx: number; ty: number; delay: number; k: number }[]>([]);
+  const [tier, setTier] = useState<{ rare: boolean; k: number } | null>(null);
+  const [tame, setTame] = useState(0);
   useEffect(
     () =>
       onFx((e) => {
@@ -35,6 +38,9 @@ export default function FxLayer({ deep }: { deep: boolean }) {
         else if (e.kind === 'rare') setRare(Date.now());
         else if (e.kind === 'spread') setSpread({ x: e.x, y: e.y, ng: e.ng, k: Date.now() });
         else if (e.kind === 'toast') setToast({ text: e.text, k: Date.now() });
+        else if (e.kind === 'fly') setFlies((f) => [...f, { ...e, k: Date.now() + Math.random() }]);
+        else if (e.kind === 'tier') setTier({ rare: e.rare, k: Date.now() });
+        else if (e.kind === 'tame') setTame(Date.now());
         else setStk({ name: e.name, n: e.n, k: Date.now() });
       }),
     [],
@@ -50,6 +56,9 @@ export default function FxLayer({ deep }: { deep: boolean }) {
       {host && <HostSay key={host.k} text={host.text} onDone={() => setHost(null)} />}
       {spread && <Spread key={spread.k} x={spread.x} y={spread.y} ng={spread.ng} onDone={() => setSpread(null)} />}
       {toast && <Toast key={toast.k} text={toast.text} onDone={() => setToast(null)} />}
+      {flies.map((f) => <FlyPlus key={f.k} {...f} onDone={() => setFlies((a) => a.filter((x) => x.k !== f.k))} />)}
+      {tame > 0 && <Tame key={tame} onDone={() => setTame(0)} />}
+      {tier && <TierFlash key={tier.k} rare={tier.rare} onDone={() => setTier(null)} />}
     </View>
   );
 }
@@ -209,6 +218,10 @@ function DeepGlow() {
 
 const s = StyleSheet.create({
   toast: { position: 'absolute', left: 16, right: 16, bottom: 40, alignItems: 'center' },
+  fly: { position: 'absolute', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: '#e8202a' },
+  flyT: { color: '#fff', fontFamily: F.display, fontSize: 20 },
+  stamp: { width: 150, height: 150, borderRadius: 75, borderWidth: 8, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', marginTop: -80 },
+  stampT: { color: '#fff', fontFamily: F.display, fontSize: 84, lineHeight: 100 },
   toastT: { backgroundColor: C.paper, color: C.ink, fontWeight: '900', fontSize: 13, paddingHorizontal: 16, paddingVertical: 12, borderRadius: R.full, overflow: 'hidden' },
   red: { borderWidth: 6, borderColor: '#ff2a2a', backgroundColor: 'rgba(255,30,30,0.18)' },
   center: { alignItems: 'center', justifyContent: 'center' },
@@ -245,6 +258,67 @@ function Toast({ text, onDone }: { text: string; onDone: () => void }) {
   return (
     <Animated.View style={[s.toast, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
       <Text style={s.toastT}>{text}</Text>
+    </Animated.View>
+  );
+}
+
+/** 案28 「罰 +1」が札の真ん中から顔アイコンへ飛ぶ（0.65秒） */
+function FlyPlus({ x, y, tx, ty, delay, onDone }: { x: number; y: number; tx: number; ty: number; delay: number; onDone: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 650, delay, easing: Easing.bezier(...MOTION.easeInOut), useNativeDriver: true }).start(() => onDone());
+  }, []);
+  const translateX = v.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, 0, tx - x] });
+  const translateY = v.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, 0, ty - y] });
+  const scale = v.interpolate({ inputRange: [0, 0.25, 0.45, 1], outputRange: [0.6, 1.15, 1, 0.45] });
+  const opacity = v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0.9] });
+  return (
+    <Animated.View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[s.fly, { left: x - w / 2, top: y - 18, opacity, transform: [{ translateX }, { translateY }, { scale }] }]}>
+      <Text style={s.flyT}>罰 +1</Text>
+    </Animated.View>
+  );
+}
+
+/** 案1 罰確定＝画面全体が赤く光って「罰」のハンコ、レア＝金色が2回光る */
+function TierFlash({ rare, onDone }: { rare: boolean; onDone: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 850, easing: Easing.linear, useNativeDriver: true }).start(() => onDone());
+  }, []);
+  if (rare) {
+    const opacity = v.interpolate({ inputRange: [0, 0.1, 0.3, 0.45, 1], outputRange: [0, 1, 0.1, 1, 0] });
+    return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,214,80,0.6)', opacity }]} />;
+  }
+  const opacity = v.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] });
+  const so = v.interpolate({ inputRange: [0, 0.22, 0.7, 1], outputRange: [0, 1, 1, 0] });
+  const sc = v.interpolate({ inputRange: [0, 0.22, 0.34, 1], outputRange: [1.8, 0.94, 1, 1] });
+  return (
+    <View style={[StyleSheet.absoluteFill, s.center]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(220,20,30,0.45)', opacity }]} />
+      <Animated.View style={[s.stamp, { opacity: so, transform: [{ rotate: '-12deg' }, { scale: sc }] }]}>
+        <Text style={s.stampT}>罰</Text>
+      </Animated.View>
+    </View>
+  );
+}
+
+/** 案26 ため：0.4秒、真っ暗にして点3つ */
+function Tame({ onDone }: { onDone: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 400, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(v, { toValue: 2, duration: 200, useNativeDriver: true }),
+    ]).start(() => onDone());
+  }, []);
+  const opacity = v.interpolate({ inputRange: [0, 0.15, 1, 2], outputRange: [0, 1, 1, 0] });
+  const dot = (k: number) => v.interpolate({ inputRange: [0, 0.25 * k + 0.01, 0.25 * k + 0.5, 2], outputRange: [0.2, 0.2, 1, 1] });
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, s.center, { backgroundColor: 'rgba(6,5,5,0.94)', opacity }]}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {[0, 1, 2].map((k) => <Animated.View key={k} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: C.paper, opacity: dot(k) }} />)}
+      </View>
     </Animated.View>
   );
 }
