@@ -181,3 +181,21 @@ export function titles(pen: number[], st: Stats | undefined): Title[] {
   whyTop('nyok', 2, '空気読めへん人', 'アウト');
   return out.slice(0, 8);
 }
+
+/** 案27 全員に賞：戦犯は「今日の戦犯」、ほかは称号から1人1つ。称号がない人にも何か1つ（Web版 script.js の awards と同じ） */
+const AWARD_FILL: [string, string][] = [['場をあたためた人', '最後までおった'], ['ナイスリアクション', '盛り上げ担当'], ['いてくれて助かる人', 'ノリの土台'], ['安定の人', 'ブレへんかった']];
+export function awards(pen: number[], ts: Title[]) {
+  const n = pen.length, max = Math.max(...pen);
+  const got: ({ title: string; desc: string } | null)[] = Array(n).fill(null);
+  const used = new Set<number>();
+  if (max > 0) pen.forEach((v, i) => { if (v === max) got[i] = { title: '今日の戦犯', desc: `罰 ${v}回` }; });
+  ts.forEach((t, k) => t.idx.forEach((i) => { if (!got[i]) { got[i] = { title: t.title, desc: t.desc }; used.add(k); } }));
+  let f = 0;
+  got.forEach((x, i) => {
+    if (x) return;
+    if (pen[i] === 0 && max > 0) got[i] = { title: '無傷の人', desc: '罰ゼロ' };
+    else { const a = AWARD_FILL[f++ % AWARD_FILL.length]; got[i] = { title: a[0], desc: a[1] }; }
+  });
+  const order = pen.map((_, i) => i).sort((a, b) => pen[b] - pen[a] || a - b);
+  return { list: order.map((i) => ({ i, ...got[i]! })), used };
+}

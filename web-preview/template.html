@@ -834,9 +834,18 @@ body[data-level="jigoku"] .sg-cell .in { box-shadow: 0 0 0 1px rgba(255,42,42,.3
 .result.wait.landed .pod.first .pod-block { transition: height .5s cubic-bezier(.3,1.5,.5,1); }
 .result.wait .mvp span { visibility: hidden; }
 .result.wait.landed .mvp span { visibility: visible; animation: reveal .4s both; }
-.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.confetti { position: fixed; left: 0; right: 0; top: 0; height: 38vh; pointer-events: none; z-index: 60; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; border-radius: 2px; animation: confFall var(--t) var(--d) cubic-bezier(.25,.6,.4,1) forwards; }
-@keyframes confFall { to { transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+@keyframes confFall { 70% { opacity: 1; } to { transform: translate(var(--x), 38vh) rotate(var(--r)); opacity: 0; } }
+/* 案27 全員に賞 */
+.awards { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.awards li { border: 2px solid var(--mc); border-radius: var(--r-md, 14px); background: color-mix(in srgb, var(--mc) 12%, #1c1a17); padding: 8px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; min-width: 0; animation: reveal .4s var(--d) both; }
+.awards small { font-size: 12px; font-weight: 800; color: var(--mc); }
+.awards b { font-size: 17px; font-weight: 900; color: var(--paper); overflow-wrap: anywhere; }
+.awards span { font-size: 11px; color: rgba(247,243,234,.6); }
+.result.wait .awards { visibility: hidden; }
+.result.wait.landed .awards { visibility: visible; }
+.result.wait:not(.landed) .awards li { animation: none; }
 .mvp small { font-size: var(--fs-cap); letter-spacing: .24em; font-weight: 900; }
 .mvp b { font-family: var(--display); font-weight: 400; font-size: clamp(36px, 11vw, 48px); line-height: 1.1; overflow-wrap: anywhere; }
 .mvp span { font-weight: 700; }

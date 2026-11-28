@@ -2693,6 +2693,7 @@ function vResult() {
     ? `<div class="res-safe">${ANGEL}<b>全員セーフ</b><span>平和すぎる。もう1回いっとく？</span></div>`
     : `<div class="podium n${podN}">${order.map(pod).join("")}</div>
        <div class="mvp" ${slot ? "data-slot" : ""}><small>MVP（悪い意味で）</small><b data-final="${esc(who)}">${slot ? "？？？" : esc(who)}</b><span>罰 ${top.n}回${tie.length === 1 && whyText(top.i) ? `（${esc(whyText(top.i))}）` : ""}</span></div>`;
+  const aw = top.n > 0 && S.members.length > 1 ? awards(titles()) : null;
   const MEDAL = (k) => `<i class="medal" style="--m:${["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#b48cff"][k % 6]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="15" r="7" fill="var(--m)" stroke="#141210" stroke-width="1.6"/><path d="m12 11 1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff"/></svg></i>`;
   return `<div class="result ${slot ? "wait" : ""}">
   <button class="icon-btn res-back" data-act="home" aria-label="遊び方の選択に戻る">${ICON.back}</button>
@@ -2702,6 +2703,7 @@ function vResult() {
     <h1 class="res-head"><span>本日の戦犯</span></h1>
     ${hero}
   </section>
+  ${aw ? `<ul class="awards" aria-label="全員の賞">${aw.list.map((a, k) => `<li style="--mc:${colorOf(a.i)};--d:${(0.1 + k * 0.08).toFixed(2)}s"><small>${esc(a.title)}</small><b>${esc(S.members[a.i].name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul>` : ""}
   ${vNextPick()}
   <div class="res-actions">
     <button class="big again-btn" data-act="again">もう1回<small>同じメンバー・同じ遊び方</small></button>
@@ -2710,7 +2712,7 @@ function vResult() {
     <button class="ghost qr-btn" data-act="qr">${ICON.share}<span>隣の人にもノリダン（QR）</span></button>
   </div>
   ${vTeamResult()}
-  ${(() => { const ts = titles(); return ts.length ? `<h2 class="res-h2">称号</h2><ul class="titles">${ts.map((t, k) => `<li style="--d:${(0.3 + k * 0.12).toFixed(2)}s">${MEDAL(k)}<div><small>${esc(t.title)}</small><b>${titleNames(t).split("・").map((x) => `<span class="nw">${esc(x)}</span>`).join("・<wbr>")}</b><span>${esc(t.desc)}</span></div></li>`).join("")}</ul>` : ""; })()}
+  ${(() => { const ts = titles().filter((t, k) => !aw?.used.has(k)); return ts.length ? `<h2 class="res-h2">ほかの称号</h2><ul class="titles">${ts.map((t, k) => `<li style="--d:${(0.3 + k * 0.12).toFixed(2)}s">${MEDAL(k)}<div><small>${esc(t.title)}</small><b>${titleNames(t).split("・").map((x) => `<span class="nw">${esc(x)}</span>`).join("・<wbr>")}</b><span>${esc(t.desc)}</span></div></li>`).join("")}</ul>` : ""; })()}
   ${g.mode === "gesture" && g.gs ? `<h2 class="res-h2">ジェスチャーの点数</h2><ul class="ng-list res">${S.members.map((m, j) => ({ m, j })).sort((a, b) => g.gs.score[b.j] - g.gs.score[a.j]).map(({ m, j }) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${g.gs.score[j]}点</b></li>`).join("")}</ul>` : ""}
   ${g.mode === "memory" && g.mm ? `<h2 class="res-h2">神経衰弱の点数</h2><ul class="ng-list res">${S.members.map((m, j) => ({ m, j })).sort((a, b) => g.mm.score[b.j] - g.mm.score[a.j]).map(({ m, j }) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${g.mm.score[j]}点</b></li>`).join("")}</ul>` : ""}
   ${g.mode === "ngword" && g.ng?.words.length ? `<h2 class="res-h2">みんなのNGワード</h2><ul class="ng-list res">${S.members.map((m, j) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${esc(g.ng.words[j])}</b></li>`).join("")}</ul>` : ""}
@@ -3109,13 +3111,15 @@ function postFx() {
     else later(() => play("fanfare"), T * 1000 + 450);
   }
 }
-function confetti(cols = ["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#e8202a", "#b48cff"], count = 70) {
+// 案56 紙吹雪は画面の上の方だけ・2秒で消える。動きを減らす設定の人には出さへん
+function confetti(cols = ["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#e8202a", "#b48cff"], count = 56) {
+  if (!S.anim || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = document.createElement("div");
   box.className = "confetti";
   box.setAttribute("aria-hidden", "true");
-  box.innerHTML = Array.from({ length: count }, (_, k) => `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[k % cols.length]};--x:${((Math.random() * 2 - 1) * 120).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--t:${(1.6 + Math.random() * 1.4).toFixed(2)}s;--d:${(Math.random() * 0.35).toFixed(2)}s;width:${(6 + Math.random() * 6).toFixed(0)}px;height:${(10 + Math.random() * 8).toFixed(0)}px"></i>`).join("");
+  box.innerHTML = Array.from({ length: count }, (_, k) => `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[k % cols.length]};--x:${((Math.random() * 2 - 1) * 90).toFixed(0)}px;--r:${(Math.random() * 540 - 270).toFixed(0)}deg;--t:${(1.2 + Math.random() * 0.5).toFixed(2)}s;--d:${(Math.random() * 0.3).toFixed(2)}s;width:${(6 + Math.random() * 6).toFixed(0)}px;height:${(10 + Math.random() * 8).toFixed(0)}px"></i>`).join("");
   document.body.appendChild(box);
-  setTimeout(() => box.remove(), 3600);
+  setTimeout(() => box.remove(), 2100);
 }
 
 // 罰が決まった瞬間：情けない音＋フチが赤く光る／ラッキーはキラキラ＋金の紙吹雪。

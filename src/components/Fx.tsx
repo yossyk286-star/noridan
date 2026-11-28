@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-n
 import { Text } from './JaText';
 import Svg, { Circle, Ellipse, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { F, R } from '../theme';
+import { isCalm } from './Motion';
 
 const loop = (v: Animated.Value, duration: number, to = 1) =>
   Animated.loop(Animated.timing(v, { toValue: to, duration, easing: Easing.linear, useNativeDriver: true }));
@@ -388,17 +389,18 @@ export function Crown({ size = 22 }: { size?: number }) {
   );
 }
 
-/** 紙吹雪（trigger が変わるたびに降る） */
+/** 紙吹雪（trigger が変わるたびに降る）。案56 画面の上の方だけ・2秒で消える。動きを減らす設定の人には出さへん */
 const CONF_COLS = ['#ffd23f', '#ff5aa5', '#3ec7ff', '#7be36b', '#ff8a1a', '#e8202a', '#b48cff'];
 export function Confetti({ trigger, colors = CONF_COLS }: { trigger: number; colors?: string[] }) {
   const { width, height } = useWindowDimensions();
+  const area = height * 0.38;
   const pieces = useRef(
-    Array.from({ length: 60 }, (_, k) => ({
+    Array.from({ length: 50 }, (_, k) => ({
       x: Math.random(),
-      dx: (Math.random() * 2 - 1) * 120,
-      r: Math.random() * 720 - 360,
-      d: Math.random() * 350,
-      t: 1600 + Math.random() * 1400,
+      dx: (Math.random() * 2 - 1) * 90,
+      r: Math.random() * 540 - 270,
+      d: Math.random() * 300,
+      t: 1200 + Math.random() * 500,
       w: 6 + Math.random() * 6,
       h: 10 + Math.random() * 8,
       c: colors[k % colors.length],
@@ -406,23 +408,24 @@ export function Confetti({ trigger, colors = CONF_COLS }: { trigger: number; col
     })),
   ).current;
   useEffect(() => {
-    if (!trigger) return;
+    if (!trigger || isCalm()) return;
     pieces.forEach((p) => {
       p.v.setValue(0);
       Animated.sequence([Animated.delay(p.d), Animated.timing(p.v, { toValue: 1, duration: p.t, easing: Easing.bezier(0.25, 0.6, 0.4, 1), useNativeDriver: true })]).start();
     });
   }, [trigger]);
-  if (!trigger) return null;
+  if (!trigger || isCalm()) return null;
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: area, overflow: 'hidden' }}>
       {pieces.map((p, k) => (
         <Animated.View
           key={k}
           style={{
             position: 'absolute', left: p.x * width, top: -20, width: p.w, height: p.h, borderRadius: 2, backgroundColor: p.c,
+            opacity: p.v.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }),
             transform: [
               { translateX: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, p.dx] }) },
-              { translateY: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, height + 40] }) },
+              { translateY: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, area + 20] }) },
               { rotate: p.v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${p.r}deg`] }) },
             ],
           }}

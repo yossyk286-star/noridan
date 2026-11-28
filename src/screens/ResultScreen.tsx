@@ -14,7 +14,7 @@ import { Icon } from '../components/Icon';
 import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
-import { titles, whyText, type Stats } from '../lib/titles';
+import { awards, titles, whyText, type Stats } from '../lib/titles';
 import { usePhotos } from '../lib/live';
 import { StoryPolas } from '../components/Live';
 import { C, F, LEVEL_LABEL, ROLE, colorOf, R, SH } from '../theme';
@@ -55,7 +55,9 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   const rows = members.map((m, i) => ({ m, i, n: pen[i] ?? 0 })).sort((a, b) => b.n - a.n);
   const top = rows[0]?.n ?? 0;
   const who = top === 0 ? '該当者なし' : rows.filter((r) => r.n === top).map((r) => r.m.name).join('・');
-  const ts = titles(pen, stats);
+  const allTs = titles(pen, stats);
+  const aw = top > 0 && members.length > 1 ? awards(pen, allTs) : null;
+  const ts = allTs.filter((_, k) => !aw?.used.has(k));
   // 次はこれどう？：今の人数に合う短めのゲームを、今と違う種類から2つ
   const [nextP] = useState<Mode[]>(() => {
     const ok = shuffle(MED_POOL.filter((m) => m !== mode && members.length >= (MODE_MIN[m] ?? 2)));
@@ -166,6 +168,17 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           </>
         )}
       </View>
+      {aw && (
+        <View style={[s.awards, !landed && { opacity: 0 }]} accessibilityLabel="全員の賞">
+          {aw.list.map((a) => (
+            <View key={a.i} style={[s.award, { borderColor: colorOf(a.i), backgroundColor: colorOf(a.i) + '1f' }]}>
+              <Text style={[s.awardT, { color: colorOf(a.i) }]}>{a.title}</Text>
+              <Text style={s.awardN}>{members[a.i].name}</Text>
+              <Text style={s.awardD}>{a.desc}</Text>
+            </View>
+          ))}
+        </View>
+      )}
       <View style={[{ gap: 12 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
         {onStart && nextP.length > 0 && (
           <View style={{ gap: 8 }}>
@@ -205,7 +218,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
 
       {ts.length > 0 && (
         <View style={{ gap: 8 }}>
-          <Text style={s.h2}>称号</Text>
+          <Text style={s.h2}>ほかの称号</Text>
           <View style={s.titles}>
             {ts.map((t, k) => (
               <View key={t.title} style={[s.title, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
@@ -570,6 +583,11 @@ const s = StyleSheet.create({
   ngWord: { color: C.paper, fontFamily: F.display, fontSize: 24 },
   h2: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
   titles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  awards: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  award: { width: '48.5%', flexGrow: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', gap: 1 },
+  awardT: { fontSize: 12, fontWeight: '800' },
+  awardN: { color: C.paper, fontSize: 17, fontWeight: '900', textAlign: 'center' },
+  awardD: { color: 'rgba(247,243,234,.6)', fontSize: 11 },
   title: { flexBasis: '48%', flexGrow: 1, padding: 12, borderRadius: R.lg, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', gap: 2 },
   titleName: { color: ROLE.info, fontWeight: '900', fontSize: 13 },
   titleWho: { fontFamily: F.display, color: C.paper, fontSize: 20, lineHeight: 26 },

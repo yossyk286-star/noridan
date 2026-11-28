@@ -674,6 +674,18 @@ function titles() {
   return out.slice(0, 8);
 }
 const titleNames = (t) => t.idx.map((i) => S.members[i].name).join("・");
+// 案27 全員に賞：戦犯は「今日の戦犯」、ほかは称号から1人1つ。称号がない人にも何か1つ（src/lib/titles.ts の awards と同じ）
+const AWARD_FILL = [["場をあたためた人", "最後までおった"], ["ナイスリアクション", "盛り上げ担当"], ["いてくれて助かる人", "ノリの土台"], ["安定の人", "ブレへんかった"]];
+function awards(ts) {
+  const pen = S.game.pen, n = pen.length, max = Math.max(...pen);
+  const got = Array(n).fill(null), used = new Set();
+  if (max > 0) pen.forEach((v, i) => { if (v === max) got[i] = { title: "今日の戦犯", desc: `罰 ${v}回` }; });
+  ts.forEach((t, k) => t.idx.forEach((i) => { if (!got[i]) { got[i] = { title: t.title, desc: t.desc }; used.add(k); } }));
+  let f = 0;
+  got.forEach((x, i) => { if (!x) got[i] = pen[i] === 0 && max > 0 ? { title: "無傷の人", desc: "罰ゼロ" } : { title: AWARD_FILL[f % 4][0], desc: AWARD_FILL[f++ % 4][1] }; });
+  const order = pen.map((v, i) => i).sort((a, b) => pen[b] - pen[a] || a - b);
+  return { list: order.map((i) => ({ i, ...got[i] })), used };
+}
 
 // ---------- 画面スリープ防止 ----------
 // ゲーム中だけ画面を消さない（対応してないブラウザでは何もしない）
