@@ -7,7 +7,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Tap } from '../components/Tap';
-import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar } from '../components/Stage';
+import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { RevealItem, useHold, useReveal } from '../components/Reveal';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, NameTiles, Note, Outline, Prog, WordList, Peek } from '../components/ModeParts';
 import { HELP } from '../lib/help';
@@ -229,7 +229,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
           </ScrollView>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={!dealing ? '覚えた、隠す' : viewer + 1 < n ? `覚えた → ${members[viewer + 1].name}に渡す` : '覚えた → スタート'} onPress={nextLook} />;
+      controls = <BigButton pal={pal} label={!dealing ? '覚えた、隠す' : viewer + 1 < n ? `覚えた、${members[viewer + 1].name}に渡す` : '覚えた、スタート'} onPress={nextLook} />;
       break;
     case 'play':
     case 'who':
@@ -289,7 +289,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
           <Text style={[s.pen, { color: res?.lucky ? '#1c2a4a' : '#fff' }]}>{res?.text}</Text>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={`${res?.lucky ? 'ラッキー！' : '受け入れた'} → 新しいワードを配る`} onPress={() => setPhase('eyes')} />;
+      controls = <AcceptButton pal={pal} lucky={!!(res?.lucky)} n={1} next={`新しいワードを配る`} onPress={() => setPhase('eyes')} />;
       break;
     case 'eyes':
       card = (
@@ -308,7 +308,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
           <Note fg={fg}>{`${members[out].name}には見せたらアカン`}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="見た、隠す → 再開" onPress={resume} />;
+      controls = <BigButton pal={pal} label="見た、隠して再開" onPress={resume} />;
       break;
     case 'over':
       card = (
@@ -371,7 +371,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
           <GachaCard pal={pal} members={members} items={gacha} />
         </DeckStack>
       );
-      controls = <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → 結果発表`} onPress={guessEnd} />;
+      controls = <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`結果発表`} onPress={guessEnd} />;
       break;
   }
 

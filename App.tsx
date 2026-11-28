@@ -1,4 +1,6 @@
 import { setWrapNames } from './src/lib/jawrap';
+import { pauseWhileAway } from './src/lib/useCountdown';
+import { toastFx } from './src/lib/fx';
 import { ExpandLayer, shrinkBack } from './src/components/Motion';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Animated, BackHandler, Easing, Modal, StyleSheet, View } from 'react-native';
@@ -85,6 +87,7 @@ export default function App() {
   useFonts({ DelaGothicOne_400Regular }); // 読み込み前はシステムフォントで表示
   const [members, setMembers] = useState<Member[]>([]); // 最初は空。例の3人は「例で試す」を押した時だけ
   useEffect(() => { setWrapNames(members.map((m) => m.name)); }, [members]); // 折り返しで名前を割らんように
+  useEffect(() => pauseWhileAway(() => toastFx('離れてる間は時計を止めてた。続きから')), []); // 案14 他のアプリに行ったら時計を止める
   const [isExample, setIsExample] = useState(false);
   const [level, setLevel] = useState<Level>('futsu');
   const [night, setNight] = useState<Night>(false);

@@ -6,7 +6,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
+import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, NameTiles, Note, Outline, Prog, Peek } from '../components/ModeParts';
 import { Angel, GACHA_MS, GachaMachine, Skull } from '../components/Fx';
 import { Tap } from '../components/Tap';
@@ -306,7 +306,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
       controls = (
         <BigButton
           pal={pal}
-          label={!dealing ? '覚えた、隠す' : dealt + 1 < n ? `覚えた → ${members[round.order[dealt + 1]].name}に渡す` : '覚えた → 話し合いスタート'}
+          label={!dealing ? '覚えた、隠す' : dealt + 1 < n ? `覚えた、${members[round.order[dealt + 1]].name}に渡す` : '覚えた、話し合いスタート'}
           onPress={afterLook}
         />
       );
@@ -321,7 +321,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={{ gap: 8 }}>
-          <BigButton pal={pal} label={timeUp ? '投票へ' : '話し終わった → 投票へ'} onPress={() => { clock.stop(); talkRunning.current = false; setK(0); setPhase('vhand'); }} />
+          <BigButton pal={pal} label={timeUp ? '投票へ' : '話し終わった、投票へ'} onPress={() => { clock.stop(); talkRunning.current = false; setK(0); setPhase('vhand'); }} />
           <Outline label="お題を見直す" fg={pal.fg} onPress={() => setPhase('who')} style={{ flex: 0 }} />
         </View>
       );
@@ -469,7 +469,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
           <Note fg={group?.lucky ? fg : '#f7f3ea'}>{losers.map((i) => members[i].name).join('・')}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={`${group?.lucky ? 'ラッキー！' : '受け入れた'} → 次の回戦`} onPress={accept} />;
+      controls = <AcceptButton pal={pal} lucky={!!(group?.lucky)} n={1} next={`次の回戦`} onPress={accept} />;
       break;
     case 'batsu':
       card = (
@@ -477,7 +477,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
           <GachaCard pal={pal} members={members} items={gacha} />
         </DeckStack>
       );
-      controls = <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → 次の回戦`} onPress={accept} />;
+      controls = <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`次の回戦`} onPress={accept} />;
       break;
   }
 

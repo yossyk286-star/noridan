@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-n
 import { Text } from './JaText';
 import Svg, { Path, Polygon } from 'react-native-svg';
 import { onFx } from '../lib/fx';
-import { C, F } from '../theme';
+import { C, F, MOTION, R } from '../theme';
 import { Confetti } from './Fx';
 import { HostSay, RareFlash } from './Live';
 
@@ -17,6 +17,8 @@ export default function FxLayer({ deep }: { deep: boolean }) {
   const [bb, setBb] = useState(0);
   const [host, setHost] = useState<{ text: string; k: number } | null>(null);
   const [rare, setRare] = useState(0);
+  const [spread, setSpread] = useState<{ x: number; y: number; ng: boolean; k: number } | null>(null);
+  const [toast, setToast] = useState<{ text: string; k: number } | null>(null);
   useEffect(
     () =>
       onFx((e) => {
@@ -31,6 +33,8 @@ export default function FxLayer({ deep }: { deep: boolean }) {
         } else if (e.kind === 'bigboom') setBb(Date.now());
         else if (e.kind === 'host') setHost({ text: e.text, k: Date.now() });
         else if (e.kind === 'rare') setRare(Date.now());
+        else if (e.kind === 'spread') setSpread({ x: e.x, y: e.y, ng: e.ng, k: Date.now() });
+        else if (e.kind === 'toast') setToast({ text: e.text, k: Date.now() });
         else setStk({ name: e.name, n: e.n, k: Date.now() });
       }),
     [],
@@ -44,6 +48,8 @@ export default function FxLayer({ deep }: { deep: boolean }) {
       {bb > 0 && <BigBoomFx key={bb} onDone={() => setBb(0)} />}
       {rare > 0 && <RareFlash key={rare} onDone={() => setRare(0)} />}
       {host && <HostSay key={host.k} text={host.text} onDone={() => setHost(null)} />}
+      {spread && <Spread key={spread.k} x={spread.x} y={spread.y} ng={spread.ng} onDone={() => setSpread(null)} />}
+      {toast && <Toast key={toast.k} text={toast.text} onDone={() => setToast(null)} />}
     </View>
   );
 }
@@ -202,6 +208,8 @@ function DeepGlow() {
 }
 
 const s = StyleSheet.create({
+  toast: { position: 'absolute', left: 16, right: 16, bottom: 40, alignItems: 'center' },
+  toastT: { backgroundColor: C.paper, color: C.ink, fontWeight: '900', fontSize: 13, paddingHorizontal: 16, paddingVertical: 12, borderRadius: R.full, overflow: 'hidden' },
   red: { borderWidth: 6, borderColor: '#ff2a2a', backgroundColor: 'rgba(255,30,30,0.18)' },
   center: { alignItems: 'center', justifyContent: 'center' },
   dim: { position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(10,0,0,0.72)' },
@@ -212,3 +220,31 @@ const s = StyleSheet.create({
   stkN: { fontFamily: F.display, fontSize: 56, lineHeight: 70, color: '#ffe14a', textShadowColor: '#ff3a00', textShadowRadius: 16, transform: [{ rotate: '-6deg' }] },
   deepEdge: { borderWidth: 3, borderColor: 'rgba(255,79,168,0.7)', shadowColor: C.deep, shadowOpacity: 1, shadowRadius: 24 },
 });
+
+/** 案34 押した所から色が広がる（0.5秒で消える） */
+function Spread({ x, y, ng, onDone }: { x: number; y: number; ng: boolean; onDone: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: MOTION.show, easing: Easing.bezier(...MOTION.easeOut), useNativeDriver: true }).start(() => onDone());
+  }, []);
+  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 48] });
+  const opacity = v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.55, 0.35, 0] });
+  return <Animated.View style={{ position: 'absolute', left: x - 20, top: y - 20, width: 40, height: 40, borderRadius: 20, backgroundColor: ng ? '#e8202a' : '#2fd26b', opacity, transform: [{ scale }] }} />;
+}
+
+/** 画面の下に出す短いお知らせ */
+function Toast({ text, onDone }: { text: string; onDone: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: MOTION.in, useNativeDriver: true }),
+      Animated.delay(2200),
+      Animated.timing(v, { toValue: 0, duration: MOTION.in, useNativeDriver: true }),
+    ]).start(() => onDone());
+  }, []);
+  return (
+    <Animated.View style={[s.toast, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+      <Text style={s.toastT}>{text}</Text>
+    </Animated.View>
+  );
+}

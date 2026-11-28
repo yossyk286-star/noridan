@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Haptics } from '../lib/vibe';
 import { Text } from './JaText';
 import { Tap } from './Tap';
 import { C, R } from '../theme';
@@ -104,7 +105,7 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
           {onFlip && item('flip', '上下反転', '向かいの人に画面を向ける', onFlip, { state: flipped ? 'オン' : 'オフ' })}
           {item('split', '向かい合わせ表示', '机の真ん中に置いて、両側から読める', () => setDual(!dual), { state: dual ? 'オン' : 'オフ' })}
           {item('gear', '設定', '効果音・読み上げ・遊び方', onSettings)}
-          {item('exit', 'ゲームをやめる', '罰の記録は消える', () => setAsk('quit'), { danger: true, keep: true })}
+          <HoldQuit onDone={() => { onClose(); onQuit(); }} />
           <Tap style={s.ghost} onPress={onClose}>
             <Text style={s.ghostText}>閉じる</Text>
           </Tap>
@@ -116,7 +117,41 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
   );
 }
 
+/** 案35 「ゲームをやめる」は長押し（1.2秒）。確認画面を挟まんでも、うっかり押しではやめへん */
+const HOLD_MS = 1200;
+function HoldQuit({ onDone }: { onDone: () => void }) {
+  const fill = useRef(new Animated.Value(0)).current;
+  const [hint, setHint] = useState(false);
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const done = useRef(false);
+  const start = () => {
+    done.current = false;
+    setHint(false);
+    Animated.timing(fill, { toValue: 1, duration: HOLD_MS, easing: Easing.linear, useNativeDriver: false }).start();
+    t.current = setTimeout(() => { done.current = true; Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)?.catch?.(() => {}); onDone(); }, HOLD_MS);
+  };
+  const stop = () => {
+    if (t.current) clearTimeout(t.current);
+    if (done.current) return;
+    fill.stopAnimation();
+    Animated.timing(fill, { toValue: 0, duration: 200, useNativeDriver: false }).start();
+    setHint(true);
+  };
+  useEffect(() => () => { if (t.current) clearTimeout(t.current); }, []);
+  return (
+    <Pressable onPressIn={start} onPressOut={stop} accessibilityRole="button" accessibilityLabel="ゲームをやめる（長押し）" style={[s.item, { overflow: 'hidden' }]}>
+      <Animated.View pointerEvents="none" style={[s.holdFill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+      <Icon name="exit" color="#ff6b62" />
+      <View style={{ flex: 1 }}>
+        <Text style={[s.title, { color: '#ff6b62' }]}>ゲームをやめる</Text>
+        <Text style={[s.sub, hint && { color: '#ffd23f' }]}>{hint ? 'もうちょい長く押して' : '長押しでやめる・罰の記録は消える'}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
+  holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,42,42,0.45)' },
   bigRow: { flexDirection: 'row', gap: 8 },
   big: { flex: 1, minHeight: 76, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.08)', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 },
   bigText: { color: C.paper, fontWeight: '900', fontSize: 13 },

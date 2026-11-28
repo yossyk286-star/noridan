@@ -117,7 +117,7 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
           </Peek>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={`覚えた → 3・2・1で演じる（${SEC}秒）`} onPress={() => ready.run(() => { setPhase('act'); clock.start(SEC); play('coin'); })} />;
+      controls = <BigButton pal={pal} label={`覚えた、3・2・1で演じる（${SEC}秒）`} onPress={() => ready.run(() => { setPhase('act'); clock.start(SEC); play('coin'); })} />;
       break;
     case 'act':
       card = (
@@ -128,7 +128,7 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
           <Note fg={fg}>{'声・手・身ぶりはナシ。\nスマホは周りの人が持って見てて'}</Note>
         </ModeCard>
       );
-      controls = <Outline label="もうわかった → 答える" fg={pal.fg} onPress={() => { clock.stop(); setPhase('guess'); }} />;
+      controls = <Outline label="もうわかった、答える" fg={pal.fg} onPress={() => { clock.stop(); setPhase('guess'); }} />;
       break;
     case 'guess':
       card = (

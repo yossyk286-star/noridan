@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, SegText } from '../components/Stage';
+import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, SegText, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { Tap } from '../components/Tap';
 import { HELP } from '../lib/help';
@@ -289,7 +289,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
           <GachaCard pal={pal} members={members} items={gacha} />
         </DeckStack>
       );
-      controls = <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → 次のお題`} onPress={accept} />;
+      controls = <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`次のお題`} onPress={accept} />;
       break;
   }
 

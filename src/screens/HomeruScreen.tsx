@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, Frame, GachaCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar } from '../components/Stage';
+import { BigButton, DeckStack, Frame, GachaCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { CountCard, CountHint, IntroCard, Lead, ModeCard, Outline, Prog, Roulette } from '../components/ModeParts';
 import { useReady } from '../lib/useReady';
 import { HELP } from '../lib/help';
@@ -204,7 +204,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
           </DeckStack>
         </View>
       );
-      controls = <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → 次は${members[(praiser + 1) % n].name}が褒める`} onPress={accept} />;
+      controls = <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`次は${members[(praiser + 1) % n].name}が褒める`} onPress={accept} />;
       break;
   }
   if (ready.count) {

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import type { Stats } from '../lib/titles';
-import { BombBanner, Coach, Controls, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
+import { BombBanner, Coach, Controls, markOut, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
 import GameMenu from '../components/GameMenu';
 import { DealIn, IntroCard, LevelBox } from '../components/ModeParts';
 import { FaceDeal } from '../components/Live';
@@ -155,7 +155,7 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
       {/* 1画面に固定（スクロールしない） */}
       <View style={[s.wrap, flipped && s.flipped]}>
-        <ScoreBar onEnd={() => onFinish(flow.finalPen(), turn, flow.st.stats)} pal={pal} members={members} pen={st.pen} rev={st.rev} doer={st.doer} onMenu={() => setMenu(true)} flipped={flipped} onFlip={() => setFlipped((f) => !f)} onUndo={undo} />
+        <ScoreBar onEnd={() => onFinish(flow.finalPen(), turn, flow.st.stats)} pal={pal} members={members} pen={st.pen} rev={st.rev} doer={st.doer} onMenu={() => setMenu(true)} flipped={flipped} onFlip={() => setFlipped((f) => !f)} onUndo={canVerdict(flow) ? undefined : undo} />
         {!st.phase.startsWith('bomb') && <BombBanner pal={pal} members={members} bomb={st.bomb} />}
         {/* ルールが出た札そのものを見てる間は、上の枠は出さへん（同じ文が2回並ぶので） */}
         <RuleBanner pal={pal} members={members} rules={st.rules} hideCard={st.phase === 'play' ? st.card : null} onViolate={(r) => { setRule(r); setRuleSheet('pick'); }} />
@@ -164,7 +164,7 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
             <GachaCard pal={pal} members={members} items={st.gacha} />
           ) : (
             <DealIn k={deal} name={members[cur].name} initial={initialOf(members, cur)} color={colorOf(cur)} ghost={deal > 1 ? prevCard.current : null} onDone={() => setDealing(false)}>
-              <SwipeCard enabled={canVerdict(flow) && !dealing} flipped={flipped} onSwipe={(d) => (d > 0 ? flow.clear() : flow.fail())}>
+              <SwipeCard enabled={canVerdict(flow) && !dealing} flipped={flipped} onSwipe={(d) => { if (d < 0) markOut(members[st.doer].name); d > 0 ? flow.clear() : flow.fail(); }}>
                 {(shown.current = (
                   <OdaiCard
                     pal={pal}
@@ -182,7 +182,7 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
         </DeckStack>
         <Coach flow={flow} />
         <View pointerEvents={dealing ? 'none' : 'auto'}>
-          <Controls pal={pal} members={members} flow={flow} nextLabel="次へ" next={(cur + 1) % members.length} />
+          <Controls pal={pal} members={members} flow={flow} nextLabel={`${members[(cur + 1) % members.length].name}の番へ`} next={(cur + 1) % members.length} onUndo={undo} />
         </View>
       </View>
       <Frame color={colorOf(st.doer)} />

@@ -91,6 +91,8 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
                 ))}
               </View>
             )}
+            {/* 案2 振動は「よく変えるもの」へ（音量のすぐ下） */}
+            <Toggle label="振動" sub="アウト・セーフ・罰が決まった時にブルッ" on={vibe} onPress={() => onVibe(!vibe)} />
             <Toggle label="お酒なし" sub="「飲む」罰やお題を出さへん" on={sober} onPress={() => onSober(!sober)} />
             <Toggle label="お題の読み上げ" sub="札が出たら声で読む（爆弾の中身は読まへん）" on={voice} onPress={() => onVoice(!voice)} />
             <Text style={s.sec}>まとまりごと</Text>
@@ -105,8 +107,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
             <Group title="演出" count={5} sub="実況・入場・伏せて出す・振ってガチャ・カメラ・メーター">
               <LiveSettings Toggle={Toggle} hideHead />
             </Group>
-            <Group title="音と画面" count={3} sub="バイブ・番の交代・向かい合わせ">
-              <Toggle label="バイブ" sub="罰・爆発・ボタンでブルッ" on={vibe} onPress={() => onVibe(!vibe)} />
+            <Group title="画面" count={2} sub="番の交代・向かい合わせ">
               <Toggle label="番の交代" sub="アホお題で札が飛んで、次の人の名前つき札が来る" on={handoff} onPress={() => onHandoff(!handoff)} />
               <Toggle label="向かい合わせ表示" sub="机の真ん中に置いて両側から読める" on={dual} onPress={() => onDual(!dual)} />
             </Group>

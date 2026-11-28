@@ -188,7 +188,7 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.lim, { color: fg }]}>{sec}秒</Text>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="おでこに当てた → 3・2・1" onPress={go} />;
+      controls = <BigButton pal={pal} label="おでこに当てた、3・2・1" onPress={go} />;
       break;
     case 'count':
       card = (

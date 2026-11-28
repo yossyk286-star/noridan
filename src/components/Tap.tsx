@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import { Animated, Pressable, StyleSheet, type PressableProps, type PressableStateCallbackType, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, type PressableProps, type PressableStateCallbackType, type StyleProp, type ViewStyle } from 'react-native';
 import { Haptics } from '../lib/vibe';
+import { MOTION } from '../theme';
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
@@ -9,8 +10,10 @@ type Props = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle> | ((s: PressableStateCallbackType) => StyleProp<ViewStyle>);
   /** 押した時にどこまで縮むか */
   scaleTo?: number;
-  /** 押した瞬間に軽くブルッとさせる */
+  /** 押した瞬間に軽くブルッとさせる（案37 ふつうのボタンでは鳴らさへん。大事な所だけ true） */
   haptic?: boolean;
+  /** 案38 戻り方：snap＝スッと戻る（ふつう）、puni＝少しだけはねる（ゲームの大きいボタン） */
+  feel?: 'snap' | 'puni';
   /** 出てすぐ（0.3秒以内）の押しは無視する連打よけ。反射を試す所だけ false */
   guard?: boolean;
 };
@@ -19,9 +22,9 @@ type Props = Omit<PressableProps, 'style'> & {
 const MIN_HIT = 44;
 
 /**
- * 押した感触つきのボタン。押すとスッと沈んで、離すとぷにっと戻る（Pressableと同じ使い方）
+ * 押した感触つきのボタン。押すとスッと沈んで、離すとスッ（snap）かぷにっ（puni）と戻る（Pressableと同じ使い方）
  */
-export function Tap({ style, onPressIn, onPressOut, scaleTo = 0.95, haptic = true, disabled, guard = true, onPress, onLayout, hitSlop, ...rest }: Props) {
+export function Tap({ style, onPressIn, onPressOut, scaleTo = 0.96, haptic = false, feel = 'snap', disabled, guard = true, onPress, onLayout, hitSlop, ...rest }: Props) {
   const v = useRef(new Animated.Value(1)).current;
   const [pressed, setPressed] = useState(false);
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
@@ -40,13 +43,14 @@ export function Tap({ style, onPressIn, onPressOut, scaleTo = 0.95, haptic = tru
       onPress={onPress ? (e) => { if (guard && Date.now() - born.current < 300) return; onPress(e); } : undefined}
       onPressIn={(e) => {
         setPressed(true);
-        Animated.timing(v, { toValue: scaleTo, duration: 60, useNativeDriver: true }).start();
+        Animated.timing(v, { toValue: scaleTo, duration: MOTION.press, easing: Easing.bezier(...MOTION.easeOut), useNativeDriver: true }).start();
         if (haptic && !disabled) Haptics.selectionAsync().catch(() => {});
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
         setPressed(false);
-        Animated.spring(v, { toValue: 1, friction: 4, tension: 260, useNativeDriver: true }).start();
+        if (feel === 'puni') Animated.spring(v, { toValue: 1, friction: 6, tension: 220, useNativeDriver: true }).start();
+        else Animated.timing(v, { toValue: 1, duration: MOTION.in, easing: Easing.bezier(...MOTION.easeOut), useNativeDriver: true }).start();
         onPressOut?.(e);
       }}
       style={[flat, { transform }]}

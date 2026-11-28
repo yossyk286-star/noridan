@@ -331,7 +331,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
           <Note fg={fg}>{`3・2・1のあと${SEC}秒間、ひたすら振る`}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="ガッチリ握った → カウントダウン" onPress={() => countdown()} />;
+      controls = <BigButton pal={pal} label="ガッチリ握った、カウントダウン" onPress={() => countdown()} />;
       break;
     case 'count':
       card = (

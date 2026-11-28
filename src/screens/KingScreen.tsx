@@ -111,7 +111,7 @@ export default function KingScreen({ members, level, night, onQuit, onSettings, 
           </Peek>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={k + 1 < n ? `覚えた → ${members[k + 1].name}に渡す` : '覚えた → 王様だーれだ！'} onPress={() => (k + 1 < n ? setK(k + 1) : (setPhase('call'), play('drumroll')))} />;
+      controls = <BigButton pal={pal} label={k + 1 < n ? `覚えた、${members[k + 1].name}に渡す` : '覚えた、王様だーれだ！'} onPress={() => (k + 1 < n ? setK(k + 1) : (setPhase('call'), play('drumroll')))} />;
       break;
     case 'call':
       card = (

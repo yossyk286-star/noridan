@@ -232,7 +232,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
       controls = same ? (
         <RoundEnd pal={pal} next="もう1回戦" onNext={newRound} onEnd={() => finish()} />
       ) : (
-        <BigButton pal={pal} label="戦犯を決める →" onPress={() => { setCulprits([]); setPhase('judge'); play('flip'); }} />
+        <BigButton pal={pal} label="戦犯を決める" onPress={() => { setCulprits([]); setPhase('judge'); play('flip'); }} />
       );
       break;
     }
@@ -269,7 +269,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
       controls = culprits.length ? (
         <BigButton pal={pal} danger label={`戦犯の${culprits.map((w) => members[w].name).join('・')}に罰ガチャ`} onPress={() => { P.draw([...culprits]); setPhase('batsu'); }} />
       ) : (
-        <BigButton pal={pal} label="戦犯なし！全員セーフ → 次の回戦" onPress={newRound} />
+        <BigButton pal={pal} label="戦犯なし！全員セーフ、次の回戦" onPress={newRound} />
       );
       break;
     }

@@ -12,14 +12,15 @@ import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
 import { TEAM } from '../lib/extras';
 import { useSeen } from '../lib/coach';
-import { CARD_LOOK, F, ROLE, STAGE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
+import { CARD_LOOK, F, MOTION, ROLE, STAGE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
 import type { Bomb, Card, GachaItem, Level, Member, Rule, Segment } from '../types';
 import type { BatsuPick } from '../lib/game';
 import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Skull, TwinSkulls } from './Fx';
 import { Icon } from './Icon';
 import { HELP } from '../lib/help';
 import { capOf, isSpun, markSpun, useLive } from '../lib/live';
-import { releaseCue } from '../lib/fx';
+import { releaseCue, spreadFx } from '../lib/fx';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { setClockPaused, useClockHold } from '../lib/useCountdown';
 import { CAP_COLOR, CamButton, RareLabel, SpinWait } from './Live';
 import { wrapSegments } from '../lib/jawrap';
@@ -739,10 +740,10 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
 /** 次へボタンの文字。誰に罰がつくかをそのまま書く */
 function nextText(members: Member[], add: Map<number, number>, base: string, tpl?: string) {
   if (!add.size && mustPick(tpl)) return `${penHead(tpl).replace(/は？$/, '')}を選んで`;
-  if (!add.size) return `アウトなし → ${base}`;
+  if (!add.size) return `アウトなし・${base}`;
   const names = [...add.keys()].map((i) => members[i].name);
   const who = names.length > 2 ? `${names.slice(0, 2).join('・')} ほか${names.length - 2}人` : names.join('・');
-  return `${who}に罰 → ${base}`;
+  return `${who}に罰・${base}`;
 }
 
 function Choice({ pal, title, sub, hot, onPress }: { pal: Pal; title: string; sub: string; hot?: boolean; onPress: () => void }) {
@@ -756,8 +757,8 @@ function Choice({ pal, title, sub, hot, onPress }: { pal: Pal; title: string; su
 
 /** カードの下の操作部分。いまの段階（phase）で中身が変わる */
 export function Controls({
-  pal, members, flow, nextLabel, next,
-}: { pal: Pal; members: Member[]; flow: TurnFlow; nextLabel: string; next?: number | null }) {
+  pal, members, flow, nextLabel, next, onUndo,
+}: { pal: Pal; members: Member[]; flow: TurnFlow; nextLabel: string; next?: number | null; /** 1手戻す（戻せる時だけ） */ onUndo?: () => void }) {
   const { st } = flow;
   const others = othersOf(members, st.doer);
   const revTargets = others.filter((i) => !st.card.yoru || !members[i].ng);
@@ -769,7 +770,7 @@ export function Controls({
     case 'offer':
       return (
         <View style={styles.choices}>
-          <Choice pal={pal} hot title="ダブルチャンス" sub={"成功→誰かに罰\n失敗→罰2倍"} onPress={() => flow.chooseDouble(true)} />
+          <Choice pal={pal} hot title="ダブルチャンス" sub={"成功なら誰かに罰\n失敗なら罰2倍"} onPress={() => flow.chooseDouble(true)} />
           <Choice pal={pal} title="普通に見る" sub="いつも通り" onPress={() => flow.chooseDouble(false)} />
         </View>
       );
@@ -787,7 +788,8 @@ export function Controls({
     case 'batsu':
       return (
         <View style={{ gap: 8 }}>
-          <BigButton pal={pal} label={`${st.gacha.every((g) => g.lucky) ? 'ラッキー！' : '受け入れた'} → ${nextLabel}`} onPress={flow.accept} />
+          {onUndo && <OutToast onUndo={onUndo} />}
+          <AcceptButton pal={pal} next={nextLabel} lucky={st.gacha.every((g) => g.lucky)} n={st.gacha.length} onPress={() => { clearOut(); flow.accept(); }} />
         </View>
       );
     case 'bombSet':
@@ -804,14 +806,14 @@ export function Controls({
         );
       }
       // 続くルールを出した指令は、今は誰も罰にならへん。上に出しといて、破った時に「違反者に罰」
-      if (st.card.ruleCard) return <BigButton pal={pal} label={`ルール開始 → ${nextLabel}`} onPress={flow.next} />;
+      if (st.card.ruleCard) return <BigButton pal={pal} label={`ルール開始・${nextLabel}`} onPress={flow.next} />;
       return (
         <View style={{ gap: 12 }}>
           {(st.card.yoru || st.card.solo) && (
             <View style={styles.subActs}>
               {st.card.solo && !st.card.passed && isSituational(st.card.tpl) && (
                 <Tap onPress={flow.notMe} style={styles.subBtn}>
-                  <Text style={[styles.subText, { color: pal.fg }]}>当てはまらん → 誰かに回す</Text>
+                  <Text style={[styles.subText, { color: pal.fg }]}>当てはまらん（誰かに回す）</Text>
                 </Tap>
               )}
               {st.card.yoru && (
@@ -830,15 +832,29 @@ export function Controls({
             <>
               {/* 1人用のお題は「やった／できへんかった」の2択（札のスワイプでもOK） */}
               <View style={styles.choices}>
-                <Verdict pal={pal} ng title="アウト" sub={`${members[st.doer].name}に罰`} onPress={flow.fail} />
-                <Verdict pal={pal} title="セーフ！" sub={`→ ${nextLabel}`} onPress={flow.clear} />
+                <Verdict pal={pal} ng title="アウト" sub={`${members[st.doer].name}が罰ガチャ`} onPress={() => { markOut(members[st.doer].name); flow.fail(); }} />
+                <Verdict pal={pal} title="セーフ！" sub={nextLabel} onPress={flow.clear} />
               </View>
-              <View style={styles.swipeHint}>
-                <Text style={[styles.swipeHintText, { color: pal.muted }]}>{early ? '← アウト' : ''}</Text>
-                <Tap onPress={flow.openPen} haptic={false}>
+              {/* 案15 払う案内は真ん中に1行（最初の3枚だけ）。案16 「1手戻す」は親指が届く左下 */}
+              {early && (
+                <View style={styles.swipeHint}>
+                  <Text style={[styles.swipeHintText, { color: pal.muted }]}>左へ払うとアウト</Text>
+                  <Text style={[styles.swipeHintText, { color: pal.muted }]}>右へ払うとセーフ</Text>
+                </View>
+              )}
+              <View style={styles.verdictFoot}>
+                <View style={styles.footSide}>
+                  {onUndo && (
+                    <Tap onPress={onUndo} accessibilityLabel="1手戻す" style={[styles.footUndo, { borderColor: alpha(pal.fg.slice(0, 7), 0.3) }]}>
+                      <Icon name="undo" color={pal.fg} size={16} />
+                      <Text style={[styles.footUndoT, { color: pal.fg }]}>1手戻す</Text>
+                    </Tap>
+                  )}
+                </View>
+                <Tap onPress={flow.openPen}>
                   <Text style={[styles.link, { color: pal.fg }]}>他の人に罰をつける</Text>
                 </Tap>
-                <Text style={[styles.swipeHintText, { color: pal.muted }]}>{early ? 'セーフ →' : ''}</Text>
+                <View style={styles.footSide} />
               </View>
             </>
           ) : (
@@ -867,17 +883,81 @@ function Verdict({ pal, title, sub, ng, onPress }: { pal: Pal; title: string; su
   const fg = ng ? (jigoku ? '#000' : '#fff') : pal.neon ? '#fff' : jigoku ? pal.fg : pal.bg;
   return (
     <Tap
-      onPress={onPress}
+      feel="puni"
+      onPress={(e) => {
+        // 案37 振動は大事な時だけ：アウト＝強め、セーフ＝軽く。案34 押した所から色が広がる
+        Haptics.impactAsync(ng ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light)?.catch?.(() => {});
+        if (!isCalm()) spreadFx(e.nativeEvent.pageX, e.nativeEvent.pageY, !!ng);
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.verdict,
         { backgroundColor: bg, transform: [{ translateY: pressed ? 4 : 0 }] },
         outline && { borderWidth: 2, borderColor: pal.neon ?? pal.fg },
       ]}
     >
-      <Text style={[styles.verdictTitle, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
+      {/* 案32 アウト＝✕、セーフ＝○（色だけに頼らへん） */}
+      <View style={styles.verdictHead}>
+        <Mark ng={!!ng} color={fg} size={18} />
+        <Text style={[styles.verdictTitle, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
+      </View>
       <Text style={[styles.verdictSub, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{sub}</Text>
     </Tap>
   );
+}
+
+/** ✕（アウト）と ○（セーフ）の形 */
+export function Mark({ ng, color, size = 18 }: { ng: boolean; color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {ng ? <Path d="M6 6l12 12M18 6L6 18" stroke={color} strokeWidth={3.4} strokeLinecap="round" fill="none" /> : <Circle cx={12} cy={12} r={7.5} stroke={color} strokeWidth={3.2} fill="none" />}
+    </Svg>
+  );
+}
+
+/** 案36 アウトにした人を覚えとく（5秒だけ「取り消す」を出す）。スワイプでアウトにした時も呼ぶ */
+let outMark: { name: string; until: number } | null = null;
+export function markOut(name: string) {
+  outMark = { name, until: Date.now() + 5000 };
+}
+function clearOut() {
+  outMark = null;
+}
+function OutToast({ onUndo }: { onUndo: () => void }) {
+  const [m] = useState(() => (outMark && Date.now() < outMark.until ? outMark : null));
+  const [on, setOn] = useState(!!m);
+  const ring = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!m) return;
+    const left = Math.max(0, m.until - Date.now());
+    Animated.timing(ring, { toValue: 1, duration: left, easing: Easing.linear, useNativeDriver: false }).start();
+    const t = setTimeout(() => { setOn(false); clearOut(); }, left);
+    return () => clearTimeout(t);
+  }, []);
+  if (!m || !on) return null;
+  return (
+    <View style={styles.outToast} accessibilityLiveRegion="polite">
+      <Text style={styles.outToastT} numberOfLines={1}>{`${m.name}をアウトにした`}</Text>
+      <Tap onPress={() => { clearOut(); setOn(false); onUndo(); }} style={styles.outToastBtn}>
+        <Text style={styles.outToastBtnT}>取り消す</Text>
+      </Tap>
+      <View style={styles.outRing}>
+        <Animated.View style={[styles.outRingFill, { width: ring.interpolate({ inputRange: [0, 1], outputRange: ['100%', '0%'] }) }]} />
+      </View>
+    </View>
+  );
+}
+
+/** 案43 罰の画面の「受け入れた」：罰ガチャの中身が出るまでは押せへん（ラッキーの文字でネタバレもせえへん） */
+export function AcceptButton({ pal, next, lucky, n, onPress }: { pal: Pal; next: string; lucky: boolean; n: number; onPress: () => void }) {
+  const [ready, setReady] = useState(isCalm());
+  useEffect(() => {
+    if (ready) return;
+    const t = setTimeout(() => setReady(true), GACHA_MS + Math.max(0, n - 1) * 350 + 500);
+    return () => clearTimeout(t);
+  }, []);
+  if (!ready) return <BigButton pal={pal} label="罰が出るまで待って…" disabled onPress={() => {}} />;
+  return <BigButton pal={pal} label={lucky ? `ラッキー！${next}` : `受け入れた・${next}`} onPress={onPress} />;
 }
 
 /** 誰の番か（札の上に1行） */
@@ -1008,6 +1088,9 @@ export function SwipeCard({ enabled, flipped, onSwipe, children }: { enabled: bo
       onPanResponderRelease: (_, g) => {
         const dir = (g.dx > 0 ? 1 : -1) as 1 | -1;
         if (Math.abs(g.dx) > 90) {
+          const ng = (live.current.flipped ? -dir : dir) < 0;
+          Haptics.impactAsync(ng ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light)?.catch?.(() => {});
+          if (!isCalm()) spreadFx(g.moveX, g.moveY, ng);
           Animated.timing(x, { toValue: dir * 520, duration: 200, useNativeDriver: true }).start(() => {
             x.setValue(0);
             live.current.onSwipe((live.current.flipped ? -dir : dir) as 1 | -1);
@@ -1026,8 +1109,8 @@ export function SwipeCard({ enabled, flipped, onSwipe, children }: { enabled: bo
       {children}
       {enabled && (
         <>
-          <Animated.Text style={[styles.swStamp, styles.stampOk, { opacity: okOp }]}>セーフ</Animated.Text>
-          <Animated.Text style={[styles.swStamp, styles.stampNg, { opacity: ngOp }]}>アウト</Animated.Text>
+          <Animated.Text style={[styles.swStamp, styles.stampOk, { opacity: okOp }]}>○ セーフ</Animated.Text>
+          <Animated.Text style={[styles.swStamp, styles.stampNg, { opacity: ngOp }]}>✕ アウト</Animated.Text>
         </>
       )}
     </Animated.View>
@@ -1074,6 +1157,7 @@ export function BigButton({
     : null;
   return (
     <Tap
+      feel="puni"
       onPress={() => {
         if (danger) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)?.catch?.(() => {}); // 罰ガチャ・確定だけ強い振動
         onPress();
@@ -1171,7 +1255,18 @@ const styles = StyleSheet.create({
   verdict: { flex: 1, borderRadius: R.lg, paddingVertical: 16, paddingHorizontal: 8, alignItems: 'center', gap: 2, ...SH.press },
   verdictTitle: { fontSize: 20, fontWeight: '900', lineHeight: 26 },
   verdictSub: { fontSize: 13, fontWeight: '900', opacity: 0.8 },
-  swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginVertical: -4 },
+  verdictHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  verdictFoot: { flexDirection: 'row', alignItems: 'center', marginTop: -4 },
+  footSide: { flex: 1, flexDirection: 'row' },
+  footUndo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: R.full, borderWidth: 1.5 },
+  footUndoT: { fontSize: 13, fontWeight: '900' },
+  outToast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, borderRadius: R.lg, backgroundColor: '#f7f3ea' },
+  outToastT: { flex: 1, color: '#141210', fontWeight: '900', fontSize: 13 },
+  outToastBtn: { minHeight: 40, paddingHorizontal: 16, borderRadius: R.full, backgroundColor: '#141210', justifyContent: 'center' },
+  outToastBtnT: { color: '#ffd23f', fontWeight: '900', fontSize: 13 },
+  outRing: { width: 28, height: 4, borderRadius: 2, backgroundColor: 'rgba(20,18,16,0.15)', overflow: 'hidden' },
+  outRingFill: { height: 4, backgroundColor: '#141210' },
   swipeHintText: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
   link: { fontSize: 13, fontWeight: '900', textDecorationLine: 'underline', opacity: 0.8, padding: 8 },
   swStamp: { position: 'absolute', top: 46, fontFamily: F.display, fontSize: 30, paddingHorizontal: 12, paddingVertical: 2, borderWidth: 4, borderRadius: R.md, overflow: 'hidden' },

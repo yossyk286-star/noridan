@@ -207,7 +207,7 @@ export default function BpassScreen({ members, level, night, onQuit, onSettings,
           <Note fg={fg}>{`${passes}回パス`}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={`言えた！パス → ${next}`} onPress={pass} />;
+      controls = <BigButton pal={pal} label={`言えた！${next}にパス`} onPress={pass} />;
       break;
     case 'boom':
       card = (

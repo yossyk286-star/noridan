@@ -7,7 +7,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Tap } from '../components/Tap';
-import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar } from '../components/Stage';
+import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { CountCard, CountHint, HandWho, IntroCard, Lead, LevelBox, ModeCard, NameTiles, Note, Outline, Prog, Roulette } from '../components/ModeParts';
 import { useReady } from '../lib/useReady';
 import { HELP } from '../lib/help';
@@ -232,7 +232,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
           <GachaCard pal={pal} members={members} items={gacha} />
         </DeckStack>
       );
-      controls = <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → ${acted + 1 >= n ? '点数を見る' : `次は${members[(actor + 1) % n].name}が演じる`}`} onPress={accept} />;
+      controls = <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`${acted + 1 >= n ? '点数を見る' : `次は${members[(actor + 1) % n].name}が演じる`}`} onPress={accept} />;
       break;
   }
   if (ready.count) {

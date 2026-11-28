@@ -290,7 +290,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
           <Note fg={fg}>{'画面が緑になった瞬間にタップ。\n緑になる前に押したらフライングで罰'}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="準備OK → 3・2・1" onPress={() => ready.run(go)} />;
+      controls = <BigButton pal={pal} label="準備OK、3・2・1" onPress={() => ready.run(go)} />;
       break;
     case 'wait':
       card = (
@@ -323,7 +323,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
           <Note fg={fg}>{'スマホを真ん中に置いて、自分のエリアの上に指1本で構えて（まだ触らんといて）。\n緑になる前に触ったらフライング'}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="準備OK → 3・2・1" onPress={() => ready.run(go)} />;
+      controls = <BigButton pal={pal} label="準備OK、3・2・1" onPress={() => ready.run(go)} />;
       break;
     case 'mwait':
       card = (

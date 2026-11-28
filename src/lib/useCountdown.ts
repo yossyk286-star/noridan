@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -85,4 +86,24 @@ export function useCountdown(onEnd: () => void) {
   const lastPause = useRef(0);
   useEffect(() => stop, []);
   return { left, start, stop };
+}
+
+/**
+ * 案14 LINEや電話で他のアプリに行ったら時計を止める。戻ったら続きから。
+ * App から1回だけ呼ぶ。戻った時に時計が動いてたら onBack（お知らせを出す）
+ */
+export function pauseWhileAway(onBack: () => void) {
+  let away = false;
+  const sub = AppState.addEventListener('change', (st) => {
+    if (st === 'active') {
+      if (!away) return;
+      away = false;
+      setClockPaused(false);
+      if (isClockRunning()) onBack();
+    } else if (!away) {
+      away = true;
+      setClockPaused(true);
+    }
+  });
+  return () => sub.remove();
 }

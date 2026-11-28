@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Tap } from '../components/Tap';
-import { BigButton, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar } from '../components/Stage';
+import { BigButton, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { IntroCard, LevelBox, ModeCard } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { Skull } from '../components/Fx';
@@ -236,7 +236,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
       phase === 'miss' ? (
         <BigButton
           pal={pal}
-          label={`覚えた → ${members[(cur + 1) % n].name}の番`}
+          label={`覚えた、${members[(cur + 1) % n].name}の番`}
           onPress={() => {
             setCards((cs) => cs.map((c) => (c.gone ? c : { ...c, up: false })));
             nextPlayer();
@@ -298,9 +298,11 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
                 <DeckStack pal={pal} minHeight={230}>
                   <GachaCard pal={pal} members={members} items={gacha} />
                 </DeckStack>
-                <BigButton
+                <AcceptButton
                   pal={pal}
-                  label={`${lucky ? 'ラッキー！' : '受け入れた'} → ${phase === 'low' ? '結果発表へ' : phase === 'skull' && lucky ? '続けてめくる' : done >= pairCount ? '点数発表へ' : `${members[(cur + 1) % n].name}の番へ`}`}
+                  lucky={lucky}
+                  n={gacha.length}
+                  next={`${phase === 'low' ? '結果発表へ' : phase === 'skull' && lucky ? '続けてめくる' : done >= pairCount ? '点数発表へ' : `${members[(cur + 1) % n].name}の番へ`}`}
                   onPress={accept}
                 />
               </>

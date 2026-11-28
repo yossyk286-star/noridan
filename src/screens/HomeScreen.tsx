@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
-import { Animated, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
-import { C, F, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
+import { C, F, MOTION, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
 import { Icon } from '../components/Icon';
-import { Pop, Switch, expandFrom, useBootOnce } from '../components/Motion';
+import { Pop, Switch, expandFrom, isCalm, useBootOnce } from '../components/Motion';
 import { ALLOW_SHINYA } from '../lib/game';
 import { HELP } from '../lib/help';
 import { usePrefs } from '../lib/prefs';
@@ -252,7 +252,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             )}
           </View>
         )}
-        <Text style={s.note}>{`名前を押すと 男/女${night ? '・下ネタNG' : ''} を選べる（深夜のペアゲームだけで使う。入れんでもOK）`}</Text>
+        {night ? <Text style={s.note}>名前を押すと 男/女・下ネタNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</Text> : null}
 
         {others.length > 0 && (
           <View style={{ gap: 8, marginTop: 6 }}>
@@ -502,16 +502,35 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
   const cur = tabs.some(([k]) => k === tab) ? tab! : dl.length ? 'date' : favs.length ? 'fav' : 'all';
   const shown = cur === 'date' ? dl : cur === 'fav' ? favs : cur === 'all' ? list : list.filter((x) => x.cat === cur);
   const okN = members.filter((m) => !m.ng).length;
+  // 案42 選んだタブの色の丸が、前のタブから すーっと動く
+  const lay = useRef<Record<string, { x: number; w: number }>>({}).current;
+  const px = useRef(new Animated.Value(0)).current;
+  const pw = useRef(new Animated.Value(0)).current;
+  const [pillOn, setPillOn] = useState(false);
+  const placed = useRef(false);
+  const movePill = (k: string, animate: boolean) => {
+    const L = lay[k];
+    if (!L) return;
+    if (!animate || isCalm()) { px.setValue(L.x); pw.setValue(L.w); }
+    else Animated.parallel([
+      Animated.timing(px, { toValue: L.x, duration: MOTION.move, easing: Easing.bezier(...MOTION.easeOut), useNativeDriver: false }),
+      Animated.timing(pw, { toValue: L.w, duration: MOTION.move, easing: Easing.bezier(...MOTION.easeOut), useNativeDriver: false }),
+    ]).start();
+    setPillOn(true);
+  };
+  useEffect(() => { if (placed.current) movePill(cur, true); }, [cur]);
+  const pillColor = cur === 'deep' ? C.deep : cur === 'date' ? ROLE.turn : C.yuru;
   return (
     <View style={{ gap: 12 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+        {pillOn && <Animated.View pointerEvents="none" style={[s.tabPill, { left: px, width: pw, backgroundColor: pillColor }]} />}
         {tabs.map(([k, t]) => {
           const on = k === cur;
           const isDeep = k === 'deep';
           const isDate = k === 'date';
           const n = k === 'date' ? dl.length : k === 'fav' ? favs.length : k === 'all' ? list.length : list.filter((x) => x.cat === k).length;
           return (
-            <Tap key={k} onPress={() => { setTab(k); save('nd_tab', k); }} accessibilityState={{ selected: on }} style={[s.tab, isDeep && { borderWidth: 1.5, borderColor: C.deep }, isDate && !on && { borderWidth: 1.5, borderColor: ROLE.turn }, on && { backgroundColor: isDeep ? C.deep : isDate ? ROLE.turn : C.yuru }]}>
+            <Tap key={k} onLayout={(e) => { lay[k] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (k === cur && !placed.current) { placed.current = true; movePill(k, false); } }} onPress={() => { setTab(k); save('nd_tab', k); }} accessibilityState={{ selected: on }} style={[s.tab, isDeep && { borderWidth: 1.5, borderColor: C.deep }, isDate && !on && { borderWidth: 1.5, borderColor: ROLE.turn }, on && { backgroundColor: pillOn ? 'transparent' : isDeep ? C.deep : isDate ? ROLE.turn : C.yuru }]}>
               <Text style={[s.tabText, isDeep && { color: C.deep }, isDate && !on && { color: ROLE.turn }, on && { color: isDeep ? '#fff' : C.ink }]}>
                 {t}
                 <Text style={s.tabCount}>{` ${n}`}</Text>
@@ -665,6 +684,7 @@ const s = StyleSheet.create({
   chipSub: { color: C.muted, fontWeight: '900', fontSize: 13 },
   detail: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: R.lg, borderWidth: 1.5 },
   tab: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
+  tabPill: { position: 'absolute', top: 2, bottom: 2, borderRadius: 999 },
   tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   card2: { width: '48.5%', minHeight: 120, padding: 12, borderRadius: R.lg, backgroundColor: C.paper, gap: 4, ...SH.press },

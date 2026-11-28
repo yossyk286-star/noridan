@@ -31,6 +31,13 @@ export const T = {
 
 /** E 角丸は5段だけ（Web版 --r-sm〜--r-full と同じ）。2〜5 の細い線と、丸（幅の半分）はそのまま */
 export const R = { sm: 8, md: 12, lg: 16, xl: 22, full: 999 } as const;
+/** 案5 動きの決まり（Web版の --ease-* / --t-* と同じ）。長さは ms、カーブは Easing.bezier に渡す4つの数 */
+export const MOTION = {
+  press: 120, in: 200, move: 300, show: 500,
+  easeOut: [0.23, 1, 0.32, 1] as [number, number, number, number],
+  easeInOut: [0.77, 0, 0.175, 1] as [number, number, number, number],
+  easePop: [0.3, 1.6, 0.5, 1] as [number, number, number, number],
+} as const;
 /** E 影は3段だけ（ノリダンの沈むボタンの影）。光る演出は別 */
 export const SH = {
   press: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },

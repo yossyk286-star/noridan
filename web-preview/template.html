@@ -13,6 +13,10 @@
   --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px; --r-full: 999px;
   /* E 影は3段だけ。ノリダンの「沈むボタン」の影。光る演出（ぼかし）は部品の影とは別 */
   --sh-press: 0 6px 0 rgba(0,0,0,.3); --sh-press-sm: 0 4px 0 rgba(0,0,0,.3); --sh-pressed: 0 2px 0 rgba(0,0,0,.3);
+  /* 案5 動きの決まり：カーブ3つ・長さ4段だけ使う（押す .12／出る .2／動く .3／演出 .5） */
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1); --ease-pop: cubic-bezier(.3, 1.6, .5, 1);
+  --ease-puni: cubic-bezier(.3, 1.35, .5, 1);
+  --t-press: .12s; --t-in: .2s; --t-move: .3s; --t-show: .5s;
 }
 
 /* Layout: one-screen party app. A paper お題札 sits on a flat color field (= 地獄度); the frame glows in the current player's color. */
@@ -952,11 +956,13 @@ body.stage.neon .big.has-pen { background: var(--nc); color: #0b0812; text-shado
 body.stage.neon .sub-acts button { border-color: color-mix(in srgb, var(--nc) 60%, transparent); }
 
 /* ===== 押した感触：沈んで、ぷにっと戻る ===== */
-button { transition: transform .26s cubic-bezier(.3, 1.8, .5, 1), box-shadow .2s ease, background-color .2s ease, opacity .2s ease; }
-button:active:not(:disabled) { transform: scale(.95); transition-duration: .06s; }
-.big:active:not(:disabled) { transform: translateY(4px) scale(.985); box-shadow: var(--sh-pressed); transition-duration: .06s; }
-.mode:active { transform: translateY(4px) scale(.985); transition-duration: .06s; }
-.die3d:active:not(:disabled) { transform: translateY(5px) scale(.97); transition-duration: .06s; }
+/* 案38 戻り方は2種類：ふつうのボタンは「スッ」（はねない）、ゲームの大きいボタンだけ「ぷにっ」（少しだけはねる） */
+button { transition: transform var(--t-in) var(--ease-out), box-shadow var(--t-in) var(--ease-out), background-color var(--t-in) ease, opacity var(--t-in) ease; }
+.big, .vd, .mode, .mode-row, .rt-tile, .die3d, .choice { transition: transform .22s var(--ease-puni), box-shadow var(--t-in) var(--ease-out), background-color var(--t-in) ease, opacity var(--t-in) ease; }
+button:active:not(:disabled) { transform: scale(.96); transition-duration: var(--t-press); transition-timing-function: var(--ease-out); }
+.big:active:not(:disabled) { transform: translateY(4px) scale(.985); box-shadow: var(--sh-pressed); transition-duration: var(--t-press); transition-timing-function: var(--ease-out); }
+.mode:active { transform: translateY(4px) scale(.985); transition-duration: var(--t-press); }
+.die3d:active:not(:disabled) { transform: translateY(5px) scale(.97); transition-duration: var(--t-press); }
 .logo-btn:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   .logo.is-night, .logo.is-deep, .night-title, .odai.yoru.in, .odai.deep.in { animation: none; }
@@ -1021,7 +1027,7 @@ body[data-level="jigoku"] .vd.ng { background: var(--danger); color: #000; }
 body[data-level="jigoku"] .vd.ok { background: transparent; color: var(--blood); border: 2px solid var(--blood); }
 .vd small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 body.stage.neon .vd.ok { background: transparent; color: #fff; border: 2px solid var(--nc); box-shadow: 0 0 14px color-mix(in srgb, var(--nc) 55%, transparent); }
-.vd:active { transform: translateY(4px) scale(.985); box-shadow: var(--sh-pressed); transition-duration: .06s; }
+.vd:active { transform: translateY(4px) scale(.985); box-shadow: var(--sh-pressed); transition-duration: var(--t-press); transition-timing-function: var(--ease-out); }
 .swipe-hint { margin: -2px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-cap); font-weight: 900; color: var(--muted); letter-spacing: .08em; }
 .swipe-hint .link { margin-inline: auto; }
 .link { font-size: var(--fs-cap); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; color: var(--fg); opacity: .8; padding: 8px 4px; }
@@ -2123,7 +2129,7 @@ body[data-tod="late"] .logo:not(.is-night) { color: var(--tod); }
 @media (prefers-reduced-motion: reduce) { .entrance, .en-row, .en-h, .host-say, #card.hit, .gm-rare, .sw-art { animation-duration: .01s !important; } }
 /* ===== 第6弾：アプリ全体の動きとデザイン ===== */
 /* 38 色の役割：黄=押すとこ／ピンク=今の番・今の人／赤=罰・危ない／水色=お知らせ・情報／紫=夜（メンバーの色は丸の中だけ） */
-:root { --c-press: #ffd23f; --c-turn: #ff5d8f; --c-danger: #ff2a2a; --c-info: #4dd4ff; --c-night: #b69cff; --press-t: .1s; }
+:root { --c-press: #ffd23f; --c-turn: #ff5d8f; --c-danger: #ff2a2a; --c-info: #4dd4ff; --c-night: #b69cff; --press-t: var(--t-press); }
 /* 34 ボタンは3種類：主役（.big 黄/白の太いボタン）・副（.ghost 暗い色）・文字だけ（.link）。押すと下に沈む速さは全部同じ */
 .ghost:active:not(:disabled), .menu-item:active:not(:disabled), .mode-row:active:not(:disabled), .hero-mode:active, .btn-add:active, .mb:active:not(:disabled), .kanji-btn:active { transform: translateY(2px) scale(.99); transition: transform var(--press-t); }
 .hero-mode:active { box-shadow: 0 2px 0 #b8901a; transform: translateY(4px); }
@@ -2350,6 +2356,50 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .pen-tile { padding-right: 8px; } .pen-tile .meta { gap: 4px; } /* F すき間を4の倍数にしたら「いまの番 罰0」がはみ出たので詰める */
 .koma-more { min-height: 44px; }
 .rf-box.go .rf-zone b { color: var(--ink); text-shadow: none; } /* B 明るい緑の上は黒い字 */
+
+/* ===== 第7回見直し 第1弾：動きと押した感じ ===== */
+/* 案32 アウト✕・セーフ○ */
+.vd b { display: inline-flex; align-items: center; gap: 6px; }
+.vd-mk { width: .95em; height: .95em; flex: none; }
+.sw-stamp .vd-mk { width: .8em; height: .8em; margin-right: 4px; vertical-align: -.08em; }
+/* 案15 払う案内は真ん中に1行、下の行は「1手戻す」と「他の人に罰」 */
+.swipe-hint { justify-content: center; gap: 16px; margin: -4px 0 -6px; }
+.verdict-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: -4px 0 0; }
+.verdict-foot .link { justify-self: center; }
+.foot-undo { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--r-full); border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); color: var(--fg); font-size: var(--fs-cap); font-weight: 900; white-space: nowrap; }
+.foot-undo svg { width: 16px; height: 16px; }
+/* 案34 押した所から色が広がる */
+.spread-fx { position: fixed; z-index: 80; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none; animation: spreadFx .5s var(--ease-out) forwards; }
+.spread-fx.ng { background: #e8202a; }
+.spread-fx.ok { background: #2fd26b; }
+@keyframes spreadFx { 0% { transform: scale(.5); opacity: .55; } 60% { opacity: .35; } 100% { transform: scale(48); opacity: 0; } }
+/* 案36 アウトの取り消し（5秒） */
+.undo-toast { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: var(--r-lg); background: var(--fg); color: var(--bg); font-weight: 900; font-size: var(--fs-cap); box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: rise .3s var(--ease-out) both; transition: opacity .2s ease, transform .2s var(--ease-out); }
+.undo-toast span { flex: 1; min-width: 0; }
+.undo-toast button { min-height: 40px; padding: 0 16px; border-radius: var(--r-full); background: var(--bg); color: #ffd23f; font-weight: 900; font-size: var(--fs-cap); }
+.undo-toast.gone { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.ut-ring { width: 24px; height: 24px; flex: none; transform: rotate(-90deg); }
+.ut-ring circle { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 56.55; animation: utRing var(--left, 5s) linear forwards; }
+@keyframes utRing { to { stroke-dashoffset: 56.55; } }
+/* 案43 罰が出るまで押せない → 出たらポンと押せるようになる */
+.big[data-wait] { border-style: dashed; }
+.big.ready-pop { animation: readyPop .3s var(--ease-pop); }
+@keyframes readyPop { 0% { transform: scale(.96); } 100% { transform: none; } }
+/* 案35 やめるは長押し */
+.hold-btn { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.hold-btn > svg, .hold-btn > span { position: relative; z-index: 1; }
+.hold-fill { position: absolute; inset: 0; background: color-mix(in srgb, var(--danger, #ff2a2a) 45%, transparent); transform-origin: left; transform: scaleX(0); transition: transform .2s var(--ease-out); }
+.hold-btn.holding .hold-fill { transform: scaleX(1); transition: transform 1.2s linear; }
+.hold-btn.hold-hint .hold-sub { color: #ffd23f; }
+/* 案14 離れたら時計を止めた知らせ */
+.away-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 85; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--r-full); background: var(--fg); color: var(--bg); font-weight: 900; font-size: var(--fs-cap); box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: fade .2s ease both; }
+.away-toast svg { width: 18px; height: 18px; flex: none; }
+/* 案42 タブの選択がすーっと動く */
+.mode-tabs { position: relative; }
+.tab-pill { position: absolute; z-index: 0; border-radius: 999px; pointer-events: none; transition: left .3s var(--ease-out), width .3s var(--ease-out); }
+.mode-tabs button { position: relative; z-index: 1; }
+.mode-tabs button.pill-on { background: transparent !important; transition: none; }
+@media (prefers-reduced-motion: reduce) { .spread-fx, .tab-pill { display: none; } }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

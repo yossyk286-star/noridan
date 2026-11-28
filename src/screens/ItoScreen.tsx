@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar } from '../components/Stage';
+import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, NameTiles, Note, Outline, Prog, Peek } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
@@ -211,7 +211,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
           {scale}
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={!dealing ? '覚えた、隠す' : seen + 1 < n ? `覚えた → ${members[(viewer + 1) % n].name}に渡す` : '覚えた → スタート'} onPress={nextLook} />;
+      controls = <BigButton pal={pal} label={!dealing ? '覚えた、隠す' : seen + 1 < n ? `覚えた、${members[(viewer + 1) % n].name}に渡す` : '覚えた、スタート'} onPress={nextLook} />;
       break;
     case 'talk':
     case 'who':
@@ -233,7 +233,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
               <Outline label="数字を見直す" fg={pal.fg} onPress={() => setPhase('who')} />
               <Outline label="お題を変える" fg={pal.fg} onPress={() => setTopic(drawTopic(nightQ || level))} />
             </View>
-            <BigButton pal={pal} label="言い終わった → 並べる" onPress={() => setPhase('order')} />
+            <BigButton pal={pal} label="言い終わった、並べる" onPress={() => setPhase('order')} />
           </View>
         ) : (
           <View style={{ gap: 12 }}>
@@ -310,7 +310,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
           <GachaCard pal={pal} members={members} items={gacha} />
         </DeckStack>
       );
-      controls = <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → 次のお題へ`} onPress={accept} />;
+      controls = <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`次のお題へ`} onPress={accept} />;
       break;
   }
 

@@ -9,7 +9,7 @@ import type { GachaItem } from '../types';
  * 罰・ラッキー・連続罰の演出をどこからでも出すための小さな仕組み。
  * 画面は batsuCue(items) を呼ぶだけ。App の一番上にある <FxLayer> が受け取って光らせる
  */
-export type FxEvent = { kind: 'quake' } | { kind: 'gold' } | { kind: 'bigboom' } | { kind: 'streak'; name: string; n: number } | { kind: 'host'; text: string } | { kind: 'rare' };
+export type FxEvent = { kind: 'quake' } | { kind: 'gold' } | { kind: 'bigboom' } | { kind: 'streak'; name: string; n: number } | { kind: 'host'; text: string } | { kind: 'rare' } | { kind: 'spread'; x: number; y: number; ng: boolean } | { kind: 'toast'; text: string };
 type Listener = (e: FxEvent) => void;
 const listeners = new Set<Listener>();
 export function onFx(fn: Listener) {
@@ -19,6 +19,10 @@ export function onFx(fn: Listener) {
   };
 }
 const emit = (e: FxEvent) => listeners.forEach((fn) => fn(e));
+/** 案34 アウト／セーフを押した所から色が広がる（x, y は画面の座標） */
+export const spreadFx = (x: number, y: number, ng: boolean) => emit({ kind: 'spread', x, y, ng });
+/** 画面の下に短いお知らせ（案14 離れてる間は時計を止めてた など） */
+export const toastFx = (text: string) => emit({ kind: 'toast', text });
 
 /** 画面全体のガタガタ（App のいちばん外側の View がこれで揺れる。爆弾パスの大爆発だけ） */
 export const quakeX = new Animated.Value(0);

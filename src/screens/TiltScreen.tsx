@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { DeviceMotion } from 'expo-sensors';
-import { BigButton, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
+import { BigButton, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
@@ -367,7 +367,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={{ gap: 12 }}>
-          <BigButton pal={pal} label="準備OK → カウントダウン" onPress={() => { practice.current = false; countdown(); }} />
+          <BigButton pal={pal} label="準備OK、カウントダウン" onPress={() => { practice.current = false; countdown(); }} />
           {tries === 0 && !pair && <Outline label="0°合わせの練習（罰なし・5秒）" fg={pal.fg} onPress={() => { practice.current = true; setPracticeMsg(''); countdown(); }} />}
           {!!practiceMsg && <Text style={{ color: pal.fg, fontSize: 15, fontWeight: '800', textAlign: 'center' }}>{practiceMsg}</Text>}
         </View>
@@ -461,7 +461,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = last ? (
         !missed.current && !manual ? (
-          pass === 0 ? <BigButton pal={pal} label={`全員セーフ → 2回目いくで（${nextName}から）`} onPress={advance} /> : <BigButton pal={pal} label="2回の平均を見る" onPress={showTotal} />
+          pass === 0 ? <BigButton pal={pal} label={`全員セーフ、2回目いくで（${nextName}から）`} onPress={advance} /> : <BigButton pal={pal} label="2回の平均を見る" onPress={showTotal} />
         ) : (
           <RoundEnd pal={pal} next="もう1回戦" onNext={advance} onEnd={() => finish()} />
         )
@@ -503,7 +503,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       controls = last ? (
         <RoundEnd pal={pal} next={gacha.every((x) => x.lucky) ? 'ラッキー！もう1回戦' : '受け入れてもう1回戦'} onNext={accept} onEnd={endNow} />
       ) : (
-        <BigButton pal={pal} label={`${gacha.every((x) => x.lucky) ? 'ラッキー！' : '受け入れた'} → 次は${nextName}`} onPress={accept} />
+        <AcceptButton pal={pal} lucky={!!(gacha.every((x) => x.lucky))} n={gacha.length} next={`次は${nextName}`} onPress={accept} />
       );
       break;
   }

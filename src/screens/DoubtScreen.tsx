@@ -3,7 +3,7 @@ import type React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
+import { BigButton, DeckStack, GachaCard, RoundEnd, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
 import { shuffle } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
@@ -110,7 +110,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           </Peek>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="覚えた → 話す" onPress={() => setPhase('talk')} />;
+      controls = <BigButton pal={pal} label="覚えた、話す" onPress={() => setPhase('talk')} />;
       break;
     case 'talk':
       card = (
@@ -121,7 +121,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           <Note fg={fg}>{'30秒くらいでそれっぽく話して。\n周りは質問してもOK。本当か嘘か見破れ'}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="話し終わった → 投票" onPress={() => setPhase('vote')} />;
+      controls = <BigButton pal={pal} label="話し終わった、投票" onPress={() => setPhase('vote')} />;
       break;
     case 'vote':
       card = (
@@ -167,7 +167,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
       controls = last ? (
         <RoundEnd pal={pal} next={P.lucky ? 'ラッキー！もう1回戦' : '受け入れてもう1回戦'} onNext={() => { P.apply(); newRound(); }} onEnd={() => finish(P.apply())} />
       ) : (
-        <BigButton pal={pal} label={`${P.lucky ? 'ラッキー！' : '受け入れた'} → 次は${members[(who + 1) % n].name}`} onPress={() => { P.apply(); turn(k + 1); }} />
+        <AcceptButton pal={pal} lucky={!!(P.lucky)} n={1} next={`次は${members[(who + 1) % n].name}`} onPress={() => { P.apply(); turn(k + 1); }} />
       );
       break;
   }
