@@ -63,6 +63,7 @@ const S = {
   shareAnon: store.get("nd_shareanon", false) === true, // 結果画像に名前を出さん（Aさん・Bさん）
   itCoop: store.get("nd_itcoop", false) === true, // 価値観ナンバーを協力型（みんなで並べてライフ制）にする
   dblOn: store.get("nd_double", true) !== false, // ダブルチャンス：お題の前にたまに「ダブルチャンスに挑戦するか？」を出す
+  kokon: store.get("nd_kokon", true) !== false, // 古今東西：お題に「古今東西」「山手線ゲーム」の札を出す（OFFで外す）
   passOn: store.get("nd_pass", true) !== false, // パス券：1人1回、罰をゆるい罰に替えられる
   step: 1,          // ホーム: 1=メンバー 2=モード選択
   sheet: false,     // 設定シート
@@ -126,10 +127,11 @@ const decks = {};
 // お酒なし・体に触るのなし：お題・罰・指令・王様の命令から外す言葉（ワードウルフの言葉などは外さへん）
 const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲/;
 const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲/;
+const KOKON_NG = /古今東西|山手線ゲーム/; // 設定「古今東西」OFFで外すお題
 const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date)/;
 function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
-  return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s));
+  return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s));
 }
 /** 設定が変わったら山札を作り直す */
 function resetDecks() { for (const k of Object.keys(decks)) delete decks[k]; }

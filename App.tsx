@@ -51,7 +51,7 @@ import FxLayer from './src/components/FxLayer';
 import { Entrance, MeterGraph, MeterHost, Polaroids } from './src/components/Live';
 import { liveNow, loadLive, setLiveLevel, useLive } from './src/lib/live';
 import { PrefsContext } from './src/lib/prefs';
-import { DATE, DOUBLE, Decks, PASS, setContent } from './src/lib/game';
+import { DATE, DOUBLE, Decks, PASS, setContent, setKokon } from './src/lib/game';
 import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
 import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
@@ -101,6 +101,7 @@ export default function App() {
   const [sober, setSober] = useState(false); // お酒なし
   const [noTouch, setNoTouch] = useState(false); // 体に触るのなし
   const [dblOn, setDblOn] = useState(true); // ダブルチャンス
+  const [kokonOn, setKokonOn] = useState(true); // 古今東西のお題を出す
   const [passOn, setPassOn] = useState(true); // パス券（1人1回）
   const [date, setDate] = useState(true); // デートモード（2人の時だけ）
   const [gamble, setGamble] = useState(true); // 駆け引きあり
@@ -169,6 +170,9 @@ export default function App() {
       setPassOn(po);
       setContent(so, nt);
       PASS.on = po;
+      const kk = (await load<unknown>('nd_kokon', true)) !== false;
+      setKokonOn(kk);
+      setKokon(kk);
       const db = (await load<unknown>('nd_double', true)) !== false;
       setDblOn(db);
       DOUBLE.on = db;
@@ -249,6 +253,11 @@ export default function App() {
     setNoTouch(on);
     setContent(sober, on);
     save('nd_notouch', on);
+  };
+  const updateKokon = (on: boolean) => {
+    setKokonOn(on);
+    setKokon(on);
+    save('nd_kokon', on);
   };
   const updateDbl = (on: boolean) => {
     setDblOn(on);
@@ -606,6 +615,8 @@ export default function App() {
           onNoTouch={updateNoTouch}
           dblOn={dblOn}
           onDbl={updateDbl}
+          kokon={kokonOn}
+          onKokon={updateKokon}
           passOn={passOn}
           onPass={updatePass}
           gamble={gamble}

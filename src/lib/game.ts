@@ -30,7 +30,9 @@ export const ALLOW_SHINYA = true;
  * お酒なし・体に触るのなし（設定。App が設定を読んだ時・変えた時に入れる）。
  * お題・罰・指令・王様の命令から外す（ワードウルフの言葉などは外さへん）
  */
-export const CONTENT = { sober: false, noTouch: false, ver: 0 };
+export const CONTENT = { sober: false, noTouch: false, kokon: true, ver: 0 };
+/** 設定「古今東西」OFFで外すお題（nd_kokon） */
+export const KOKON_NG = /古今東西|山手線ゲーム/;
 export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲/;
 export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲/;
 export function setContent(sober: boolean, noTouch: boolean) {
@@ -39,7 +41,12 @@ export function setContent(sober: boolean, noTouch: boolean) {
   CONTENT.noTouch = noTouch;
   CONTENT.ver++;
 }
-export const contentOk = (t: string) => !(CONTENT.sober && SOBER_NG.test(t)) && !(CONTENT.noTouch && TOUCH_NG.test(t));
+export function setKokon(on: boolean) {
+  if (CONTENT.kokon === on) return;
+  CONTENT.kokon = on;
+  CONTENT.ver++;
+}
+export const contentOk = (t: string) => !(CONTENT.sober && SOBER_NG.test(t)) && !(CONTENT.noTouch && TOUCH_NG.test(t)) && !(!CONTENT.kokon && KOKON_NG.test(t));
 /** 外したら1個も残らん時はそのまま */
 export const okList = (list: string[]) => {
   const c = list.filter(contentOk);

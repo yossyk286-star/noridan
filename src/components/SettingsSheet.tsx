@@ -29,6 +29,8 @@ type Props = {
   onNoTouch: (on: boolean) => void;
   dblOn: boolean;
   onDbl: (on: boolean) => void;
+  kokon: boolean;
+  onKokon: (on: boolean) => void;
   passOn: boolean;
   onPass: (on: boolean) => void;
   gamble: boolean;
@@ -84,7 +86,7 @@ function Group({ title, count, sub, children }: { title: string; count: number; 
 }
 
 /** 歯車から開く設定。夜モード（20歳以上）もここからオンにする */
-export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe, dual, handoff, onHandoff, sober, onSober, noTouch, onNoTouch, dblOn, onDbl, passOn, onPass, gamble, onGamble, goHome, onGoHome, water, onWater, voice, night, onSound, onDual, onVoice, onNight, onNightAsk, onClose, preset, view }: Props) {
+export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe, dual, handoff, onHandoff, sober, onSober, noTouch, onNoTouch, dblOn, onDbl, kokon, onKokon, passOn, onPass, gamble, onGamble, goHome, onGoHome, water, onWater, voice, night, onSound, onDual, onVoice, onNight, onNightAsk, onClose, preset, view }: Props) {
   const { resetSeen } = useSeen();
   useClockHold(visible); // 設定を開いてる間は時計を止める
   const [privacy, setPrivacy] = useState(false);
@@ -151,8 +153,9 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
             <Toggle label="お酒なし" sub="「飲む」罰やお題を出さへん" on={sober} onPress={() => onSober(!sober)} />
             <Toggle label="お題の読み上げ" sub="札が出たら声で読む（爆弾の中身は読まへん）" on={voice} onPress={() => onVoice(!voice)} />
             <Text style={s.sec}>まとまりごと</Text>
-            <Group title="遊びのルール" count={6} sub="ダブルチャンス・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム">
+            <Group title="遊びのルール" count={7} sub="ダブルチャンス・古今東西・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム">
               <Toggle label="ダブルチャンス" sub="お題の前にたまに「ダブルチャンスに挑戦するか？」が出る" on={dblOn} onPress={() => onDbl(!dblOn)} />
+              <Toggle label="古今東西" sub="お題に「古今東西」「山手線ゲーム」の札を出す" on={kokon} onPress={() => onKokon(!kokon)} />
               <Toggle label="駆け引きあり" sub="ハイ&ローで降りられる・ロシアンタップで1回パス" on={gamble} onPress={() => onGamble(!gamble)} />
               <Toggle label="体に触るのなし" sub="くすぐり・ハグ・肩もみ系の罰と命令を出さへん" on={noTouch} onPress={() => onNoTouch(!noTouch)} />
               <Toggle label="パス券" sub="1人1回、罰をゆるい罰に替えられる" on={passOn} onPress={() => onPass(!passOn)} />
