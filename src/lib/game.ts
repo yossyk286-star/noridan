@@ -30,8 +30,8 @@ export const ALLOW_SHINYA = true;
  * お題・罰・指令・王様の命令から外す（ワードウルフの言葉などは外さへん）
  */
 export const CONTENT = { sober: false, noTouch: false, ver: 0 };
-export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|朝まで飲/;
-export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|おでこ(を|に)/;
+export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲/;
+export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲/;
 export function setContent(sober: boolean, noTouch: boolean) {
   if (CONTENT.sober === sober && CONTENT.noTouch === noTouch) return;
   CONTENT.sober = sober;
@@ -127,7 +127,7 @@ export function fill(tpl: string, members: Member[], p: number, opts: { noNg?: b
 export const nameSeg = (name: string, rest: string, who?: number): Segment[] => [{ text: name, hl: true, who }, { text: rest }];
 
 /** 人によっては当てはまらんお題（恋人・経験・その場の状況など）。この時だけ「当てはまらん」ボタンを出す */
-const SITUATIONAL = /元恋人|恋人|キス|初体験|ラブホ|ワンナイト|付き合|好きやった|ドキッとした相手|グイグイ|トイレ|親に|寝言|夢/;
+const SITUATIONAL = /元恋人|恋人|キス|初体験|ラブホ|ワンナイト|付き合|好きやった|ドキッとした相手|グイグイ|トイレ|親に|親と|寝言|夢|フラれ|フり方|失恋|告白され|初恋|片思い|\{X\}のLINE|登録名|\{X\}の口ぐせ/;
 export const isSituational = (tpl?: string) => !!tpl && SITUATIONAL.test(tpl);
 
 /** 神経衰弱のマーク：お題の文にこの言葉が入ってたらそのマーク（上から順に） */
@@ -220,7 +220,7 @@ function canYoru(tpl: string, members: Member[], p: number) {
 }
 
 /** 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる） */
-const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら/;
+const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった/;
 
 export function usable(t: string, n: number) {
   if (NEEDS_3.test(t) && n < 3) return false;
@@ -387,7 +387,9 @@ export class Decks {
   }
   /** ピッタリ予想のお題（{P}=答える人） */
   pittari(level: Level): { t: string; u: string } {
-    return this.obj('pit_' + level, (pittariJson as unknown as Record<string, { t: string; u: string }[]>)[level]);
+    const all = (pittariJson as unknown as Record<string, { t: string; u: string }[]>)[level];
+    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
+    return this.obj('pit_' + level + (CONTENT.sober ? '_s' : ''), ok.length ? ok : all);
   }
   /** 市民全員の罰：全員で同じ罰を1つ（人で中身が変わるもの・「次の自分の番まで」系は外す） */
   groupBatsu(members: Member[]): { segments: Segment[]; lucky: boolean } {

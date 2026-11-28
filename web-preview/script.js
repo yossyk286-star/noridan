@@ -104,7 +104,7 @@ function fill(tpl, pIdx, opts = {}) {
 }
 const textOf = (t) => (typeof t === "string" ? t : t?.text ?? "");
 // 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる）
-const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら/;
+const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった/;
 function usable(t) {
   const s = textOf(t), n = S.members.length;
   if (NEEDS_3.test(s) && n < 3) return false;
@@ -114,14 +114,14 @@ function usable(t) {
 }
 
 // 人によっては当てはまらんお題（恋人・経験・その場の状況など）。この時だけ「当てはまらん」ボタンを出す
-const SITUATIONAL = /元恋人|恋人|キス|初体験|ラブホ|ワンナイト|付き合|好きやった|ドキッとした相手|グイグイ|トイレ|親に|寝言|夢/;
+const SITUATIONAL = /元恋人|恋人|キス|初体験|ラブホ|ワンナイト|付き合|好きやった|ドキッとした相手|グイグイ|トイレ|親に|親と|寝言|夢|フラれ|フり方|失恋|告白され|初恋|片思い|\{X\}のLINE|登録名|\{X\}の口ぐせ/;
 const isSituational = (tpl) => !!tpl && SITUATIONAL.test(tpl);
 
 // 山札：同じお題が続かないように
 const decks = {};
 // お酒なし・体に触るのなし：お題・罰・指令・王様の命令から外す言葉（ワードウルフの言葉などは外さへん）
-const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|朝まで飲/;
-const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|おでこ(を|に)/;
+const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲/;
+const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲/;
 const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date)/;
 function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
@@ -2133,7 +2133,8 @@ function vcRank() {
 function ptRound() {
   const g = S.game, pt = g.pt, n = S.members.length;
   pt.round++;
-  const q = deckPop("pit_" + S.level, DATA.pittari[S.level]);
+  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
+  const q = deckPop("pit_" + S.level + (S.sober ? "_s" : ""), pOk.length ? pOk : pl);
   pt.q = q.t; pt.u = q.u;
   pt.who = q.t.includes("{P}") ? (pt.round - 1) % n : -1; // 答える人（予想はせえへん）
   const all = S.members.map((_, k) => (pt.round - 1 + k) % n);
