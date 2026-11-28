@@ -16,7 +16,7 @@ import { CARD_LOOK, F, MOTION, ROLE, STAGE, alpha, colorOf, disabledBox, disable
 import type { Bomb, Card, GachaItem, Level, Member, Rule, Segment } from '../types';
 import type { BatsuPick } from '../lib/game';
 import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Skull, TwinSkulls } from './Fx';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { HELP } from '../lib/help';
 import { capOf, isSpun, markSpun, useLive } from '../lib/live';
 import { flyFx, releaseCue, spreadFx, tameMs } from '../lib/fx';
@@ -130,7 +130,7 @@ export function ScoreBar({
             <Text style={[styles.avText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
             {rev[i] && (
               <View style={[styles.rvDot, { backgroundColor: pal.fg }]}>
-                <Text style={[styles.rvText, { color: pal.bg }]}>↺</Text>
+                <Icon name="rev" size={11} color={pal.bg} />
               </View>
             )}
           </Bump>
@@ -725,8 +725,8 @@ function Chips({
               <Text style={[styles.chipText, { color: on ? pal.bg : pal.fg }]}>
                 {members[i].name}
                 {pen && <Text style={styles.chipN}> {pen[i]}</Text>}
-                {rev[i] && <Text style={styles.chipN}> ↺</Text>}
               </Text>
+              {rev[i] && <Icon name="rev" size={13} color={on ? pal.bg : pal.fg} />}
             </Tap>
           );
         })}
@@ -770,7 +770,7 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
             >
               <Text style={[styles.penName, { color: on ? onText : pal.fg }]} numberOfLines={1}>{m.name}</Text>
               <Text style={[styles.penMeta, { color: on ? onText : pal.fg }]}>
-                {i === st.doer && !many ? 'いまの番' : ''}{st.rev[i] ? ' ↺' : ''}{on ? '' : `  罰${st.pen[i]}`}
+                {i === st.doer && !many ? 'いまの番' : ''}{st.rev[i] ? ' リベンジ権' : ''}{on ? '' : `  罰${st.pen[i]}`}
               </Text>
               {on && (
                 <View style={[styles.stamp, { borderColor: onText }]}>
@@ -871,7 +871,7 @@ export function Controls({
               )}
               {st.card.solo && st.rev[st.doer] && (
                 <Tap onPress={flow.startRevenge} style={[styles.subBtn, styles.revenge, { borderColor: pal.cardEdge }]}>
-                  <Text style={[styles.subText, { color: pal.fg }]}>↺ リベンジ権を使う</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="rev" size={18} color={pal.fg} /><Text style={[styles.subText, { color: pal.fg }]}>リベンジ権を使う</Text></View>
                 </Tap>
               )}
             </View>
@@ -1052,7 +1052,7 @@ const COACH: Record<string, string> = {
   swipe: 'できたらセーフ、できへんかったらアウト。札を左右にスワイプでもOK',
   notme: '当てはまらん時は、罰なしで誰かに回せる',
   pass: '夜のお題は「無理！」で罰なしパスできる',
-  revenge: 'リベンジ権 ↺：このお題を1回だけ誰かに押し付けられる',
+  revenge: 'リベンジ権：このお題を1回だけ誰かに押し付けられる',
 };
 export function Coach({ flow }: { flow: TurnFlow }) {
   const { seen, markSeen } = useSeen();
@@ -1180,8 +1180,8 @@ export function RoundEnd({ pal, next, onNext, onEnd, endLabel = '結果発表へ
 }
 
 export function BigButton({
-  pal, label, onPress, disabled, danger, onBack,
-}: { pal: Pal; label: string; onPress: () => void; disabled?: boolean; danger?: boolean; onBack?: () => void }) {
+  pal, label, onPress, disabled, danger, onBack, icon,
+}: { pal: Pal; label: string; onPress: () => void; disabled?: boolean; danger?: boolean; onBack?: () => void; icon?: IconName }) {
   // 遊び方の説明の画面だけ、左に小さい「戻る」（遊び方を選び直せる）
   if (onBack) {
     return (
@@ -1218,7 +1218,14 @@ export function BigButton({
         disabled && disabledBox(pal.fg),
       ]}
     >
+      {icon ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <Icon name={icon} size={26} color={disabled ? disabledText(pal.fg) : tube ? '#fff' : fg} />
+          <Text style={[styles.bigText, { color: disabled ? disabledText(pal.fg) : tube ? '#fff' : fg }]} numberOfLines={1}>{label}</Text>
+        </View>
+      ) : (
       <Text style={[styles.bigText, { color: disabled ? disabledText(pal.fg) : tube ? '#fff' : fg }, tube && !disabled && { textShadowColor: pal.neon, textShadowRadius: 8 }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+      )}
     </Tap>
   );
 }

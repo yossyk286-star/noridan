@@ -81,6 +81,7 @@ const EXAMPLE: Member[] = [
   { name: 'まゆ' },
 ];
 
+type Resume = { m: Mode; names: string[]; pen: number[]; at: number };
 type Screen = { name: 'home'; step?: 1 | 2 } | { name: Mode; key: number; again?: boolean } | { name: 'result'; mode: Mode; pen: number[]; turns: number; stats?: Stats; words?: string[]; scores?: number[] };
 
 export default function App() {
@@ -378,6 +379,7 @@ export default function App() {
     if (medKeep.current) medKeep.current = false;
     else setMedley(null); // 普通に始めた時はメドレーをやめる
     setCarry(null); // 普通に始めた時は引き継ぎなし
+    save('nd_resume', null); // 新しく始めたら「さっきの続きから」は消す（続きからの時は doResume がすぐ入れ直す）
     setLeft([]);
     resetStreak(); // 連続罰はゲームごとに数え直し
     if (!again) countPlay(mode); // 「よく遊ぶ」タブ用
@@ -416,7 +418,40 @@ export default function App() {
     start(medley.list[idx]);
     setCarry(c); // start() が消すので、そのあとで引き継ぐ
   };
+  // 案29 さっきの続きから：遊んでる途中の罰を覚えとく（3時間）。最後まで遊んだら消す
+  const [resume, setResume] = useState<Resume | null>(null);
+  const resumeLast = useRef('');
+  useEffect(() => {
+    if (!isStage(screen.name) || isExample) return;
+    const mode = screen.name;
+    const id = setInterval(() => {
+      const pen = totals();
+      if (!pen.some((v) => v > 0)) return;
+      const v: Resume = { m: mode, names: members.map((m) => m.name), pen, at: Date.now() };
+      const key = mode + pen.join() + v.names.join();
+      if (key === resumeLast.current) return;
+      resumeLast.current = key;
+      save('nd_resume', v);
+    }, 1500);
+    return () => clearInterval(id);
+  }, [screen, members, isExample, carry]);
+  useEffect(() => {
+    if (screen.name !== 'home') return;
+    load<Resume | null>('nd_resume', null).then((r) => {
+      const ok = r && typeof r === 'object' && Array.isArray(r.pen) && Date.now() - (r.at ?? 0) < 3 * 60 * 60 * 1000 && r.names.join('\u0001') === members.map((m) => m.name).join('\u0001');
+      setResume(ok ? r : null);
+    });
+  }, [screen.name, members]);
+  const doResume = () => {
+    if (!resume) return;
+    const c: Record<string, number> = {};
+    resume.names.forEach((n, i) => (c[n] = resume.pen[i] ?? 0));
+    start(resume.m, true);
+    setCarry(c); // start() が消すので、そのあとで引き継ぐ
+  };
   const finish = (mode: Mode) => (pen0: number[], turns: number, stats: Stats, words?: string[], scores?: number[]) => {
+    save('nd_resume', null);
+    resumeLast.current = '';
     const pen = pen0.map((v, i) => v + carryArr[i]); // 出入りで引き継いだ罰も足す
     setScreen({ name: 'result', mode, pen, turns, stats: { ...stats }, words, scores });
     if (teamOn) {
@@ -490,6 +525,7 @@ export default function App() {
               onLevel={updateLevel}
               onNight={updateNight}
               onStart={start}
+              resume={resume ? { title: MODE_TITLE[resume.m], line: resume.names.map((n, i) => (resume.pen[i] ? `${n} 罰${resume.pen[i]}` : '')).filter(Boolean).join('・'), onPress: doResume } : null}
               medN={medN}
               onMedN={updateMedN}
               onMedley={startMedley}
@@ -573,6 +609,7 @@ export default function App() {
           onNight={updateNight}
           onNightAsk={screen.name === 'home' ? (kind) => { setSheet(false); setNightAskReq((r) => ({ n: (r?.n ?? 0) + 1, kind })); } : undefined}
           onClose={() => setSheet(false)}
+          preset={{ level, date, n: members.length, onLevel: updateLevel, onDate: updateDate }}
         />
         <InoutSheet visible={inout && onStageNow} members={members} pen={totals()} left={left} onJoin={join} onLeave={leave} onClose={() => setInout(false)} />
         <KanjiSheet visible={kanji} members={members} onClose={() => setKanji(false)} />

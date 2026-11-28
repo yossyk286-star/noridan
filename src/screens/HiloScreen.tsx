@@ -151,8 +151,8 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={s.btnRow}>
-          <View style={{ flex: 1 }}><BigButton pal={pal} label="▼ ロー" onPress={() => guess(false)} /></View>
-          <View style={{ flex: 1 }}><BigButton pal={pal} label="▲ ハイ" onPress={() => guess(true)} /></View>
+          <View style={{ flex: 1 }}><BigButton pal={pal} label="ロー" icon="down" onPress={() => guess(false)} /></View>
+          <View style={{ flex: 1 }}><BigButton pal={pal} label="ハイ" icon="up" onPress={() => guess(true)} /></View>
         </View>
       );
       break;

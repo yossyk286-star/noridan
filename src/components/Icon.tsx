@@ -1,7 +1,7 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
 /** 線のアイコン（お試し版と同じ形）。色は color、太さは中で統一 */
-export type IconName = 'gear' | 'flip' | 'split' | 'wolf' | 'target' | 'undo' | 'back' | 'more' | 'close' | 'flag' | 'exit' | 'plus' | 'share' | 'users' | 'next' | 'moon' | 'book' | 'cards' | 'dice' | 'mute' | 'vote' | 'grid' | 'num' | 'hand' | 'heart' | 'check' | 'pin' | 'skull' | 'hash' | 'chat' | 'smile' | 'timer' | 'eye' | 'bang' | 'question' | 'scale' | 'tilt' | 'shake' | 'stop' | 'rtap' | 'gohome' | 'drop' | 'handoff' | 'bomb' | 'cup' | 'warn' | 'yama' | 'nyok' | 'bpass' | 'hilo' | 'reflex' | 'voice' | 'blind' | 'pocky' | 'tickle' | 'hug' | 'quiz' | 'face' | 'deko' | 'doubt' | 'king' | 'draw' | 'whack' | 'cam' | 'play' | 'chev';
+export type IconName = 'gear' | 'flip' | 'split' | 'wolf' | 'target' | 'undo' | 'back' | 'more' | 'close' | 'flag' | 'exit' | 'plus' | 'share' | 'users' | 'next' | 'moon' | 'book' | 'cards' | 'dice' | 'mute' | 'vote' | 'grid' | 'num' | 'hand' | 'heart' | 'check' | 'pin' | 'skull' | 'hash' | 'chat' | 'smile' | 'timer' | 'eye' | 'bang' | 'question' | 'scale' | 'tilt' | 'shake' | 'stop' | 'rtap' | 'gohome' | 'drop' | 'handoff' | 'bomb' | 'cup' | 'warn' | 'yama' | 'nyok' | 'bpass' | 'hilo' | 'reflex' | 'voice' | 'blind' | 'pocky' | 'tickle' | 'hug' | 'quiz' | 'face' | 'deko' | 'doubt' | 'king' | 'draw' | 'whack' | 'cam' | 'play' | 'chev' | 'up' | 'down' | 'rev' | 'clock' | 'ppl';
 
 const PATHS: Record<Exclude<IconName, 'more' | 'gear' | 'users'>, string> = {
   cam: 'M3 8h4l2-3h6l2 3h4v11H3zM12 17a4 4 0 1 0 0-8a4 4 0 0 0 0 8z',
@@ -40,6 +40,11 @@ const PATHS: Record<Exclude<IconName, 'more' | 'gear' | 'users'>, string> = {
   back: 'M15 5l-7 7 7 7',
   play: 'M8 5.5v13l10.5-6.5z',
   chev: 'M6 9l6 6 6-6',
+  up: 'M6 15l6-6 6 6',
+  down: 'M6 9l6 6 6-6',
+  rev: 'M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5',
+  clock: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 8v4l2.5 2',
+  ppl: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M3 20c.7-3.4 3.1-5.3 6-5.3s5.3 1.9 6 5.3M16.5 4.6a3.3 3.3 0 0 1 0 6.3M18.2 14.8c1.6.8 2.6 2.4 3 5.2',
   close: 'M18 6 6 18M6 6l12 12',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   exit: 'M15 4h4v16h-4M10 16l4-4-4-4M14 12H4',

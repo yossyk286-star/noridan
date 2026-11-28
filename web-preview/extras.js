@@ -121,6 +121,7 @@ function applyCarry() {
   g.pen = S.members.map((m) => S.carryPen[m.name] || 0);
   S.prevPen = g.pen.slice();
   S.carryPen = null;
+  if (S.carryCur != null) { g.cur = S.carryCur; g.doer = S.carryCur; S.carryCur = null; }
 }
 function vLeftResult() {
   if (!S.left.length) return "";
@@ -256,6 +257,7 @@ function tallyRecord() {
   const g = S.game;
   if (!g || g.tallied || S.isExample) return;
   g.tallied = true;
+  resumeClear(); // 最後まで遊んだら「続きから」は消す
   const all = tallyAll(), key = tallyKey(), t = all[key] && all[key].pen ? all[key] : { games: 0, pen: {}, lucky: {} };
   t.games++;
   S.members.forEach((m, i) => { t.pen[m.name] = (t.pen[m.name] || 0) + (g.pen[i] || 0); t.lucky[m.name] = (t.lucky[m.name] || 0) + (g.st?.lucky?.[i] || 0); });
@@ -413,4 +415,79 @@ function vNextPick() {
   const l = nextPicks();
   if (!l.length) return "";
   return `<section class="next-pick"><p class="next-h">次はこれどう？<small>${S.members.length}人</small></p><div>${l.map((m) => { const x = MODE_LIST.find((y) => y.m === m); return `<button class="np cat-${x.cat}" data-act="start" data-m="${m}"><b>${esc(MODE_NAME[m])}</b><span>${x.t}・${x.min || 2}人〜</span></button>`; }).join("")}</div></section>`;
+}
+
+// ---------- 案29 さっきの続きから ----------
+// 遊んでる途中の「ゲーム・罰の数・次の人」を覚えとく。アプリを閉じても3時間は「続ける」で戻れる
+const RESUME_MS = 3 * 60 * 60 * 1000;
+function resumeSave() {
+  const g = S.game;
+  if (!g || S.isExample || !isStage(S.screen) || g.tallied) return;
+  const pen = g.pen.slice();
+  if (!pen.some((v) => v > 0)) return;
+  const v = { m: g.mode, names: S.members.map((m) => m.name), pen, cur: g.cur || 0, at: Date.now() };
+  const old = store.get("nd_resume", null);
+  if (old && old.m === v.m && old.cur === v.cur && String(old.pen) === String(v.pen) && String(old.names) === String(v.names)) return;
+  store.set("nd_resume", v);
+}
+function resumeGet() {
+  const r = store.get("nd_resume", null);
+  if (!r || typeof r !== "object" || !Array.isArray(r.pen) || !MODE_NAME[r.m]) return null;
+  if (Date.now() - (r.at || 0) > RESUME_MS) { store.set("nd_resume", null); return null; }
+  const now = S.members.map((m) => m.name);
+  if (now.length !== r.names.length || now.some((n, i) => n !== r.names[i])) return null;
+  return r;
+}
+function resumeClear() { store.set("nd_resume", null); }
+function vResume() {
+  const r = resumeGet();
+  if (!r) return "";
+  const pens = r.names.map((n, i) => (r.pen[i] ? `${esc(n)} 罰${r.pen[i]}` : "")).filter(Boolean).join("・");
+  const nx = r.m === "odai" ? `<span>つぎは ${esc(r.names[r.cur % r.names.length])}</span>` : "";
+  return `<button class="resume-card" data-act="resume"><small>さっきの続きから</small><b>${esc(MODE_NAME[r.m])}</b><span>${pens}</span>${nx}<em>続ける${ICON.next}</em></button>`;
+}
+function resumeGame() {
+  const r = resumeGet();
+  if (!r) { render(); return; }
+  S.carryPen = Object.fromEntries(r.names.map((n, i) => [n, r.pen[i] || 0]));
+  S.carryCur = r.m === "odai" ? r.cur % r.names.length : null;
+  rememberGroup();
+  newGame(r.m, true); // もう1回扱い（遊んだ回数は数えへん・説明も出さへん）
+}
+
+// ---------- 案30 今日はどんな集まり？（まとめて変わる） ----------
+const PRESETS = [
+  ["first", "初めまして", "ゆるめ・触るのなし"],
+  ["friends", "いつもの友達", "普通・ぜんぶあり"],
+  ["date", "デート", "2人用・ゆるめ"],
+  ["late", "深夜のノリ", "地獄・夜モード"],
+];
+function presetNow() {
+  if (S.date && S.level === "yurume") return "date";
+  if (S.level === "jigoku" && S.night) return "late";
+  if (S.level === "yurume" && S.noTouch && !S.night) return "first";
+  if (S.level === "futsu" && !S.noTouch && !S.night) return "friends";
+  return null;
+}
+function vPresets() {
+  const on = presetNow();
+  return `<p class="sheet-sec">今日はどんな集まり？<small>まとめて変わる。あとで1つずつ変えてもOK</small></p>
+  <div class="preset-grid" role="group" aria-label="今日はどんな集まり">${PRESETS.map(([k, t, sub]) => {
+    const dis = k === "date" && S.members.length !== 2;
+    return `<button data-act="preset" data-v="${k}" aria-pressed="${on === k}" ${dis ? "disabled" : ""}><b>${t}</b><small>${dis ? "2人の時だけ" : sub}</small></button>`;
+  }).join("")}</div>`;
+}
+function applyPreset(k) {
+  const lv = (v) => { S.level = v; store.set("nd_level", v); };
+  const touch = (v) => { if (S.noTouch !== v) { S.noTouch = v; store.set("nd_notouch", v); resetDecks(); } };
+  const date = (v) => { S.date = v; store.set("nd_date", v); if (!v && S.modeTab === "date") S.modeTab = null; };
+  if (k === "first") { lv("yurume"); touch(true); date(false); S.night = false; store.set("nd_night", false); }
+  else if (k === "friends") { lv("futsu"); touch(false); date(false); S.night = false; store.set("nd_night", false); }
+  else if (k === "date") { lv("yurume"); date(true); }
+  else if (k === "late") {
+    lv("jigoku"); date(false);
+    // 夜モードは確認画面をはさむ（最初の画面の時だけ）
+    if (!S.night && S.screen === "home") { S.sheet = false; S.nightAsk = "yoru"; render(); window.scrollTo(0, 0); return; }
+  }
+  render();
 }

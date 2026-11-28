@@ -5,6 +5,7 @@ import { HurryFrame } from '../components/Fx';
 import { useHurry } from '../lib/useHurry';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
+import { Icon } from '../components/Icon';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, Frame, GachaCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
@@ -166,7 +167,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
           {phase === 'go' ? <Text style={[s.timer, { color: clock.left <= 10 ? textOn(T.dangerBright, fg) : fg }]}>{clock.left}</Text> : <Prog fg={fg}>{`第${round + 1}戦`}</Prog>}
           <View style={s.vs}>
             {person(praiser, '褒める')}
-            <Text style={[s.arrow, { color: fg }]}>→</Text>
+            <Icon name="next" size={22} color={fg} />
             {person(target, '耐える')}
           </View>
           <View style={[s.theme, { borderColor: alpha('#888888', 0.5) }]}>

@@ -185,6 +185,11 @@ const ICON = {
   mute: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 8.5l6 4M15 8.5l-6 4"/></svg>`,
   vote: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v7H4z"/><path d="M8 13V5h8v8"/><path d="M10 9l1.5 1.5L14 8"/></svg>`,
   next: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`,
+  up: ico("M6 15l6-6 6 6"),
+  down: ico("M6 9l6 6 6-6"),
+  rev: ico("M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"),
+  clock: ico("M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 8v4l2.5 2"),
+  ppl: ico("M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M3 20c.7-3.4 3.1-5.3 6-5.3s5.3 1.9 6 5.3M16.5 4.6a3.3 3.3 0 0 1 0 6.3M18.2 14.8c1.6.8 2.6 2.4 3 5.2"),
 };
 const BOMB_ART = `<svg class="bomb-art" viewBox="0 0 96 96" aria-hidden="true">
   <circle cx="42" cy="56" r="30" fill="#1a1a1a" stroke="#ff7a1a" stroke-width="3"/>
@@ -312,9 +317,24 @@ function vHome1() {
     <p class="h2">ほかのメンバー</p>
     ${groups.map((g, k) => `<button class="group" data-act="loadGroup" data-i="${k}">${ICON.users}<span>${g.map((m) => esc(m.name)).join("・")}</span></button>`).join("")}
   </section>` : ""}
+  ${ok && !S.isExample ? vQuickPicks() : ""}
   <div class="dock">
     <button class="big" data-act="step2" ${ok ? "" : "disabled"}>${ok ? `この${ms.length}人で遊ぶ` : "2人以上入れてな"}</button>
   </div>`;
+}
+
+// 案12 人数に合うおすすめ3つ。押したらすぐ始まる
+function quickPicks(n = S.members.length) {
+  if (dateOn() || n === 2) return ["odai", "ito", "hilo"];
+  if (n >= 6) return ["wolf", "vote", "odai"];
+  return ["odai", "king", "wolf"];
+}
+function vQuickPicks() {
+  const n = S.members.length;
+  const rows = quickPicks(n).map((m) => MODE_LIST.find((x) => x.m === m)).filter((x) => x && !(x.min && n < x.min));
+  return `<section class="quick-picks" aria-label="この${n}人のおすすめ"><p class="h2">この${n}人なら、まずこれ</p>
+    ${rows.map((x) => `<button class="qp cat-${x.cat}" data-act="start" data-m="${x.m}"><i class="tab-dot cat-${x.cat}" aria-hidden="true"></i><span><b>${esc(MODE_NAME[x.m])}</b><small>${esc(HELP[x.m]?.desc || "")}</small></span><em>すぐ始める${ICON.next}</em></button>`).join("")}
+    ${n === 2 ? `<p class="note">2人の時は、次の画面で「デートモード」も選べる</p>` : ""}</section>`;
 }
 
 // ---------- 遊び方の一覧（タブで分ける） ----------
@@ -355,6 +375,7 @@ const MODE_LIST = [
 // デートモードの時だけ出す「デート向け」（2人で気まずくならへん遊び方）
 const DATE_MODES = ["odai", "ito", "homeru", "quiz", "hilo", "stop", "deko", "rtap", "reflex", "bpass"];
 const MODE_TABS = [["date", "デート向け"], ["fav", "よく遊ぶ"], ["all", "すべて"], ["basic", "定番"], ["phone", "スマホで勝負"], ["talk", "話す・ノリ"], ["brain", "頭を使う"], ["deep", "深夜"]];
+const CAT_DOT = ["basic", "phone", "talk", "brain", "deep"];
 const modePlays = () => { const v = store.get("nd_plays", {}); return v && typeof v === "object" ? v : {}; };
 function vModeTabs() {
   const deep = S.night === "shinya" && !S.noTouch, plays = modePlays();
@@ -370,11 +391,12 @@ function vModeTabs() {
   const card = (x, k) => {
     const why = x.min && S.members.length < x.min ? `${x.min}人から遊べる` : x.ok && okN < x.ok ? `下ネタOKの人が${x.ok}人から` : "";
     const ppl = x.ok ? `OK${x.ok}人〜` : `${x.min || 2}人〜`;
-    const big = tab === "fav" && k === 0 && shown.length > 1;
-    return `<button class="mode-row cat-${x.cat} ${big ? "big-tile" : ""}" style="--i:${k}" data-act="start" data-m="${x.m}" ${why ? "disabled" : ""}><i class="mode-ic">${ICON[x.ic] || ""}</i><span class="mr-tx"><b>${esc(MODE_NAME[x.m])}</b><span class="mr-d">${esc(HELP[x.m]?.desc || "")}</span><span class="mr-m">${why || `${x.t}・${ppl}`}</span></span></button>`;
+    // 案3 どのタブでも上の2つ（すべて・定番ならアホお題と王様）を横長で大きく。よく遊ぶは1番目だけ
+    const big = tab === "fav" ? k === 0 && shown.length > 1 : k < 2 && shown.length > 4;
+    return `<button class="mode-row cat-${x.cat} ${big ? "big-tile" : ""}" style="--i:${k}" data-act="start" data-m="${x.m}" ${why ? "disabled" : ""}><i class="mode-ic">${ICON[x.ic] || ""}</i><span class="mr-tx"><b>${esc(MODE_NAME[x.m])}</b><span class="mr-d">${esc(HELP[x.m]?.desc || "")}</span><span class="mr-m">${why || `<i>${ICON.clock}${esc(x.t.replace(/^1回 /, ""))}</i><i>${ICON.ppl}${ppl}</i>`}</span></span></button>`;
   };
   const count = (k) => (k === "date" ? dl.length : k === "fav" ? favs.length : k === "all" ? list.length : list.filter((x) => x.cat === k).length);
-  return `<div class="mode-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${k === "deep" ? "deep" : k === "date" ? "date" : ""}" data-act="modeTab" data-v="${k}" aria-selected="${k === tab}">${k === "fav" ? "★ " : ""}${t}<em>${count(k)}</em></button>`).join("")}</div>
+  return `<div class="mode-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${k === "deep" ? "deep" : k === "date" ? "date" : ""}" data-act="modeTab" data-v="${k}" aria-selected="${k === tab}">${k === "fav" ? "★ " : ""}${CAT_DOT.includes(k) ? `<i class="tab-dot cat-${k}" aria-hidden="true"></i>` : ""}${t}<em>${count(k)}</em></button>`).join("")}</div>
     <div class="mode-list ${tabFx ? "tiles-in" : ""}">${shown.map(card).join("")}</div>`;
 }
 
@@ -390,6 +412,7 @@ function vHome2() {
     ${Object.entries(LV).map(([k, v]) => `<button class="lv-${k}" data-act="lv" data-v="${k}" aria-pressed="${S.level === k}">${v}</button>`).join("")}
   </div>
   ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" aria-pressed="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? "2人用のお題と罰。初デートならゆるめで" : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>` : ""}
+  ${vResume()}
   ${(() => { const h = dateOn() ? { m: "odai", label: "デートのおすすめ" } : todHero(); return `<button class="hero-mode" data-act="start" data-m="${h.m}">
     <span><small>${h.label}</small><b>${esc(MODE_NAME[h.m])}</b><em>${esc(HELP[h.m].desc)}</em></span>`; })()}
     <i aria-hidden="true">${ICON.play}</i>
@@ -450,6 +473,7 @@ function vSheet() {
     <div class="sheet" role="dialog" aria-label="設定" data-stop>
       <div class="sheet-grip"></div>
       <h2>設定</h2>
+      ${vPresets()}
       <p class="sheet-sec">よく変えるもの</p>
       <button class="toggle" data-act="sound" role="switch" aria-checked="${S.sound}" aria-pressed="${S.sound}"><span>効果音<small>めくる音・ガチャ・爆発</small></span><b>${S.sound ? "ON" : "OFF"}</b></button>
       ${S.sound ? `<div class="vol-row" role="group" aria-label="音量"><span>音量</span>${[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => `<button data-act="vol" data-v="${v}" aria-pressed="${S.vol === v}">${t}</button>`).join("")}</div>` : ""}
@@ -503,7 +527,7 @@ function vChips(head, act, list, showCount = true) {
     <div class="chips">
       ${list.map((i) => {
         const on = g.add.has(i) && act === "pen";
-        return `<button class="chip" style="--mc:${colorOf(i)}" data-act="${act}" data-i="${i}" aria-pressed="${on}"><span class="dot"></span>${esc(S.members[i].name)}${showCount ? `<span class="n">${g.pen[i]}</span>` : ""}${g.rev[i] ? `<span class="rv" title="リベンジ権あり">↺</span>` : ""}</button>`;
+        return `<button class="chip" style="--mc:${colorOf(i)}" data-act="${act}" data-i="${i}" aria-pressed="${on}"><span class="dot"></span>${esc(S.members[i].name)}${showCount ? `<span class="n">${g.pen[i]}</span>` : ""}${g.rev[i] ? `<span class="rv" title="リベンジ権あり">${ICON.rev}</span>` : ""}</button>`;
       }).join("")}
     </div>
   </div>`;
@@ -528,7 +552,7 @@ function vPenGrid() {
         return `<button class="pen-tile ${i === g.doer ? "is-doer" : ""}" style="--mc:${colorOf(i)}" data-act="pen" data-i="${i}" aria-pressed="${on}">
           <span class="bar">${ini(i)}</span>
           <span class="nm">${esc(m.name)}</span>
-          <span class="meta">${i === g.doer ? `<span class="doer-lbl">いまの番</span>` : ""}${g.rev[i] ? " ↺" : ""}<em>罰${g.pen[i]}</em></span>
+          <span class="meta">${i === g.doer ? `<span class="doer-lbl">いまの番</span>` : ""}${g.rev[i] ? `<i class="rv-ic" aria-label="リベンジ権あり">${ICON.rev}</i>` : ""}<em>罰${g.pen[i]}</em></span>
           ${on ? `<span class="stamp">罰</span>` : ""}
         </button>`;
       }).join("")}
@@ -576,7 +600,7 @@ function vControls() {
       const subs = [
         g.card.solo && !g.card.passed && isSituational(g.card.tpl) ? `<button data-act="notme">当てはまらん（誰かに回す）</button>` : "",
         g.card.yoru ? `<button data-act="pass">無理！罰なしでパス</button>` : "",
-        g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">↺ リベンジ権を使う</button>` : "",
+        g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">${ICON.rev}<span>リベンジ権を使う</span></button>` : "",
       ].join("");
       // 1人用のお題は「やった／できへんかった」の2択（札のスワイプでもOK）。他の人に罰をつけたい時だけ一覧を開く
       if (g.card.solo && !needsPick(g.card.tpl) && g.penOpen !== g.card) {
@@ -763,7 +787,7 @@ function vBar() {
   return `<div class="bar">
     <div class="score" aria-label="罰スコア">${shown.map((i) => `
       <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" ${flyL.includes(i) ? `data-fly="${i}"` : ""} style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${pen[i]}回">
-        ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">罰${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">↺</i>` : ""}
+        ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">罰${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">${ICON.rev}</i>` : ""}
       </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る">…<b class="cnt">${hidden}</b></button>` : ""}</div>
     ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : ""}
     ${S.medley && !medLast() ? `<button class="bar-res" data-act="medArm" aria-label="次のゲームへ">${ICON.play}<span>次へ</span></button>` : `<button class="bar-res" data-act="endArm" aria-label="結果発表">${ICON.flag}<span>結果</span></button>`}
@@ -925,7 +949,7 @@ const COACH = {
   swipe: "できたらセーフ、できへんかったらアウト。札を左右にスワイプでもOK",
   notme: "当てはまらん時は、罰なしで誰かに回せる",
   pass: "夜のお題は「無理！」で罰なしパスできる",
-  revenge: "リベンジ権 ↺：このお題を1回だけ誰かに押し付けられる",
+  revenge: "リベンジ権：このお題を1回だけ誰かに押し付けられる",
 };
 function coachKey() {
   const g = S.game, c = g.card || {};
@@ -1021,7 +1045,7 @@ function vHandoff(i, left, right, btn) {
     <span class="ho-top"><span>${left}</span><span>${right}</span></span>
     <span class="ho-mid"><span class="ho-next">つぎは</span><span class="ho-dot">${ini(i)}</span><b class="ho-name">${mName(i)}</b><span class="ho-pass">${ICON.handoff}スマホ渡してな</span></span>
     <span class="ho-btn">${btn}</span>
-    <span class="ho-after"><small>そのあと</small>${after.map((j) => `<span class="ho-av" style="--mc:${colorOf(j)}">${ini(j)}</span>${mName(j)}`).join(`<small>→</small>`)}</span>
+    <span class="ho-after"><small>そのあと</small>${after.map((j) => `<span class="ho-av" style="--mc:${colorOf(j)}">${ini(j)}</span>${mName(j)}`).join(`<small class="ho-arr">${ICON.next}</small>`)}</span>
   </button>`;
 }
 
@@ -1614,7 +1638,7 @@ function vHilo() {
   let card, controls;
   if (hl.phase === "guess") {
     card = `<div class="odai mode-card center board-card hl-cardwrap" id="card"><p class="prog">第${hl.round}回戦・${hl.streak}連続中</p>${bigWho(hl.who, "の番")}${hl.gamble ? `<div class="hl-dots" aria-label="${hl.streak}連続">${Array.from({ length: 5 }, (_, k) => `<i class="${k < hl.streak ? "on" : ""}"></i>`).join("")}</div>` : ""}<div class="hl-row">${hlCard(hl.cur, hl.suit)}<div class="hl-card back">?</div></div><p class="hand-note">次のカードは<b>${hlFace(hl.cur)}</b>より大きい？小さい？${S.level === "jigoku" ? "（同じ数字はアウト）" : "（同じ数字はセーフ）"}</p>${hl.gamble ? `<p class="hl-pts">${hl.bankWho >= 0 && hl.bank ? `<b>${mName(hl.bankWho)}</b>が降りて${hl.bank}点ゲット。` : ""}貯めた点：${S.members.map((m, i) => `${esc(m.name)} ${hl.pts[i]}`).join("・")}</p>` : ""}</div>`;
-    controls = `<div class="row2"><button class="big hl-btn" data-act="hlGuess" data-v="down">▼ ロー</button><button class="big hl-btn" data-act="hlGuess" data-v="up">▲ ハイ</button></div>`;
+    controls = `<div class="row2"><button class="big hl-btn" data-act="hlGuess" data-v="down">${ICON.down}<span>ロー</span></button><button class="big hl-btn" data-act="hlGuess" data-v="up">${ICON.up}<span>ハイ</span></button></div>`;
   } else {
     card = `<div class="odai mode-card center ${hl.ok ? "" : "batsu"}" id="card"><p class="prog">${mName(hl.who)}は「${hl.up ? "ハイ" : "ロー"}」</p><div class="hl-row">${hlCard(hl.cur, hl.suit, "dim")}${hlCard(hl.next, hl.nsuit, "flip")}</div><p class="tl-big sp-verdict ${hl.ok ? "q-ok" : "q-ng"}">${hl.ok ? (hl.same ? "同じでセーフ" : "当たり！") : hl.same ? "同じでアウト" : "ハズレ！"}</p><p class="hand-note">${hl.ok ? `${hl.streak}連続` : `${hl.streak}連続で止まった${hl.x > 1 ? "（罰2倍）" : hl.gamble && hl.streak ? `（貯めた${hl.streak}点はゼロ）` : ""}`}</p></div>`;
     controls = hl.ok && hl.gamble ? `<button class="big" data-act="hlCont">続ける（もう1枚）</button><button class="hl-stop" data-act="hlStop">降りる（ここまでの${hl.streak}点をもらう）<small>外したら点はゼロ＋罰。${HL_X2G[S.level] < 99 ? `${HL_X2G[S.level]}連続のあとは罰2倍` : "ゆるめは罰2倍なし"}</small></button>` : hl.ok ? `<button class="big" data-act="hlNext">次は${mName((hl.who + 1) % S.members.length)}</button>` : `<button class="big has-pen" data-act="hlGacha">${mName(hl.loser)}に罰ガチャ</button>`;
@@ -2378,7 +2402,7 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
         <ol class="koma">${h.how.map(([ic, big, sub], i) => `<li class="k${i + 1}"><span class="k-ic">${ICON[ic] || ""}<b>${i + 1}</b></span><span class="k-tx"><b>${big}</b>${sub ? `<small>${sub}</small>` : ""}</span></li>`).join("")}</ol>
         ${extra}
         ${vMedIntro()}
-        <button class="koma-more" data-act="rules" data-m="${mode}">細かいルール ›</button>
+        <button class="koma-more" data-act="rules" data-m="${mode}">細かいルール${ICON.next}</button>
       </div>
     </div></div>
     <div class="intro-acts"><button class="intro-back" data-act="home" aria-label="遊び方を選び直す">${ICON.back}<span>戻る</span></button><button class="big" data-act="${act}" ${disabled ? "disabled" : ""}>${btn}</button></div>
@@ -2471,7 +2495,7 @@ function vHmCard() {
       ${hm.phase === "go" ? `<p class="gs-timer" id="modeTimer">${timerSec(hm.sec)}</p>` : `<p class="prog">第${g.turn + 1}戦</p>`}
       <div class="hm-vs">
         <span style="--mc:${colorOf(hm.praiser)}"><i>${ini(hm.praiser)}</i><b>${mName(hm.praiser)}</b><small>褒める</small></span>
-        <em>→</em>
+        <em>${ICON.next}</em>
         <span style="--mc:${colorOf(hm.target)}"><i>${ini(hm.target)}</i><b>${mName(hm.target)}</b><small>耐える</small></span>
       </div>
       <p class="ng-topic"><small>褒めるところ</small>${esc(hm.theme)}</p>
@@ -2838,6 +2862,7 @@ const VIEWS = { king: () => vKing(), draw: () => vDraw(), whack: () => vWhack(),
 function render(anim) {
   const sc = S.screen;
   const onStage = isStage(sc);
+  if (onStage) resumeSave();
   // 案26 罰が決まる瞬間の「ため」：0.4秒だけ暗くしてから罰ガチャ（設定の演出でオフにできる）
   if (onStage && anim && S.tame && S.game?.phase === "batsu" && !S.game.pick && S.game.gacha?.length && S.tamed !== S.game.gacha && !S.hold && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     S.tamed = S.game.gacha;
@@ -3364,6 +3389,8 @@ function onClick(e) {
       now?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
       break;
     }
+    case "preset": applyPreset(b.dataset.v); break;
+    case "resume": resumeGame(); break;
     case "lv": S.level = b.dataset.v; store.set("nd_level", S.level); render(); break;
     case "step1": S.step = 1; render(); break;
     case "members": stopTimer(); S.screen = "home"; S.step = 1; render(); window.scrollTo(0, 0); break;

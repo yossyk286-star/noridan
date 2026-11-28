@@ -8,7 +8,7 @@ import { Tap } from './Tap';
 import { ALLOW_SHINYA } from '../lib/game';
 import { useSeen } from '../lib/coach';
 import { C, F, R } from '../theme';
-import type { Night } from '../types';
+import type { Level, Night } from '../types';
 import { GoHome } from './Extras';
 import { LiveSettings } from './Live';
 import { useClockHold } from '../lib/useCountdown';
@@ -47,7 +47,17 @@ type Props = {
   /** 最初の画面の時だけ。夜・深夜の確認画面を出す */
   onNightAsk?: (kind: 'yoru' | 'shinya') => void;
   onClose: () => void;
+  /** 案30 今日はどんな集まり？（まとめて変わる） */
+  preset?: { level: Level; date: boolean; n: number; onLevel: (l: Level) => void; onDate: (on: boolean) => void };
 };
+
+const PRESETS = [
+  ['first', '初めまして', 'ゆるめ・触るのなし'],
+  ['friends', 'いつもの友達', '普通・ぜんぶあり'],
+  ['date', 'デート', '2人用・ゆるめ'],
+  ['late', '深夜のノリ', '地獄・夜モード'],
+] as const;
+type PresetKey = (typeof PRESETS)[number][0];
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
@@ -69,7 +79,7 @@ function Group({ title, count, sub, children }: { title: string; count: number; 
 }
 
 /** 歯車から開く設定。夜モード（20歳以上）もここからオンにする */
-export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe, dual, handoff, onHandoff, sober, onSober, noTouch, onNoTouch, dblOn, onDbl, passOn, onPass, gamble, onGamble, goHome, onGoHome, water, onWater, voice, night, onSound, onDual, onVoice, onNight, onNightAsk, onClose }: Props) {
+export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe, dual, handoff, onHandoff, sober, onSober, noTouch, onNoTouch, dblOn, onDbl, passOn, onPass, gamble, onGamble, goHome, onGoHome, water, onWater, voice, night, onSound, onDual, onVoice, onNight, onNightAsk, onClose, preset }: Props) {
   const { resetSeen } = useSeen();
   useClockHold(visible); // 設定を開いてる間は時計を止める
   const [privacy, setPrivacy] = useState(false);
@@ -79,6 +89,36 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
         <SwipeSheet style={s.sheet} onClose={onClose}>
           <ScrollView contentContainerStyle={{ gap: 12 }}>
             <Text style={s.title}>設定</Text>
+            {preset && (() => {
+              const { level, date, n } = preset;
+              const now: PresetKey | null = date && n === 2 && level === 'yurume' ? 'date' : level === 'jigoku' && night ? 'late' : level === 'yurume' && noTouch && !night ? 'first' : level === 'futsu' && !noTouch && !night ? 'friends' : null;
+              const apply = (k: PresetKey) => {
+                if (k === 'first') { preset.onLevel('yurume'); if (!noTouch) onNoTouch(true); preset.onDate(false); if (night) onNight(false); }
+                else if (k === 'friends') { preset.onLevel('futsu'); if (noTouch) onNoTouch(false); preset.onDate(false); if (night) onNight(false); }
+                else if (k === 'date') { preset.onLevel('yurume'); preset.onDate(true); }
+                else { preset.onLevel('jigoku'); preset.onDate(false); if (!night && onNightAsk) onNightAsk('yoru'); } // 夜モードは確認画面をはさむ
+              };
+              return (
+                <View style={{ gap: 8 }}>
+                  <View>
+                    <Text style={s.sec}>今日はどんな集まり？</Text>
+                    <Text style={s.toggleSub}>まとめて変わる。あとで1つずつ変えてもOK</Text>
+                  </View>
+                  <View style={s.presetGrid}>
+                    {PRESETS.map(([k, t, sub]) => {
+                      const dis = k === 'date' && n !== 2;
+                      const on = now === k;
+                      return (
+                        <Tap key={k} onPress={() => apply(k)} disabled={dis} accessibilityState={{ selected: on, disabled: dis }} style={[s.preset, on && s.presetOn, dis && { opacity: 0.45 }]}>
+                          <Text style={s.toggleText}>{t}</Text>
+                          <Text style={s.toggleSub}>{dis ? '2人の時だけ' : sub}</Text>
+                        </Tap>
+                      );
+                    })}
+                  </View>
+                </View>
+              );
+            })()}
             <Text style={s.sec}>よく変えるもの</Text>
             <Toggle label="効果音" sub="めくる音・ガチャ・爆発" on={sound} onPress={() => onSound(!sound)} />
             {sound && (
@@ -265,4 +305,7 @@ const s = StyleSheet.create({
   ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
   ghostSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
+  presetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  preset: { width: '48.5%', flexGrow: 1, flexBasis: '45%', minHeight: 60, gap: 2, paddingVertical: 12, paddingHorizontal: 14, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.2)' },
+  presetOn: { borderColor: C.yuru, backgroundColor: 'rgba(255,210,63,0.14)' },
 });

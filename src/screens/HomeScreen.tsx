@@ -44,6 +44,8 @@ type Props = {
   /** おまかせメドレー：ゲームの数と、始める */
   medN?: number;
   onMedN?: (v: number) => void;
+  /** 案29 さっきの続きから */
+  resume?: { title: string; line: string; onPress: () => void } | null;
   onMedley?: () => void;
 };
 
@@ -113,7 +115,7 @@ function Gear({ onPress }: { onPress: () => void }) {
   );
 }
 
-function StepMembers({ members, isExample, night, groups, restored, onExample, onMembers, onSettings, onNext, lastNote }: Props & { restored: boolean; onNext: () => void }) {
+function StepMembers({ members, isExample, night, groups, restored, onExample, onMembers, onSettings, onNext, lastNote, onStart }: Props & { restored: boolean; onNext: () => void }) {
   const [name, setName] = useState('');
   const input = useRef<TextInput>(null);
   const [addMsg, setAddMsg] = useState('');
@@ -265,6 +267,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             ))}
           </View>
         )}
+        {ok && !isExample && <QuickPicks members={members} onStart={onStart} />}
       </ScrollView>
       <View style={s.dock}>
         <Tap style={[s.big, !ok && disabledBox(C.paper)]} disabled={!ok} onPress={onNext}>
@@ -275,7 +278,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
   );
 }
 
-function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, team }: Props & { onBack: () => void; onAskDeep: () => void }) {
+function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, team, resume }: Props & { onBack: () => void; onAskDeep: () => void }) {
   const [medOpen, setMedOpen] = useState(false);
   const { date, setDate } = usePrefs();
   // デートモード：2人の時だけ、オンなら2人用のお題と罰
@@ -351,6 +354,19 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
         </Tap>
       )}
 
+      {resume && (
+        <Tap style={s.resume} onPress={resume.onPress} accessibilityLabel={`さっきの続きから：${resume.title}`}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={s.resumeHead}>さっきの続きから</Text>
+            <Text style={s.resumeTitle}>{resume.title}</Text>
+            {!!resume.line && <Text style={s.resumeLine}>{resume.line}</Text>}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text style={s.resumeGo}>続ける</Text>
+            <Icon name="next" color={C.yuru} size={16} />
+          </View>
+        </Tap>
+      )}
       {/* 迷ったらこれ（夜は時間でおすすめが変わる） */}
       <View ref={heroRef} collapsable={false}><Tap style={s.hero} onPress={() => go(heroRef, C.yuru, 22, () => onStart(hero.m))} accessibilityLabel={`${hero.label}：${MODE_TITLE[hero.m]}`}>
         <View style={{ flex: 1, gap: 2 }}>
@@ -531,6 +547,7 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
           const n = k === 'date' ? dl.length : k === 'fav' ? favs.length : k === 'all' ? list.length : list.filter((x) => x.cat === k).length;
           return (
             <Tap key={k} onLayout={(e) => { lay[k] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (k === cur && !placed.current) { placed.current = true; movePill(k, false); } }} onPress={() => { setTab(k); save('nd_tab', k); }} accessibilityState={{ selected: on }} style={[s.tab, isDeep && { borderWidth: 1.5, borderColor: C.deep }, isDate && !on && { borderWidth: 1.5, borderColor: ROLE.turn }, on && { backgroundColor: pillOn ? 'transparent' : isDeep ? C.deep : isDate ? ROLE.turn : C.yuru }]}>
+              {k in CAT_COLOR && <View style={[s.tabDot, { backgroundColor: CAT_COLOR[k as Cat] }, on && { borderWidth: 1.5, borderColor: C.ink }]} />}
               <Text style={[s.tabText, isDeep && { color: C.deep }, isDate && !on && { color: ROLE.turn }, on && { color: isDeep ? '#fff' : C.ink }]}>
                 {t}
                 <Text style={s.tabCount}>{` ${n}`}</Text>
@@ -542,24 +559,56 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
       <View style={s.tiles}>
         {shown.map((x, k) => {
           const why = x.min && members.length < x.min ? `${x.min}人から遊べる` : x.ok && okN < x.ok ? `下ネタOKの人が${x.ok}人から` : '';
-          const big = cur === 'fav' && k === 0 && shown.length > 1;
+          // 案3 どのタブでも上の2つを横長で大きく（よく遊ぶは1番目だけ）
+          const big = cur === 'fav' ? k === 0 && shown.length > 1 : k < 2 && shown.length > 4;
           const cc = CAT_COLOR[x.cat];
           return (
             <RowStart key={x.m} style={big ? s.tileFull : s.tileHalf}>{(ref) => (
               <Tap onPress={() => go(ref, cc, 20, () => onStart(x.m))} disabled={!!why} style={({ pressed }) => [s.tile, big && s.tileBig, { backgroundColor: alpha(cc, 0.24), opacity: why ? 0.5 : 1, transform: [{ translateY: pressed ? 2 : 0 }] }]}>
-                <View style={[s.tileIc, big && { width: 56, height: 56, borderRadius: R.lg }, { backgroundColor: cc }]}>
-                  <Icon name={x.ic} color={C.ink} size={big ? 28 : 24} />
+                <View style={[s.tileIc, big && { width: 60, height: 60, borderRadius: R.lg }, { backgroundColor: cc }]}>
+                  <Icon name={x.ic} color={C.ink} size={big ? 32 : 24} />
                 </View>
                 <View style={{ flex: big ? 1 : undefined, gap: 3 }}>
-                  <Text style={[s.tileTitle, big && { fontSize: 20 }]}>{MODE_TITLE[x.m]}</Text>
-                  <Text style={s.tileDesc} numberOfLines={2}>{HELP[x.m].desc}</Text>
-                  <Text style={s.tileMeta}>{why || `${x.t}・${x.ok ? `OK${x.ok}人〜` : `${x.min ?? 2}人〜`}`}</Text>
+                  <Text style={[s.tileTitle, big && { fontSize: 22 }]}>{MODE_TITLE[x.m]}</Text>
+                  <Text style={s.tileDesc}>{HELP[x.m].desc}</Text>
+                  {why ? <Text style={s.tileMeta}>{why}</Text> : (
+                    <View style={s.metaRow}>
+                      <View style={s.metaItem}><Icon name="clock" color="rgba(247,243,234,0.78)" size={13} /><Text style={s.tileMeta}>{x.t.replace(/^1回 /, '')}</Text></View>
+                      <View style={s.metaItem}><Icon name="ppl" color="rgba(247,243,234,0.78)" size={13} /><Text style={s.tileMeta}>{x.ok ? `OK${x.ok}人〜` : `${x.min ?? 2}人〜`}</Text></View>
+                    </View>
+                  )}
                 </View>
               </Tap>
             )}</RowStart>
           );
         })}
       </View>
+    </View>
+  );
+}
+
+/** 案12 人数に合うおすすめ3つ。押したらすぐ始まる */
+function QuickPicks({ members, onStart }: { members: Member[]; onStart: (m: Mode) => void }) {
+  const n = members.length;
+  const ids: Mode[] = n === 2 ? ['odai', 'ito', 'hilo'] : n >= 6 ? ['wolf', 'vote', 'odai'] : ['odai', 'king', 'wolf'];
+  const rows = ids.map((m) => MODE_LIST.find((x) => x.m === m)).filter((x): x is (typeof MODE_LIST)[number] => !!x && !(x.min && n < x.min));
+  return (
+    <View style={{ gap: 8, marginTop: 8 }} accessibilityLabel={`この${n}人のおすすめ`}>
+      <Text style={s.h2}>{`この${n}人なら、まずこれ`}</Text>
+      {rows.map((x) => (
+        <Tap key={x.m} style={s.qp} onPress={() => onStart(x.m)} accessibilityLabel={`${MODE_TITLE[x.m]}をすぐ始める`}>
+          <View style={[s.qpDot, { backgroundColor: CAT_COLOR[x.cat] }]} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={s.qpTitle}>{MODE_TITLE[x.m]}</Text>
+            <Text style={s.qpSub}>{HELP[x.m].desc}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text style={s.qpGo}>すぐ始める</Text>
+            <Icon name="next" color={C.yuru} size={14} />
+          </View>
+        </Tap>
+      ))}
+      {n === 2 && <Text style={s.note}>2人の時は、次の画面で「デートモード」も選べる</Text>}
     </View>
   );
 }
@@ -637,7 +686,20 @@ const s = StyleSheet.create({
   tileDesc: { color: 'rgba(247,243,234,0.88)', fontSize: 13, fontWeight: '600', lineHeight: 18 },
   quick: { minHeight: 44, justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)' },
   quickText: { color: C.paper, fontSize: 15, fontWeight: '900' },
-  tileMeta: { color: 'rgba(247,243,234,0.72)', fontSize: 13, fontWeight: '700' },
+  tileMeta: { color: 'rgba(247,243,234,0.78)', fontSize: 13, fontWeight: '700' },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2, marginTop: 2 },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  tabDot: { width: 9, height: 9, borderRadius: 5, marginRight: 6 },
+  resume: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 18, borderRadius: R.xl, borderWidth: 2, borderColor: C.yuru, backgroundColor: alpha(C.yuru, 0.1) },
+  resumeHead: { color: C.yuru, fontSize: 13, fontWeight: '900', letterSpacing: 0.8 },
+  resumeTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  resumeLine: { color: 'rgba(247,243,234,0.8)', fontSize: 14, fontWeight: '700' },
+  resumeGo: { color: C.yuru, fontSize: 15, fontWeight: '900' },
+  qp: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.06)', borderWidth: 1, borderColor: 'rgba(247,243,234,0.12)' },
+  qpDot: { width: 10, height: 10, borderRadius: 5 },
+  qpTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  qpSub: { color: 'rgba(247,243,234,0.72)', fontSize: 13, fontWeight: '600' },
+  qpGo: { color: C.yuru, fontSize: 14, fontWeight: '900' },
   medBox: { gap: 12, padding: 16, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.07)' },
   medTitle: { color: C.paper, fontFamily: F.display, fontSize: 24 },
   medSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: -6 },
@@ -683,7 +745,7 @@ const s = StyleSheet.create({
   chipText: { color: C.paper, fontWeight: '900', fontSize: 17, maxWidth: 160 },
   chipSub: { color: C.muted, fontWeight: '900', fontSize: 13 },
   detail: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: R.lg, borderWidth: 1.5 },
-  tab: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
+  tab: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
   tabPill: { position: 'absolute', top: 2, bottom: 2, borderRadius: 999 },
   tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },

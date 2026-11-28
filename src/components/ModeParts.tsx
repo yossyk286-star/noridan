@@ -94,8 +94,9 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
             )}
           </View>
         )}
-        <Pressable onPress={() => setRules(true)} hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }} style={{ alignSelf: 'flex-end' }}>
-          <Text style={[s.komaMore, { color: fg }]}>細かいルール ›</Text>
+        <Pressable onPress={() => setRules(true)} hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }} style={{ alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Text style={[s.komaMore, { color: fg }]}>細かいルール</Text>
+          <Icon name="next" size={14} color={fg} />
         </Pressable>
       </View>
       <RulesSheet visible={rules} custom={HELP[mode].rules} onClose={() => setRules(false)} />
@@ -214,7 +215,7 @@ export function Handoff({ members, i, left, right, label, onGo }: { members: Mem
         <Text style={[s.hoAfterText, { opacity: 0.6 }]}>そのあと</Text>
         {after.map((j, k) => (
           <View key={j} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {k > 0 && <Text style={[s.hoAfterText, { opacity: 0.6 }]}>→</Text>}
+            {k > 0 && <View style={{ opacity: 0.6 }}><Icon name="next" size={12} color="#141210" /></View>}
             <View style={[s.hoAv, { backgroundColor: colorOf(j) }]}>
               <Text style={s.hoAvText}>{initialOf(members, j)}</Text>
             </View>

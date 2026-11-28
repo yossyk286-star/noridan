@@ -2441,6 +2441,67 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .tame i { width: 14px; height: 14px; border-radius: 50%; background: #f7f3ea; animation: tameDot .4s ease-in-out both; }
 .tame i:nth-child(2) { animation-delay: .1s; } .tame i:nth-child(3) { animation-delay: .2s; }
 @keyframes tameDot { 0% { opacity: .2; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
+/* ===== 第3弾 ホーム ===== */
+/* 案4 記号を線のアイコンに */
+.big.hl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.big.hl-btn svg { width: 1.1em; height: 1.1em; stroke-width: 3; }
+.chip .rv svg, .pen-tile .rv-ic svg { width: 13px; height: 13px; vertical-align: -2px; }
+.pen-tile .rv-ic { font-style: normal; display: inline-flex; }
+.av .rv svg { width: 11px; height: 11px; stroke-width: 3; }
+.revenge { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.revenge svg { width: 18px; height: 18px; }
+.koma-more { display: inline-flex; align-items: center; gap: 2px; }
+.koma-more svg { width: 14px; height: 14px; }
+.ho-arr { display: inline-flex; vertical-align: middle; }
+.ho-arr svg { width: 12px; height: 12px; opacity: .6; }
+.hm-vs em svg { width: 22px; height: 22px; }
+/* 案3 上の2つを横長で大きく */
+.mode-row.big-tile { min-height: 96px; gap: 16px; }
+.mode-row.big-tile .mode-ic { width: 60px; height: 60px; }
+.mode-row.big-tile .mode-ic svg { width: 32px; height: 32px; }
+.mode-row.big-tile .mr-tx b { font-size: clamp(20px, 5.6vw, 24px); }
+/* 案10 説明は1行の言い切り（切らへん） */
+.mode-row .mr-tx .mr-d { -webkit-line-clamp: unset; display: block; overflow: visible; }
+/* 案31 時間・人数をアイコンで、タイルの一番下にそろえる */
+.mode-row .mr-tx .mr-m { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 2px; opacity: .78; }
+.mode-row .mr-tx .mr-m i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.mode-row .mr-tx .mr-m svg { width: 13px; height: 13px; flex: none; }
+.mode-row:not(.big-tile) .mr-tx { margin-top: auto; }
+/* 案11 タブとおすすめに色の丸（タイルの色と同じ） */
+.tab-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #c9b89a; }
+.tab-dot.cat-phone { background: #4dd4ff; }
+.tab-dot.cat-talk { background: #ff6fa0; }
+.tab-dot.cat-brain { background: #7cf06b; }
+.tab-dot.cat-deep { background: var(--deep, #b69cff); }
+.mode-tabs button[aria-selected="true"] .tab-dot { box-shadow: 0 0 0 1.5px var(--ink); }
+/* 案12 この○人なら、まずこれ */
+.quick-picks { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.quick-picks .h2 { margin: 0 0 2px; }
+.qp { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-lg); background: rgba(247,243,234,.06); border: 1px solid rgba(247,243,234,.12); color: var(--paper); text-align: left; min-height: 60px; }
+.qp .tab-dot { margin: 0; flex: none; width: 10px; height: 10px; }
+.qp span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.qp b { font-size: var(--fs-body); font-weight: 900; }
+.qp small { font-size: var(--fs-cap); color: color-mix(in srgb, var(--paper) 72%, transparent); }
+.qp em { font-style: normal; flex: none; display: inline-flex; align-items: center; gap: 2px; color: var(--yuru, #ffd23f); font-weight: 900; font-size: var(--fs-sm); }
+.qp em svg { width: 14px; height: 14px; }
+.qp:active { transform: translateY(2px); }
+/* 案29 さっきの続きから */
+.resume-card { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; text-align: left; padding: 14px 18px; border-radius: var(--r-xl); border: 2px solid var(--yuru, #ffd23f); background: color-mix(in srgb, #ffd23f 10%, #1a1713); color: var(--paper); }
+.resume-card > * { grid-column: 1; }
+.resume-card small { color: var(--yuru, #ffd23f); font-weight: 900; font-size: var(--fs-cap); letter-spacing: .06em; }
+.resume-card b { font-size: var(--fs-body); font-weight: 900; }
+.resume-card span { font-size: var(--fs-sm); font-weight: 700; color: color-mix(in srgb, var(--paper) 80%, transparent); }
+.resume-card em { grid-column: 2; grid-row: 1 / span 4; align-self: center; font-style: normal; font-weight: 900; color: var(--yuru, #ffd23f); display: inline-flex; align-items: center; gap: 2px; }
+.resume-card em svg { width: 16px; height: 16px; }
+.resume-card:active { transform: translateY(2px); }
+/* 案30 今日はどんな集まり？ */
+.sheet-sec small { display: block; margin-top: 2px; font-weight: 700; letter-spacing: 0; }
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.preset-grid button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; min-height: 60px; border-radius: var(--r-lg); border: 1.5px solid rgba(247,243,234,.2); background: transparent; color: var(--paper); text-align: left; }
+.preset-grid button b { font-size: var(--fs-body); font-weight: 900; }
+.preset-grid button small { font-size: var(--fs-cap); font-weight: 700; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+.preset-grid button[aria-pressed="true"] { border-color: var(--yuru, #ffd23f); background: color-mix(in srgb, #ffd23f 14%, transparent); }
+.preset-grid button[disabled] { opacity: .45; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
