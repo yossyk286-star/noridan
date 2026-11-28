@@ -2502,6 +2502,42 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .preset-grid button small { font-size: var(--fs-cap); font-weight: 700; color: color-mix(in srgb, var(--paper) 70%, transparent); }
 .preset-grid button[aria-pressed="true"] { border-color: var(--yuru, #ffd23f); background: color-mix(in srgb, #ffd23f 14%, transparent); }
 .preset-grid button[disabled] { opacity: .45; }
+/* ===== 第4弾 お題の画面 ===== */
+/* 案8 当てはまらんは札の右下に小さく・考える時間のバー */
+.card-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.card-foot > :first-child { flex: 1; min-width: 0; }
+.card-notme { flex: none; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--card-fg) 30%, transparent); background: color-mix(in srgb, var(--card-fg) 6%, transparent); color: var(--card-fg); font-size: var(--fs-cap); font-weight: 900; white-space: nowrap; }
+.card-notme:active { transform: translateY(1px); }
+.think { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: var(--fs-cap); font-weight: 900; color: color-mix(in srgb, var(--card-fg) 65%, transparent); }
+.think em { font-style: normal; font-variant-numeric: tabular-nums; }
+.think i { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--card-fg) 12%, transparent); overflow: hidden; }
+.think i b { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--card-edge, #ff5d8f); transform-origin: left center; transform: scaleX(calc(1 - var(--past) / var(--think))); transition: transform .25s linear; }
+.think.done { color: #e8202a; }
+.think.done i b { transform: scaleX(0); }
+.think.done em { animation: thinkPing .5s var(--ease-pop) 2; }
+@keyframes thinkPing { 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .think.done em { animation: none; } }
+/* 案9 札のふちを番の人の色に（地獄度の色は外の画面のふちに残る） */
+.odai.turn-edge { box-shadow: 0 0 0 4px var(--card-edge), 0 0 22px color-mix(in srgb, var(--card-edge) 45%, transparent); }
+.think-row { grid-template-columns: auto repeat(4, 1fr); }
+.think-row > span { white-space: nowrap; }
+.think-row button { min-width: 0; white-space: nowrap; }
+/* 案24 今やること */
+.now-line { margin: -6px 0 0; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--r-md); background: #141210; color: var(--paper); font-size: var(--fs-sm); font-weight: 900; line-height: 1.35; }
+.now-line small { flex: none; color: var(--yuru, #ffd23f); font-size: var(--fs-cap); }
+.now-line span { min-width: 0; }
+.nl-arr { display: inline-flex; vertical-align: -2px; margin: 0 3px; opacity: .7; }
+.nl-arr svg { width: 13px; height: 13px; }
+body[data-level="jigoku"] .now-line { background: rgba(255,42,42,.12); }
+/* 案13 罰の数は顔アイコンの左下に「×1」、リベンジは右上、王冠は小さめ */
+.av .cnt { top: auto; bottom: -6px; right: auto; left: -7px; }
+.av .rv { bottom: auto; top: -5px; right: -6px; }
+.av .crown { width: 18px; height: 12px; top: -11px; }
+.bar .score { gap: 10px; }
+/* 案23 暗い店モード：札とボタンの白を少し落とす（字の濃さはそのまま） */
+body.dim { --card-bg: #c9c0ae; --cream: #c9c0ae; }
+body.dim .vd.ng, body.dim .big.has-pen { filter: brightness(.82); }
+body.dim .vd.ok, body.dim .big:not(.has-pen):not([disabled]), body.dim .choice:not(.hot) { background: #cbc3b2; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

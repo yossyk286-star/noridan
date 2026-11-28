@@ -377,10 +377,10 @@ export function Wani() {
   );
 }
 
-export function Crown() {
+export function Crown({ size = 22 }: { size?: number }) {
   return (
     <View pointerEvents="none" style={fx.crown}>
-      <Svg width={22} height={15} viewBox="0 0 24 16">
+      <Svg width={size} height={(size * 15) / 22} viewBox="0 0 24 16">
         <Path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#141210" strokeWidth={1.6} strokeLinejoin="round" />
         <Circle cx={12} cy={10} r={1.6} fill="#e8202a" />
       </Svg>

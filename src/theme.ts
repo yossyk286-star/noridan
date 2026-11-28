@@ -97,3 +97,12 @@ export const F = {
 /** C 使えないボタン：薄くするだけやと理由が読めへん → 点線の枠・影なし・字は読める濃さ（Web版 .big:disabled と同じ） */
 export const disabledBox = (fg: string) => ({ backgroundColor: 'transparent', borderWidth: 2, borderStyle: 'dashed' as const, borderColor: alpha(fg.slice(0, 7), 0.35), shadowOpacity: 0, elevation: 0 });
 export const disabledText = (fg: string) => alpha(fg.slice(0, 7), 0.78);
+
+/** 案23 暗い店モード：札とボタンの白を少し落とす（字の濃さはそのまま）。App が setDim で切り替える */
+export const DIM = { on: false };
+export const DIM_BTN = '#cbc3b2';
+export function setDim(on: boolean) {
+  DIM.on = on;
+  STAGE.yurume.cardBg = on ? '#c9c0ae' : C.cream;
+  STAGE.futsu.cardBg = on ? '#c9c0ae' : C.cream;
+}

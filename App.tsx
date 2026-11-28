@@ -59,7 +59,7 @@ import { MODE_TITLE } from './src/components/ModeParts';
 import { speak, stopSpeak } from './src/lib/speech';
 import type { Stats } from './src/lib/titles';
 import SettingsSheet from './src/components/SettingsSheet';
-import { C, NEON_BG, STAGE } from './src/theme';
+import { C, NEON_BG, STAGE, setDim } from './src/theme';
 import type { Level, Member, Mode, Night } from './src/types';
 import { MED_POOL, MODE_CAT, MODE_MIN } from './src/lib/medley';
 
@@ -217,6 +217,18 @@ export default function App() {
     setDual(on);
     save('nd_dual', on);
   };
+  // 案23・24・25 暗い店モード・今やること・考える時間
+  const [dim, setDimS] = useState(false);
+  const [nowLine, setNowLine] = useState(true);
+  const [think, setThink] = useState(30);
+  useEffect(() => {
+    load<unknown>('nd_dim', false).then((v) => { setDim(v === true); setDimS(v === true); });
+    load<unknown>('nd_nowline', true).then((v) => setNowLine(v !== false));
+    load<unknown>('nd_think', 30).then((v) => setThink([0, 20, 30, 60].includes(v as number) ? (v as number) : 30));
+  }, []);
+  const updateDim = (on: boolean) => { setDim(on); setDimS(on); save('nd_dim', on); };
+  const updateNowLine = (on: boolean) => { setNowLine(on); save('nd_nowline', on); };
+  const updateThink = (v: number) => { setThink(v); save('nd_think', v); };
   const updateVoice = (on: boolean) => {
     setVoice(on);
     save('nd_voice', on);
@@ -506,7 +518,7 @@ export default function App() {
   }, [onStage]);
 
   return (
-    <PrefsContext.Provider value={{ date, setDate: updateDate, gamble, itCoop, setItCoop: updateItCoop, medley: medley ? { idx: medley.idx, total: medley.list.length, rest: medley.list.slice(medley.idx + 1).map((m) => MODE_TITLE[m]) } : undefined, onMedNext: medNext, dual, voice, handoff, noTouch, setDual: updateDual, teams: teamOn ? teams : undefined, carry: carry ? carryArr : undefined, livePen, onInout: () => setTimeout(() => setInout(true), 400) }}>
+    <PrefsContext.Provider value={{ date, setDate: updateDate, gamble, itCoop, setItCoop: updateItCoop, nowLine, think, medley: medley ? { idx: medley.idx, total: medley.list.length, rest: medley.list.slice(medley.idx + 1).map((m) => MODE_TITLE[m]) } : undefined, onMedNext: medNext, dual, voice, handoff, noTouch, setDual: updateDual, teams: teamOn ? teams : undefined, carry: carry ? carryArr : undefined, livePen, onInout: () => setTimeout(() => setInout(true), 400) }}>
     <SafeAreaProvider>
       <SafeAreaView style={[s.root, { backgroundColor: bg }]}>
         <StatusBar style="light" />
@@ -610,6 +622,7 @@ export default function App() {
           onNightAsk={screen.name === 'home' ? (kind) => { setSheet(false); setNightAskReq((r) => ({ n: (r?.n ?? 0) + 1, kind })); } : undefined}
           onClose={() => setSheet(false)}
           preset={{ level, date, n: members.length, onLevel: updateLevel, onDate: updateDate }}
+          view={{ dim, onDim: updateDim, nowLine, onNowLine: updateNowLine, think, onThink: updateThink }}
         />
         <InoutSheet visible={inout && onStageNow} members={members} pen={totals()} left={left} onJoin={join} onLeave={leave} onClose={() => setInout(false)} />
         <KanjiSheet visible={kanji} members={members} onClose={() => setKanji(false)} />

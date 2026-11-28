@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import type { Stats } from '../lib/titles';
-import { BombBanner, Coach, Controls, markOut, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
+import { BombBanner, CardFoot, Coach, Controls, markOut, nowText, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
 import GameMenu from '../components/GameMenu';
 import { DealIn, IntroCard, LevelBox } from '../components/ModeParts';
 import { FaceDeal } from '../components/Live';
@@ -11,7 +11,7 @@ import { liveNow } from '../lib/live';
 import { usePrefs } from '../lib/prefs';
 import { HELP } from '../lib/help';
 import { Flash } from '../components/Fx';
-import { CHANCE, Decks, initialOf } from '../lib/game';
+import { CHANCE, Decks, initialOf, isSituational } from '../lib/game';
 import { useTurnFlow } from '../lib/useTurnFlow';
 import { useStageCues } from '../lib/useStageCues';
 import { LEVEL_LABEL, STAGE, colorOf, C, NEON_BG, neonPal } from '../theme';
@@ -118,6 +118,8 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
   const neon = !!st.card.yoru && st.phase !== 'batsu';
   const pal = neon ? neonPal(st.card.kind.includes('深夜') ? C.deep : C.night) : basePal;
   useEffect(() => onBg?.(neon ? NEON_BG : null), [neon]);
+  const playing = st.phase === 'play' && !st.double;
+  const { nowLine, think } = usePrefs();
   const art = st.phase === 'bombSet' || st.phase === 'bombPeek' ? 'bomb' : st.phase === 'offer' ? 'coin' : undefined;
   // 始める前の説明（「もう1回」の時は出さへん）
   if (intro)
@@ -174,6 +176,9 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
                     art={art}
                     underline={level === 'jigoku'}
                     who={who}
+                    edge={st.phase === 'play' ? colorOf(st.doer) : undefined}
+                    now={playing && nowLine ? nowText(st.card, members[st.doer].name) : null}
+                    foot={playing ? <CardFoot cardKey={st.card} sec={think ?? 0} fg={pal.cardFg} edge={colorOf(st.doer)} onNotMe={st.card.solo && !st.card.passed && isSituational(st.card.tpl) ? flow.notMe : undefined} /> : null}
                   />
                 ))}
               </SwipeCard>
@@ -182,7 +187,7 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
         </DeckStack>
         <Coach flow={flow} />
         <View pointerEvents={dealing ? 'none' : 'auto'}>
-          <Controls pal={pal} members={members} flow={flow} nextLabel={`${members[(cur + 1) % members.length].name}の番へ`} next={(cur + 1) % members.length} onUndo={undo} />
+          <Controls pal={pal} members={members} flow={flow} nextLabel={`${members[(cur + 1) % members.length].name}の番へ`} next={(cur + 1) % members.length} onUndo={undo} notMeInCard />
         </View>
       </View>
       <Frame color={colorOf(st.doer)} />

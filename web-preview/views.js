@@ -489,9 +489,12 @@ function vSheet() {
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}" aria-pressed="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
       ${sgGroup("live", "演出", 7, "ため・実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
-      ${sgGroup("view", "画面", 3, "番の交代・向かい合わせ・大画面", `
+      ${sgGroup("view", "画面", 6, "番の交代・今やること・考える時間・向かい合わせ・暗い店・大画面", `
       <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}" aria-pressed="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="nowLine" role="switch" aria-checked="${S.nowLine}" aria-pressed="${S.nowLine}"><span>今やることを1行で<small>アホお題の札に「たろうがやる・みんなで判定」みたいに出す</small></span><b>${S.nowLine ? "ON" : "OFF"}</b></button>
+      <div class="vol-row think-row" role="group" aria-label="考える時間のバー"><span>考える時間</span>${[[0, "なし"], [20, "20秒"], [30, "30秒"], [60, "60秒"]].map(([v, t]) => `<button data-act="think" data-v="${v}" aria-pressed="${S.think === v}">${t}</button>`).join("")}</div>
       <button class="toggle" data-act="dual" role="switch" aria-checked="${S.dual}" aria-pressed="${S.dual}"><span>向かい合わせ表示<small>机の真ん中に置いて両側から読める</small></span><b>${S.dual ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="dim" role="switch" aria-checked="${S.dim}" aria-pressed="${S.dim}"><span>暗い店モード<small>居酒屋やバーの暗い席で、白い札とボタンをまぶしくしない</small></span><b>${S.dim ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="big" role="switch" aria-checked="${S.big}" aria-pressed="${S.big}"><span>大画面モード<small>テレビやパソコンに映す時。文字を大きく、横に罰ランキング</small></span><b>${S.big ? "ON" : "OFF"}</b></button>`)}
       ${!S.night ? `<div class="night-box off">
         <p class="h2">夜モード<span class="age">20歳以上</span></p>
@@ -598,7 +601,7 @@ function vControls() {
       // 続くルールを出した指令は、今は誰も罰にならへん。上に出しといて、破った時に「違反者に罰」
       if (g.card.ruleCard) return `<button class="big" data-act="next">ルール開始・${nextLabel}</button>`;
       const subs = [
-        g.card.solo && !g.card.passed && isSituational(g.card.tpl) ? `<button data-act="notme">当てはまらん（誰かに回す）</button>` : "",
+        g.mode !== "odai" && g.card.solo && !g.card.passed && isSituational(g.card.tpl) ? `<button data-act="notme">当てはまらん（誰かに回す）</button>` : "",
         g.card.yoru ? `<button data-act="pass">無理！罰なしでパス</button>` : "",
         g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">${ICON.rev}<span>リベンジ権を使う</span></button>` : "",
       ].join("");
@@ -621,7 +624,7 @@ function vControls() {
   }
 }
 // 操作のヒントは最初の3枚だけ（慣れたら消えてスッキリ）
-const earlyTurns = () => (S.game?.cards ?? 0) < 3;
+const earlyTurns = () => (S.game?.cards ?? 0) < 1; // 案8 払う案内は最初の1枚だけ
 // 案32 アウト＝✕、セーフ＝○（色だけに頼らへん）
 const MARK = {
   ng: `<svg class="vd-mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>`,
@@ -707,15 +710,48 @@ function vCard() {
   // 向かい合わせ：同じお題を上下逆さにもう1枚（仕掛け人だけが見る爆弾の中身は出さない）
   const dual = S.dual && g.phase !== "bombPeek" && g.phase !== "bombSet";
   const deal = g.deal && !g.face; // 番の交代：名前つきで札がすべって来て、名前がスッと消えてお題になる
-  return `<div class="odai ${cardClass(c)} ${deal ? "deal" : anim}" id="card">
+  const playing = g.phase === "play" && !g.double && g.mode === "odai";
+  const edge = g.mode === "odai" && g.doer >= 0 && !c.bomb ? `--card-edge:${colorOf(g.doer)};` : "";
+  if (playing && S.think && !c.thinkAt) c.thinkAt = Date.now();
+  const thinkLeft = playing && S.think ? Math.max(0, S.think - (Date.now() - c.thinkAt) / 1000) : 0;
+  return `<div class="odai ${cardClass(c)} ${deal ? "deal" : anim} ${edge ? "turn-edge" : ""}" id="card" style="${edge}">
     ${deal ? `<div class="deal-name" style="--mc:${colorOf(g.doer)}" aria-hidden="true"><small>つぎは</small><i>${ini(g.doer)}</i><b>${mName(g.doer)}</b><small class="deal-pass">${ICON.handoff}スマホ渡してな</small></div>` : ""}
     <div class="head">${vWho()}<span class="meta">${plainKind(c) ? "" : `<span class="kind">${esc(shortKind(c.kind))}</span>`}${cardTag(c) && g.phase === "play" ? `<i class="tag" data-t="${cardTag(c)}" style="--mc:${g.doer >= 0 ? colorOf(g.doer) : "#ff5d8f"}">${esc(tagLabel(cardTag(c), g.doer))}</i>` : ""}${badge}</span></div>
+    ${playing && S.nowLine && !dual ? nowLine(c) : ""}
     ${c.solo && !needsPick(c.tpl) && g.phase === "play" && !g.double ? `<i class="sw-stamp ok">${MARK.ok}セーフ</i><i class="sw-stamp ng">${MARK.ng}アウト</i>` : ""}
     ${art}
     ${dual ? `<p class="txt mirror" aria-hidden="true" style="font-size:${fitSize(c.html, g.mode === "sugoroku", 0.74)}"><span>${c.html}</span></p><hr class="dual-line">` : ""}
     <p class="txt" style="font-size:${fitSize(c.html, g.mode === "sugoroku", dual ? 0.74 : 1)}"><span>${c.html}</span></p>
+    ${playing && (S.think || (c.solo && !c.passed && isSituational(c.tpl))) ? `<div class="card-foot">
+      ${S.think ? `<div class="think ${thinkLeft <= 0 ? "done" : ""}" id="think" style="--think:${S.think}s;--past:${(S.think - thinkLeft).toFixed(2)}s"><span>考える時間</span><em id="thinkLeft">${thinkLeft > 0 ? `のこり${Math.ceil(thinkLeft)}秒` : "時間やで！"}</em><i><b></b></i></div>` : "<span></span>"}
+      ${c.solo && !c.passed && isSituational(c.tpl) ? `<button class="card-notme" data-act="notme">当てはまらん・回す</button>` : ""}
+    </div>` : ""}
   </div>`;
 }
+// 案24 今やること：だれが何をして、だれが決めるか（お題を読む前に流れが分かる）
+function nowLine(c) {
+  const g = S.game, who = g.doer >= 0 ? mName(g.doer) : "", t = cardTag(c);
+  const arr = `<i class="nl-arr">${ICON.next}</i>`;
+  const body = t === "ルール" ? `ルールを始める${arr}破った人に罰`
+    : t === "緊急" ? `みんなでやる${arr}アウトの人を選ぶ`
+    : t === "勝負" ? `勝負する${arr}負けた人を選ぶ`
+    : t === "全員" ? `みんなでやる${arr}できへんかった人を選ぶ`
+    : t === "みんなで判定" ? `${who}がやる${arr}みんなが判定して選ぶ`
+    : `${who}がやる${arr}みんなで判定`;
+  return `<p class="now-line"><small>今やること</small><span>${body}</span></p>`;
+}
+// 案25 考える時間：のこり秒を書きかえて、0になったら合図だけ（罰にはせえへん）
+setInterval(() => {
+  const el = document.getElementById("thinkLeft"), c = S.game?.card;
+  if (!el || !c?.thinkAt || !S.think) return;
+  if (S.menu || S.sheet || S.rules || S.away) { c.thinkAt += 250; return; } // メニューを開いてる間は止める
+  const left = S.think - (Date.now() - c.thinkAt) / 1000;
+  const box = document.getElementById("think");
+  if (box) box.style.setProperty("--past", Math.min(S.think, S.think - left).toFixed(2) + "s");
+  if (left > 0) { el.textContent = `のこり${Math.ceil(left)}秒`; return; }
+  el.textContent = "時間やで！";
+  if (!c.thinkDone) { c.thinkDone = true; box?.classList.add("done"); play("tik"); vib([20, 40, 20]); }
+}, 250);
 // 1位の特権：罰を2つ並べて、1位が最下位にやらせる方を選ぶ
 function vPick() {
   const p = S.game.pick, who = p.losers.map(mName).join("・");
@@ -787,7 +823,7 @@ function vBar() {
   return `<div class="bar">
     <div class="score" aria-label="罰スコア">${shown.map((i) => `
       <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" ${flyL.includes(i) ? `data-fly="${i}"` : ""} style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${pen[i]}回">
-        ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">罰${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">${ICON.rev}</i>` : ""}
+        ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">×${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">${ICON.rev}</i>` : ""}
       </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る">…<b class="cnt">${hidden}</b></button>` : ""}</div>
     ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : ""}
     ${S.medley && !medLast() ? `<button class="bar-res" data-act="medArm" aria-label="次のゲームへ">${ICON.play}<span>次へ</span></button>` : `<button class="bar-res" data-act="endArm" aria-label="結果発表">${ICON.flag}<span>結果</span></button>`}
@@ -2863,6 +2899,7 @@ function render(anim) {
   const sc = S.screen;
   const onStage = isStage(sc);
   if (onStage) resumeSave();
+  document.body.classList.toggle("dim", !!S.dim);
   // 案26 罰が決まる瞬間の「ため」：0.4秒だけ暗くしてから罰ガチャ（設定の演出でオフにできる）
   if (onStage && anim && S.tame && S.game?.phase === "batsu" && !S.game.pick && S.game.gacha?.length && S.tamed !== S.game.gacha && !S.hold && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     S.tamed = S.game.gacha;
@@ -3143,7 +3180,7 @@ function flyPlus(list, gs) {
       if (av.dataset.fly != null) {
         let c = av.querySelector(".cnt");
         if (!c) { c = document.createElement("b"); c.className = "cnt"; av.appendChild(c); }
-        c.textContent = `罰${now}`;
+        c.textContent = `×${now}`;
         av.removeAttribute("data-fly");
       }
       av.classList.remove("bump"); void av.offsetWidth; av.classList.add("bump");
@@ -3582,6 +3619,9 @@ function onClick(e) {
 
     case "introGo": g.intro = false; render(true); break;
     case "handoffGo": if (S.game) S.game.handoff = false; play("pop"); render(true); break;
+    case "nowLine": S.nowLine = !S.nowLine; store.set("nd_nowline", S.nowLine); render(); break;
+    case "think": S.think = +b.dataset.v; store.set("nd_think", S.think); if (S.game?.card) S.game.card.thinkAt = 0; render(); break;
+    case "dim": S.dim = !S.dim; store.set("nd_dim", S.dim); document.body.classList.toggle("dim", S.dim); render(); break;
     case "handoff": S.handoff = !S.handoff; store.set("nd_handoff", S.handoff); render(); break;
     case "sober": S.sober = !S.sober; store.set("nd_sober", S.sober); resetDecks(); render(); break;
     case "noTouch": S.noTouch = !S.noTouch; store.set("nd_notouch", S.noTouch); resetDecks(); render(); break;

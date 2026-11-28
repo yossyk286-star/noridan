@@ -48,6 +48,7 @@ type Props = {
   onNightAsk?: (kind: 'yoru' | 'shinya') => void;
   onClose: () => void;
   /** 案30 今日はどんな集まり？（まとめて変わる） */
+  view?: { dim: boolean; onDim: (on: boolean) => void; nowLine: boolean; onNowLine: (on: boolean) => void; think: number; onThink: (v: number) => void };
   preset?: { level: Level; date: boolean; n: number; onLevel: (l: Level) => void; onDate: (on: boolean) => void };
 };
 
@@ -79,7 +80,7 @@ function Group({ title, count, sub, children }: { title: string; count: number; 
 }
 
 /** 歯車から開く設定。夜モード（20歳以上）もここからオンにする */
-export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe, dual, handoff, onHandoff, sober, onSober, noTouch, onNoTouch, dblOn, onDbl, passOn, onPass, gamble, onGamble, goHome, onGoHome, water, onWater, voice, night, onSound, onDual, onVoice, onNight, onNightAsk, onClose, preset }: Props) {
+export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe, dual, handoff, onHandoff, sober, onSober, noTouch, onNoTouch, dblOn, onDbl, passOn, onPass, gamble, onGamble, goHome, onGoHome, water, onWater, voice, night, onSound, onDual, onVoice, onNight, onNightAsk, onClose, preset, view }: Props) {
   const { resetSeen } = useSeen();
   useClockHold(visible); // 設定を開いてる間は時計を止める
   const [privacy, setPrivacy] = useState(false);
@@ -147,9 +148,21 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
             <Group title="演出" count={7} sub="ため・実況・入場・伏せて出す・振ってガチャ・カメラ・メーター">
               <LiveSettings Toggle={Toggle} hideHead />
             </Group>
-            <Group title="画面" count={2} sub="番の交代・向かい合わせ">
+            <Group title="画面" count={view ? 5 : 2} sub={view ? '番の交代・今やること・考える時間・向かい合わせ・暗い店' : '番の交代・向かい合わせ'}>
               <Toggle label="番の交代" sub="アホお題で札が飛んで、次の人の名前つき札が来る" on={handoff} onPress={() => onHandoff(!handoff)} />
+              {view && <Toggle label="今やることを1行で" sub="アホお題の札に「たろうがやる・みんなで判定」みたいに出す" on={view.nowLine} onPress={() => view.onNowLine(!view.nowLine)} />}
+              {view && (
+                <View style={s.volRow} accessibilityLabel="考える時間のバー">
+                  <Text style={s.volLabel}>考える時間</Text>
+                  {([[0, 'なし'], [20, '20秒'], [30, '30秒'], [60, '60秒']] as const).map(([v, t]) => (
+                    <Tap key={v} onPress={() => view.onThink(v)} accessibilityState={{ selected: view.think === v }} style={[s.volBtn, view.think === v && s.volOn]}>
+                      <Text style={[s.volText, view.think === v && { color: C.ink }]} numberOfLines={1}>{t}</Text>
+                    </Tap>
+                  ))}
+                </View>
+              )}
               <Toggle label="向かい合わせ表示" sub="机の真ん中に置いて両側から読める" on={dual} onPress={() => onDual(!dual)} />
+              {view && <Toggle label="暗い店モード" sub="居酒屋やバーの暗い席で、白い札とボタンをまぶしくしない" on={view.dim} onPress={() => view.onDim(!view.dim)} />}
             </Group>
             {!night && (
               <View style={[s.nightBox, { borderColor: 'rgba(182,156,255,0.6)' }]}>

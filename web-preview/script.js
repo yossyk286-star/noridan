@@ -49,6 +49,9 @@ const S = {
   vibe: store.get("nd_vibe", true) !== false,    // バイブ
   modeTab: store.get("nd_tab", null),  // 遊び方一覧のタブ
   dual: store.get("nd_dual", false) === true,
+  dim: store.get("nd_dim", false) === true, // 案23 暗い店モード（白をまぶしくしない）
+  nowLine: store.get("nd_nowline", true) !== false, // 案24 今やることを1行で出す
+  think: [0, 20, 30, 60].includes(store.get("nd_think", 30)) ? store.get("nd_think", 30) : 30, // 案25 考える時間のバー（秒、0=なし）
   handoff: store.get("nd_handoff", true) !== false, // お題の前に「つぎは○○」の交代画面をはさむ   // 向かい合わせ表示
   voice: store.get("nd_voice", false) === true, // お題の読み上げ
   sober: store.get("nd_sober", false) === true, // お酒なし：「飲む」罰・お題を出さへん

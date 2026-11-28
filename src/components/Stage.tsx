@@ -4,6 +4,7 @@ const QUIPS: string[] = batsuJson.quip;
 import { isCalm, Plus1 } from './Motion';
 import { Tap } from './Tap';
 import { Haptics } from '../lib/vibe';
+import { play } from '../lib/sound';
 import type React from 'react';
 import { Alert, Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './JaText';
@@ -12,7 +13,8 @@ import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
 import { TEAM } from '../lib/extras';
 import { useSeen } from '../lib/coach';
-import { CARD_LOOK, F, MOTION, ROLE, STAGE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
+import { CARD_LOOK, DIM, DIM_BTN, F, MOTION, ROLE, STAGE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
+import { isClockPaused } from '../lib/useCountdown';
 import type { Bomb, Card, GachaItem, Level, Member, Rule, Segment } from '../types';
 import type { BatsuPick } from '../lib/game';
 import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Skull, TwinSkulls } from './Fx';
@@ -122,10 +124,10 @@ export function ScoreBar({
           <Bump key={i} who={i} n={pen[i]} label={`${members[i].name}${i === doer ? '、今やる人' : ''}、罰${pen[i]}回`} style={[styles.av, { backgroundColor: colorOf(i) }, i === doer && { borderWidth: 3 }]} big={i === doer}
             badge={pen[i] > 0 ? (
               <View style={[styles.cnt, { borderColor: pal.bg }]}>
-                <Text style={styles.cntText}>罰{pen[i]}</Text>
+                <Text style={styles.cntText}>×{pen[i]}</Text>
               </View>
             ) : undefined}>
-            {kings.includes(i) && <Crown />}
+            {kings.includes(i) && <View style={{ position: 'absolute', top: 2, left: 0, right: 0, alignItems: 'center' }} pointerEvents="none"><Crown size={18} /></View>}
             {teams && teams[i] != null && <View style={[styles.teamLine, { backgroundColor: TEAM[teams[i]].color }]} />}
             <Text style={[styles.avText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
             {rev[i] && (
@@ -406,8 +408,9 @@ function lookOf(pal: Pal, card: Card) {
 
 /** お題札 */
 export function OdaiCard({
-  pal, card, no, doubled, art, underline, small, who,
-}: { pal: Pal; card: Card; no?: number; doubled?: boolean; art?: 'bomb' | 'coin'; underline?: boolean; small?: boolean; /** 札の上に出す「誰の番か」 */ who?: { name: string; color: string; label: string } }) {
+  pal, card, no, doubled, art, underline, small, who, edge, now, foot,
+}: { pal: Pal; card: Card; no?: number; doubled?: boolean; art?: 'bomb' | 'coin'; underline?: boolean; small?: boolean; /** 札の上に出す「誰の番か」 */ who?: { name: string; color: string; label: string };
+  /** 案9 札のふちを番の人の色に */ edge?: string; /** 案24 今やること */ now?: string | null; /** 案8・25 札の下（考える時間・当てはまらん） */ foot?: React.ReactNode }) {
   const anim = useFlipIn(card, card.alert);
   const look = lookOf(pal, card);
   // 向かい合わせ：同じお題を上下逆さにもう1枚（爆弾の中身は仕掛け人だけが見るので出さない）
@@ -419,7 +422,7 @@ export function OdaiCard({
   const glow = neon ? { shadowColor: look.edge, shadowOpacity: 0.85, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } } : null;
   const textGlow = neon ? { textShadowColor: look.edge, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
   return (
-    <Animated.View style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge }, glow, anim]}>
+    <Animated.View style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge }, edge && !neon && !card.bomb && { borderColor: edge, borderWidth: 4, shadowColor: edge, shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } }, glow, anim]}>
       <Animated.View style={{ flex: 1, gap: 12, opacity: flick }}>
       <View style={styles.cardHead}>
         {who && <Who {...who} fg={neon ? '#fff' : look.fg} />}
@@ -440,6 +443,12 @@ export function OdaiCard({
           ) : null}
         </View>
       </View>
+      {!!now && !dual && !art && (
+        <View style={styles.nowLine}>
+          <Text style={styles.nowHead}>今やること</Text>
+          <Text style={styles.nowText}>{now}</Text>
+        </View>
+      )}
       {/* コイン・爆弾の絵はお題の文と一緒に札の真ん中へ */}
       {art && <View style={{ flex: 1 }} />}
       {art === 'bomb' && <BombArt />}
@@ -458,8 +467,63 @@ export function OdaiCard({
         <SegText fit segments={card.segments} underline={ul} style={[styles.cardText, fitSize(card.segments, small, dual ? 0.74 : 1), { color: look.fg }, textGlow]} />
       </View>
       {art && <View style={{ flex: 1 }} />}
+      {!art && foot}
       </Animated.View>
     </Animated.View>
+  );
+}
+
+/** 案24 今やること：だれが何をして、だれが決めるか */
+export function nowText(card: Card, name: string) {
+  const t = cardTag(card);
+  return t === 'ルール' ? 'ルールを始める・破った人に罰'
+    : t === '緊急' ? 'みんなでやる・アウトの人を選ぶ'
+    : t === '勝負' ? '勝負する・負けた人を選ぶ'
+    : t === '全員' ? 'みんなでやる・できへんかった人を選ぶ'
+    : t === 'みんなで判定' ? `${name}がやる・みんなが判定して選ぶ`
+    : `${name}がやる・みんなで判定`;
+}
+
+/** 案8・25 札の下：考える時間のバー（時間切れでも罰にはせず合図だけ）と「当てはまらん」 */
+export function CardFoot({ cardKey, sec, fg, edge, onNotMe }: { cardKey: unknown; sec: number; fg: string; edge: string; onNotMe?: () => void }) {
+  const [past, setPast] = useState(0);
+  const w = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    setPast(0);
+    w.setValue(1);
+    if (!sec) return;
+    let p = 0, done = false;
+    const id = setInterval(() => {
+      if (isClockPaused()) return; // メニューや設定を開いてる間は止める
+      p = Math.min(sec, p + 0.25);
+      setPast(p);
+      Animated.timing(w, { toValue: 1 - p / sec, duration: 250, easing: Easing.linear, useNativeDriver: false }).start();
+      if (p >= sec && !done) { done = true; play('tik'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)?.catch?.(() => {}); }
+    }, 250);
+    return () => clearInterval(id);
+  }, [cardKey, sec]);
+  if (!sec && !onNotMe) return null;
+  const left = Math.ceil(sec - past);
+  const over = sec > 0 && past >= sec;
+  return (
+    <View style={styles.cardFoot}>
+      {sec ? (
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>考える時間</Text>
+            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : `のこり${left}秒`}</Text>
+          </View>
+          <View style={[styles.thinkTrack, { backgroundColor: alpha(fg.slice(0, 7), 0.12) }]}>
+            <Animated.View style={[styles.thinkFill, { backgroundColor: edge, width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+          </View>
+        </View>
+      ) : <View style={{ flex: 1 }} />}
+      {onNotMe && (
+        <Tap onPress={onNotMe} style={[styles.notMe, { borderColor: alpha(fg.slice(0, 7), 0.3) }]} accessibilityLabel="当てはまらん。誰かに回す">
+          <Text style={[styles.notMeT, { color: fg }]} numberOfLines={1}>当てはまらん・回す</Text>
+        </Tap>
+      )}
+    </View>
   );
 }
 
@@ -805,13 +869,13 @@ function Choice({ pal, title, sub, hot, onPress }: { pal: Pal; title: string; su
 
 /** カードの下の操作部分。いまの段階（phase）で中身が変わる */
 export function Controls({
-  pal, members, flow, nextLabel, next, onUndo,
-}: { pal: Pal; members: Member[]; flow: TurnFlow; nextLabel: string; next?: number | null; /** 1手戻す（戻せる時だけ） */ onUndo?: () => void }) {
+  pal, members, flow, nextLabel, next, onUndo, notMeInCard,
+}: { pal: Pal; members: Member[]; flow: TurnFlow; nextLabel: string; next?: number | null; /** 1手戻す（戻せる時だけ） */ onUndo?: () => void; /** 案8 「当てはまらん」は札の右下に出す（アホお題） */ notMeInCard?: boolean }) {
   const { st } = flow;
   const others = othersOf(members, st.doer);
   const revTargets = others.filter((i) => !st.card.yoru || !members[i].ng);
   // 操作のヒントは最初の3枚だけ（慣れたら消えてスッキリ）
-  const early = st.cards < 3;
+  const early = st.cards < 1; // 案8 払う案内は最初の1枚だけ
   const verdict = canVerdict(flow);
 
   switch (st.phase) {
@@ -857,9 +921,9 @@ export function Controls({
       if (st.card.ruleCard) return <BigButton pal={pal} label={`ルール開始・${nextLabel}`} onPress={flow.next} />;
       return (
         <View style={{ gap: 12 }}>
-          {(st.card.yoru || st.card.solo) && (
+          {(st.card.yoru || (st.card.solo && (!notMeInCard || st.rev[st.doer]))) && (
             <View style={styles.subActs}>
-              {st.card.solo && !st.card.passed && isSituational(st.card.tpl) && (
+              {!notMeInCard && st.card.solo && !st.card.passed && isSituational(st.card.tpl) && (
                 <Tap onPress={flow.notMe} style={styles.subBtn}>
                   <Text style={[styles.subText, { color: pal.fg }]}>当てはまらん（誰かに回す）</Text>
                 </Tap>
@@ -927,7 +991,7 @@ function Verdict({ pal, title, sub, ng, onPress }: { pal: Pal; title: string; su
   const jigoku = !!pal.jigoku;
   // 地獄度は両方赤になって見分けにくいので、セーフは枠だけにする
   const outline = !ng && (pal.neon || jigoku);
-  const bg = ng ? (jigoku ? pal.cardEdge : PEN_RED) : outline ? 'transparent' : pal.fg;
+  const bg = ng ? (jigoku ? pal.cardEdge : PEN_RED) : outline ? 'transparent' : DIM.on && pal.fg === STAGE.futsu.fg ? DIM_BTN : pal.fg;
   const fg = ng ? (jigoku ? '#000' : '#fff') : pal.neon ? '#fff' : jigoku ? pal.fg : pal.bg;
   return (
     <Tap
@@ -1197,7 +1261,7 @@ export function BigButton({
     );
   }
   const jigoku = !!pal.jigoku;
-  const bg = danger ? (jigoku ? pal.cardEdge : PEN_RED) : pal.fg;
+  const bg = danger ? (jigoku ? pal.cardEdge : PEN_RED) : DIM.on && pal.fg === STAGE.futsu.fg ? DIM_BTN : pal.fg;
   const fg = danger ? (jigoku ? '#000' : '#fff') : pal.bg;
   // ネオン看板中は光る管のボタン
   const tube = pal.neon && !danger
@@ -1245,13 +1309,13 @@ const styles = StyleSheet.create({
   roundEndGhost: { flex: 1, borderWidth: 2, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   roundEndGhostText: { fontSize: 15, fontWeight: '900' },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  score: { gap: 8, paddingVertical: 12, paddingLeft: 8, paddingRight: 8, alignItems: 'center' },
+  score: { gap: 10, paddingVertical: 12, paddingLeft: 8, paddingRight: 8, alignItems: 'center' },
   av: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#141210' },
   avText: { color: '#141210', fontWeight: '900', fontSize: 15 },
-  cnt: { position: 'absolute', top: -7, right: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e8202a', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  cnt: { position: 'absolute', bottom: -7, left: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e8202a', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   cntText: { color: '#fff', fontSize: 13, fontWeight: '900' },
   endBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 74, height: 37, borderRadius: R.md },
-  rvDot: { position: 'absolute', bottom: -5, right: -5, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  rvDot: { position: 'absolute', top: -5, right: -6, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   rvText: { fontSize: 13, fontWeight: '900' },
   quip: { color: '#8a6a00', fontSize: 15, fontWeight: '900', opacity: 0.85 },
   teamLine: { position: 'absolute', left: 6, right: 6, bottom: -8, height: 4, borderRadius: 2 },
@@ -1271,6 +1335,15 @@ const styles = StyleSheet.create({
   ruleHead: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
   ruleText: { fontSize: 13, fontWeight: '700' },
   card: { flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: R.xl, borderWidth: 3, padding: 20, gap: 12 },
+  nowLine: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.md, backgroundColor: '#141210', marginTop: -4 },
+  nowHead: { color: '#ffd23f', fontSize: 13, fontWeight: '900' },
+  nowText: { color: '#f7f3ea', fontSize: 14, fontWeight: '900', flex: 1 },
+  cardFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 'auto' },
+  thinkT: { fontSize: 13, fontWeight: '900' },
+  thinkTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  thinkFill: { height: '100%', borderRadius: 4 },
+  notMe: { paddingVertical: 8, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5 },
+  notMeT: { fontSize: 13, fontWeight: '900' },
   cardHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 8, rowGap: 8 },
   kind: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3, opacity: 0.7 },
   no: { fontSize: 13, fontWeight: '900', letterSpacing: 1, opacity: 0.6, fontVariant: ['tabular-nums'] },

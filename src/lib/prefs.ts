@@ -23,6 +23,10 @@ export type Prefs = {
   medley?: { idx: number; total: number; /** このあとのゲーム名（今の次から） */ rest: string[] };
   /** 次のゲームへ（罰は引き継ぐ） */
   onMedNext?: () => void;
+  /** 案24 今やることを1行で出す */
+  nowLine?: boolean;
+  /** 案25 考える時間のバー（秒、0=なし） */
+  think?: number;
 };
 export const PrefsContext = createContext<Prefs>({ dual: false, voice: false, setDual: () => {} });
 export const usePrefs = () => useContext(PrefsContext);
