@@ -2279,8 +2279,8 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 .mode-row[disabled] { opacity: .5; }
 /* タブを変えた時の札の入り方。押したタブの向きから、ヌルッと横にすべって入る（右のタブなら右から、左なら左から）。
    完全に透明からにすると一覧が一瞬消えてチラつくので、うっすら見えてる所から */
-@keyframes tileInR { from { opacity: .12; transform: translateX(32px); } to { opacity: 1; transform: none; } }
-@keyframes tileInL { from { opacity: .12; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes tileInR { from { opacity: .78; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes tileInL { from { opacity: .78; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
 .mode-list.tiles-in .mode-row { animation: tileInR .34s var(--ease-out) both; animation-delay: calc(min(var(--i), 6) * 24ms); }
 .mode-list.tiles-in.from-l .mode-row { animation-name: tileInL; }
 @media (prefers-reduced-motion: reduce) { .mode-list.tiles-in .mode-row { animation: none; } }
@@ -9194,7 +9194,7 @@ function render(anim) {
   }
   // ゲーム中は同じ中身なら触らん（メニューや設定を開け閉めした時に裏で札が描き直されへんように）。ホームと結果は変わった所だけ書きかえる
   { const html = onStage && S.hold ? vHold() : (VIEWS[sc] || vResult)();
-    if (moved || anim || (onStage && app._html !== html)) { app.innerHTML = html; app._html = html; } else paint(app, html, true); }
+    if (moved || anim) { app.innerHTML = html; app._html = html; } else paint(app, html, true); }
   if (sc === "odai" && gm?.deal && !gm.intro) {
     gm.deal = false; // 次の再描画ではもう出さへん
     document.body.classList.add("dealing"); clearTimeout(S.dealT);

@@ -2279,8 +2279,8 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 .mode-row[disabled] { opacity: .5; }
 /* タブを変えた時の札の入り方。押したタブの向きから、ヌルッと横にすべって入る（右のタブなら右から、左なら左から）。
    完全に透明からにすると一覧が一瞬消えてチラつくので、うっすら見えてる所から */
-@keyframes tileInR { from { opacity: .12; transform: translateX(32px); } to { opacity: 1; transform: none; } }
-@keyframes tileInL { from { opacity: .12; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes tileInR { from { opacity: .78; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes tileInL { from { opacity: .78; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
 .mode-list.tiles-in .mode-row { animation: tileInR .34s var(--ease-out) both; animation-delay: calc(min(var(--i), 6) * 24ms); }
 .mode-list.tiles-in.from-l .mode-row { animation-name: tileInL; }
 @media (prefers-reduced-motion: reduce) { .mode-list.tiles-in .mode-row { animation: none; } }

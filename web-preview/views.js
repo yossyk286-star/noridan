@@ -3054,7 +3054,7 @@ function render(anim) {
   }
   // ゲーム中は同じ中身なら触らん（メニューや設定を開け閉めした時に裏で札が描き直されへんように）。ホームと結果は変わった所だけ書きかえる
   { const html = onStage && S.hold ? vHold() : (VIEWS[sc] || vResult)();
-    if (moved || anim || (onStage && app._html !== html)) { app.innerHTML = html; app._html = html; } else paint(app, html, true); }
+    if (moved || anim) { app.innerHTML = html; app._html = html; } else paint(app, html, true); }
   if (sc === "odai" && gm?.deal && !gm.intro) {
     gm.deal = false; // 次の再描画ではもう出さへん
     document.body.classList.add("dealing"); clearTimeout(S.dealT);

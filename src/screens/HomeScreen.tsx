@@ -553,7 +553,7 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
     const a = (Math.min(k, 6) * 24) / TILE_T, b = a + 340 / TILE_T;
     const t = tileP.interpolate({ inputRange: [0, a, b, 1], outputRange: [0, 0, 1, 1], extrapolate: 'clamp' });
     const e = t.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, 0.6, 0.87, 0.97, 1] }); // ease-out に近い形
-    return { opacity: e.interpolate({ inputRange: [0, 1], outputRange: [0.12, 1] }), transform: [{ translateX: e.interpolate({ inputRange: [0, 1], outputRange: [32 * tileDir, 0] }) }] };
+    return { opacity: e.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1] }), transform: [{ translateX: e.interpolate({ inputRange: [0, 1], outputRange: [32 * tileDir, 0] }) }] };
   };
   const pillColor = cur === 'deep' ? C.deep : cur === 'date' ? ROLE.turn : C.yuru;
   return (
