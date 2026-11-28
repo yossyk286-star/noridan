@@ -12,6 +12,7 @@ import { useHold } from '../components/Reveal';
 import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { Tap } from '../components/Tap';
+import { Icon } from '../components/Icon';
 import type { Stats } from '../lib/titles';
 import { C, F, LEVEL_LABEL, ROLE, STAGE, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
@@ -151,8 +152,17 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={s.btnRow}>
-          <View style={{ flex: 1 }}><BigButton pal={pal} label="ロー" icon="down" onPress={() => guess(false)} /></View>
-          <View style={{ flex: 1 }}><BigButton pal={pal} label="ハイ" icon="up" onPress={() => guess(true)} /></View>
+          {/* 案53 ロー＝青で↓、ハイ＝赤で↑。下に「○より小さい／大きい」 */}
+          <Tap feel="puni" onPress={() => guess(false)} accessibilityLabel={`ロー、${face(cur.v)}より小さい`} style={[s.hlBtn, { backgroundColor: '#2f7de1' }]}>
+            <Icon name="down" color="#fff" size={26} />
+            <Text style={s.hlBtnT}>ロー</Text>
+            <Text style={s.hlBtnS}>{`${face(cur.v)}より小さい`}</Text>
+          </Tap>
+          <Tap feel="puni" onPress={() => guess(true)} accessibilityLabel={`ハイ、${face(cur.v)}より大きい`} style={[s.hlBtn, { backgroundColor: '#e8202a' }]}>
+            <Icon name="up" color="#fff" size={26} />
+            <Text style={s.hlBtnT}>ハイ</Text>
+            <Text style={s.hlBtnS}>{`${face(cur.v)}より大きい`}</Text>
+          </Tap>
         </View>
       );
       break;
@@ -203,6 +213,9 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
+  hlBtn: { flex: 1, minHeight: 88, borderRadius: R.lg, borderWidth: 2.5, borderColor: '#141210', borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 8 },
+  hlBtnT: { color: '#fff', fontSize: 22, fontWeight: '900' },
+  hlBtnS: { color: '#fff', fontSize: 14, fontWeight: '900' },
   row: { flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center', marginVertical: 8 },
   card: { width: 104, aspectRatio: 5 / 7, borderRadius: R.lg, backgroundColor: '#fff', borderWidth: 3, borderColor: '#141210', alignItems: 'center', justifyContent: 'center' },
   suit: { position: 'absolute', top: 6, left: 8, fontSize: 20, color: '#141210' },

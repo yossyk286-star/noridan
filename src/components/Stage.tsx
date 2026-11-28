@@ -1147,9 +1147,12 @@ export function Coach({ flow }: { flow: TurnFlow }) {
   );
 }
 
-/** ルール早見表（⋯メニューから） */
+/** ルール早見表（⋯メニューから）。案49 大事な3つ（遊び方の3コマ）を大きく、細かいルールは「＋」で開く */
 export function RulesSheet({ visible, night, onClose, custom }: { visible: boolean; night?: boolean; onClose: () => void; /** モードごとのルール（NGワード・投票） */ custom?: [string, string][] }) {
   useClockHold(visible); // ルールを見てる間は時計を止める
+  const [more, setMore] = useState(false);
+  useEffect(() => { if (!visible) setMore(false); }, [visible]);
+  const help = Object.values(HELP).find((h) => h && (h as { rules?: unknown }).rules === custom) ?? HELP.odai;
   const items: [string, string][] = [...(custom ?? HELP.odai.rules)];
   if (night) items.push(['夜モード', '夜・深夜のお題や罰も混ざる。下ネタNGの人には振られへん。夜お題は「無理！」で罰なしパス']);
   return (
@@ -1158,7 +1161,21 @@ export function RulesSheet({ visible, night, onClose, custom }: { visible: boole
         <Pressable style={[styles.sheet, { maxHeight: '88%' }]} onPress={() => {}}>
           <ScrollView contentContainerStyle={{ gap: 12 }}>
             <Text style={styles.sheetTitle}>ルール早見表</Text>
-            {items.map(([h, t]) => (
+            <Text style={styles.rulesLead}>大事なのはこの3つだけ</Text>
+            {help.how.map(([ic, big, sub], k) => (
+              <View key={k} style={[styles.ruleItem, styles.ruleKey]}>
+                <View style={styles.ruleKeyIc}><Icon name={ic as IconName} color="#141210" size={28} /></View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.ruleKeyBig}>{big}</Text>
+                  {!!sub && <Text style={styles.ruleKeySub}>{sub}</Text>}
+                </View>
+              </View>
+            ))}
+            <Tap onPress={() => setMore((x) => !x)} style={styles.ruleMore} accessibilityState={{ expanded: more }}>
+              <Text style={styles.ruleMoreText}>{`${items.slice(0, 3).map(([h]) => h).join('・')}など細かいルール`}</Text>
+              <Text style={[styles.ruleMoreText, { fontSize: 22 }]}>{more ? '−' : '＋'}</Text>
+            </Tap>
+            {more && items.map(([h, t]) => (
               <View key={h} style={styles.ruleItem}>
                 <Text style={styles.ruleItemHead}>{h}</Text>
                 <Text style={styles.ruleItemText}>{t}</Text>
@@ -1361,6 +1378,13 @@ const styles = StyleSheet.create({
   coachBtn: { borderRadius: 999, backgroundColor: '#ffd23f', paddingVertical: 8, paddingHorizontal: 12 },
   coachBtnText: { color: '#141210', fontSize: 13, fontWeight: '900' },
   ruleItem: { padding: 12, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.06)' },
+  rulesLead: { color: 'rgba(247,243,234,0.6)', fontSize: 13, marginTop: -4 },
+  ruleKey: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  ruleKeyIc: { width: 52, height: 52, borderRadius: R.md, backgroundColor: '#ffd23f', alignItems: 'center', justifyContent: 'center' },
+  ruleKeyBig: { color: '#f7f3ea', fontSize: 18, fontWeight: '900', lineHeight: 25 },
+  ruleKeySub: { color: 'rgba(247,243,234,0.7)', fontSize: 14 },
+  ruleMore: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: R.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(247,243,234,0.25)' },
+  ruleMoreText: { color: '#f7f3ea', fontSize: 14, fontWeight: '900', flexShrink: 1 },
   ruleItemHead: { color: ROLE.info, fontWeight: '900', fontSize: 15 },
   ruleItemText: { color: 'rgba(247,243,234,0.85)', fontSize: 13, lineHeight: 20, marginTop: 2 },
   ruleOut: { borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },

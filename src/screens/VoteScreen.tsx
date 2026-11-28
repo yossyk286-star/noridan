@@ -3,6 +3,7 @@ import type React from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
+import { Tap } from '../components/Tap';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, NameTiles, Note, Outline, Prog } from '../components/ModeParts';
@@ -28,7 +29,7 @@ type Props = {
   onFinish: (pen: number[], turns: number, stats: Stats) => void;
   skipIntro?: boolean;
 };
-type Phase = 'intro' | 'q' | 'hand' | 'vote' | 'done' | 'reveal' | 'batsu';
+type Phase = 'intro' | 'q' | 'hand' | 'vote' | 'done' | 'count' | 'reveal' | 'batsu';
 type Round = { q: string; good: boolean; night: 'yoru' | 'shinya' | false; cands: number[]; order: number[]; votes: (number | null)[]; no: number };
 
 
@@ -92,14 +93,33 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
       setPhase('hand');
     } else setPhase('done');
   };
-  const reveal = () => {
-    // 開票の前にドラムロール
-    H.hold('開票…', 1800, () => {
-      counts.forEach((v, i) => (stats.votes![i] += v));
-      setDone(done + 1);
-      setPhase('reveal');
-    });
+  // 案52 開票は1票ずつ：名前の札が1枚ずつめくれて、下に途中の票数。最後の1票で決定（タップで飛ばせる）
+  const [cnt, setCnt] = useState<{ list: number[]; k: number }>({ list: [], k: 0 });
+  const cntT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endCount = () => {
+    if (cntT.current) clearTimeout(cntT.current);
+    counts.forEach((v, i) => (stats.votes![i] += v));
+    setDone((d) => d + 1);
+    setPhase('reveal');
   };
+  const reveal = () => {
+    const list = round.votes.filter((t): t is number => t != null).sort(() => Math.random() - 0.5);
+    setCnt({ list, k: 0 });
+    setPhase('count');
+    play('drumroll');
+    const step = (k: number) => {
+      cntT.current = setTimeout(() => {
+        setCnt({ list, k: k + 1 });
+        const last = k + 1 >= list.length;
+        play(last ? 'jan' : 'flip');
+        Haptics.impactAsync(last ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        if (last) cntT.current = setTimeout(endCount, 1300);
+        else step(k + 1);
+      }, k === 0 ? 700 : list.length > 6 ? 650 : 900);
+    };
+    step(0);
+  };
+  useEffect(() => () => { if (cntT.current) clearTimeout(cntT.current); }, []);
   const doGacha = () => {
     const items = top.map((i) => ({ i, n: 1, ...decks.batsu(members, i) }));
     setGacha(items);
@@ -177,7 +197,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal}>
           <Text style={[s.voter, { color: fg }]}>{members[voter].name}<Text style={s.voterSub}> の投票</Text></Text>
-          <Text style={[s.qSmall, { color: fg }]}>{round.q}</Text>
+          <Text style={[s.qVote, { color: fg }]}>{round.q}</Text>
           <View style={{ flex: 1 }} />
           <NameTiles members={members} list={round.cands.filter((i) => i !== voter)} fg={fg} cols={2} fill={round.cands.length <= 6} onPress={vote} />
         </ModeCard>
@@ -194,6 +214,32 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = <BigButton pal={pal} label="結果発表" onPress={reveal} />;
       break;
+    case 'count': {
+      const k = Math.min(cnt.k, cnt.list.length), t = Array(n).fill(0) as number[];
+      cnt.list.slice(0, k).forEach((x) => t[x]++);
+      const cur = k ? cnt.list[k - 1] : -1;
+      card = (
+        <Tap onPress={endCount} style={{ flex: 1 }}>
+          <ModeCard pal={pal} center>
+            <Text style={[s.qSmall, { color: fg, fontSize: 15, lineHeight: 22, textAlign: 'center', opacity: 0.75 }]}>{round.q}</Text>
+            <Text style={[s.cntNo, { color: fg }]}>{k ? `${k}票目${k === cnt.list.length ? '…決定！' : ''}` : '開票…'}</Text>
+            <View style={{ minHeight: 130, justifyContent: 'center' }}>
+              {cur >= 0
+                ? <View key={k} style={[s.cntName, { backgroundColor: colorOf(cur) }]}><Text style={s.cntNameText} numberOfLines={1} adjustsFontSizeToFit>{members[cur].name}</Text></View>
+                : <Text style={[s.cntBlank, { color: fg }]}>？</Text>}
+            </View>
+            <View style={s.chips}>
+              {round.cands.map((i) => (
+                <Text key={i} style={[s.chip, { color: fg }, t[i] > 0 && { backgroundColor: colorOf(i), color: '#141210', opacity: 1 }]}>{`${members[i].name}${t[i] ? ` ${t[i]}` : ''}`}</Text>
+              ))}
+            </View>
+            <Note fg={fg}>タップで飛ばす</Note>
+          </ModeCard>
+        </Tap>
+      );
+      controls = <Text style={[s.hint, { color: pal.muted }]}>1票ずつ開けてる…</Text>;
+      break;
+    }
     case 'reveal': {
       const rows = round.cands.map((i) => ({ i, v: counts[i] })).sort((a, b) => b.v - a.v);
       card = (
@@ -281,6 +327,13 @@ const s = StyleSheet.create({
   tag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   qBig: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
   qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
+  qVote: { fontFamily: F.display, fontSize: 26, lineHeight: 38 },
+  cntNo: { fontSize: 17, fontWeight: '900' },
+  cntName: { paddingVertical: 18, paddingHorizontal: 28, borderRadius: 16, borderWidth: 3, borderColor: '#141210', borderBottomWidth: 7, transform: [{ rotate: '-3deg' }], maxWidth: '92%' },
+  cntNameText: { fontFamily: F.display, fontSize: 48, lineHeight: 58, color: '#141210', textAlign: 'center' },
+  cntBlank: { fontFamily: F.display, fontSize: 48, opacity: 0.4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  chip: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, overflow: 'hidden', fontSize: 13, fontWeight: '900', opacity: 0.7, backgroundColor: 'rgba(136,136,136,0.15)' },
   small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
   voter: { fontFamily: F.display, fontSize: 24 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
-import { CountCard, CountHint, HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
+import { CountCard, CountHint, HandWho, IntroCard, LevelBox, ModeCard, Note, Prog, TableArt } from '../components/ModeParts';
 import { useReady } from '../lib/useReady';
 import { soleBest } from '../lib/game';
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
@@ -319,8 +319,9 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{head}</Prog>
           <Text style={[s.heatNames, { color: fg }]}>{heats[h].map((i) => members[i].name).join('・')}</Text>
+          <TableArt members={members} fg={fg} size={170} />
           {zones(heats[h], false)}
-          <Note fg={fg}>{'スマホを真ん中に置いて、自分のエリアの上に指1本で構えて（まだ触らんといて）。\n緑になる前に触ったらフライング'}</Note>
+          <Note fg={fg}>{'スマホを真ん中に置いて、自分に近い角に指を置いて待つ。\n緑になる前に触ったらフライング'}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label="準備OK、3・2・1" onPress={() => ready.run(go)} />;

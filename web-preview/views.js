@@ -221,10 +221,13 @@ const GACHA_T = 1.0;
 const CROWN = `<svg class="crown" viewBox="0 0 24 16" aria-label="罰が一番多い"><path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.6" fill="#e8202a"/></svg>`;
 // 大きく見せる1語の文字サイズ（長い言葉ほど小さく、札からはみ出さんように）
 const wordSize = (t, big = 46) => { const n = [...t].length; const v = n <= 4 ? big : n <= 6 ? big * 0.8 : n <= 8 ? big * 0.64 : n <= 10 ? big * 0.54 : big * 0.46; return `font-size:clamp(${Math.round(v * 0.6)}px, ${(v / 4).toFixed(1)}vw, ${Math.round(v)}px)`; };
+// 案44 おでこ当て：言葉を札の横いっぱいまで（文字数に合わせて自動）
+const fitWord = (t) => { const n = Math.max(2, [...t].length); return `font-size:min(${(80 / n).toFixed(1)}vw, ${Math.round(340 / n)}px, 30vw);white-space:nowrap;line-height:1.1`; };
 // 長押ししてる間だけ中身が見える目隠し（スマホを渡して1人だけ見る画面用）
-const peekBox = (inner, label = "長押しで見る", cls = "") => `<div class="peek ${cls}" data-peek>
+// 案48 札のどこを押しても見える（押してる間だけ）。説明の文は「カードのどこ押してもOK」の下に置く
+const peekBox = (inner, label = `<span class="nw">ここを押してる間</span><span class="nw">だけ見える</span>`, cls = "") => `<div class="peek ${cls}" data-peek>
   <div class="peek-in">${inner}</div>
-  <div class="peek-cover"><span class="peek-ic">${ICON.eye}</span><b>${label}</b><small>指を離したら隠れる</small></div>
+  <div class="peek-cover"><span class="peek-ic">${ICON.eye}</span><b>${label}</b><small>カードのどこ押してもOK</small></div>
 </div>`;
 // ドームの中のカプセル：ドクロ顔と天使顔（6:2）
 const miniSkull = (x, y) => `<g><circle cx="${x}" cy="${y}" r="10" fill="#f7f3ea" stroke="#141210" stroke-width="2"/><circle cx="${x - 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><circle cx="${x + 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><path d="M${x - 3} ${y + 5}h6" stroke="#141210" stroke-width="1.6" stroke-linecap="round"/></g>`;
@@ -1011,14 +1014,18 @@ function vCoach() {
 // ルール早見表（⋯メニューから）
 function vRules() {
   const md = S.rulesMode || S.game?.mode || "odai";
-  const items = [...(HELP[md] || HELP.odai).rules];
+  const h = HELP[md] || HELP.odai;
+  const items = [...h.rules];
   if (S.night && md !== "vote") items.push(["夜モード", "夜・深夜のお題や罰も混ざる。下ネタNGの人には振られへん。夜お題は「無理！」で罰なしパス"]);
   return `
   <div class="sheet-back" data-act="rulesClose">
     <div class="sheet rules-sheet" role="dialog" aria-label="ルール早見表" data-stop>
       <div class="sheet-grip"></div>
       <h2>ルール早見表</h2>
-      <dl class="rules">${items.map(([h, t]) => `<div><dt>${h}</dt><dd>${t}</dd></div>`).join("")}</dl>
+      <p class="rules-lead">大事なのはこの3つだけ</p>
+      <ol class="rules-key">${h.how.map(([ic, big, sub]) => `<li><span class="rk-ic">${ICON[ic] || ""}</span><span><b>${big}</b>${sub ? `<small>${sub}</small>` : ""}</span></li>`).join("")}</ol>
+      <details class="rules-more"><summary><span>${esc(items.slice(0, 3).map(([t]) => t).join("・"))}など細かいルール</span><i aria-hidden="true">＋</i></summary>
+      <dl class="rules">${items.map(([h, t]) => `<div><dt>${h}</dt><dd>${t}</dd></div>`).join("")}</dl></details>
       <button class="ghost" data-act="rulesClose">閉じる</button>
     </div>
   </div>`;
@@ -1104,7 +1111,7 @@ function vNgCard() {
     case "look": return `<div class="odai mode-card mid" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(ng.viewer)}"><i></i><b>${mName(ng.viewer)}</b><small>以外のNGワード</small></span></div>
       <div class="mid-body">
-      ${peekBox(ngWordsFor(ng.viewer), "長押しで見る", n > 5 ? "many" : "")}
+      ${peekBox(ngWordsFor(ng.viewer), undefined, n > 5 ? "many" : "")}
       <p class="how-note">自分のワードはここに出えへん。覚えたら指を離してな</p>
       </div>
     </div>`;
@@ -1228,6 +1235,18 @@ function vVoteCard() {
       <p class="ng-lead">全員投票した！</p>
       <p class="hand-note">スマホをみんなが見える所に置いて</p>
     </div>`;
+    case "count": { // 案52 開票は1票ずつめくる
+      const list = vt.cnt.list, k = Math.min(vt.cnt.k, list.length), t = Array(n).fill(0);
+      list.slice(0, k).forEach((x) => t[x]++);
+      const cur = k ? list[k - 1] : -1, last = k === list.length;
+      return `<div class="odai ${nc} mode-card center vcn-card" id="card" data-act="vcSkip">
+        <p class="vcn-q">${esc(vt.q)}</p>
+        <p class="vcn-no">${k ? `${k}票目${last ? "…決定！" : ""}` : "開票…"}</p>
+        <div class="vcn-slot">${cur >= 0 ? `<b class="vcn-name" style="--mc:${colorOf(cur)}" key="${k}">${mName(cur)}</b>` : `<b class="vcn-name blank">？</b>`}</div>
+        <p class="vcn-chips">${vt.cands.map((i) => `<span class="${t[i] ? "on" : ""}" style="--mc:${colorOf(i)}">${mName(i)}${t[i] ? ` ${t[i]}` : ""}</span>`).join("")}</p>
+        <p class="hand-note">タップで飛ばす</p>
+      </div>`;
+    }
     case "reveal": {
       const c = voteCounts(), max = Math.max(...c);
       const rows = vt.cands.map((i) => ({ i, v: c[i] })).sort((a, b) => b.v - a.v);
@@ -1250,6 +1269,7 @@ function vVoteControls() {
     case "hand": return `<button class="big" data-act="vHand">${mName(vt.order[vt.k])}です。投票する</button>`;
     case "vote": return `<p class="hint">押したらすぐ次の人へ。誰に入れたかは出えへん</p>`;
     case "done": return `<button class="big" data-act="vReveal">結果発表</button>`;
+    case "count": return `<p class="hint">1票ずつ開けてる…</p>`;
     case "reveal": return `<button class="big has-pen" data-act="vGacha">${vt.top.map(mName).join("・")}に罰ガチャ</button>`;
     case "batsu": return `${vAccept("vNext", `次の質問`, g.gacha.every((x) => x.lucky))}`;
   }
@@ -1583,11 +1603,12 @@ function vRtap() {
   const g = S.game, rt = g.rt;
   if (rt.phase === "intro") return vIntroStage("rtap", { extra: lvBox(`パネル${RT_TILES[S.level]}枚の中に爆弾が1つ${S.gamble ? "。1人1回だけパスできる" : ""}`, false), btn: "スタート", act: "rtStart" });
   if (rt.phase === "batsu") return stageWrap(vCard(), roundEnd("rtAccept", true));
-  const boom = rt.phase === "boom", cols = rt.tiles <= 9 ? 3 : 4;
-  const card = `<div class="odai mode-card center ${boom ? "batsu" : ""}" id="card">
+  const boom = rt.phase === "boom", cols = rt.tiles <= 12 ? 3 : 4, rows = Math.ceil(rt.tiles / cols);
+  // 案50 パネルは札の真ん中に大きく（札の高さに収まる一番大きい幅）
+  const card = `<div class="odai mode-card center rt-card ${boom ? "batsu" : ""}" id="card">
     <p class="prog">第${rt.round}回戦・残り${rt.tiles - rt.open.length}枚</p>
     <p class="rt-who">${boom ? `${mName(rt.loser)}がドカン！` : `${mName(rt.who)}の番。1枚めくって`}</p>
-    <div class="rt-grid" style="grid-template-columns:repeat(${cols},1fr)">${Array.from({ length: rt.tiles }, (_, t) => {
+    <div class="rt-grid" style="grid-template-columns:repeat(${cols},1fr);--cr:${(cols / rows).toFixed(3)}">${Array.from({ length: rt.tiles }, (_, t) => {
       const open = rt.open.includes(t), bomb = t === rt.bomb && (open || boom);
       return `<button class="rt-tile ${open ? "open" : ""} ${bomb ? "bomb" : ""}" data-act="rtTap" data-i="${t}" ${open || boom ? "disabled" : ""} aria-label="${open ? "めくった" : "パネル"}">${bomb ? ICON.bomb : open ? ICON.cup : "?"}</button>`;
     }).join("")}</div>
@@ -1611,7 +1632,7 @@ function vYama() {
   }
   if (ya.phase === "who") {
     const card = `<div class="odai mode-card center batsu" id="card"><p class="prog">第${ya.round}回戦</p>${topic}<p class="ng-lead">誰が詰まった？</p>
-      <div class="vc-pick">${S.members.map((m, i) => `<button class="vc-name ${i === ya.loser ? "sel" : ""}" style="--mc:${colorOf(i)}" data-act="yaPick" data-i="${i}">${esc(m.name)}</button>`).join("")}</div></div>`;
+      <div class="vc-pick big2">${S.members.map((m, i) => `<button class="vc-name ${i === ya.loser ? "sel" : ""}" style="--mc:${colorOf(i)}" data-act="yaPick" data-i="${i}">${esc(m.name)}</button>`).join("")}</div></div>`;
     return stageWrap(card, `<button class="big has-pen" data-act="yaGacha">${mName(ya.loser)}に罰ガチャ</button>`);
   }
   const card = `<div class="odai mode-card center" id="card"><p class="prog">第${ya.round}回戦</p>${topic}
@@ -1633,7 +1654,7 @@ function vNyok() {
     }).join("")}</div>`;
   };
   if (ny.phase === "hand") {
-    const card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${ny.round}回戦</p>${zones(false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分のエリアの上に指1本</b>。<br>「1ニョッキ！」と言いながら押す</p></div>`;
+    const card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${ny.round}回戦</p>${tableArt(S.members.length)}${zones(false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分に近い角に指を置いて待つ</b>。<br>「1ニョッキ！」と言いながら押す</p></div>`;
     return stageWrap(card, `<button class="big" data-act="nyGo">準備OK</button>`);
   }
   if (ny.phase === "play") {
@@ -1674,7 +1695,9 @@ function vHilo() {
   let card, controls;
   if (hl.phase === "guess") {
     card = `<div class="odai mode-card center board-card hl-cardwrap" id="card"><p class="prog">第${hl.round}回戦・${hl.streak}連続中</p>${bigWho(hl.who, "の番")}${hl.gamble ? `<div class="hl-dots" aria-label="${hl.streak}連続">${Array.from({ length: 5 }, (_, k) => `<i class="${k < hl.streak ? "on" : ""}"></i>`).join("")}</div>` : ""}<div class="hl-row">${hlCard(hl.cur, hl.suit)}<div class="hl-card back">?</div></div><p class="hand-note">次のカードは<b>${hlFace(hl.cur)}</b>より大きい？小さい？${S.level === "jigoku" ? "（同じ数字はアウト）" : "（同じ数字はセーフ）"}</p>${hl.gamble ? `<p class="hl-pts">${hl.bankWho >= 0 && hl.bank ? `<b>${mName(hl.bankWho)}</b>が降りて${hl.bank}点ゲット。` : ""}貯めた点：${S.members.map((m, i) => `${esc(m.name)} ${hl.pts[i]}`).join("・")}</p>` : ""}</div>`;
-    controls = `<div class="row2"><button class="big hl-btn" data-act="hlGuess" data-v="down">${ICON.down}<span>ロー</span></button><button class="big hl-btn" data-act="hlGuess" data-v="up">${ICON.up}<span>ハイ</span></button></div>`;
+    // 案53 ロー＝青で↓、ハイ＝赤で↑。下に「2より小さい／大きい」（数字は今のカード）
+    const f = hlFace(hl.cur);
+    controls = `<div class="row2"><button class="big hl-btn lo" data-act="hlGuess" data-v="down" aria-label="ロー、${f}より小さい">${ICON.down}<span>ロー</span><small><span class="nw">${f}より</span><span class="nw">小さい</span></small></button><button class="big hl-btn hi" data-act="hlGuess" data-v="up" aria-label="ハイ、${f}より大きい">${ICON.up}<span>ハイ</span><small><span class="nw">${f}より</span><span class="nw">大きい</span></small></button></div>`;
   } else {
     card = `<div class="odai mode-card center ${hl.ok ? "" : "batsu"}" id="card"><p class="prog">${mName(hl.who)}は「${hl.up ? "ハイ" : "ロー"}」</p><div class="hl-row">${hlCard(hl.cur, hl.suit, "dim")}${hlCard(hl.next, hl.nsuit, "flip")}</div><p class="tl-big sp-verdict ${hl.ok ? "q-ok" : "q-ng"}">${hl.ok ? (hl.same ? "同じでセーフ" : "当たり！") : hl.same ? "同じでアウト" : "ハズレ！"}</p><p class="hand-note">${hl.ok ? `${hl.streak}連続` : `${hl.streak}連続で止まった${hl.x > 1 ? "（罰2倍）" : hl.gamble && hl.streak ? `（貯めた${hl.streak}点はゼロ）` : ""}`}</p></div>`;
     controls = hl.ok && hl.gamble ? `<button class="big" data-act="hlCont">続ける（もう1枚）</button><button class="hl-stop" data-act="hlStop">降りる（ここまでの${hl.streak}点をもらう）<small>外したら点はゼロ＋罰。${HL_X2G[S.level] < 99 ? `${HL_X2G[S.level]}連続のあとは罰2倍` : "ゆるめは罰2倍なし"}</small></button>` : hl.ok ? `<button class="big" data-act="hlNext">次は${mName((hl.who + 1) % S.members.length)}</button>` : `<button class="big has-pen" data-act="hlGacha">${mName(hl.loser)}に罰ガチャ</button>`;
@@ -1718,7 +1741,7 @@ function vKing() {
   let card, controls;
   if (kg.phase === "deal") {
     const i = kg.k;
-    card = `<div class="odai mode-card center" id="card"><p class="prog">番号を配る・${i + 1}/${n}人目</p>${bigWho(i, "だけ見て")}<p class="hand-note">長押しで自分の番号を見て、覚えたら次の人へ</p>${peekBox(i === kg.king ? `<p class="kg-big king">王様</p><p class="hand-note">「王様だーれだ！」で名乗り出て</p>` : `<p class="kg-big">${kg.num[i]}<small>番</small></p>`)}</div>`;
+    card = `<div class="odai mode-card center" id="card"><p class="prog">番号を配る・${i + 1}/${n}人目</p>${bigWho(i, "だけ見て")}${peekBox(i === kg.king ? `<p class="kg-big king">王様</p><p class="hand-note">「王様だーれだ！」で名乗り出て</p>` : `<p class="kg-big">${kg.num[i]}<small>番</small></p>`)}<p class="hand-note">自分の番号を見て、覚えたら次の人へ</p></div>`;
     controls = `<button class="big" data-act="kgNext">${i + 1 < n ? `覚えた、${mName(i + 1)}に渡す` : "覚えた、王様だーれだ！"}</button>`;
   } else if (kg.phase === "call") {
     card = `<div class="odai mode-card center" id="card"><p class="kg-call">せーの<br>王様だーれだ！</p><p class="hand-note">みんなで言ってから、王様が名乗り出る</p></div>`;
@@ -1806,7 +1829,7 @@ function vDeko() {
     card = countCard(dk.n, `${mName(dk.who)}、構えて…`);
     controls = `<p class="hint">0の瞬間の向きがまっすぐ</p>`;
   } else if (dk.phase === "play") {
-    card = `<div class="odai mode-card center dk-play ${dk.flash || ""}" id="card"><p class="dk-time"><b id="modeTimer">${timerSec(dkSec())}</b>秒・<span>${dk.score[dk.who]}問正解</span></p><p class="dk-cat">${esc(dk.cur.c)}</p><p class="dk-word" style="${wordSize(dk.cur.w, 64)}">${dk.flash === "ok" ? "正解！" : dk.flash === "pass" ? "パス" : esc(dk.cur.w)}</p><p class="hand-note">${dk.manual ? "周りの人が下のボタンを押して" : "下に傾けたら正解・上に傾けたらパス"}</p></div>`;
+    card = `<div class="odai mode-card center dk-play ${dk.flash || ""}" id="card"><p class="dk-time"><b id="modeTimer">${timerSec(dkSec())}</b>秒・<span>${dk.score[dk.who]}問正解</span></p><p class="dk-cat">${esc(dk.cur.c)}</p><p class="dk-word" style="${dk.flash ? wordSize("正解！", 64) : fitWord(dk.cur.w)}">${dk.flash === "ok" ? "正解！" : dk.flash === "pass" ? "パス" : esc(dk.cur.w)}</p><p class="hand-note">${dk.manual ? "周りの人が下のボタンを押して" : "下に傾けたら正解・上に傾けたらパス"}</p></div>`;
     controls = `<div class="row2"><button class="ghost" data-act="dkHit" data-v="0">パス</button><button class="big" data-act="dkHit" data-v="1">正解</button></div>`;
   } else if (dk.phase === "turn") {
     card = `<div class="odai mode-card center board-card" id="card"><p class="prog">${mName(dk.who)}の結果</p><p class="sp-num sp-res">${dk.score[dk.who]}<small>問正解</small></p><ul class="dk-list">${dk.list.map((x) => `<li class="${x.ok ? "ok" : ""}"><i>${x.ok ? "○" : "×"}</i>${esc(x.w)}</li>`).join("") || "<li>なし</li>"}</ul></div>`;
@@ -1826,14 +1849,18 @@ function vDoubt() {
   if (du.phase === "batsu") return stageWrap(vCard(), last ? roundEnd("duAccept", true) : `${vAccept("duAccept", `次は${mName((du.who + 1) % n)}`, g.gacha.every((x) => x.lucky))}`);
   let card, controls;
   if (du.phase === "hand") {
-    card = `<div class="odai mode-card center" id="card"><p class="prog">第${du.round}回戦・${du.k + 1}/${n}人目</p>${bigWho(du.who, "が話す")}<p class="hand-note">${mName(du.who)}だけ長押しで見て。ほかの人は見たらアカン<br>話を考える準備は<b>15秒</b>の目安</p>${peekBox(`<p class="bl-l">お題</p><p class="fc-t">${esc(du.topic)}</p><p class="du-mode ${du.lie ? "lie" : ""}">${du.lie ? "嘘をつく" : "本当のことを言う"}</p>`)}</div>`;
+    card = `<div class="odai mode-card center" id="card"><p class="prog">第${du.round}回戦・${du.k + 1}/${n}人目</p>${bigWho(du.who, "が話す")}${peekBox(`<p class="bl-l">お題</p><p class="fc-t">${esc(du.topic)}</p><p class="du-mode ${du.lie ? "lie" : ""}">${du.lie ? "嘘をつく" : "本当のことを言う"}</p>`)}<p class="hand-note">${mName(du.who)}だけ見て。ほかの人は見たらアカン<br>話を考える準備は<b>15秒</b>の目安</p></div>`;
     controls = `<button class="big" data-act="duTalk">覚えた、話す</button>`;
   } else if (du.phase === "talk") {
     card = `<div class="odai mode-card center" id="card"><p class="prog">${mName(du.who)}が話す</p><p class="bl-l">お題</p><p class="fc-t">${esc(du.topic)}</p><p class="hand-note">30秒くらいでそれっぽく話して。<br>周りは質問してもOK。本当か嘘か見破れ</p></div>`;
     controls = `<button class="big" data-act="duVote">話し終わった、投票</button>`;
   } else if (du.phase === "vote") {
     const voters = S.members.map((_, i) => i).filter((i) => i !== du.who), done = voters.every((i) => du.votes[i]);
-    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">「${esc(du.topic)}」</p><p class="ng-lead">本当？嘘？</p><ul class="du-votes">${voters.map((i) => `<li style="--mc:${colorOf(i)}"><span class="nm">${mName(i)}</span><button data-act="duPick" data-i="${i}" data-v="T" aria-pressed="${du.votes[i] === "T"}">本当</button><button data-act="duPick" data-i="${i}" data-v="L" aria-pressed="${du.votes[i] === "L"}" class="l">嘘</button></li>`).join("")}</ul></div>`;
+    // 案58 判定は1人ずつ大きく：「はなこ は？」→ ○本当 / ×嘘 → 押したら次の人へ
+    const cur = voters.find((i) => !du.votes[i]);
+    card = done
+      ? `<div class="odai mode-card center" id="card"><p class="prog">「${esc(du.topic)}」</p><p class="ng-lead">全員判定した！</p><p class="hand-note">スマホをみんなが見える所に置いて</p></div>`
+      : `<div class="odai mode-card center du-judge" id="card" style="--mc:${colorOf(cur)}"><p class="prog">「${esc(du.topic)}」</p><p class="du-dots" aria-label="${voters.indexOf(cur) + 1}人目 / ${voters.length}人">${voters.map((i) => `<i class="${du.votes[i] ? "done" : i === cur ? "now" : ""}"></i>`).join("")}</p><span class="du-av">${ini(cur)}</span><p class="du-who">${mName(cur)} は？</p><p class="hand-note">${mName(du.who)}の話は本当？嘘？</p><div class="du-btns"><button class="du-t" data-act="duPick" data-i="${cur}" data-v="T"><i aria-hidden="true">○</i>本当</button><button class="du-l" data-act="duPick" data-i="${cur}" data-v="L"><i aria-hidden="true">×</i>嘘</button></div></div>`;
     controls = `<button class="big" data-act="duOpen" ${done ? "" : "disabled"}>${done ? "開票" : `あと${voters.filter((i) => !du.votes[i]).length}人`}</button>`;
   } else {
     card = `<div class="odai mode-card center ${du.caught ? "batsu" : "lucky"}" id="card"><p class="prog">「${esc(du.topic)}」は…</p><p class="tl-big sp-verdict ${du.lie ? "q-ng" : "q-ok"}">${du.lie ? "嘘！" : "本当！"}</p><p class="ng-lead">${du.caught ? "見破られた！" : "騙された！"}</p><p class="hand-note">${du.caught ? `見破られた${mName(du.who)}${du.wrong.length ? `と、外した${du.wrong.map(mName).join("・")}` : ""}が罰` : `外した${du.losers.map(mName).join("・")}が罰`}</p></div>`;
@@ -1851,7 +1878,7 @@ function vQuiz() {
   const zones = (live) => `<div class="qz-zones" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${S.members.map((m, i) => `<div class="rf-zone qz-zone ${qz.locked?.includes(i) ? "out" : ""}" ${live && !qz.locked.includes(i) ? `data-qz="${i}"` : ""} style="--mc:${colorOf(i)}"><span><b>${esc(m.name)}</b><i class="rf-zv">${qz.score[i]}点${qz.locked?.includes(i) ? "・×" : ""}</i></span></div>`).join("")}</div>`;
   let card, controls;
   if (qz.phase === "ready") {
-    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${qz.round}回戦・全${QZ_N}問</p><p class="ng-lead">スマホを真ん中に置いて</p><ol class="qz-how"><li>問題が出たら、答えがわかった人は<b>自分の名前のマス</b>を押す</li><li>一番早く押した人が<b>4つの答えから1つ選ぶ</b></li><li>正解で<b>+1点</b>。間違えたらその問題は×で、ほかの人がまた押せる${S.level === "jigoku" ? "（地獄は-1点）" : ""}</li></ol>${zones(false)}</div>`;
+    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${qz.round}回戦・全${QZ_N}問</p><p class="ng-lead">スマホを真ん中に置いて</p>${tableArt(S.members.length)}<p class="hand-note"><b>自分に近い角に指を置いて待つ</b>${S.level === "jigoku" ? "（地獄は間違えたら-1点）" : ""}</p>${zones(false)}</div>`;
     controls = `<button class="big" data-act="qzGo">1問目</button>`;
   } else if (qz.phase === "q") {
     card = `<div class="odai mode-card center qz-card" id="card"><p class="prog">第${qz.k}問 / ${QZ_N}</p><p class="qz-q">${esc(qz.q)}</p><p class="qz-tip">${qz.locked.length ? `${qz.locked.map(mName).join("・")}は×。<b>ほかの人、わかったら押して！</b>` : "<b>わかった人は自分の名前を押して！</b>"}</p>${zones(true)}</div>`;
@@ -1864,7 +1891,7 @@ function vQuiz() {
     card = `<div class="odai mode-card center batsu" id="card"><p class="tl-big sp-verdict q-ng">ブッブー！</p><p class="ng-lead">${mName(qz.miss)}は不正解</p><p class="hand-note">「${esc(qz.pick)}」は違う${S.level === "jigoku" ? "（-1点）" : ""}<br>${left ? `この問題はまだ${left}人が押せる` : "全員×なので答えを見る"}</p></div>`;
     controls = `<button class="big" data-act="qzWrongNext">${left ? "続ける（ほかの人が押せる）" : "答えを見る"}</button>`;
   } else if (qz.phase === "res") {
-    card = `<div class="odai mode-card center ${qz.ok ? "lucky" : ""}" id="card"><p class="prog">第${qz.k}問の答え</p><p class="qz-q small">${esc(qz.q)}</p><p class="bl-l">正解は</p><p class="qz-ans">${esc(qz.ans)}</p><p class="tl-big sp-verdict ${qz.ok ? "q-ok" : "q-ng"}">${qz.ok ? `${mName(qz.buzz)}正解！+1点` : "誰も正解できず"}</p></div>`;
+    card = `<div class="odai mode-card center ${qz.ok ? "lucky" : ""}" id="card"><p class="prog">第${qz.k}問の答え</p><p class="qz-q small">${esc(qz.q)}</p><p class="bl-l">正解は</p><p class="qz-ans">${esc(qz.ans)}</p><p class="qz-res ${qz.ok ? "q-ok" : "q-ng"}">${qz.ok ? `${mName(qz.buzz)}正解！+1点` : "誰も正解できず"}</p></div>`;
     controls = `<button class="big" data-act="qzAfter">${qz.k < QZ_N ? `次の問題（${qz.k + 1}/${QZ_N}）` : "結果発表"}</button>`;
   } else {
     card = `<div class="odai mode-card center board-card batsu" id="card" ${rvCard(n)}><p class="prog">第${qz.round}回戦の結果</p>${qzScoreRows(qz, true)}<p class="ng-lead ${rvLate(n)}">${qz.losers.map(mName).join("・")}が最下位</p></div>`;
@@ -1880,7 +1907,7 @@ function vFace() {
   const prog = `第${fc.round}回戦・${fc.k + 1}/${n * FC_PER}問`;
   let card, controls;
   if (fc.phase === "hand") {
-    card = `<div class="odai mode-card center" id="card"><p class="prog">${prog}</p>${bigWho(fc.who, "が演じる")}<p class="hand-note">${mName(fc.who)}だけ長押しでお題を見て。<br>ほかの人は見たらアカン</p>${peekBox(`<p class="fc-t">${esc(fc.t)}</p>`)}</div>`;
+    card = `<div class="odai mode-card center" id="card"><p class="prog">${prog}</p>${bigWho(fc.who, "が演じる")}${peekBox(`<p class="fc-t">${esc(fc.t)}</p>`)}<p class="hand-note">${mName(fc.who)}だけお題を見て。<br>ほかの人は見たらアカン</p></div>`;
     controls = `<button class="big" data-act="fcAct">覚えた、3・2・1で演じる（${FC_SEC}秒）</button>`;
   } else if (fc.phase === "count") {
     card = countCard(fc.n, `${mName(fc.who)}、顔をつくって…`, `0になったら${FC_SEC}秒、顔だけで演じる`);
@@ -2019,7 +2046,7 @@ function vReflexMulti() {
   const head = `第${rf.round}回戦${many ? `・${rf.h + 1}組目（全${rf.heats.length}組）` : ""}`;
   let card, controls;
   if (rf.phase === "mhand") {
-    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">${head}</p><p class="ng-lead">${heat.map(mName).join("・")}</p>${rfZones(heat, false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分のエリアの上に指1本</b>で構えて（まだ触らんといて）。<br>緑になる前に触ったらフライング</p></div>`;
+    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">${head}</p><p class="ng-lead">${heat.map(mName).join("・")}</p>${tableArt(S.members.length)}${rfZones(heat, false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分に近い角に指を置いて待つ</b>。<br>緑になる前に触ったらフライング</p></div>`;
     controls = `<button class="big" data-act="rfGo">準備OK</button>`;
   } else if (rf.phase === "mwait") {
     card = `<div class="odai mode-card center rf-play rf-multi" id="card"><div class="rf-box ${rf.color} multi" id="rfBox">${rfZones(heat, true)}<b class="rf-label">${rfLabel(rf.color)}</b></div></div>`;
@@ -2259,7 +2286,7 @@ function vPtCard() {
         ${head}
         <p class="vote-q">${ptQ(pt)}</p>
         <p class="pt-ans"><small>答え</small><b>${ptNum(pt.answer)}</b><span>${esc(pt.u)}</span></p>
-        <ul class="pt-list">${rows.map((r, k) => `<li class="rv-item ${pt.losers.includes(r.i) ? "lose" : r.d === 0 ? "hit" : ""}" style="--mc:${colorOf(r.i)};--d:${rvD(rows.length - 1 - k)}s"><span class="nm"><i></i>${mName(r.i)}</span>${pt.losers.includes(r.i) ? `<span class="stamp">罰</span>` : "<span></span>"}<b>${ptNum(r.v)}</b><em>${r.d === 0 ? "ピッタリ！" : `差 ${ptNum(r.d)}`}</em></li>`).join("")}</ul>
+        ${ptLine(pt, rows)}
         <p class="vote-rule ${pt.losers.length ? "bad" : "good"} ${rvLate(rows.length)}">${pt.losers.length ? `一番遠い${pt.losers.map(mName).join("・")}に罰${pt.exact.length ? "（ピッタリが出たので2倍）" : ""}` : "全員同じ差なので、今回は罰なし"}</p>
       </div>`;
     }
@@ -2280,6 +2307,24 @@ function vPtControls() {
   }
   return "";
 }
+// 案61 全員の予想を1本の線の上に。本当の数字との近さが一目で分かる
+function ptLine(pt, rows) {
+  const vals = [...rows.map((r) => r.v), pt.answer], lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pos = (v) => 6 + ((v - lo) / span) * 88;
+  const marks = rows.map((r) => ({ x: pos(r.v), t: `${esc(S.members[r.i].name)} ${ptNum(r.v)}`, c: colorOf(r.i), a: false, lose: pt.losers.includes(r.i) }));
+  marks.push({ x: pos(pt.answer), t: `本当 ${ptNum(pt.answer)}`, c: "#e8202a", a: true });
+  marks.sort((a, b) => a.x - b.x);
+  let lastX = -99, lane = 0; // 近い印は上下にずらして重ならんように
+  const lanes = marks.map((m) => { lane = m.x - lastX < 22 ? (lane + 1) % 3 : 0; lastX = m.x; return lane; });
+  const near = rows.reduce((a, b) => (b.d < a.d ? b : a)), far = rows.reduce((a, b) => (b.d > a.d ? b : a));
+  return `<div class="pt-line" style="--n:${marks.length}"><div class="pt-axis">${marks.map((m, k) => `<span class="pt-mk ${m.a ? "ans" : ""} ${m.lose ? "lose" : ""} l${lanes[k]}" style="left:${m.x.toFixed(1)}%;--mc:${m.c}"><em>${m.t}</em><i></i></span>`).join("")}</div>
+  <p class="pt-nf"><span><small>一番近い</small><b style="--mc:${colorOf(near.i)}">${mName(near.i)}${near.d === 0 ? "（ピッタリ！）" : `（あと${ptNum(near.d)}）`}</b></span>${far.d !== near.d ? `<span><small>一番遠い</small><b style="--mc:${colorOf(far.i)}">${mName(far.i)}（${ptNum(far.d)}ズレ）${pt.losers.includes(far.i) ? "→ 罰" : ""}</b></span>` : ""}</p></div>`;
+}
+// 案60 スマホの置き方を絵で：机の真ん中にスマホ、まわりに人数ぶんの丸
+function tableArt(n) {
+  const pts = Array.from({ length: n }, (_, i) => { const a = (-90 + (360 / n) * (i + 0.5)) * Math.PI / 180; return [50 + 40 * Math.cos(a), 50 + 38 * Math.sin(a)]; });
+  return `<svg class="table-art" viewBox="0 0 100 100" role="img" aria-label="スマホを真ん中に置いて、自分に近い所に指を置く"><ellipse cx="50" cy="50" rx="46" ry="42" fill="currentColor" opacity=".1"/>${pts.map(([x, y], i) => `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="50" y2="50" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 3" opacity=".45"/>`).join("")}<rect x="42" y="36" width="16" height="28" rx="3.5" fill="#fff" stroke="#141210" stroke-width="3"/>${pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${colorOf(i)}" stroke="#141210" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y + 2.4).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="900" fill="#141210">${esc(Array.from(iniOf(i))[0] || "")}</text>`).join("")}</svg>`;
+}
 function vPittari() {
   if (S.game.pt.phase === "intro") return vIntroStage("pittari", { extra: lvBox(), btn: "1問目へ", act: "ptBegin" });
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
@@ -2292,7 +2337,10 @@ function vPittari() {
 // ---------- 神経衰弱（画面） ----------
 function vMmCell(c, k) {
   const g = S.game;
-  if (c.gone) return `<div class="mm-card gone" ${c.owner != null && c.owner >= 0 ? `style="--mc:${colorOf(c.owner)}"` : ""}>${c.owner != null && c.owner >= 0 ? `<i></i>` : ""}</div>`;
+  // 案55 取ったカードは取った人の色・名前・マークで盤に残す
+  if (c.gone) return c.owner != null && c.owner >= 0
+    ? `<div class="mm-card gone own" style="--mc:${colorOf(c.owner)}">${c.skull ? "" : `<b class="mm-gm">${esc(c.ch || "")}</b>`}<small>${mName(c.owner)}</small></div>`
+    : `<div class="mm-card gone"></div>`;
   if (c.up) return `<div class="mm-card up ${c.skull ? "is-skull" : ""} ${c.skull && g.mm.phase === "skullShow" ? "show" : ""} ${c.yoru ? "yoru" : ""}">${c.skull ? SKULL : `<b class="mm-mk" style="--mk:${MARK_COLOR[c.ch] || "#141210"}">${esc(c.ch)}</b>`}</div>`;
   return `<button class="mm-card down" data-act="mmFlip" data-i="${k}" ${g.mm.phase !== "pick" ? "disabled" : ""} aria-label="カードをめくる"><span>?</span></button>`;
 }
@@ -3908,7 +3956,8 @@ function onClick(e) {
       g.vt.phase = g.vt.k < S.members.length ? "hand" : "done";
       play("tick"); vib(20);
       render(true); break;
-    case "vReveal": hold("開票…", 1800, voteReveal); break;
+    case "vReveal": voteCountStart(); break;
+    case "vcSkip": voteCountEnd(); break;
     case "vGacha":
       g.add = new Map(g.vt.top.map((t) => [t, 1])); g.addReason = "vote";
       g.gacha = [...g.add].map(([t, n]) => ({ i: t, n, ...drawBatsu(t) }));
@@ -3987,7 +4036,7 @@ app.addEventListener("pointerdown", (e) => { if (e.target.closest('[data-tap="st
 app.addEventListener("pointerdown", (e) => { if (e.target.closest('[data-tap="sk"]') && S.game?.sk?.phase === "play" && S.game.sk.manual) { e.preventDefault(); skHit(); } });
 // 長押しで見る：押してる間だけ .on
 app.addEventListener("pointerdown", (e) => {
-  const pk = e.target.closest("[data-peek]");
+  const pk = e.target.closest("[data-peek]") || (!e.target.closest("button, a, input") && e.target.closest("#card")?.querySelector("[data-peek]"));
   if (!pk) return;
   e.preventDefault();
   pk.classList.add("on", "seen");
@@ -3997,7 +4046,7 @@ app.addEventListener("pointerdown", (e) => {
 });
 const peekOff = () => document.querySelectorAll("[data-peek].on").forEach((el) => el.classList.remove("on"));
 ["pointerup", "pointercancel", "blur"].forEach((ev) => window.addEventListener(ev, peekOff));
-app.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-peek]")) e.preventDefault(); });
+app.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-peek]") || e.target.closest("#card")?.querySelector("[data-peek]")) e.preventDefault(); });
 
 // ---------- 画面の高さ ----------
 // ホーム画面に追加して全画面で開くと、iPhoneが高さを時計の分だけ短く数えることがある。

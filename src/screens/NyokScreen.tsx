@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
-import { IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
+import { IntroCard, LevelBox, ModeCard, Note, Prog, TableArt } from '../components/ModeParts';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
@@ -153,8 +153,9 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`第${round}回戦`}</Prog>
+          <TableArt members={members} fg={fg} size={180} />
           {zones(false)}
-          <Note fg={fg}>スマホを真ん中に置いて、自分のエリアの上に指1本。「1ニョッキ！」と言いながら押す</Note>
+          <Note fg={fg}>{'スマホを真ん中に置いて、自分に近い角に指を置いて待つ。\n「1ニョッキ！」と言いながら押す'}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label="準備OK" onPress={go} />;

@@ -7,6 +7,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, SegText, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { Tap } from '../components/Tap';
+import { useWindowDimensions } from 'react-native';
 import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
 import GameMenu from '../components/GameMenu';
@@ -34,6 +35,47 @@ type Round = { no: number; q: string; u: string; who: number; segs: Segment[]; o
 
 const MAX_DIGITS = 7;
 const num = (v: number) => v.toLocaleString('ja-JP');
+
+/** 案61 ピッタリ予想の答え合わせ：数直線（印が近い時は上下にずらす）＋一番近い／一番遠い */
+function NumberLine({ rows, answer, members, losers, fg }: { rows: { i: number; v: number; d: number }[]; answer: number; members: Member[]; losers: number[]; fg: string }) {
+  const { width } = useWindowDimensions();
+  const W = Math.max(240, width - 80);
+  const vals = [...rows.map((r) => r.v), answer];
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const marks = [
+    ...rows.map((r) => ({ x: (0.06 + ((r.v - lo) / span) * 0.88) * W, t: `${members[r.i].name} ${num(r.v)}`, c: colorOf(r.i), ans: false, lose: losers.includes(r.i) })),
+    { x: (0.06 + ((answer - lo) / span) * 0.88) * W, t: `本当 ${num(answer)}`, c: '#e8202a', ans: true, lose: false },
+  ].sort((a, b) => a.x - b.x);
+  let lastX = -999, lane = 0;
+  const lanes = marks.map((m) => { lane = m.x - lastX < 84 ? (lane + 1) % 3 : 0; lastX = m.x; return lane; });
+  const near = rows.reduce((a, b) => (b.d < a.d ? b : a)), far = rows.reduce((a, b) => (b.d > a.d ? b : a));
+  const top = [-40, 18, -72];
+  return (
+    <View style={{ gap: 12, alignSelf: 'stretch' }}>
+      <View style={{ height: 112, marginHorizontal: 4 }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 4, borderRadius: 2, backgroundColor: alpha(fg.length === 7 ? fg : '#141210', 0.45) }} />
+        {marks.map((m, k) => (
+          <View key={k} style={{ position: 'absolute', left: m.x, top: 56, width: 0, alignItems: 'center' }}>
+            <View style={{ position: 'absolute', top: -9, width: m.ans ? 24 : 18, height: m.ans ? 24 : 18, marginTop: m.ans ? -3 : 0, borderRadius: m.ans ? 6 : 9, backgroundColor: m.c, borderWidth: 3, borderColor: '#141210', transform: [{ rotate: m.ans ? '45deg' : '0deg' }] }} />
+            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 9, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#141210', fontSize: 13, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e8202a' }} numberOfLines={1}>{m.t}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Text style={{ color: fg, opacity: 0.7, fontSize: 13, fontWeight: '900', minWidth: 76 }}>一番近い</Text>
+          <Text style={[s.nfChip, { backgroundColor: colorOf(near.i) }]}>{`${members[near.i].name}${near.d === 0 ? '（ピッタリ！）' : `（あと${num(near.d)}）`}`}</Text>
+        </View>
+        {far.d !== near.d && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <Text style={{ color: fg, opacity: 0.7, fontSize: 13, fontWeight: '900', minWidth: 76 }}>一番遠い</Text>
+            <Text style={[s.nfChip, { backgroundColor: colorOf(far.i) }]}>{`${members[far.i].name}（${num(far.d)}ズレ）${losers.includes(far.i) ? '→ 罰' : ''}`}</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
 
 /** ピッタリ予想：数字のお題に1人ずつこっそり予想を入れる。答え合わせで一番遠い人が罰。誰かがピッタリなら罰2倍 */
 export default function PittariScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
@@ -258,19 +300,8 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
             <Text style={[s.ansNum, { color: fg }]}>{num(round.answer ?? 0)}</Text>
             <Text style={[s.dispUnit, { color: fg }]}>{round.u}</Text>
           </View>
-          <View style={{ gap: 8, flexShrink: 1 }}>
-            {rows.map((r) => {
-              const lose = losers.includes(r.i);
-              return (
-                <View key={r.i} style={[s.row, { borderLeftColor: colorOf(r.i), backgroundColor: alpha('#888888', 0.12) }]}>
-                  <Text style={[s.rowName, { color: lose ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[r.i].name}</Text>
-                  <View style={{ width: 28, alignItems: 'center' }}>{lose && <Text style={s.stamp}>罰</Text>}</View>
-                  <Text style={[s.rowNum, { color: fg }]}>{num(r.v)}</Text>
-                  <Text style={[s.rowDiff, { color: r.d === 0 ? textOn(T.okBright, fg) : fg }]}>{r.d === 0 ? 'ピッタリ！' : `差 ${num(r.d)}`}</Text>
-                </View>
-              );
-            })}
-          </View>
+          {/* 案61 全員の予想を1本の線の上に。本当の数字との近さが一目で分かる */}
+          <NumberLine rows={rows} answer={round.answer ?? 0} members={members} losers={losers} fg={fg} />
           <Text style={[s.rule, losers.length ? s.ruleBad : s.ruleGood]}>
             {losers.length ? `一番遠い${losers.map((i) => members[i].name).join('・')}に罰${exact.length ? '（ピッタリが出たので2倍）' : ''}` : '全員同じ差なので、今回は罰なし'}
           </Text>
@@ -324,6 +355,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
 }
 
 const s = StyleSheet.create({
+  nfChip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', color: '#141210', fontSize: 15, fontWeight: '900' },
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   no: { fontFamily: F.display, fontSize: 24 },

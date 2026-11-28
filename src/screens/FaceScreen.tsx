@@ -111,8 +111,7 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{prog}</Prog>
           <HandWho members={members} i={who} sub="が演じる" fg={fg} />
-          <Note fg={fg}>{`${members[who].name}だけ長押しでお題を見て。\nほかの人は見たらアカン`}</Note>
-          <Peek fg={fg}>
+          <Peek fg={fg} note={`${members[who].name}だけお題を見て。\nほかの人は見たらアカン`}>
             <Text style={[s.t, { color: fg }]}>{t}</Text>
           </Peek>
         </ModeCard>

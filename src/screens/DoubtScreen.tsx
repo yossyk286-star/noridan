@@ -4,14 +4,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd, AcceptButton } from '../components/Stage';
-import { HandWho, IntroCard, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
-import { shuffle } from '../lib/game';
+import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
+import { initialOf, shuffle } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { useHold } from '../components/Reveal';
 import { HELP } from '../lib/help';
 import { play } from '../lib/sound';
+import { Tap } from '../components/Tap';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf, T, R } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import doubtJson from '../data/doubt.json';
 
@@ -102,8 +103,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`第${round}回戦・${k + 1}/${n}人目`}</Prog>
           <HandWho members={members} i={who} sub="が話す" fg={fg} />
-          <Note fg={fg}>{`${members[who].name}だけ長押しで見て。ほかの人は見たらアカン\n話を考える準備は15秒の目安`}</Note>
-          <Peek fg={fg}>
+          <Peek fg={fg} note={`${members[who].name}だけ見て。ほかの人は見たらアカン\n話を考える準備は15秒の目安`}>
             <Text style={[s.label, { color: fg }]}>お題</Text>
             <Text style={[s.topic, { color: fg }]}>{topic}</Text>
             <Text style={[s.mode, { backgroundColor: lie ? '#e8202a' : T.ok }]}>{lie ? '嘘をつく' : '本当のことを言う'}</Text>
@@ -123,30 +123,37 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
       );
       controls = <BigButton pal={pal} label="話し終わった、投票" onPress={() => setPhase('vote')} />;
       break;
-    case 'vote':
-      card = (
+    case 'vote': {
+      // 案58 判定は1人ずつ大きく：「はなこ は？」→ ○本当 / ×嘘 → 押したら次の人へ
+      const cur = voters.find((i) => !votes[i]);
+      card = cur == null ? (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`「${topic}」`}</Prog>
-          <Text style={[s.lead, { color: fg }]}>本当？嘘？</Text>
-          <View style={{ gap: 8, width: '100%', flex: 1 }}>
-            {voters.map((i) => (
-              <View key={i} style={[s.vrow, { borderLeftColor: colorOf(i) }]}>
-                <Text style={[s.vname, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
-                {(['T', 'L'] as const).map((v) => {
-                  const on = votes[i] === v;
-                  return (
-                    <Pressable key={v} hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }} onPress={() => setVotes({ ...votes, [i]: v })} style={[s.vbtn, on && { backgroundColor: v === 'T' ? '#1f9d55' : '#e8202a', borderColor: 'transparent' }]}>
-                      <Text style={[s.vbtnT, { color: on ? '#fff' : fg }]}>{v === 'T' ? '本当' : '嘘'}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+          <Lead fg={fg}>全員判定した！</Lead>
+          <Note fg={fg}>スマホをみんなが見える所に置いて</Note>
+        </ModeCard>
+      ) : (
+        <ModeCard pal={pal} center>
+          <Prog fg={fg}>{`「${topic}」`}</Prog>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {voters.map((i) => <View key={i} style={{ width: 28, height: 6, borderRadius: 3, backgroundColor: votes[i] ? alpha(fg, 0.7) : i === cur ? colorOf(cur) : alpha(fg, 0.18) }} />)}
+          </View>
+          <View style={[s.avBig, { backgroundColor: colorOf(cur) }]}><Text style={s.avBigT}>{initialOf(members, cur)}</Text></View>
+          <Text style={[s.who, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{`${members[cur].name} は？`}</Text>
+          <Note fg={fg}>{`${members[who].name}の話は本当？嘘？`}</Note>
+          <View style={{ flex: 1 }} />
+          <View style={{ flexDirection: 'row', gap: 12, width: '100%' }}>
+            {(['T', 'L'] as const).map((v) => (
+              <Tap key={v} feel="puni" onPress={() => { play('tick'); setVotes({ ...votes, [cur]: v }); }} style={[s.judgeBtn, { backgroundColor: v === 'T' ? '#2faa52' : '#e8202a' }]}>
+                <Text style={s.judgeT}>{v === 'T' ? '○ 本当' : '× 嘘'}</Text>
+              </Tap>
             ))}
           </View>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={done ? '開票' : `あと${voters.filter((i) => !votes[i]).length}人`} disabled={!done} onPress={open} />;
       break;
+    }
     case 'reveal':
       card = (
         <ModeCard pal={pal} center bg={caught ? '#1a0606' : undefined} edge={caught ? '#e8202a' : undefined}>
@@ -182,6 +189,11 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
 }
 
 const s = StyleSheet.create({
+  avBig: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  avBigT: { fontFamily: F.display, fontSize: 40, color: '#141210' },
+  who: { fontFamily: F.display, fontSize: 38, lineHeight: 48, maxWidth: '100%' },
+  judgeBtn: { flex: 1, minHeight: 96, borderRadius: R.lg, borderWidth: 2.5, borderColor: '#141210', borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center' },
+  judgeT: { color: '#fff', fontSize: 26, fontWeight: '900' },
   label: { fontSize: 13, fontWeight: '800', opacity: 0.6, textAlign: 'center' },
   topic: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },
   mode: { alignSelf: 'center', marginTop: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, overflow: 'hidden', color: '#fff', fontSize: 17, fontWeight: '900' },

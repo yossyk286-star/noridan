@@ -222,10 +222,9 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
         <ModeCard pal={pal}>
           <Text style={[s.lookHead, { color: fg }]}>{members[viewer].name}<Text style={s.lookSub}> 以外のNGワード</Text></Text>
           <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 16, paddingBottom: 4 }}>
-            <Peek fg={fg}>
+            <Peek fg={fg} note="自分のワードはここに出えへん。覚えたら指を離してな">
               <WordList members={members} words={words} skip={viewer} fg={fg} big={n <= 5} compact={n > 5} />
             </Peek>
-            <Text style={[s.small, { color: fg }]}>自分のワードはここに出えへん。覚えたら指を離してな</Text>
           </ScrollView>
         </ModeCard>
       );
@@ -234,8 +233,11 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
     case 'play':
     case 'who':
       card = (
-        <ModeCard pal={pal} center>
-          <Text style={[s.timer, { color: minutes && remaining < 30000 ? textOn(T.dangerBright, fg) : fg }, !minutes && { opacity: 0.5 }]}>{minutes ? fmt(remaining) : '∞'}</Text>
+        <ModeCard pal={pal} center last10={!!minutes && remaining > 0 && remaining <= 10000}>
+          {/* 案46 残り10秒は秒だけ赤く大きく */}
+          {minutes && remaining > 0 && remaining <= 10000
+            ? <Text style={[s.timer, s.timer10]}>{Math.ceil(remaining / 1000)}</Text>
+            : <Text style={[s.timer, { color: minutes && remaining < 30000 ? textOn(T.dangerBright, fg) : fg }, !minutes && { opacity: 0.5 }]}>{minutes ? fmt(remaining) : '∞'}</Text>}
           <Lead fg={fg}>{'相手にNGワードを\n言わせろ！'}</Lead>
           {!!topic && (
             <View style={[s.topic, { borderColor: alpha('#141210', 0.3) }]}>
@@ -422,6 +424,7 @@ const s = StyleSheet.create({
   lookHead: { fontFamily: F.display, fontSize: 24 },
   lookSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 92, fontVariant: ['tabular-nums'] },
+  timer10: { color: '#e8202a', fontSize: 120, lineHeight: 132 },
   topic: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
   topicLabel: { fontSize: 13, fontWeight: '900', opacity: 0.6, letterSpacing: 2 },
   topicText: { fontSize: 17, fontWeight: '900' },

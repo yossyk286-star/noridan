@@ -77,7 +77,12 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
 
   const pal = STAGE[level];
   const fg = pal.cardFg;
-  const cols = tiles <= 9 ? 3 : 4;
+  // 案50 パネルは札の真ん中に大きく（空いてる所に収まる一番大きいサイズ）
+  const cols = tiles <= 12 ? 3 : 4;
+  const rows = Math.ceil(tiles / cols);
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  const GAP = 10;
+  const size = area.w ? Math.max(48, Math.floor(Math.min((area.w - GAP * (cols - 1)) / cols, (area.h - GAP * (rows - 1)) / rows))) : 0;
   let card: React.ReactNode = null;
   let controls: React.ReactNode = null;
   switch (phase) {
@@ -96,16 +101,18 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center bg={boom ? '#1a0606' : undefined} edge={boom ? '#e8202a' : undefined}>
           <Prog fg={boom ? '#f7f3ea' : fg}>{`第${round}回戦・残り${tiles - open.length}枚`}</Prog>
           <Text style={[s.who, { color: boom ? textOn(T.dangerBright, fg) : fg }]}>{boom ? `${members[who].name}がドカン！` : `${members[who].name}の番。1枚めくって`}</Text>
-          <View style={[s.grid, { maxWidth: cols * 76 }]}>
+          <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center' }} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+          {!!size && <View style={[s.grid, { width: size * cols + GAP * (cols - 1), alignSelf: 'center', gap: GAP }]}>
             {Array.from({ length: tiles }, (_, t) => {
               const o = open.includes(t);
               const b = t === bomb && (o || boom);
               return (
-                <Tap key={t} onPress={() => tap(t)} disabled={o || boom} style={[s.tile, { width: `${100 / cols - 3}%`, backgroundColor: b ? '#ff3b3b' : o ? alpha('#888888', 0.12) : alpha(colorOf(who), 0.25), borderStyle: o ? 'dashed' : 'solid' }]}>
-                  {b ? <Icon name="bomb" color="#fff" size={30} /> : o ? <Icon name="cup" color="#8d857a" size={28} /> : <Text style={s.tileText}>?</Text>}
+                <Tap key={t} onPress={() => tap(t)} disabled={o || boom} style={[s.tile, { width: size, borderRadius: R.xl, backgroundColor: b ? '#ff3b3b' : o ? alpha('#888888', 0.12) : alpha(colorOf(who), 0.25), borderStyle: o ? 'dashed' : 'solid' }]}>
+                  {b ? <Icon name="bomb" color="#fff" size={size * 0.5} /> : o ? <Icon name="cup" color="#8d857a" size={size * 0.42} /> : <Text style={[s.tileText, { fontSize: Math.round(size * 0.42) }]}>?</Text>}
                 </Tap>
               );
             })}
+          </View>}
           </View>
         </ModeCard>
       );

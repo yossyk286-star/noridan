@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { DeviceMotion } from 'expo-sensors';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { shuffle, soleBest } from '../lib/game';
+/** 案44 おでこ当ての言葉：札の横いっぱいに入る大きさ（文字数で決める） */
+const wordFs = (t: string) => Math.min(150, Math.floor((Dimensions.get('window').width * 0.78) / Math.max(2, [...t].length)));
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
 import { ScoreRank } from '../components/ScoreRank';
 import { useHold, useReveal } from '../components/Reveal';
@@ -203,10 +205,13 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
       const bg = flash === 'ok' ? T.ok : flash === 'pass' ? T.warn : undefined;
       const c = bg ? '#fff' : fg;
       card = (
-        <ModeCard pal={pal} center bg={bg}>
-          <Text style={[s.time, { color: c }]}>{`${clock.left}秒・${score[who]}問正解`}</Text>
+        <ModeCard pal={pal} center bg={bg} last10={clock.left > 0 && clock.left <= 10}>
+          <Text style={[s.time, { color: c }]}>
+            <Text style={clock.left <= 10 && !bg ? s.time10 : undefined}>{clock.left}</Text>{`秒・${score[who]}問正解`}
+          </Text>
           <Text style={[s.cat, { color: c }]}>{cur.c}</Text>
-          <Text style={[s.word, { color: c }]} numberOfLines={2} adjustsFontSizeToFit>{flash === 'ok' ? '正解！' : flash === 'pass' ? 'パス' : cur.w}</Text>
+          {/* 案44 言葉は札の横いっぱいまで（文字数に合わせて自動） */}
+          <Text style={[s.word, { color: c, fontSize: wordFs(flash ? '正解！' : cur.w), lineHeight: wordFs(flash ? '正解！' : cur.w) * 1.2 }]} numberOfLines={1} adjustsFontSizeToFit>{flash === 'ok' ? '正解！' : flash === 'pass' ? 'パス' : cur.w}</Text>
           <Note fg={c}>{manual ? '周りの人が下のボタンを押して' : '下に傾けたら正解・上に傾けたらパス'}</Note>
         </ModeCard>
       );
@@ -267,6 +272,7 @@ const s = StyleSheet.create({
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   time: { fontSize: 17, fontWeight: '900', opacity: 0.8 },
+  time10: { color: '#e8202a', fontSize: 30 },
   cat: { fontSize: 15, fontWeight: '800', opacity: 0.6 },
   word: { fontFamily: F.display, fontSize: 56, lineHeight: 76, textAlign: 'center' },
   num: { fontFamily: F.display, fontSize: 84, lineHeight: 92 },

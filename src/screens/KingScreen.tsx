@@ -105,8 +105,7 @@ export default function KingScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`番号を配る・${k + 1}/${n}人目`}</Prog>
           <HandWho members={members} i={k} sub="だけ見て" fg={fg} />
-          <Note fg={fg}>長押しで自分の番号を見て、覚えたら次の人へ</Note>
-          <Peek fg={fg}>
+          <Peek fg={fg} note="自分の番号を見て、覚えたら次の人へ">
             {k === king ? <Text style={[s.big, { color: '#e8b52a' }]}>王様</Text> : <Text style={[s.big, { color: fg }]}>{num[k]}<Text style={s.bigSub}> 番</Text></Text>}
           </Peek>
         </ModeCard>

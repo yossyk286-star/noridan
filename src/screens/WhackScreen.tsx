@@ -175,11 +175,11 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
       break;
     case 'play':
       card = (
-        <ModeCard pal={pal}>
+        <ModeCard pal={pal} last10={clock.left > 0 && clock.left <= 10}>
           <View style={s.hud}>
             <View style={[s.pill, { flex: 1 }]}>
               <Text style={s.lbl}>のこり</Text>
-              <Text style={s.pillNum}>{clock.left}</Text>
+              <Text style={[s.pillNum, clock.left <= 10 && { color: '#ff4b4b', fontSize: 32, lineHeight: 34 }]}>{clock.left}</Text>
               <View style={s.tbar}><View style={[s.tbarIn, { width: `${(clock.left / SEC) * 100}%`, backgroundColor: clock.left <= 3 ? '#ff2a2a' : '#ffd23f' }]} /></View>
             </View>
             <View style={[s.pill, { borderWidth: 2.5, borderColor: colorOf(who) }]}>

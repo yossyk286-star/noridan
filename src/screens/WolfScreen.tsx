@@ -297,10 +297,9 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`${members[viewer].name}のお題`}</Prog>
-          <Peek fg={fg}>
+          <Peek fg={fg} note={'自分が市民かウルフかはわからへん。\nお題そのものは言うたらアカン'}>
             <Text style={[s.bigWord, { color: fg }]} adjustsFontSizeToFit numberOfLines={2}>{word(viewer)}</Text>
           </Peek>
-          <Note fg={fg}>{'自分が市民かウルフかはわからへん。\nお題そのものは言うたらアカン'}</Note>
         </ModeCard>
       );
       controls = (
@@ -313,8 +312,10 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'talk':
       card = (
-        <ModeCard pal={pal} center>
-          <Text style={[s.timer, { color: !timeUp && clock.left < 30 ? textOn(T.dangerBright, fg) : fg }]}>{fmt(timeUp ? 0 : clock.left)}</Text>
+        <ModeCard pal={pal} center last10={!timeUp && clock.left > 0 && clock.left <= 10}>
+          {!timeUp && clock.left > 0 && clock.left <= 10
+            ? <Text style={[s.timer, s.timer10]}>{clock.left}</Text>
+            : <Text style={[s.timer, { color: !timeUp && clock.left < 30 ? textOn(T.dangerBright, fg) : fg }]}>{fmt(timeUp ? 0 : clock.left)}</Text>}
           <Lead fg={fg}>{timeUp ? '時間切れ！\n投票へ' : 'お題の話をして\nウルフを探せ！'}</Lead>
           <Note fg={fg}>{`${n}人のうちウルフは${kTxt}。\n自分がウルフかもしれへん`}</Note>
         </ModeCard>
@@ -680,6 +681,7 @@ const s = StyleSheet.create({
   minText: { fontWeight: '900', fontSize: 15 },
   bigWord: { fontFamily: F.display, fontSize: 56, lineHeight: 60, textAlign: 'center' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 90 },
+  timer10: { color: '#e8202a', fontSize: 120, lineHeight: 132 },
   qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
   voter: { fontFamily: F.display, fontSize: 24 },
   voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },

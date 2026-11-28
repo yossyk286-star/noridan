@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
-import { IntroCard, LevelBox, ModeCard, Outline, Prog, tileColors } from '../components/ModeParts';
+import { IntroCard, LevelBox, ModeCard, Outline, Prog, tileColors, TableArt } from '../components/ModeParts';
 import { CONTENT, shuffle, soleBest } from '../lib/game';
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
 import { ScoreRank } from '../components/ScoreRank';
@@ -163,7 +163,8 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal}>
           <Prog fg={fg}>{`第${round}回戦・全${N}問`}</Prog>
           <Text style={[s.q, { color: fg }]}>スマホを真ん中に置いて</Text>
-          <Text style={[s.how, { color: fg }]}>{`1. 問題が出たら、答えがわかった人は自分の名前のマスを押す\n2. 一番早く押した人が4つの答えから1つ選ぶ\n3. 正解で+1点。間違えたらその問題は×で、ほかの人がまた押せる${level === 'jigoku' ? '（地獄は-1点）' : ''}`}</Text>
+          <TableArt members={members} fg={fg} size={190} />
+          <Text style={[s.small, { color: fg, fontWeight: '900' }]}>{`自分に近い角に指を置いて待つ${level === 'jigoku' ? '（地獄は間違えたら-1点）' : ''}`}</Text>
           {zones(false)}
         </ModeCard>
       );
@@ -220,8 +221,9 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
           <Prog fg={fg}>{`第${k}問の答え`}</Prog>
           <Text style={[s.small, { color: fg }]}>{item.q}</Text>
           <Text style={[s.small, { color: fg }]}>正解は</Text>
-          <Text style={[s.ans, { color: fg }]}>{item.a[0]}</Text>
-          <Text style={[s.verdict, { color: ok ? '#1f9d55' : '#ff2a2a' }]}>{ok ? `${members[buzz].name}正解！+1点` : '誰も正解できず'}</Text>
+          {/* 案54 正解の言葉を一番大きく。「誰も正解できず」「○○が正解」は下に小さく */}
+          <Text style={[s.ans, { color: fg, fontSize: 52, lineHeight: 66 }]} numberOfLines={2} adjustsFontSizeToFit>{item.a[0]}</Text>
+          <Text style={[s.verdictS, { color: ok ? '#fff' : '#d4232b', backgroundColor: ok ? '#1f9d55' : alpha('#888888', 0.15) }]}>{ok ? `${members[buzz].name}正解！+1点` : '誰も正解できず'}</Text>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={k < N ? `次の問題（${k + 1}/${N}）` : '結果発表'} onPress={after} />;
@@ -260,6 +262,7 @@ const s = StyleSheet.create({
   q: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginVertical: 6 },
   small: { fontSize: 15, fontWeight: '800', opacity: 0.7, textAlign: 'center' },
   ans: { fontFamily: F.display, fontSize: 30, lineHeight: 42, textAlign: 'center' },
+  verdictS: { fontSize: 17, fontWeight: '900', paddingVertical: 6, paddingHorizontal: 14, borderRadius: 999, overflow: 'hidden', marginTop: 8 },
   verdict: { fontFamily: F.display, fontSize: 30, lineHeight: 38 },
   note: { fontSize: 13, fontWeight: '700', opacity: 0.7, textAlign: 'center', marginTop: 6 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },

@@ -778,7 +778,15 @@ function hurryFx(left) {
   const sec = Math.ceil(left / 1000);
   if (sec !== hurrySec) { hurrySec = sec; play(sec <= 5 ? "heart" : "hurry"); vib(sec <= 5 ? 30 : 8); } // ラスト5秒は心臓の音
 }
-function hurryOff() { hurrySec = -1; document.body.classList.remove("hurry10"); }
+function hurryOff() { hurrySec = -1; document.body.classList.remove("hurry10"); document.getElementById("card")?.classList.remove("last10"); }
+// 案46 残り10秒：数字は秒だけにして赤く大きく・札のふちも赤く（NGワード・ワードウルフ・おでこ当て・ワニワニなど時計のあるゲーム共通）
+function last10(el, left, fmt) {
+  const on = left > 0 && left <= 10000;
+  document.getElementById("card")?.classList.toggle("last10", on);
+  if (!el) return;
+  el.classList.toggle("last10", on);
+  el.textContent = on ? Math.ceil(left / 1000) : fmt ? fmt(left) : Math.ceil(left / 1000);
+}
 const fmtTime = (ms) => { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 setInterval(() => {
   const g = S.game;
@@ -788,7 +796,7 @@ setInterval(() => {
   hurryFx(left);
   const el = document.getElementById("ngTimer");
   if (left <= 0) { g.ng.left = 0; g.ng.endAt = 0; g.ng.phase = "over"; render(true); return; }
-  if (el) { el.textContent = fmtTime(left); el.classList.toggle("hurry", left < 30000); }
+  if (el) { last10(el, left, fmtTime); el.classList.toggle("hurry", left < 30000); }
 }, 250);
 
 // ---------- ぶっちゃけ投票 ----------
@@ -817,6 +825,32 @@ function voteCounts() {
   const vt = S.game.vt, c = Array(S.members.length).fill(0);
   vt.votes.forEach((t) => { if (t != null) c[t]++; });
   return c;
+}
+// 案52 開票は1票ずつ：名前の札が1枚ずつめくれて、下に途中の票数。最後の1票で決定（タップで飛ばせる）
+function voteCountStart() {
+  const vt = S.game.vt;
+  const list = shuffle(vt.votes.filter((x) => x != null));
+  vt.cnt = { list, k: 0 };
+  vt.phase = "count";
+  if (S.sound) try { SFX.drumroll(0.6); } catch {}
+  render(true);
+  const step = () => {
+    const g = S.game;
+    if (!g || g.vt !== vt || vt.phase !== "count") return;
+    if (clockPausedAt) { vt.cnt.t = setTimeout(step, 300); return; }
+    vt.cnt.k++;
+    play(vt.cnt.k === list.length ? "jan" : "flip"); vib(vt.cnt.k === list.length ? 40 : 10);
+    render(true);
+    vt.cnt.t = setTimeout(vt.cnt.k >= list.length ? voteCountEnd : step, vt.cnt.k >= list.length ? 1300 : (list.length > 6 ? 650 : 900));
+  };
+  vt.cnt.t = setTimeout(step, 700);
+}
+function voteCountEnd() {
+  const vt = S.game?.vt;
+  if (!vt || vt.phase !== "count") return;
+  clearTimeout(vt.cnt?.t);
+  voteReveal();
+  render(true);
 }
 function voteReveal() {
   const g = S.game, c = voteCounts();
@@ -2295,7 +2329,7 @@ function startTimer(sec, onEnd, fmt, quiet = false) {
     const el = document.getElementById("modeTimer");
     if (!quiet) hurryFx(left);
     if (left <= 0) { stopTimer(); if (!quiet) play("timeup"); vib([80, 40, 160]); onEnd(); return; }
-    if (el) { el.textContent = fmt ? fmt(left) : Math.ceil(left / 1000); el.classList.toggle("hurry", left < (fmt ? 30000 : 10000)); }
+    if (el) { if (quiet) el.textContent = fmt ? fmt(left) : Math.ceil(left / 1000); else last10(el, left, fmt); el.classList.toggle("hurry", left < (fmt ? 30000 : 10000)); }
   }, 200);
   return endAt;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { iniFit, initialOf } from '../lib/game';
-import type React from 'react';
+import React from 'react';
 import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { Haptics } from '../lib/vibe';
@@ -13,12 +13,14 @@ import type { Level, Member, Mode } from '../types';
 import { HELP } from '../lib/help';
 import { RulesSheet } from './Stage';
 import { Icon, type IconName } from './Icon';
+import Svg, { Circle, Ellipse, Line, Rect, Text as SvgText } from 'react-native-svg';
 
 type Pal = (typeof STAGE)[Level];
 
 /** NGワード・投票で使う札（お題札と同じ見た目の箱） */
-export function ModeCard({ pal, children, center, edge, bg }: { pal: Pal; children: React.ReactNode; center?: boolean; edge?: string; bg?: string }) {
-  return <View style={[s.card, { backgroundColor: bg ?? pal.cardBg, borderColor: edge ?? pal.cardEdge }, center && s.center]}>{children}</View>;
+/** last10: 案46 残り10秒は札のふちを赤く光らせる */
+export function ModeCard({ pal, children, center, edge, bg, last10 }: { pal: Pal; children: React.ReactNode; center?: boolean; edge?: string; bg?: string; last10?: boolean }) {
+  return <View style={[s.card, { backgroundColor: bg ?? pal.cardBg, borderColor: edge ?? pal.cardEdge }, center && s.center, last10 && s.last10]}>{children}</View>;
 }
 
 export function Prog({ fg, children }: { fg: string; children: React.ReactNode }) {
@@ -285,25 +287,36 @@ export function tileColors(fg: string) {
 }
 
 /** 人を選ぶボタン：本人の色の枠と下の厚み＋頭文字の丸。押したら沈む */
-export function NameTiles({ members, list, fg, onPress, count, cols = 3, fill }: { members: Member[]; list: number[]; fg: string; onPress: (i: number) => void; count?: (i: number) => string; cols?: number; /** 残りの高さいっぱいに縦に伸ばす（1列） */ fill?: boolean }) {
-  const tc = tileColors(fg);
+export function NameTiles({ members, list, fg, onPress, count, cols = 2, fill }: { members: Member[]; list: number[]; fg: string; onPress: (i: number) => void; count?: (i: number) => string; cols?: number; /** 残りの高さいっぱいに縦に伸ばす（1列） */ fill?: boolean }) {
+  // 案51・59 名前ボタンはその人の色のべた塗りステッカー（ふち取り・下線・丸いイニシャルをやめた）。2列で大きく
   return (
-    <View style={[s.tiles, fill && { flex: 1, flexDirection: 'column', flexWrap: 'nowrap', gap: 12 }]}>
-      {list.map((i) => {
-        const ini = initialOf(members, i);
-        return (
-          <Tap key={i} onPress={() => onPress(i)} style={({ pressed }) => [s.tile, { width: `${100 / cols - 2}%` as const, borderColor: colorOf(i), backgroundColor: tc.bg }, fill && { width: '100%', flex: 1 }, pressed && s.tileDown]}>
-            <View style={[s.tileDot, { backgroundColor: colorOf(i) }]}>
-              <Text style={[s.tileIni, iniFit(ini)]} numberOfLines={1}>{ini}</Text>
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[s.tileName, { color: tc.fg }, fill && { fontSize: 24 }]} numberOfLines={1}>{members[i].name}</Text>
-              {count && <Text style={[s.tileCount, { color: tc.fg }]}>{count(i)}</Text>}
-            </View>
-          </Tap>
-        );
-      })}
+    <View style={[s.tiles, { gap: 12 }, fill && { flex: 1, flexDirection: 'column', flexWrap: 'nowrap' }]}>
+      {list.map((i) => (
+        <Tap key={i} onPress={() => onPress(i)} style={({ pressed }) => [s.nameTile, { width: `${100 / cols - 3}%` as const, backgroundColor: colorOf(i) }, fill && { width: '100%', flex: 1 }, pressed && s.nameTileDown]}>
+          <Text style={[s.nameTileText, fill && { fontSize: 26 }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
+          {count && !!count(i) && <Text style={s.nameTileCount}>{count(i)}</Text>}
+        </Tap>
+      ))}
     </View>
+  );
+}
+
+/** 案60 スマホの置き方の絵：机の真ん中にスマホ、まわりに人数ぶんの丸（クイズ・反射神経・ニョッキ共通） */
+export function TableArt({ members, fg, size = 220 }: { members: Member[]; fg: string; size?: number }) {
+  const n = members.length;
+  const pts = members.map((_, i) => { const a = ((-90 + (360 / n) * (i + 0.5)) * Math.PI) / 180; return [50 + 40 * Math.cos(a), 50 + 38 * Math.sin(a)] as const; });
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="スマホを真ん中に置いて、自分に近い角に指を置く" style={{ alignSelf: 'center' }}>
+      <Ellipse cx={50} cy={50} rx={46} ry={42} fill={fg} opacity={0.1} />
+      {pts.map(([x, y], i) => <Line key={i} x1={x} y1={y} x2={50} y2={50} stroke={fg} strokeWidth={1.2} strokeDasharray="1.5 3" opacity={0.45} />)}
+      <Rect x={42} y={36} width={16} height={28} rx={3.5} fill="#fff" stroke="#141210" strokeWidth={3} />
+      {pts.map(([x, y], i) => (
+        <React.Fragment key={i}>
+          <Circle cx={x} cy={y} r={6.5} fill={colorOf(i)} stroke="#141210" strokeWidth={1.5} />
+          <SvgText x={x} y={y + 2.4} textAnchor="middle" fontSize={7} fontWeight="900" fill="#141210">{Array.from(initialOf(members, i))[0] ?? ''}</SvgText>
+        </React.Fragment>
+      ))}
+    </Svg>
   );
 }
 
@@ -338,7 +351,8 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
 }
 
 /** 長押ししてる間だけ中身が見える目隠し（スマホを渡して1人だけ見る画面用） */
-export function Peek({ fg, children }: { fg: string; children: React.ReactNode }) {
+/** 案48 札のどこを押しても見える（押してる間だけ）。説明の文 note は「カードのどこ押してもOK」の下に出す */
+export function Peek({ fg, children, note }: { fg: string; children: React.ReactNode; note?: string }) {
   const [on, setOn] = useState(false);
   const v = useRef(new Animated.Value(0)).current;
   const press = (x: boolean) => {
@@ -352,13 +366,14 @@ export function Peek({ fg, children }: { fg: string; children: React.ReactNode }
   };
   const line = alpha(fg.length === 7 ? fg : '#141210', 0.35);
   return (
-    <Pressable onPressIn={() => press(true)} onPressOut={() => press(false)} accessibilityRole="button" accessibilityLabel="長押しで見る" style={s.peek}>
+    <Pressable onPressIn={() => press(true)} onPressOut={() => press(false)} accessibilityRole="button" accessibilityLabel="押してる間だけ見える" style={s.peek}>
       <Animated.View style={{ alignSelf: 'stretch', opacity: on ? 1 : 0, transform: [{ perspective: 800 }, { rotateX: v.interpolate({ inputRange: [0, 1], outputRange: ['-70deg', '0deg'] }) }] }}>{children}</Animated.View>
       {!on && (
         <View style={[StyleSheet.absoluteFill, s.peekCover, { borderColor: line, backgroundColor: alpha(fg.length === 7 ? fg : '#141210', 0.06) }]}>
-          <Icon name="eye" color={fg} size={30} />
-          <Text style={[s.peekText, { color: fg }]}>長押しで見る</Text>
-          <Text style={[s.peekSub, { color: fg }]}>指を離したら隠れる</Text>
+          <Icon name="eye" color={fg} size={52} />
+          <Text style={[s.peekText, { color: fg }]}>{'ここを押してる間\nだけ見える'}</Text>
+          <Text style={[s.peekSub, { color: fg }]}>カードのどこ押してもOK</Text>
+          {!!note && <Text style={[s.peekNote, { color: fg }]}>{note}</Text>}
         </View>
       )}
     </Pressable>
@@ -381,6 +396,7 @@ export const ms = StyleSheet.create({
 const s = StyleSheet.create({
   card: { flex: 1, borderRadius: R.xl, borderWidth: 2, padding: 20, gap: 12, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
+  last10: { borderColor: '#e8202a', borderWidth: 4, shadowColor: '#e8202a', shadowOpacity: 0.7, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
   prog: { fontSize: 13, fontWeight: '900', letterSpacing: 1, opacity: 0.65, textAlign: 'center' },
   note: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center' },
   lead: { fontFamily: F.display, fontSize: 24, lineHeight: 36, textAlign: 'center' },
@@ -393,15 +409,20 @@ const s = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { minHeight: 58, borderRadius: R.lg, borderWidth: 2, borderBottomWidth: 6, paddingHorizontal: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   tileDown: { borderBottomWidth: 3, marginTop: 3 },
+  nameTile: { minHeight: 66, borderRadius: 14, borderWidth: 2.5, borderColor: '#141210', borderBottomWidth: 5, paddingHorizontal: 10, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  nameTileDown: { borderBottomWidth: 2.5, transform: [{ translateY: 2.5 }] },
+  nameTileText: { color: '#141210', fontSize: 22, fontWeight: '900', textAlign: 'center', maxWidth: '100%' },
+  nameTileCount: { color: '#141210', fontSize: 13, fontWeight: '900', opacity: 0.75 },
   tileDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   tileIni: { fontSize: 15, fontWeight: '900', color: '#141210' },
   tileName: { fontSize: 17, fontWeight: '900' },
   tileCount: { fontSize: 13, fontWeight: '900', opacity: 0.7, alignSelf: 'flex-end' },
   wordCell: { width: '48.5%', paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 5 },
-  peek: { alignSelf: 'stretch', minHeight: 120, justifyContent: 'center', alignItems: 'center' },
-  peekCover: { borderRadius: R.lg, borderWidth: 2.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  peekText: { fontFamily: F.display, fontSize: 24 },
-  peekSub: { fontSize: 13, fontWeight: '900', opacity: 0.6 },
+  peek: { alignSelf: 'stretch', flexGrow: 1, minHeight: 200, justifyContent: 'center', alignItems: 'center' },
+  peekCover: { borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
+  peekText: { fontSize: 26, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
+  peekSub: { fontSize: 15, fontWeight: '900', opacity: 0.75 },
+  peekNote: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center', marginTop: 4 },
   wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6 },
   wordName: { fontWeight: '900', fontSize: 15, flexShrink: 1 },
   word: { fontFamily: F.display, fontSize: 24 },
