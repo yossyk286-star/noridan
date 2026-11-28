@@ -2474,12 +2474,6 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .goldflash { position: fixed; inset: 0; z-index: 26; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255,240,170,.85), rgba(255,210,63,.55) 55%, rgba(220,160,0,.35)); animation: goldflash .85s linear forwards; }
 @keyframes goldflash { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: .1; } 45% { opacity: 1; } 100% { opacity: 0; } }
 /* 案26 ため */
-.tame { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: rgba(6,5,5,.94); animation: fade .1s ease both; }
-.tame.out { opacity: 0; transition: opacity .2s ease; }
-.tame span { display: flex; gap: 10px; }
-.tame i { width: 14px; height: 14px; border-radius: 50%; background: #f7f3ea; animation: tameDot .4s ease-in-out both; }
-.tame i:nth-child(2) { animation-delay: .1s; } .tame i:nth-child(3) { animation-delay: .2s; }
-@keyframes tameDot { 0% { opacity: .2; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
 /* ===== 第3弾 ホーム ===== */
 /* 案4 記号を線のアイコンに */
 .big.hl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

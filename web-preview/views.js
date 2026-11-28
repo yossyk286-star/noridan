@@ -491,7 +491,7 @@ function vSheet() {
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}" aria-pressed="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}" aria-pressed="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
-      ${sgGroup("live", "演出", 7, "ため・実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
+      ${sgGroup("live", "演出", 6, "実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
       ${sgGroup("view", "画面", 6, "番の交代・今やること・考える時間・向かい合わせ・暗い店・大画面", `
       <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}" aria-pressed="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="nowLine" role="switch" aria-checked="${S.nowLine}" aria-pressed="${S.nowLine}"><span>今やることを1行で<small>アホお題の札に「たろうがやる・みんなで判定」みたいに出す</small></span><b>${S.nowLine ? "ON" : "OFF"}</b></button>
@@ -2950,12 +2950,6 @@ function render(anim) {
   const onStage = isStage(sc);
   if (onStage) resumeSave();
   document.body.classList.toggle("dim", !!S.dim);
-  // 案26 罰が決まる瞬間の「ため」：0.4秒だけ暗くしてから罰ガチャ（設定の演出でオフにできる）
-  if (onStage && anim && S.tame && S.game?.phase === "batsu" && !S.game.pick && S.game.gacha?.length && S.tamed !== S.game.gacha && !S.hold && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    S.tamed = S.game.gacha;
-    tameFx(() => render(true));
-    return;
-  }
   // スマホの「戻る」で遊びの途中からサイトを出てしまわんように、遊び中だけ履歴を1つ足しとく
   try {
     if (onStage && !S._gh) { history.pushState({ nd: 1 }, ""); S._gh = true; }
@@ -3250,15 +3244,6 @@ function tierFlash() {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 900);
   vib([30, 40, 30, 40, 80]);
-}
-// 案26 ため：0.4秒、真っ暗にして点3つ
-function tameFx(then) {
-  const el = document.createElement("div");
-  el.className = "tame"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<span><i></i><i></i><i></i></span>`;
-  document.body.appendChild(el);
-  play("tik");
-  setTimeout(() => { then(); el.classList.add("out"); setTimeout(() => el.remove(), 200); }, 400);
 }
 // ラッキー：金色の紙吹雪
 function goldFx() {

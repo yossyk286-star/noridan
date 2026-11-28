@@ -2474,12 +2474,6 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .goldflash { position: fixed; inset: 0; z-index: 26; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255,240,170,.85), rgba(255,210,63,.55) 55%, rgba(220,160,0,.35)); animation: goldflash .85s linear forwards; }
 @keyframes goldflash { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: .1; } 45% { opacity: 1; } 100% { opacity: 0; } }
 /* 案26 ため */
-.tame { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: rgba(6,5,5,.94); animation: fade .1s ease both; }
-.tame.out { opacity: 0; transition: opacity .2s ease; }
-.tame span { display: flex; gap: 10px; }
-.tame i { width: 14px; height: 14px; border-radius: 50%; background: #f7f3ea; animation: tameDot .4s ease-in-out both; }
-.tame i:nth-child(2) { animation-delay: .1s; } .tame i:nth-child(3) { animation-delay: .2s; }
-@keyframes tameDot { 0% { opacity: .2; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
 /* ===== 第3弾 ホーム ===== */
 /* 案4 記号を線のアイコンに */
 .big.hl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -5720,7 +5714,6 @@ function countUpRank(root) {
 // アプリ版は src/lib/live.ts と src/components/Live.tsx（同じ考え方）
 
 S.jikkyo = store.get("nd_jikkyo", true) !== false;
-S.tame = store.get("nd_tame", true) !== false; // 案26 罰が決まる前の「ため」
 S.entrance = store.get("nd_entrance", true) !== false;
 S.faceDeal = store.get("nd_facedeal", false) === true;
 S.spinGacha = store.get("nd_spingacha", false) === true;
@@ -6117,8 +6110,7 @@ function todHero() {
 // ---------- 設定とボタン ----------
 function vLiveSettings() {
   const tg = (act, on, t, s) => `<button class="toggle" data-act="${act}" role="switch" aria-checked="${on}" aria-pressed="${on}"><span>${t}<small>${s}</small></span><b>${on ? "ON" : "OFF"}</b></button>`;
-  return `${tg("tame", S.tame, "罰の前のため", "罰ガチャの前に0.4秒だけ暗くなる")}
-    ${tg("jikkyo", S.jikkyo, "実況ひとこと", "連続の罰や首位交代に、ノリダンがツッコむ")}
+  return `${tg("jikkyo", S.jikkyo, "実況ひとこと", "連続の罰や首位交代に、ノリダンがツッコむ")}
     ${tg("entrance", S.entrance, "選手入場", "ゲームの最初に、二つ名つきでメンバー紹介")}
     ${tg("faceDeal", S.faceDeal, "伏せて出す", "アホお題：伏せたスマホを起こしたらお題が出る")}
     ${tg("spinGacha", S.spinGacha, "振ってガチャ", "罰ガチャをスマホを振って回す（ボタンでもOK）")}
@@ -6129,7 +6121,6 @@ function liveClick(act, b, g, i) {
   const flip = (key, store_, after) => { S[key] = !S[key]; store.set(store_, S[key]); after?.(); render(); return true; };
   switch (act) {
     case "jikkyo": return flip("jikkyo", "nd_jikkyo");
-    case "tame": return flip("tame", "nd_tame");
     case "entrance": return flip("entrance", "nd_entrance");
     case "faceDeal": return flip("faceDeal", "nd_facedeal", () => { if (S.faceDeal) tiltAsk(); });
     case "spinGacha": return flip("spinGacha", "nd_spingacha", () => { if (S.spinGacha) skAsk(); });
@@ -6636,7 +6627,7 @@ function vSheet() {
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}" aria-pressed="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}" aria-pressed="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
-      ${sgGroup("live", "演出", 7, "ため・実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
+      ${sgGroup("live", "演出", 6, "実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
       ${sgGroup("view", "画面", 6, "番の交代・今やること・考える時間・向かい合わせ・暗い店・大画面", `
       <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}" aria-pressed="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="nowLine" role="switch" aria-checked="${S.nowLine}" aria-pressed="${S.nowLine}"><span>今やることを1行で<small>アホお題の札に「たろうがやる・みんなで判定」みたいに出す</small></span><b>${S.nowLine ? "ON" : "OFF"}</b></button>
@@ -9095,12 +9086,6 @@ function render(anim) {
   const onStage = isStage(sc);
   if (onStage) resumeSave();
   document.body.classList.toggle("dim", !!S.dim);
-  // 案26 罰が決まる瞬間の「ため」：0.4秒だけ暗くしてから罰ガチャ（設定の演出でオフにできる）
-  if (onStage && anim && S.tame && S.game?.phase === "batsu" && !S.game.pick && S.game.gacha?.length && S.tamed !== S.game.gacha && !S.hold && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    S.tamed = S.game.gacha;
-    tameFx(() => render(true));
-    return;
-  }
   // スマホの「戻る」で遊びの途中からサイトを出てしまわんように、遊び中だけ履歴を1つ足しとく
   try {
     if (onStage && !S._gh) { history.pushState({ nd: 1 }, ""); S._gh = true; }
@@ -9395,15 +9380,6 @@ function tierFlash() {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 900);
   vib([30, 40, 30, 40, 80]);
-}
-// 案26 ため：0.4秒、真っ暗にして点3つ
-function tameFx(then) {
-  const el = document.createElement("div");
-  el.className = "tame"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<span><i></i><i></i><i></i></span>`;
-  document.body.appendChild(el);
-  play("tik");
-  setTimeout(() => { then(); el.classList.add("out"); setTimeout(() => el.remove(), 200); }, 400);
 }
 // ラッキー：金色の紙吹雪
 function goldFx() {

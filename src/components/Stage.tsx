@@ -21,7 +21,7 @@ import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Sku
 import { Icon, type IconName } from './Icon';
 import { HELP } from '../lib/help';
 import { capOf, isSpun, markSpun, useLive } from '../lib/live';
-import { flyFx, releaseCue, spreadFx, tameMs } from '../lib/fx';
+import { flyFx, releaseCue, spreadFx } from '../lib/fx';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { setClockPaused, useClockHold } from '../lib/useCountdown';
 import { CAP_COLOR, CamButton, RareLabel, SpinWait } from './Live';
@@ -576,26 +576,21 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
   const waitSpin = live.spinGacha && !isSpun(raw);
   const cap = capOf(raw);
   const [rolling, setRolling] = useState(true);
-  // 案26 ためがある時は0.4秒暗い札のまま、そのあとマシンが回る
-  const [tameOn, setTameOn] = useState(() => tameMs() > 0);
   // 案28 罰の数は、札から「罰+1」が飛んでいって着いた時に増やす（それまで上のバーは待つ）
-  useMemo(() => { if (!waitSpin) flyAt = Date.now() + tameMs() + GACHA_MS + 900 + 650; }, [raw, waitSpin]);
+  useMemo(() => { if (!waitSpin) flyAt = Date.now() + GACHA_MS + 900 + 650; }, [raw, waitSpin]);
   const cardRef = useRef<View>(null);
   useEffect(() => {
     if (waitSpin) return;
-    const T = tameMs();
-    setTameOn(T > 0);
     setRolling(true);
-    const t0 = setTimeout(() => setTameOn(false), T);
-    const t = setTimeout(() => setRolling(false), T + GACHA_MS);
+    const t = setTimeout(() => setRolling(false), GACHA_MS);
     // 罰が出て少ししたら「罰+1」を飛ばす
     const losers = raw.filter((g) => !g.lucky).map((g) => g.i);
     const t2 = isCalm() ? null : setTimeout(() => {
       cardRef.current?.measureInWindow((cx, cy, cw, ch) => {
         losers.forEach((i, k) => avRefs[i]?.measureInWindow?.((ax, ay, aw, ah) => flyFx(cx + cw / 2, cy + ch * 0.42, ax + aw / 2, ay + ah / 2, k * 120)));
       });
-    }, T + GACHA_MS + 900);
-    return () => { clearTimeout(t0); clearTimeout(t); if (t2) clearTimeout(t2); };
+    }, GACHA_MS + 900);
+    return () => { clearTimeout(t); if (t2) clearTimeout(t2); };
   }, [raw, waitSpin]);
   // 罰が出た瞬間、札がガタッと揺れる
   const hit = useRef(new Animated.Value(0)).current;
@@ -618,17 +613,15 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
   const whoName = ws.length > 2 ? `${ws.slice(0, 2).map((i) => members[i].name).join('・')} ほか${ws.length - 2}人` : ws.map((i) => members[i].name).join('・');
   if (rolling) {
     return (
-      <Animated.View ref={cardRef as never} style={[styles.card, { backgroundColor: tameOn ? '#060505' : look.bg, borderColor: look.edge, borderWidth: 3 }, anim]}>
-        {!tameOn && (
-          <View style={styles.gmWho}>
-            <View style={[styles.gmChip, { backgroundColor: ws.length === 1 ? colorOf(ws[0]) : '#f7f3ea', paddingLeft: ws.length === 1 ? 6 : 16 }]}>
-              {ws.length === 1 && <View style={styles.gmIni}><Text style={[styles.gmIniT, { color: colorOf(ws[0]) }]}>{initialOf(members, ws[0])}</Text></View>}
-              <Text style={styles.gmChipT} numberOfLines={1}>{`${whoName}の罰ガチャ`}</Text>
-            </View>
-            <Text style={[styles.gmSub, { color: look.fg }]}>ガチャッ…何が出る？</Text>
+      <Animated.View ref={cardRef as never} style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge, borderWidth: 3 }, anim]}>
+        <View style={styles.gmWho}>
+          <View style={[styles.gmChip, { backgroundColor: ws.length === 1 ? colorOf(ws[0]) : '#f7f3ea', paddingLeft: ws.length === 1 ? 6 : 16 }]}>
+            {ws.length === 1 && <View style={styles.gmIni}><Text style={[styles.gmIniT, { color: colorOf(ws[0]) }]}>{initialOf(members, ws[0])}</Text></View>}
+            <Text style={styles.gmChipT} numberOfLines={1}>{`${whoName}の罰ガチャ`}</Text>
           </View>
-        )}
-        {!tameOn && <GachaMachine color={look.fg} lucky={allLucky} capColor={CAP_COLOR[cap.c]} rare={<RareLabel cap={cap} />} />}
+          <Text style={[styles.gmSub, { color: look.fg }]}>ガチャッ…何が出る？</Text>
+        </View>
+        <GachaMachine color={look.fg} lucky={allLucky} capColor={CAP_COLOR[cap.c]} rare={<RareLabel cap={cap} />} />
       </Animated.View>
     );
   }

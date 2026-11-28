@@ -21,7 +21,6 @@ export default function FxLayer({ deep }: { deep: boolean }) {
   const [toast, setToast] = useState<{ text: string; k: number } | null>(null);
   const [flies, setFlies] = useState<{ x: number; y: number; tx: number; ty: number; delay: number; k: number }[]>([]);
   const [tier, setTier] = useState<{ rare: boolean; k: number } | null>(null);
-  const [tame, setTame] = useState(0);
   useEffect(
     () =>
       onFx((e) => {
@@ -40,7 +39,6 @@ export default function FxLayer({ deep }: { deep: boolean }) {
         else if (e.kind === 'toast') setToast({ text: e.text, k: Date.now() });
         else if (e.kind === 'fly') setFlies((f) => [...f, { ...e, k: Date.now() + Math.random() }]);
         else if (e.kind === 'tier') setTier({ rare: e.rare, k: Date.now() });
-        else if (e.kind === 'tame') setTame(Date.now());
         else setStk({ name: e.name, n: e.n, k: Date.now() });
       }),
     [],
@@ -57,7 +55,6 @@ export default function FxLayer({ deep }: { deep: boolean }) {
       {spread && <Spread key={spread.k} x={spread.x} y={spread.y} ng={spread.ng} onDone={() => setSpread(null)} />}
       {toast && <Toast key={toast.k} text={toast.text} onDone={() => setToast(null)} />}
       {flies.map((f) => <FlyPlus key={f.k} {...f} onDone={() => setFlies((a) => a.filter((x) => x.k !== f.k))} />)}
-      {tame > 0 && <Tame key={tame} onDone={() => setTame(0)} />}
       {tier && <TierFlash key={tier.k} rare={tier.rare} onDone={() => setTier(null)} />}
     </View>
   );
@@ -303,22 +300,3 @@ function TierFlash({ rare, onDone }: { rare: boolean; onDone: () => void }) {
   );
 }
 
-/** 案26 ため：0.4秒、真っ暗にして点3つ */
-function Tame({ onDone }: { onDone: () => void }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.sequence([
-      Animated.timing(v, { toValue: 1, duration: 400, easing: Easing.linear, useNativeDriver: true }),
-      Animated.timing(v, { toValue: 2, duration: 200, useNativeDriver: true }),
-    ]).start(() => onDone());
-  }, []);
-  const opacity = v.interpolate({ inputRange: [0, 0.15, 1, 2], outputRange: [0, 1, 1, 0] });
-  const dot = (k: number) => v.interpolate({ inputRange: [0, 0.25 * k + 0.01, 0.25 * k + 0.5, 2], outputRange: [0.2, 0.2, 1, 1] });
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, s.center, { backgroundColor: 'rgba(6,5,5,0.94)', opacity }]}>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {[0, 1, 2].map((k) => <Animated.View key={k} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: C.paper, opacity: dot(k) }} />)}
-      </View>
-    </Animated.View>
-  );
-}

@@ -145,7 +145,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
               <GoHome time={goHome} onChange={onGoHome} />
               <Toggle label="お水タイム" sub="30分ごとに「全員お水をひと口」のお知らせ" on={water} onPress={() => onWater(!water)} />
             </Group>
-            <Group title="演出" count={7} sub="ため・実況・入場・伏せて出す・振ってガチャ・カメラ・メーター">
+            <Group title="演出" count={6} sub="実況・入場・伏せて出す・振ってガチャ・カメラ・メーター">
               <LiveSettings Toggle={Toggle} hideHead />
             </Group>
             <Group title="画面" count={view ? 5 : 2} sub={view ? '番の交代・今やること・考える時間・向かい合わせ・暗い店' : '番の交代・向かい合わせ'}>
