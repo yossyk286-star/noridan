@@ -568,7 +568,7 @@ function vPenGrid() {
 function nextText(base) {
   const g = S.game;
   if (!g.add.size && mustPick(g.card?.tpl)) return `${penHead(g.card.tpl).replace(/は？$/, "")}を選んで`;
-  if (!g.add.size) return `アウトなし・${base}`;
+  if (!g.add.size) return `${clearText(g.card?.tpl) || "アウトなし"}・${base}`;
   const names = [...g.add.keys()].map((i) => esc(S.members[i].name));
   return `${names.length > 2 ? names.slice(0, 2).join("・") + ` ほか${names.length - 2}人` : names.join("・")}に罰・${base}`;
 }
@@ -737,6 +737,7 @@ function nowLine(c) {
   const arr = `<i class="nl-arr">${ICON.next}</i>`;
   const body = t === "ルール" ? `ルールを始める${arr}破った人に罰`
     : t === "緊急" ? `みんなでやる${arr}アウトの人を選ぶ`
+    : t === "勝負" && !mustPick(c.tpl) ? `2人でやる${arr}できたらそのまま次へ`
     : t === "勝負" ? `勝負する${arr}負けた人を選ぶ`
     : t === "全員" ? `みんなでやる${arr}できへんかった人を選ぶ`
     : t === "みんなで判定" ? `${who}がやる${arr}みんなが判定して選ぶ`
@@ -968,7 +969,7 @@ function cardTag(c) {
   if (!c || c.bomb || !c.tpl) return "";
   if (c.ruleCard) return "ルール";
   if (c.alert) return "緊急";
-  if (mustPick(c.tpl)) return "勝負";
+  if (isDuel(c.tpl)) return "勝負";
   if (!c.solo) return "全員";
   return needsPick(c.tpl) ? "みんなで判定" : "ひとり";
 }

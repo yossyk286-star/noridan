@@ -500,9 +500,21 @@ export function penHead(tpl?: string): string {
   return "アウトの人は？";
 }
 // 番の人以外が罰になりうるお題か（勝負・多数決など）。そういう札は「アウト／セーフ」やなくて一覧から選ぶ
-/** 勝負のお題（負けた方・先に笑った方…）は誰かが必ずアウトになる */
+/** 勝負のお題（負けた方・先に笑った方…）は誰かが必ずアウトになる。「揃ったらクリア、バラけたら2人とも罰」みたいな条件つきはセーフもあるので外す */
 export function mustPick(tpl?: string): boolean {
+  return !!tpl && (/方が罰/.test(tpl) || (/2人とも罰/.test(tpl) && !/たら2人とも罰|クリア/.test(tpl)));
+}
+/** 2人でやるお題（負けた方・揃ったらクリア…）。札の「誰かと勝負」タグに使う */
+export function isDuel(tpl?: string): boolean {
   return !!tpl && /方が罰|2人とも罰/.test(tpl);
+}
+/** 罰なしで進む時のボタンの言葉（揃ったらクリアのお題は「揃った！クリア」） */
+export function clearText(tpl?: string): string {
+  if (!tpl) return '';
+  if (/揃ったらクリア/.test(tpl)) return '揃った！クリア';
+  if (/揃わんかったら/.test(tpl)) return '揃った！セーフ';
+  if (/たら2人とも罰/.test(tpl)) return '2人ともセーフ';
+  return '';
 }
 export function needsPick(tpl?: string): boolean {
   if (!tpl) return true;

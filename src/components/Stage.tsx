@@ -8,7 +8,7 @@ import { play } from '../lib/sound';
 import type React from 'react';
 import { Alert, Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './JaText';
-import { PASS, doubleSegments, iniFit, initialOf, isSituational, mustPick, needsPick, othersOf, passItem, penHead } from '../lib/game';
+import { PASS, clearText, doubleSegments, iniFit, initialOf, isDuel, isSituational, mustPick, needsPick, othersOf, passItem, penHead } from '../lib/game';
 import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
 import { TEAM } from '../lib/extras';
@@ -478,6 +478,7 @@ export function nowText(card: Card, name: string) {
   const t = cardTag(card);
   return t === 'ルール' ? 'ルールを始める・破った人に罰'
     : t === '緊急' ? 'みんなでやる・アウトの人を選ぶ'
+    : t === '勝負' && !mustPick(card.tpl) ? '2人でやる・できたらそのまま次へ'
     : t === '勝負' ? '勝負する・負けた人を選ぶ'
     : t === '全員' ? 'みんなでやる・できへんかった人を選ぶ'
     : t === 'みんなで判定' ? `${name}がやる・みんなが判定して選ぶ`
@@ -845,7 +846,7 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
 /** 次へボタンの文字。誰に罰がつくかをそのまま書く */
 function nextText(members: Member[], add: Map<number, number>, base: string, tpl?: string) {
   if (!add.size && mustPick(tpl)) return `${penHead(tpl).replace(/は？$/, '')}を選んで`;
-  if (!add.size) return `アウトなし・${base}`;
+  if (!add.size) return `${clearText(tpl) || 'アウトなし'}・${base}`;
   const names = [...add.keys()].map((i) => members[i].name);
   const who = names.length > 2 ? `${names.slice(0, 2).join('・')} ほか${names.length - 2}人` : names.join('・');
   return `${who}に罰・${base}`;
@@ -1094,7 +1095,7 @@ export function cardTag(c: Card): string {
   if (!c || c.bomb || !c.tpl) return '';
   if (c.ruleCard) return 'ルール';
   if (c.alert) return '緊急';
-  if (mustPick(c.tpl)) return '勝負';
+  if (isDuel(c.tpl)) return '勝負';
   if (!c.solo) return '全員';
   return needsPick(c.tpl) ? 'みんなで判定' : 'ひとり';
 }

@@ -173,9 +173,22 @@ function needsPick(tpl) {
   if (/黙秘は罰/.test(tpl)) return false;
   return /が罰|は罰|2人とも罰|両方罰/.test(tpl) || /^\{P\}と\{X\}/.test(tpl);
 }
-// 勝負のお題（負けた方・先に笑った方…）は誰かが必ずアウトになる
-function mustPick(tpl) {
+// 2人でやるお題（負けた方・揃ったらクリア…）。札の「誰かと勝負」タグに使う
+function isDuel(tpl) {
   return !!tpl && /方が罰|2人とも罰/.test(tpl);
+}
+// 勝負のお題（負けた方・先に笑った方…）は誰かが必ずアウトになる。
+// 「揃ったらクリア、バラけたら2人とも罰」みたいに条件つきの「2人とも罰」はセーフもあるので外す
+function mustPick(tpl) {
+  return !!tpl && (/方が罰/.test(tpl) || (/2人とも罰/.test(tpl) && !/たら2人とも罰|クリア/.test(tpl)));
+}
+// 罰なしで進む時のボタンの言葉（揃ったらクリアのお題は「揃った！クリア」）
+function clearText(tpl) {
+  if (!tpl) return "";
+  if (/揃ったらクリア/.test(tpl)) return "揃った！クリア";
+  if (/揃わんかったら/.test(tpl)) return "揃った！セーフ";
+  if (/たら2人とも罰/.test(tpl)) return "2人ともセーフ";
+  return "";
 }
 // 夜お題に巻き込める人（下ネタNGの人は外す）
 const okForYoru = (i) => !S.members[i].ng;
