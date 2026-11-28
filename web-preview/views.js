@@ -2740,6 +2740,7 @@ function vResult() {
   const tie = rows.filter((r) => r.n === top.n);
   const who = top.n === 0 ? "該当者なし" : tie.map((r) => r.m.name).join("・");
   const slot = S.anim && top.n > 0 && S.members.length > 2; // 2人やとスロットで回しても意味ないので、すぐ出す
+  const even = S.members.length === 2 && tie.length === 2 && top.n > 0; // 2人で同点＝引き分け（戦犯2人・王冠1人にせえへん）
   const rankOf = (n) => 1 + rows.filter((r) => r.n > n).length; // 同点は同じ順位
   const maxN = Math.max(1, top.n);
   // 表彰台：真ん中が1位、左が2位、右が3位
@@ -2748,7 +2749,7 @@ function vResult() {
   const pod = (k) => {
     const r = rows[k], rk = rankOf(r.n), first = k === 0;
     return `<div class="pod p${Math.min(rk, 3)} ${first ? "first" : ""}" style="--mc:${colorOf(r.i)};--d:${(0.15 + (podN - 1 - k) * 0.35).toFixed(2)}s">
-      ${first ? `<div class="pod-skull">${CROWN}${SKULL}</div>` : ""}
+      ${first && !even ? `<div class="pod-skull">${CROWN}${SKULL}</div>` : ""}
       <div class="pod-av"><span class="real">${ini(r.i)}</span>${first && slot ? `<span class="q">？</span>` : ""}</div>
       <b class="pod-nm">${first && slot ? `<span class="q">？？？</span>` : ""}<span class="real">${esc(r.m.name)}</span></b>
       <div class="pod-block"><em>${rk}</em><span>罰${r.n}</span></div>
@@ -2757,15 +2758,15 @@ function vResult() {
   const hero = top.n === 0
     ? `<div class="res-safe">${ANGEL}<b>全員セーフ</b><span>平和すぎる。もう1回いっとく？</span></div>`
     : `<div class="podium n${podN}">${order.map(pod).join("")}</div>
-       <div class="mvp" ${slot ? "data-slot" : ""}><small>MVP（悪い意味で）</small><b data-final="${esc(who)}">${slot ? "？？？" : esc(who)}</b><span>罰 ${top.n}回${tie.length === 1 && whyText(top.i) ? `（${esc(whyText(top.i))}）` : ""}</span></div>`;
-  const aw = top.n > 0 && S.members.length > 1 ? awards(titles()) : null;
+       <div class="mvp" ${slot ? "data-slot" : ""}><small>${even ? "決着つかず" : "MVP（悪い意味で）"}</small><b data-final="${esc(who)}">${slot ? "？？？" : esc(who)}</b><span>罰 ${top.n}回${even ? "ずつ。決着つけるならもう1回" : ""}${tie.length === 1 && whyText(top.i) ? `（${esc(whyText(top.i))}）` : ""}</span></div>`;
+  const aw = top.n > 0 && S.members.length > 1 && !even ? awards(titles()) : null;
   const MEDAL = (k) => `<i class="medal" style="--m:${["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#b48cff"][k % 6]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="15" r="7" fill="var(--m)" stroke="#141210" stroke-width="1.6"/><path d="m12 11 1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff"/></svg></i>`;
   return `<div class="result ${slot ? "wait" : ""}">
   <button class="icon-btn res-back" data-act="home" aria-label="遊び方の選択に戻る">${ICON.back}</button>
   <section class="res-hero">
     <div class="rays" aria-hidden="true"></div>
     <p class="res-sub">${esc(modeLine(g))}</p>
-    <h1 class="res-head"><span>本日の戦犯</span></h1>
+    <h1 class="res-head"><span>${even ? "引き分け" : "本日の戦犯"}</span></h1>
     ${hero}
   </section>
   ${aw ? `<ul class="awards" aria-label="全員の賞">${aw.list.map((a, k) => `<li style="--mc:${colorOf(a.i)};--d:${(0.1 + k * 0.08).toFixed(2)}s"><small>${esc(a.title)}</small><b>${esc(S.members[a.i].name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul>` : ""}
@@ -3402,7 +3403,7 @@ function speakNow() {
   if (!S.voice) return;
   if (S.screen === "result") {
     const g = S.game, m = Math.max(...g.pen);
-    speak(m === 0 ? "本日の戦犯は、該当者なし。平和すぎる" : `本日の戦犯は、${S.members.filter((_, i) => g.pen[i] === m).map((x) => x.name).join("と")}。罰${m}回`);
+    speak(m === 0 ? "本日の戦犯は、該当者なし。平和すぎる" : S.members.length === 2 && g.pen[0] === g.pen[1] ? `引き分け。2人とも罰${m}回` : `本日の戦犯は、${S.members.filter((_, i) => g.pen[i] === m).map((x) => x.name).join("と")}。罰${m}回`);
   } else if ((S.screen === "odai" || S.screen === "sugoroku") && !S.game.intro) speak(cardSpeech());
   else if (S.screen === "homeru") { const hm = S.game.hm; if (hm.phase === "ready") speak(`${S.members[hm.praiser].name}が${S.members[hm.target].name}を褒め殺し。テーマは${hm.theme}`); else if (S.game.phase === "batsu") speak(cardSpeech()); }
   // ジェスチャーのお題は読み上げへん（当てる人に聞こえてまう）

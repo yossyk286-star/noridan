@@ -91,8 +91,11 @@ function sexPrefer(p, list) {
   const any = list.filter((i) => !S.members[i].sex);
   return any.length ? any : list;
 }
+// 2人の時は「全員」「誰か1人」などを相手の名前に言い換える（src/data/duo.json。表示だけ）
+const duoOf = (t) => (S.members.length === 2 && DATA.duo && Object.hasOwn(DATA.duo, t) ? DATA.duo[t] : null);
 function fill(tpl, pIdx, opts = {}) {
   const ms = S.members;
+  tpl = duoOf(tpl) || tpl;
   let os = others(pIdx).filter((i) => !opts.noNg || !ms[i].ng);
   if (opts.noNg && pIdx >= 0) { const pref = sexPrefer(pIdx, os); if (pref.length >= (tpl.includes("{Y}") ? 2 : 1)) os = pref; }
   const x = pick(os);
@@ -104,12 +107,13 @@ function fill(tpl, pIdx, opts = {}) {
 }
 const textOf = (t) => (typeof t === "string" ? t : t?.text ?? "");
 // 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる）
-const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった/;
+const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった|判定は全員/;
 function usable(t) {
   const s = textOf(t), n = S.members.length;
   if (NEEDS_3.test(s) && n < 3) return false;
   if (s.includes("{Y}") && n < 3) return false;
   if (s.includes("{X}") && n < 2) return false;
+  if (duoOf(s) === "") return false; // 2人では成り立たへん札
   return true;
 }
 

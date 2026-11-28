@@ -65,6 +65,7 @@ const AUDIT = () => {
       await page.click('[data-act=step2]');
       await page.waitForTimeout(400);
       await snap('home2');
+      if (!(await page.$(`[data-act=start][data-m=${m}]`))) { await page.click('[data-act=modeTab][data-v=all]'); await page.waitForTimeout(400); }
       await page.click(`[data-act=start][data-m=${m}]`, { timeout: 3000 });
       await page.waitForTimeout(600);
       await snap('start');

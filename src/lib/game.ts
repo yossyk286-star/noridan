@@ -11,6 +11,7 @@ import gestureJson from '../data/gesture.json';
 import homeruJson from '../data/homeru.json';
 import wolfJson from '../data/wolf.json';
 import pittariJson from '../data/pittari.json';
+import duoJson from '../data/duo.json';
 import { LEVEL_LABEL } from '../theme';
 import type { Card, Cell, GameEvent, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 
@@ -99,7 +100,12 @@ export function soleBest(idx: number[], score: (i: number) => number | null | un
   return w.length === 1 ? w[0][0] : -1;
 }
 
+/** 2人の時は「全員」「誰か1人」などを相手の名前に言い換える（duo.json。表示だけ）。"" は2人では出さない札 */
+const DUO = duoJson.map as Record<string, string>;
+export const duoOf = (t: string, n: number): string | null => (n === 2 && Object.prototype.hasOwnProperty.call(DUO, t) ? DUO[t] : null);
+
 export function fill(tpl: string, members: Member[], p: number, opts: { noNg?: boolean; shinya?: boolean } = {}): Segment[] {
+  tpl = duoOf(tpl, members.length) || tpl;
   let others = othersOf(members, p).filter((i) => !opts.noNg || !members[i].ng);
   if (opts.shinya && p >= 0) {
     const pref = sexPrefer(members, p, others);
@@ -220,12 +226,13 @@ function canYoru(tpl: string, members: Member[], p: number) {
 }
 
 /** 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる） */
-const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった/;
+const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった|判定は全員/;
 
 export function usable(t: string, n: number) {
   if (NEEDS_3.test(t) && n < 3) return false;
   if (t.includes('{Y}') && n < 3) return false;
   if (t.includes('{X}') && n < 2) return false;
+  if (duoOf(t, n) === '') return false; // 2人では成り立たへん札
   return true;
 }
 

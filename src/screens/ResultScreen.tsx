@@ -56,7 +56,9 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   const top = rows[0]?.n ?? 0;
   const who = top === 0 ? '該当者なし' : rows.filter((r) => r.n === top).map((r) => r.m.name).join('・');
   const allTs = titles(pen, stats);
-  const aw = top > 0 && members.length > 1 ? awards(pen, allTs) : null;
+  // 2人で同点＝引き分け（戦犯2人・王冠1人にせえへん）
+  const even = members.length === 2 && top > 0 && rows.every((r) => r.n === top);
+  const aw = top > 0 && members.length > 1 && !even ? awards(pen, allTs) : null;
   const ts = allTs.filter((_, k) => !aw?.used.has(k));
   // 次はこれどう？：今の人数に合う短めのゲームを、今と違う種類から2つ
   const [nextP] = useState<Mode[]>(() => {
@@ -78,7 +80,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   const land = useRef(new Animated.Value(slot ? 0 : 1)).current;
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const say = () => voice && speak(top === 0 ? '本日の戦犯は、該当者なし。平和すぎる' : `本日の戦犯は、${who.replace(/・/g, 'と')}。罰${top}回`);
+    const say = () => voice && speak(top === 0 ? '本日の戦犯は、該当者なし。平和すぎる' : even ? `引き分け。2人とも罰${top}回` : `本日の戦犯は、${who.replace(/・/g, 'と')}。罰${top}回`);
     if (!slot) {
       play('fanfare');
       say();
@@ -149,7 +151,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
       <View style={s.hero}>
         <Rays />
         <Text style={s.sub}>{line}</Text>
-        <View style={s.ribbon}><Text style={s.ribbonText}>本日の戦犯</Text></View>
+        <View style={s.ribbon}><Text style={s.ribbonText}>{even ? '引き分け' : '本日の戦犯'}</Text></View>
         {top === 0 ? (
           <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
             <Angel />
@@ -158,12 +160,12 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           </View>
         ) : (
           <>
-            <Podium members={members} rows={rows} landed={landed} land={land} />
+            <Podium members={members} rows={rows} landed={landed} land={land} even={even} />
             <Animated.View style={[s.mvp, mvpAnim]}>
               <View pointerEvents="none" style={s.mvpIn} />
-              <Text style={s.mvpLabel}>MVP（悪い意味で）</Text>
+              <Text style={s.mvpLabel}>{even ? '決着つかず' : 'MVP（悪い意味で）'}</Text>
               <Text style={s.mvpName}>{shown}</Text>
-              <Text style={[s.mvpCount, !landed && { opacity: 0 }]}>{`罰 ${top}回${rows.filter((r) => r.n === top).length === 1 && whyText(stats, rows[0].i) ? `（${whyText(stats, rows[0].i)}）` : ''}`}</Text>
+              <Text style={[s.mvpCount, !landed && { opacity: 0 }]}>{`罰 ${top}回${even ? 'ずつ。決着つけるならもう1回' : ''}${rows.filter((r) => r.n === top).length === 1 && whyText(stats, rows[0].i) ? `（${whyText(stats, rows[0].i)}）` : ''}`}</Text>
             </Animated.View>
           </>
         )}
@@ -362,7 +364,7 @@ function Rays() {
 }
 
 /** 表彰台：真ん中が1位、左が2位、右が3位。1位の上にドクロと王冠（名前が止まるまで「？」） */
-function Podium({ members, rows, landed, land }: { members: Member[]; rows: { m: Member; i: number; n: number }[]; landed: boolean; land: Animated.Value }) {
+function Podium({ members, rows, landed, land, even = false }: { members: Member[]; rows: { m: Member; i: number; n: number }[]; landed: boolean; land: Animated.Value; even?: boolean }) {
   const podN = Math.min(3, rows.length);
   const order = podN === 3 ? [1, 0, 2] : podN === 2 ? [1, 0] : [0];
   const rise = useRef(rows.slice(0, podN).map(() => new Animated.Value(0))).current;
@@ -380,7 +382,7 @@ function Podium({ members, rows, landed, land }: { members: Member[]; rows: { m:
         const hide = first && !landed;
         return (
           <View key={r.i} style={[s.pod, { flex: first ? 1.15 : 1 }]}>
-            {first && (
+            {first && !even && (
               <Animated.View style={{ height: 80, alignItems: 'center', justifyContent: 'flex-end', opacity: land, transform: [{ translateY: land.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }) }, { scale: land.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.72] }) }] }}>
                 <View style={{ position: 'absolute', top: -2, zIndex: 2 }}><Crown /></View>
                 <Skull />
