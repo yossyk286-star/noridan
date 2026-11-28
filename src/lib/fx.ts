@@ -1,3 +1,4 @@
+import { speakResult } from './speech';
 import { Animated, Easing } from 'react-native';
 import { isCalm as calmNow } from '../components/Motion';
 import { GACHA_MS } from '../components/Fx';
@@ -76,6 +77,8 @@ export function batsuCue(items: { i: number; lucky?: boolean }[], members: { nam
   const say = jikkyoPick(items, members, top != null ? { i: top, n: next[top] } : null, cap);
   cancelFx();
   const fx = () => {
+    // 案7 画面を見てへん人にも分かるように、結果を読み上げる（設定の読み上げがオンの時だけ）
+    speakResult(lucky ? `${items.map((x) => members[x.i]?.name).filter(Boolean).join('と')}はセーフ` : `${losers.map((i) => members[i]?.name).filter(Boolean).join('と')}に罰`);
     if (lucky) {
       play('kira');
       emit({ kind: 'gold' });

@@ -197,7 +197,7 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
           <View style={s.board}>
           <View style={s.grid}>
             {holes.map((h, i) => (
-              <Pressable key={i} onPressIn={() => tap(i)} style={s.cell}>
+              <Pressable key={i} accessibilityRole="button" accessibilityLabel={h ? (h.skull ? `ドクロの穴${i + 1}` : `出てる穴${i + 1}`) : `穴${i + 1}`} onPressIn={() => tap(i)} style={s.cell}>
                 <View style={s.hole} />
                 {h && (h.skull ? <View style={s.skull}><Skull /></View> : (
                   <View style={s.face}>

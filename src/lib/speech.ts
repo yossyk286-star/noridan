@@ -9,6 +9,10 @@ export function speak(text: string) {
     Speech.speak(text, { language: 'ja-JP', rate: 1.05, pitch: 1.1 });
   } catch {}
 }
+/** 案7 結果・罰が決まった時の読み上げ（設定の読み上げがオンの時だけ。App が切り替える） */
+let voiceOn = false;
+export const setVoiceOn = (on: boolean) => { voiceOn = on; };
+export const speakResult = (text: string) => { if (voiceOn) speak(text); };
 export function stopSpeak() {
   try {
     Speech.stop();

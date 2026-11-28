@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Children, isValidElement, useRef, useState, type ReactNode } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { Animated, Easing, Pressable, StyleSheet, type PressableProps, type PressableStateCallbackType, type StyleProp, type ViewStyle } from 'react-native';
 import { Haptics } from '../lib/vibe';
@@ -18,6 +18,18 @@ type Props = Omit<PressableProps, 'style'> & {
   guard?: boolean;
 };
 
+/** 読み上げ用の名前：accessibilityLabel が無い時は、中の文字をつなげて使う（アイコンだけのボタンは各所で付ける） */
+function textOf(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (isValidElement(node)) {
+    const p = node.props as { children?: ReactNode; accessibilityLabel?: string };
+    return p.accessibilityLabel ?? textOf(p.children);
+  }
+  return Children.toArray(node).map(textOf).join('');
+}
+
 /** 押せる範囲は最低44pt（見た目はそのまま、hitSlopで広げる） */
 const MIN_HIT = 44;
 
@@ -33,10 +45,12 @@ export function Tap({ style, onPressIn, onPressOut, scaleTo = 0.96, haptic = fal
   const resolved = typeof style === 'function' ? style({ pressed, hovered: false } as PressableStateCallbackType) : style;
   const flat = (StyleSheet.flatten(resolved) ?? {}) as ViewStyle;
   const transform = [...((flat.transform as any[]) ?? []), { scale: v }];
+  const auto = rest.accessibilityLabel ?? (typeof rest.children === 'function' ? undefined : textOf(rest.children as ReactNode).trim().slice(0, 60)) ;
   return (
     <APressable
       accessibilityRole="button"
       {...rest}
+      accessibilityLabel={auto || undefined}
       disabled={disabled}
       hitSlop={slop}
       onLayout={(e: LayoutChangeEvent) => { const { width, height } = e.nativeEvent.layout; if (!box || box.w !== width || box.h !== height) setBox({ w: width, h: height }); onLayout?.(e); }}

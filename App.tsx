@@ -56,7 +56,7 @@ import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
 import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
 import { MODE_TITLE } from './src/components/ModeParts';
-import { speak, stopSpeak } from './src/lib/speech';
+import { setVoiceOn, speak, stopSpeak } from './src/lib/speech';
 import type { Stats } from './src/lib/titles';
 import SettingsSheet from './src/components/SettingsSheet';
 import { C, NEON_BG, STAGE, setDim } from './src/theme';
@@ -159,7 +159,7 @@ export default function App() {
       const gs = await load<unknown>('nd_groups', []);
       setGroups((Array.isArray(gs) ? gs : []).map(cleanMembers).filter((g): g is Member[] => !!g).slice(0, 3));
       setDual((await load<unknown>('nd_dual', false)) === true);
-      setVoice((await load<unknown>('nd_voice', false)) === true);
+      { const vv = (await load<unknown>('nd_voice', false)) === true; setVoice(vv); setVoiceOn(vv); }
       setHandoff((await load<unknown>('nd_handoff', true)) !== false);
       const so = (await load<unknown>('nd_sober', false)) === true;
       const nt = (await load<unknown>('nd_notouch', false)) === true;
@@ -231,6 +231,7 @@ export default function App() {
   const updateThink = (v: number) => { setThink(v); save('nd_think', v); };
   const updateVoice = (on: boolean) => {
     setVoice(on);
+    setVoiceOn(on);
     save('nd_voice', on);
     if (on) speak('読み上げオン');
     else stopSpeak();
