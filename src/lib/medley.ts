@@ -12,4 +12,4 @@ export const MODE_CAT: Partial<Record<Mode, string>> = {
   doubt: 'talk', homeru: 'talk', gesture: 'talk', quiz: 'brain', ito: 'brain', hilo: 'brain', pittari: 'brain', vote: 'brain',
 };
 /** 最低人数（無いものは2人） */
-export const MODE_MIN: Partial<Record<Mode, number>> = { king: 3, yama: 3, nyok: 3, doubt: 3, gesture: 3, pittari: 3, vote: 3 };
+export const MODE_MIN: Partial<Record<Mode, number>> = { king: 3, nyok: 3 };

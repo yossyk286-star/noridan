@@ -225,6 +225,14 @@ function canYoru(tpl: string, members: Member[], p: number) {
   return true;
 }
 
+/** ぶっちゃけ投票の2人版「どっちが？」：「この中で一番○○なのは？」→「どっちが○○？」。2人やと答えにくい質問は外す */
+export const VT_DUO_NG = /恋人にしたい|一緒に旅行したくない/;
+export const vtDuo = (t: string) => t.replace('この中で一番', 'どっちが').replace(/(な|)のは？$/, '？');
+
+/** ピッタリ予想の2人版：「{P}の〜」は「2人の〜（合計）」に。合計にすると意味がないお題は外す */
+export const PT_DUO_NG = /一番|個目|台目|何時何分|何年前|度合い|あと何日/;
+export const ptDuo = (t: string) => t.replace(/^\{P\}(の|が)/, '2人$1');
+
 /** 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる） */
 const NEEDS_3 = /この中で|少数派|被らへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|被ったら|被らんかった|全員に判定|一番多かった|判定は全員/;
 
@@ -367,12 +375,15 @@ export class Decks {
     const ok = members.map((_, i) => i).filter((i) => !members[i].ng);
     const shinya = night === 'shinya' && ALLOW_SHINYA;
     let key: Level | 'yoru' | 'shinya' = level;
-    if (night && ok.length >= 3 && Math.random() < (shinya ? 0.75 : 0.35)) key = shinya && (level === 'jigoku' || Math.random() < 0.6) ? 'shinya' : 'yoru';
+    const duo = members.length === 2; // 2人版「どっちが？」
+    if (night && ok.length >= (duo ? 2 : 3) && Math.random() < (shinya ? 0.75 : 0.35)) key = shinya && (level === 'jigoku' || Math.random() < 0.6) ? 'shinya' : 'yoru';
     const nightQ = key === 'yoru' || key === 'shinya' ? key : false;
     type VQ = string | { text: string; good?: boolean };
-    const raw = this.draw<VQ>('vote_' + key, (voteJson as unknown as Record<string, VQ[]>)[key], (t) => (typeof t === 'string' ? t : t.text), 99)!;
+    const vl = (voteJson as unknown as Record<string, VQ[]>)[key];
+    const vt = (t: VQ) => (typeof t === 'string' ? t : t.text);
+    const raw = duo ? this.draw<VQ>('vote2_' + key, vl.filter((x) => !VT_DUO_NG.test(vt(x))), vt, 99)! : this.draw<VQ>('vote_' + key, vl, vt, 99)!;
     // 褒める系（good）は票が一番少ない人、イジる系は一番多い人が罰
-    const q = typeof raw === 'string' ? raw : raw.text;
+    const q = duo ? vtDuo(vt(raw)) : vt(raw);
     const good = typeof raw !== 'string' && !!raw.good;
     return { q, good, night: nightQ, cands: nightQ ? ok : members.map((_, i) => i) };
   }
@@ -393,10 +404,10 @@ export class Decks {
     return { maj: sw ? pair[1] : pair[0], min: sw ? pair[0] : pair[1], night: key === 'yoru' || key === 'shinya' ? key : false };
   }
   /** ピッタリ予想のお題（{P}=答える人） */
-  pittari(level: Level): { t: string; u: string } {
+  pittari(level: Level, n = 3): { t: string; u: string } {
     const all = (pittariJson as unknown as Record<string, { t: string; u: string }[]>)[level];
-    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
-    return this.obj('pit_' + level + (CONTENT.sober ? '_s' : ''), ok.length ? ok : all);
+    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t)) && !(n === 2 && PT_DUO_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
+    return this.obj('pit_' + level + (CONTENT.sober ? '_s' : '') + (n === 2 ? '_2' : ''), ok.length ? ok : all);
   }
   /** 市民全員の罰：全員で同じ罰を1つ（人で中身が変わるもの・「次の自分の番まで」系は外す） */
   groupBatsu(members: Member[]): { segments: Segment[]; lucky: boolean } {

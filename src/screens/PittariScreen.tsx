@@ -12,7 +12,7 @@ import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
 import GameMenu from '../components/GameMenu';
 import { pickView } from '../components/StageShell';
-import { Decks, fill, soleBest, type BatsuPick } from '../lib/game';
+import { Decks, fill, ptDuo, soleBest, type BatsuPick } from '../lib/game';
 import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
@@ -86,9 +86,10 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
   decks.level = level;
   const { voice } = usePrefs();
   const newRound = (no: number): Round => {
-    const p = decks.pittari(level);
-    const who = p.t.includes('{P}') ? (no - 1) % n : -1; // 答える人（予想はせえへん）
-    const segs = who >= 0 ? fill(p.t, members, who) : [{ text: p.t }];
+    const p = decks.pittari(level, n);
+    const duo = n === 2 && p.t.includes('{P}'); // 2人：名前入りのお題は「2人の合計」にして、2人とも予想
+    const who = !duo && p.t.includes('{P}') ? (no - 1) % n : -1; // 答える人（予想はせえへん）
+    const segs = who >= 0 ? fill(p.t, members, who) : [{ text: duo ? ptDuo(p.t) : p.t }];
     const all = members.map((_, k) => (no - 1 + k) % n);
     return { no, q: p.t, u: p.u, who, segs, order: all.filter((i) => i !== who), guess: Array(n).fill(null), answer: null };
   };
@@ -238,7 +239,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
             <SegText segments={round.segs} style={[s.qBig, { color: fg }]} fit />
           </View>
           <Text style={[s.small, { color: fg }]}>
-            {round.who >= 0 ? `${members[round.who].name}は答える人なので予想せえへん。ほかの人が1人ずつこっそり予想` : '全員1人ずつ、こっそり数字を予想'}（単位：{round.u}）
+            {round.who >= 0 ? `${members[round.who].name}は答える人なので予想せえへん。ほかの人が1人ずつこっそり予想` : n === 2 ? '2人の合計の数字を、1人ずつこっそり予想' : '全員1人ずつ、こっそり数字を予想'}（単位：{round.u}）
           </Text>
         </ModeCard>
       );
@@ -273,7 +274,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
       card = (
         <ModeCard pal={pal} center>
           <Lead fg={fg}>全員予想した！</Lead>
-          <Note fg={fg}>{round.who >= 0 ? `${members[round.who].name}、本当の数字を調べて入れて` : 'スマホや財布を見て、本当の数字を調べよう'}</Note>
+          <Note fg={fg}>{round.who >= 0 ? `${members[round.who].name}、本当の数字を調べて入れて` : n === 2 ? '2人とも本当の数字を調べて、足した数を入れて' : 'スマホや財布を見て、本当の数字を調べよう'}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label="答えを入れる" onPress={() => { setInput(''); setPhase('answer'); }} />;

@@ -67,11 +67,18 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   const max = Math.max(...counts);
   const cv = round.cands.map((i) => counts[i]);
   const goal = round.good ? Math.min(...cv) : Math.max(...cv);
-  const top = round.cands.filter((i) => counts[i] === goal);
+  // 2人版「どっちが？」：自分も選べる。2人が同じ人を選んだら罰（褒める系は選ばれへんかった方）、割れたらセーフ
+  const duo = n === 2;
+  const same = duo && round.votes[0] != null && round.votes[0] === round.votes[1];
+  const top = duo ? (same ? [round.good ? 1 - (round.votes[0] as number) : (round.votes[0] as number)] : []) : round.cands.filter((i) => counts[i] === goal);
   const tally = useVoteCount(counts, phase === 'reveal');
   const ruleTag = (
     <Text style={[s.rule, round.good ? s.ruleGood : s.ruleBad]}>
-      {round.good ? '褒める系：票が一番少ない人が罰' : 'イジる系：票が一番多い人が罰'}
+      {duo
+        ? phase === 'reveal'
+          ? top.length ? (round.good ? '2人とも同じ人を選んだので、選ばれへんかった方が罰' : '2人とも同じ人を選んだので、その人が罰') : '意見が割れた！2人ともセーフ'
+          : `2人が同じ人を選んだら、${round.good ? '選ばれへんかった方' : 'その人'}が罰。割れたらセーフ`
+        : round.good ? '褒める系：票が一番少ない人が罰' : 'イジる系：票が一番多い人が罰'}
     </Text>
   );
   const voter = round.order[k];
@@ -173,7 +180,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
             <Text style={[s.qBig, { color: fg }]} adjustsFontSizeToFit>{round.q}</Text>
           </View>
           {ruleTag}
-          <Text style={[s.small, { color: fg }]}>自分以外の誰かに、こっそり1票{round.night ? '（下ネタNGの人は候補に出えへん）' : ''}</Text>
+          <Text style={[s.small, { color: fg }]}>{duo ? '自分も選べる。' : '自分以外の誰かに、'}こっそり1票{round.night ? '（下ネタNGの人は候補に出えへん）' : ''}</Text>
         </ModeCard>
       );
       controls = (
@@ -199,7 +206,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.voter, { color: fg }]}>{members[voter].name}<Text style={s.voterSub}> の投票</Text></Text>
           <Text style={[s.qVote, { color: fg }]}>{round.q}</Text>
           <View style={{ flex: 1 }} />
-          <NameTiles members={members} list={round.cands.filter((i) => i !== voter)} fg={fg} cols={2} fill={round.cands.length <= 6} onPress={vote} />
+          <NameTiles members={members} list={round.cands.filter((i) => duo || i !== voter)} fg={fg} cols={2} fill={round.cands.length <= 6} onPress={vote} />
         </ModeCard>
       );
       controls = <Text style={[s.hint, { color: pal.muted }]}>押したらすぐ次の人へ。誰に入れたかは出えへん</Text>;
@@ -255,7 +262,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
           </View>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} danger label={`${top.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} />;
+      controls = top.length ? <BigButton pal={pal} danger label={`${top.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} /> : <BigButton pal={pal} label="次の質問" onPress={() => nextRound()} />;
       break;
     }
     case 'batsu':

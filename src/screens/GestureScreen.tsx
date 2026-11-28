@@ -97,8 +97,9 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
   };
   // 1人終わるごとに罰：ノルマ（持ち時間15秒ごとに1問）に届かへんかったら演じた人、届いたら当てた数が一番少ない人
   const quota = Math.max(1, Math.round(sec / 15));
-  const turnLosers = (): { why: 'quota' | 'few'; who: number[]; min: number } => {
+  const turnLosers = (): { why: 'quota' | 'few' | 'safe'; who: number[]; min: number } => {
     if (got < quota) return { why: 'quota', who: [actor], min: 0 };
+    if (n === 2) return { why: 'safe', who: [], min: 0 }; // 2人：ノルマ達成なら2人ともセーフ（当てる人は1人しかおらんので）
     const guessers = members.map((_, i) => i).filter((i) => i !== actor);
     const m = Math.min(...guessers.map((i) => turnHits[i]));
     return { why: 'few', who: guessers.filter((i) => turnHits[i] === m), min: m };
@@ -190,7 +191,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
           <Lead fg={fg}>タイムアップ！</Lead>
           {(() => {
             const L = turnLosers();
-            const ok = L.why === 'few';
+            const ok = L.why !== 'quota';
             return (
               <>
                 <View style={[s.quota, { backgroundColor: alpha('#888888', 0.12) }]}>
@@ -198,13 +199,13 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
                   <Text style={[s.timer, { color: fg, fontSize: 56, lineHeight: 66 }]}>{got}<Text style={{ fontSize: 17 }}>問正解</Text></Text>
                   <Text style={[s.quotaRes, { color: ok ? '#1f9d55' : '#ff3b3b' }]}>{ok ? '達成！' : `未達成…あと${Math.max(0, quota - got)}問`}</Text>
                 </View>
-                <Note fg={fg}>{ok ? `当てた数が一番少ない${L.who.map((i) => members[i].name).join('・')}に罰（${L.min}問）` : `ノルマに届かへんかったので、演じた${members[actor].name}に罰`}</Note>
+                <Note fg={fg}>{L.why === 'safe' ? 'ノルマ達成！2人ともセーフ' : ok ? `当てた数が一番少ない${L.who.map((i) => members[i].name).join('・')}に罰（${L.min}問）` : `ノルマに届かへんかったので、演じた${members[actor].name}に罰`}</Note>
               </>
             );
           })()}
         </ModeCard>
       );
-      controls = <BigButton pal={pal} danger label={`${turnLosers().who.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doLow} />;
+      controls = turnLosers().why === 'safe' ? <BigButton pal={pal} label="セーフ！次へ" onPress={nextActor} /> : <BigButton pal={pal} danger label={`${turnLosers().who.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doLow} />;
       break;
     case 'over':
     case 'end': {

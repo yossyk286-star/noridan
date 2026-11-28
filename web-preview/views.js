@@ -353,23 +353,23 @@ const MODE_LIST = [
   { m: "reflex", ic: "reflex", cat: "phone", t: "1回 3分" },
   { m: "voice", ic: "voice", cat: "phone", t: "1回 3分" },
   { m: "rtap", ic: "rtap", cat: "phone", t: "1回 2分" },
-  { m: "yama", ic: "yama", cat: "basic", t: "1回 2分", min: 3 },
+  { m: "yama", ic: "yama", cat: "basic", t: "1回 2分" },
   { m: "nyok", ic: "nyok", cat: "basic", t: "1回 1分", min: 3 },
   { m: "bpass", ic: "bpass", cat: "phone", t: "1回 2分" },
   { m: "deko", ic: "deko", cat: "phone", t: "1人 60秒" },
   { m: "whack", ic: "whack", cat: "phone", t: "1人 15秒" },
   { m: "ngword", ic: "mute", cat: "talk", t: "10分〜" },
-  { m: "doubt", ic: "doubt", cat: "talk", t: "1人 2分", min: 3 },
+  { m: "doubt", ic: "doubt", cat: "talk", t: "1人 2分" },
   { m: "homeru", ic: "heart", cat: "talk", t: "1回 2分" },
-  { m: "gesture", ic: "hand", cat: "talk", t: "1人 60秒", min: 3 },
+  { m: "gesture", ic: "hand", cat: "talk", t: "1人 60秒" },
   { m: "face", ic: "face", cat: "talk", t: "1回 5分", min: 3 },
   { m: "draw", ic: "draw", cat: "talk", t: "1回 5分", min: 3 },
   { m: "wolf", ic: "wolf", cat: "talk", t: "1回 5分", min: 3 },
   { m: "quiz", ic: "quiz", cat: "brain", t: "1回 5分" },
   { m: "ito", ic: "num", cat: "brain", t: "1回 3分" },
   { m: "hilo", ic: "hilo", cat: "brain", t: "1回 2分" },
-  { m: "pittari", ic: "target", cat: "brain", t: "1回 3分", min: 3 },
-  { m: "vote", ic: "vote", cat: "brain", t: "1回 2分", min: 3 },
+  { m: "pittari", ic: "target", cat: "brain", t: "1回 3分" },
+  { m: "vote", ic: "vote", cat: "brain", t: "1回 2分" },
   { m: "blind", ic: "blind", cat: "deep", t: "1回 1分", ok: 3 },
   { m: "pocky", ic: "pocky", cat: "deep", t: "1回 1分", ok: 2 },
   { m: "tickle", ic: "tickle", cat: "deep", t: "1回 30秒", ok: 2 },
@@ -1217,8 +1217,8 @@ function vVoteCard() {
     case "q": return `<div class="odai ${nc} mode-card ${S.anim ? "in" : ""}" id="card">
       ${qHead}
       <p class="txt" style="font-size:${fitSize(vt.q, false)}"><span>${esc(vt.q)}</span></p>
-      <p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.good ? "褒める系：票が一番<b>少ない</b>人が罰" : "イジる系：票が一番<b>多い</b>人が罰"}</p>
-      <p class="how-note">自分以外の誰かに、こっそり1票${vt.night ? "（下ネタNGの人は候補に出えへん）" : ""}</p>
+      <p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.duo ? (vt.good ? "2人が同じ人を選んだら、<b>選ばれへんかった方</b>が罰" : "2人が同じ人を選んだら、<b>その人</b>が罰") + "。割れたらセーフ" : vt.good ? "褒める系：票が一番<b>少ない</b>人が罰" : "イジる系：票が一番<b>多い</b>人が罰"}</p>
+      <p class="how-note">${vt.duo ? "自分も選べる。" : "自分以外の誰かに、"}こっそり1票${vt.night ? "（下ネタNGの人は候補に出えへん）" : ""}</p>
     </div>`;
     case "hand": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card center" id="card">
       <p class="prog">投票 ${vt.k + 1} / ${n}</p>
@@ -1228,7 +1228,7 @@ function vVoteCard() {
     case "vote": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(v)}"><i></i><b>${mName(v)}</b><small>の投票</small></span></div>
       <p class="vote-q">${esc(vt.q)}</p>
-      <div class="pen-grid vote-grid ${n > 6 ? "many" : ""}">${vt.cands.filter((i) => i !== v).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="vPick" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span></button>`).join("")}</div>
+      <div class="pen-grid vote-grid ${n > 6 ? "many" : ""}">${vt.cands.filter((i) => vt.duo || i !== v).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="vPick" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span></button>`).join("")}</div>
     </div>`; }
     case "done": return `<div class="odai ${nc} mode-card center" id="card">
       <p class="prog">${esc(vt.q)}</p>
@@ -1250,7 +1250,7 @@ function vVoteCard() {
     case "reveal": {
       const c = voteCounts(), max = Math.max(...c);
       const rows = vt.cands.map((i) => ({ i, v: c[i] })).sort((a, b) => b.v - a.v);
-      const rule = `<p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.good ? "褒める系なので、票が一番少ない人が罰" : "イジる系なので、票が一番多い人が罰"}</p>`;
+      const rule = `<p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.duo ? (vt.top.length ? (vt.good ? "2人とも同じ人を選んだので、選ばれへんかった方が罰" : "2人とも同じ人を選んだので、その人が罰") : "意見が割れた！2人ともセーフ") : vt.good ? "褒める系なので、票が一番少ない人が罰" : "イジる系なので、票が一番多い人が罰"}</p>`;
       return `<div class="odai ${nc} mode-card" id="card">
         ${qHead}
         <p class="vote-q">${esc(vt.q)}</p>
@@ -1270,7 +1270,8 @@ function vVoteControls() {
     case "vote": return `<p class="hint">押したらすぐ次の人へ。誰に入れたかは出えへん</p>`;
     case "done": return `<button class="big" data-act="vReveal">結果発表</button>`;
     case "count": return `<p class="hint">1票ずつ開けてる…</p>`;
-    case "reveal": return `<button class="big has-pen" data-act="vGacha">${vt.top.map(mName).join("・")}に罰ガチャ</button>`;
+    case "reveal": if (!vt.top.length) return `<button class="big" data-act="vSafe">次の質問</button>`;
+      return `<button class="big has-pen" data-act="vGacha">${vt.top.map(mName).join("・")}に罰ガチャ</button>`;
     case "batsu": return `${vAccept("vNext", `次の質問`, g.gacha.every((x) => x.lucky))}`;
   }
   return "";
@@ -2259,7 +2260,7 @@ function vPtCard() {
     case "q": return `<div class="odai mode-card ${S.anim ? "in" : ""}" id="card">
       ${head}
       <p class="txt" style="font-size:${fitSize(pt.q, false)}"><span>${ptQ(pt)}</span></p>
-      <p class="how-note">${pt.who >= 0 ? `${mName(pt.who)}は答える人なので予想せえへん。ほかの人が1人ずつこっそり予想` : "全員1人ずつ、こっそり数字を予想"}（単位：${esc(pt.u)}）</p>
+      <p class="how-note">${pt.who >= 0 ? `${mName(pt.who)}は答える人なので予想せえへん。ほかの人が1人ずつこっそり予想` : pt.duo ? "2人の合計の数字を、1人ずつこっそり予想" : "全員1人ずつ、こっそり数字を予想"}（単位：${esc(pt.u)}）</p>
     </div>`;
     case "hand": { const v = pt.order[pt.k]; return `<div class="odai mode-card center" id="card">
       <p class="prog">予想 ${pt.k + 1} / ${pt.order.length}</p>
@@ -2273,7 +2274,7 @@ function vPtCard() {
     </div>`; }
     case "done": return `<div class="odai mode-card center" id="card">
       <p class="ng-lead">全員予想した！</p>
-      <p class="hand-note">${pt.who >= 0 ? `${mName(pt.who)}、本当の数字を調べて入れて` : "スマホや財布を見て、本当の数字を調べよう"}</p>
+      <p class="hand-note">${pt.who >= 0 ? `${mName(pt.who)}、本当の数字を調べて入れて` : pt.duo ? "2人とも本当の数字を調べて、足した数を入れて" : "スマホや財布を見て、本当の数字を調べよう"}</p>
     </div>`;
     case "answer": return `<div class="odai mode-card pt-card" id="card">
       <div class="head"><span class="who"><b>答え</b></span></div>
@@ -2527,7 +2528,7 @@ function vGsCard() {
       return `<div class="odai mode-card center" id="card">
       <p class="ng-lead">タイムアップ！</p>
       <div class="gs-quota ${L.why === "quota" ? "q-ng" : "q-ok"}"><small>ノルマ ${q}問</small><b>${gs.got}<span>問正解</span></b><em>${L.why === "quota" ? `未達成…あと${q - gs.got}問` : "達成！"}</em></div>
-      <p class="hand-note">${L.why === "quota" ? `ノルマに届かへんかったので、演じた${mName(gs.actor)}に罰` : `当てた数が一番少ない${L.who.map(mName).join("・")}に罰${L.min ? `（${L.min}問）` : "（0問）"}`}</p>
+      <p class="hand-note">${L.why === "quota" ? `ノルマに届かへんかったので、演じた${mName(gs.actor)}に罰` : L.why === "safe" ? "ノルマ達成！2人ともセーフ" : `当てた数が一番少ない${L.who.map(mName).join("・")}に罰${L.min ? `（${L.min}問）` : "（0問）"}`}</p>
     </div>`;
     }
     case "over": case "low": case "end": {
@@ -2551,7 +2552,8 @@ function vGsControls() {
     case "act": return `<div class="pen-grid-wrap"><p class="pen-q">当てたのは？<span>タップで1点</span></p>
       <div class="pen-grid ${S.members.length > 7 ? "many" : ""}">${others(gs.actor).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="gsHit" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span><span class="meta"><em>${gs.score[i]}点</em></span></button>`).join("")}</div></div>
       <button class="ghost" data-act="gsPass">パス（次のお題）</button>`;
-    case "timeup": return `<button class="big has-pen" data-act="gsTurnGacha">${gsTurnLosers().who.map(mName).join("・")}に罰ガチャ</button>`;
+    case "timeup": if (gsTurnLosers().why === "safe") return `<button class="big" data-act="gsNext">セーフ！次へ</button>`;
+      return `<button class="big has-pen" data-act="gsTurnGacha">${gsTurnLosers().who.map(mName).join("・")}に罰ガチャ</button>`;
     case "over": return `<button class="big" data-act="end">結果発表</button>`;
     case "end": return `<button class="big" data-act="end">結果発表</button>`;
   }
@@ -4021,6 +4023,7 @@ function onClick(e) {
       g.gacha = [...g.add].map(([t, n]) => ({ i: t, n, ...drawBatsu(t) }));
       g.phase = "batsu"; g.vt.phase = "batsu"; render(true); break;
     case "vNext": applyAdds(); g.gacha = []; startVoteRound(); render(true); break;
+    case "vSafe": g.gacha = []; startVoteRound(); render(true); break;
 
     // 夜モード
     case "nightPick":

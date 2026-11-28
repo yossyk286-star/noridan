@@ -805,17 +805,21 @@ setInterval(() => {
 
 // ---------- ぶっちゃけ投票 ----------
 // 「この中で一番○○なのは？」に全員がこっそり投票。一番票を集めた人が罰
+// 2人版「どっちが？」：「この中で一番○○なのは？」→「どっちが○○？」。2人やと答えにくい質問は外す
+const VT_DUO_NG = /恋人にしたい|一緒に旅行したくない/;
+const vtDuo = (t) => t.replace("この中で一番", "どっちが").replace(/(な|)のは？$/, "？");
 function startVoteRound() {
   const g = S.game, vt = g.vt, n = S.members.length;
   vt.round++;
   const okIdx = S.members.map((_, i) => i).filter(okForYoru);
   let key = S.level;
-  if (S.night && okIdx.length >= 3 && Math.random() < (S.night === "shinya" ? 0.75 : 0.35)) {
+  if (S.night && okIdx.length >= (n === 2 ? 2 : 3) && Math.random() < (S.night === "shinya" ? 0.75 : 0.35)) {
     key = S.night === "shinya" && (S.level === "jigoku" || Math.random() < 0.6) ? "shinya" : "yoru";
   }
   vt.night = key === "yoru" || key === "shinya" ? key : false;
-  const q = draw("vote_" + key, DATA.vote[key]);
-  vt.q = textOf(q);
+  vt.duo = n === 2; // 2人版「どっちが？」：自分も選べる。2人が同じ人を選んだら罰、割れたらセーフ
+  const q = vt.duo ? deckPop("vote2_" + key, DATA.vote[key].filter((x) => !VT_DUO_NG.test(textOf(x)))) : draw("vote_" + key, DATA.vote[key]);
+  vt.q = vt.duo ? vtDuo(textOf(q)) : textOf(q);
   vt.good = typeof q === "object" && !!q.good; // 褒める系は票が一番少ない人、イジる系は一番多い人が罰
   // 夜の質問は下ネタNGの人を候補から外す
   vt.cands = S.members.map((_, i) => i).filter((i) => !vt.night || okForYoru(i));
@@ -861,6 +865,11 @@ function voteReveal() {
   c.forEach((v, i) => (g.st.votes[i] += v));
   g.turn++;
   const vt = g.vt, cv = vt.cands.map((i) => c[i]);
+  if (vt.duo) { // 2人：同じ人を選んだら罰（褒める系は選ばれへんかった方）、割れたらセーフ
+    const [a, b] = vt.votes;
+    vt.top = a === b ? [vt.good ? 1 - a : a] : [];
+    g.vt.phase = "reveal"; return;
+  }
   const goal = vt.good ? Math.min(...cv) : Math.max(...cv);
   vt.top = vt.cands.filter((i) => c[i] === goal);
   g.vt.phase = "reveal";
@@ -2134,13 +2143,17 @@ function vcRank() {
 
 // ---------- ピッタリ予想 ----------
 // 数字のお題に1人ずつこっそり予想を入れる。答え合わせで一番遠い人が罰。誰かがピッタリなら罰2倍
+// 2人の時：「{P}の〜」は「2人の〜（合計）」に。合計にすると意味がないお題は外す
+const PT_DUO_NG = /一番|個目|台目|何時何分|何年前|度合い|あと何日/;
+const ptDuo = (t) => t.replace(/^\{P\}(の|が)/, "2人$1");
 function ptRound() {
   const g = S.game, pt = g.pt, n = S.members.length;
   pt.round++;
-  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
-  const q = deckPop("pit_" + S.level + (S.sober ? "_s" : ""), pOk.length ? pOk : pl);
-  pt.q = q.t; pt.u = q.u;
-  pt.who = q.t.includes("{P}") ? (pt.round - 1) % n : -1; // 答える人（予想はせえへん）
+  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t)) && !(n === 2 && PT_DUO_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
+  const q = deckPop("pit_" + S.level + (S.sober ? "_s" : "") + (n === 2 ? "_2" : ""), pOk.length ? pOk : pl);
+  pt.duo = n === 2 && q.t.includes("{P}"); // 2人：名前入りのお題は「2人の合計」にして、2人とも予想
+  pt.q = pt.duo ? ptDuo(q.t) : q.t; pt.u = q.u;
+  pt.who = !pt.duo && q.t.includes("{P}") ? (pt.round - 1) % n : -1; // 答える人（予想はせえへん）
   const all = S.members.map((_, k) => (pt.round - 1 + k) % n);
   pt.order = all.filter((i) => i !== pt.who);
   pt.guess = Array(n).fill(null);
@@ -2415,6 +2428,7 @@ function gsNextActor() {
 function gsTurnLosers() {
   const gs = S.game.gs, n = S.members.length;
   if (gs.got < gsQuota(gs.sec)) return { why: "quota", who: [gs.actor] };
+  if (n === 2) return { why: "safe", who: [] }; // 2人：ノルマ達成なら2人ともセーフ（当てる人は1人しかおらんので）
   const guessers = S.members.map((_, i) => i).filter((i) => i !== gs.actor);
   const m = Math.min(...guessers.map((i) => gs.turnHits[i]));
   return { why: "few", who: guessers.filter((i) => gs.turnHits[i] === m), min: m, n };
