@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type React from 'react';
 import { LayoutAnimation, Modal, Platform, Pressable, ScrollView, StyleSheet, UIManager, View } from 'react-native';
 import { Text } from './JaText';
@@ -62,9 +62,13 @@ type PresetKey = (typeof PRESETS)[number][0];
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
+/** 設定を閉じて開き直しても、前に触ってた所（スクロール位置・開いてたまとまり）から出す。アプリを閉じるまで覚えとく */
+const memo = { y: 0, open: {} as Record<string, boolean> };
+
 /** まとまりごとに畳むグループ（開くとスッと伸びる） */
 function Group({ title, count, sub, children }: { title: string; count: number; sub: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenS] = useState(() => !!memo.open[title]);
+  const setOpen = (v: boolean) => { memo.open[title] = v; setOpenS(v); };
   return (
     <View style={s.grp}>
       <Tap style={s.grpHead} accessibilityState={{ expanded: open }} onPress={() => { if (!isCalm()) LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity')); setOpen(!open); }}>
@@ -84,11 +88,21 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
   const { resetSeen } = useSeen();
   useClockHold(visible); // 設定を開いてる間は時計を止める
   const [privacy, setPrivacy] = useState(false);
+  const scroll = useRef<ScrollView>(null);
+  const placed = useRef(false);
+  if (!visible) placed.current = false;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={s.back} onPress={onClose}>
         <SwipeSheet style={s.sheet} onClose={onClose}>
-          <ScrollView contentContainerStyle={{ gap: 12 }}>
+          <ScrollView
+            ref={scroll}
+            contentContainerStyle={{ gap: 12 }}
+            contentOffset={{ x: 0, y: memo.y }}
+            scrollEventThrottle={32}
+            onScroll={(e) => { if (placed.current) memo.y = e.nativeEvent.contentOffset.y; }}
+            onContentSizeChange={() => { if (!placed.current) { placed.current = true; if (memo.y) scroll.current?.scrollTo({ y: memo.y, animated: false }); } }}
+          >
             <Text style={s.title}>設定</Text>
             {preset && (() => {
               const { level, date, n } = preset;

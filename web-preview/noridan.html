@@ -2277,8 +2277,9 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 .mode-row.big-tile .mr-tx span { white-space: nowrap; }
 .mode-row .mr-meta .bd-t { background: color-mix(in srgb, var(--cc) 30%, transparent); }
 .mode-row[disabled] { opacity: .5; }
-@keyframes tileIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.mode-list.tiles-in .mode-row { animation: tileIn .22s ease-out both; animation-delay: calc(min(var(--i), 8) * 30ms); }
+/* タブを変えた時の札の入り方。透明から出すと一覧が一瞬消えてチラつくので、薄くしてから少しだけ上がる程度に */
+@keyframes tileIn { from { opacity: .45; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.mode-list.tiles-in .mode-row { animation: tileIn .18s ease-out both; animation-delay: calc(min(var(--i), 6) * 18ms); }
 @media (prefers-reduced-motion: reduce) { .mode-list.tiles-in .mode-row { animation: none; } }
 
 /* ===== 第8弾 38 色の役割を全画面に当てる =====
@@ -9075,6 +9076,50 @@ async function shareResult(how = "send") {
 }
 
 // ---------- render ----------
+// 画面を描き直す時、前と同じ形の所はそのまま残して、変わった所だけ書きかえる（全部入れ替えると、アニメが最初から再生されたり、
+// スクロールが一番上に戻ったり、タブの横スクロールが左端に飛んだりしてチラつく）。並びが変わった所・タグや id・遊び方（data-m）が違う所は作り直す
+const ZW_RE = /[​⁠]/g, ZW_ANY = /[​⁠]/;
+let morphDirty = null; // 字が変わった文のかたまり（あとで改行を入れ直す）
+function wrapBlock(el) { let b = el; while (b && b.parentElement && WRAP_INLINE.test(b.tagName)) b = b.parentElement; return b; }
+function morphKids(old, neu) {
+  const a = [...old.childNodes], b = [...neu.childNodes];
+  let changed = a.length !== b.length;
+  for (let i = 0; i < b.length; i++) {
+    const o = a[i], n = b[i];
+    if (!o) { old.appendChild(n); continue; }
+    if (o.nodeType !== n.nodeType || (o.nodeType === 1 && (o.tagName !== n.tagName || o.id !== n.id || o.dataset.m !== n.dataset.m))) { old.replaceChild(n, o); changed = true; continue; }
+    if (o.nodeType !== 1) { if (o.nodeValue.replace(ZW_RE, "") !== n.nodeValue.replace(ZW_RE, "")) { o.nodeValue = n.nodeValue; changed = true; } continue; } // 改行用の見えへん字は無視して比べる
+    morphEl(o, n);
+  }
+  for (let i = a.length - 1; i >= b.length; i--) a[i].remove();
+  if (changed && morphDirty) morphDirty.add(wrapBlock(old));
+}
+function morphEl(o, n) {
+  if (o.tagName === "CANVAS" && o.dataset.on) return; // お絵かき中の絵は消さへん
+  for (const at of [...o.attributes]) if (!n.hasAttribute(at.name)) o.removeAttribute(at.name);
+  for (const at of [...n.attributes]) if (o.getAttribute(at.name) !== at.value) o.setAttribute(at.name, at.value);
+  if (o.tagName === "INPUT" || o.tagName === "TEXTAREA" || o.tagName === "SELECT") { if (o.value !== n.value) o.value = n.value; if (o.checked !== n.checked) o.checked = n.checked; }
+  if (o.tagName === "TEXTAREA") return;
+  morphKids(o, n);
+}
+function morph(root, html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  morphDirty = new Set();
+  morphKids(root, t.content);
+  // 字が変わった文は、かたまりごと改行の印を消して jaWrap で最初から入れ直す（一部だけ入れ直すと切れ目がずれる）
+  for (const blk of morphDirty) {
+    const w = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (ZW_ANY.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(ZW_RE, "");
+  }
+  morphDirty = null;
+}
+// 前に描いた HTML と同じなら何もしない。同じ画面のままなら変わった所だけ。画面が変わる時・演出つきの時は全部入れ替える
+function paint(root, html, keep) {
+  if (root._html === html && keep) return;
+  if (keep && root._html !== undefined) morph(root, html); else root.innerHTML = html;
+  root._html = html;
+}
 document.documentElement.lang = "ja"; // 日本語の改行ルール（小さい「ッ」などを行頭に置かへん）を効かせる
 const app = document.getElementById("app");
 const overlay = document.getElementById("overlay");
@@ -9125,7 +9170,9 @@ function render(anim) {
     if (old) { const r = old.getBoundingClientRect(); dealGhost = old.cloneNode(true); dealGhost.removeAttribute("id"); dealGhost.classList.remove("in", "deal", "shake"); dealGhost.classList.add("deal-out"); Object.assign(dealGhost.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); }
     gm.dealFly = false;
   }
-  app.innerHTML = onStage && S.hold ? vHold() : (VIEWS[sc] || vResult)();
+  // ゲーム中は同じ中身なら触らん（メニューや設定を開け閉めした時に裏で札が描き直されへんように）。ホームと結果は変わった所だけ書きかえる
+  { const html = onStage && S.hold ? vHold() : (VIEWS[sc] || vResult)();
+    if (moved || anim || (onStage && app._html !== html)) { app.innerHTML = html; app._html = html; } else paint(app, html, true); }
   if (sc === "odai" && gm?.deal && !gm.intro) {
     gm.deal = false; // 次の再描画ではもう出さへん
     document.body.classList.add("dealing"); clearTimeout(S.dealT);
@@ -9137,7 +9184,13 @@ function render(anim) {
   drSetup();
   if (moved) { app.classList.remove("enter-fwd", "enter-back"); void app.offsetWidth; app.classList.add("enter-" + dir); window.scrollTo(0, 0); if (mvFrom && S.navFrom === "home" + 2 && key !== "home2" && dir === "fwd") mvExpand("fwd"); else if (mvFrom && key === "home2" && dir === "back") { mvExpand("back"); mvFrom = null; } }
   if (anim && sc === "result") countUpRank(app);
-  overlay.innerHTML = S.inout && onStage ? vInout() : S.kanji ? vKanji() : S.prl ? vPrl() : S.qr ? vQr() : S.shareSheet ? vShareSheet() : S.sheet ? vSheet() : S.menu ? vMenu() : S.scores && onStage ? vScores() : S.bombLook && onStage ? vBombLook() : S.ruleSheet && onStage ? vRuleSheet() : S.rules ? vRules() : "";
+  // 上に出る画面（設定・メニューなど）は、同じものを開いたままなら変わった所だけ書きかえる。下から出てくる動きを毎回やり直さへん・スクロールも上に戻さへん
+  { const kind = S.inout && onStage ? "inout" : S.kanji ? "kanji" : S.prl ? "prl" : S.qr ? "qr" : S.shareSheet ? "share" : S.sheet ? "sheet" : S.menu ? "menu" : S.scores && onStage ? "scores" : S.bombLook && onStage ? "bomb" : S.ruleSheet && onStage ? "ruleSheet" : S.rules ? "rules" : "";
+    const V = { inout: vInout, kanji: vKanji, prl: vPrl, qr: vQr, share: vShareSheet, sheet: vSheet, menu: vMenu, scores: vScores, bomb: vBombLook, ruleSheet: vRuleSheet, rules: vRules };
+    const html = kind ? V[kind]() : "";
+    const reopen = kind === "sheet" && overlay._kind !== "sheet";
+    paint(overlay, html, !!kind && overlay._kind === kind); overlay._kind = kind;
+    if (reopen && S.sheetY) { const sh = overlay.querySelector(".sheet"); if (sh) sh.scrollTop = S.sheetY; } } // 設定を開き直した時も、前に触ってた所から
   jaWrap(overlay);
   if (onStage) { fixHeight(); fitCard(); }
   if (anim) { window.scrollTo(0, 0); cue(); if (S.gIntro) { clearTimeout(S.speakT); S.speakT = setTimeout(speakNow, GACHA_T * 1000); } else speakNow(); postFx(); }
@@ -9199,7 +9252,7 @@ function jaMerge(parts, cap) {
 }
 function jaWrap(root) {
   if (!root || !window.BUDOUX) return;
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!JA_RE.test(n.nodeValue) || n.nodeValue.includes("\u200b") || n.parentElement?.closest("textarea,script,style,svg,.no-bx") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!JA_RE.test(n.nodeValue) || /[\u200b\u2060]/.test(n.nodeValue) || n.parentElement?.closest("textarea,script,style,svg,.no-bx") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   const blocks = new Map(); let n;
   while ((n = w.nextNode())) {
     let b = n.parentElement;
@@ -9594,6 +9647,7 @@ function onClick(e) {
       const old = document.querySelector(".mode-tabs [aria-selected=true]");
       const from = old ? { x: old.offsetLeft, w: old.offsetWidth } : null;
       S.tabFx = true; S.modeTab = b.dataset.v; store.set("nd_tab", S.modeTab); render();
+      { const l = document.querySelector(".mode-list.tiles-in"); if (l) { l.classList.remove("tiles-in"); void l.offsetWidth; l.classList.add("tiles-in"); } } // 札は残したまま、入ってくる動きだけやり直す
       const now = document.querySelector(".mode-tabs [aria-selected=true]");
       if (from && now) tabSlide(now, from);
       now?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
@@ -10252,6 +10306,7 @@ const endDrag = () => {
 window.addEventListener("pointerup", endDrag);
 window.addEventListener("pointercancel", endDrag);
 overlay.addEventListener("click", onClick);
+overlay.addEventListener("scroll", (e) => { if (overlay._kind === "sheet" && e.target.classList?.contains("sheet")) S.sheetY = e.target.scrollTop; }, true); // 設定のスクロール位置を覚えとく
 sheetSwipeInit(overlay);
 
 render();
