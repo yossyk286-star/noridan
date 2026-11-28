@@ -1033,12 +1033,13 @@ function secClock(tl, alive, onEnd) {
   const paint = () => {
     if (!alive() || tl.phase !== "play") { stopTimer(); return; }
     const left = tl.endAt - Date.now();
-    if (left <= 0) { stopTimer(); onEnd(); return; }
-    const sec = Math.ceil(left / 1000), clock = document.getElementById("tlClock");
+    const clock0 = document.getElementById("tlClock");
+    if (left <= 0) { if (clock0) { clock0.querySelector("#tlSec").textContent = 0; clock0.querySelector("#tlFrac").textContent = ""; } stopTimer(); onEnd(); return; }
+    const sec = Math.ceil(left / 1000), clock = clock0;
     if (!clock) return;
     const s = Math.floor(left / 1000), f = Math.floor((left % 1000) / 100);
     clock.querySelector("#tlSec").textContent = s;
-    clock.querySelector("#tlFrac").textContent = "." + f;
+    clock.querySelector("#tlFrac").textContent = s === 0 && f === 0 ? "" : "." + f; // 最後は「0.0」やなくて「0」
     clock.style.setProperty("--f", ((left % 1000) / 1000).toFixed(3));
     clock.querySelectorAll(".tl-pip").forEach((p, i) => { p.classList.toggle("on", i < sec - 1); p.classList.toggle("now", i === sec - 1); });
     if (sec !== tl.sec) {
@@ -1277,6 +1278,8 @@ function spGo() {
   sp.raf = requestAnimationFrame(loop);
 }
 const spFmt = (v) => { const r = Math.round(v * 100) / 100; return (r < 0 ? "-" : "") + Math.abs(r).toFixed(2); }; // -0.00 にならんように
+// カウントダウンは 0 ちょうどなら「0.00」やなくて「0」で終わる
+const spNum = (sp, v) => (sp.dir === "down" && Math.round(v * 100) === 0 ? "0" : spFmt(v));
 function spShown(sp, el) { return sp.dir === "down" ? sp.target - el : el; }
 // 体内時計：最初だけ数字が見えて、あとは頭の中で数える（ゆるめ3秒・普通1秒・地獄0秒）
 const SP_PEEK = { yurume: 3, futsu: 1, jigoku: 0 };
@@ -1284,7 +1287,7 @@ function spPaint(t) {
   const sp = S.game.sp, num = document.getElementById("spNum"), box = document.getElementById("spBox");
   if (!num || !box) return;
   const hide = t < sp.hideUntil || (sp.dir === "blind" && sp.el >= (SP_PEEK[S.level] ?? 1)), jam = t < sp.jamUntil; // 地獄は数字が消える・ウソの数字が出る。体内時計は最初の数秒のあと隠す
-  num.textContent = hide ? "??.??" : jam && sp.jamKind === 0 ? spFmt(spShown(sp, sp.jamVal)) : spFmt(spShown(sp, sp.el));
+  num.textContent = hide ? "??.??" : jam && sp.jamKind === 0 ? spNum(sp, spShown(sp, sp.jamVal)) : spNum(sp, spShown(sp, sp.el));
   box.classList.toggle("hide", hide);
   box.classList.toggle("jam", jam);
   box.classList.toggle("over", !hide && sp.el > spLen(sp));

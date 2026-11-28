@@ -188,7 +188,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
     const tick = () => {
       const ms = SEC * 1000 - (Date.now() - startAt.current);
       if (phaseRef.current !== 'play') return;
-      if (ms <= 0) return done();
+      if (ms <= 0) { setLeft(0); return done(); }
       setLeft(ms / 1000);
       const sec = Math.ceil(ms / 1000);
       if (sec !== lastSec.current) {
@@ -350,7 +350,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
             <View style={s.clock}>
               <Animated.Text style={[s.sec, { color: left <= 3 ? textOn(T.dangerBright, fg) : fg, transform: [{ scale: beat }] }]}>
                 {Math.floor(left)}
-                <Text style={s.frac}>.{Math.floor((left % 1) * 10)}</Text>
+                {left >= 0.1 && <Text style={s.frac}>.{Math.floor((left % 1) * 10)}</Text>}
                 <Text style={s.secUnit}> 秒</Text>
               </Animated.Text>
               <View style={s.pips}>

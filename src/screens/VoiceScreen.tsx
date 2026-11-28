@@ -111,7 +111,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
     let smooth = 0;
     timer.current = setInterval(() => {
       const ms = SEC * 1000 - (Date.now() - startAt);
-      if (ms <= 0) return done();
+      if (ms <= 0) { setLeft(0); return done(); }
       setLeft(ms / 1000);
       const st = recorder.getStatus?.();
       const db = typeof st?.metering === 'number' ? st.metering : -160;
@@ -243,7 +243,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
         <ModeCard pal={pal} center>
           <Text style={[s.sec, { color: left <= 2 ? textOn(T.dangerBright, fg) : fg }]}>
             {Math.floor(left)}
-            <Text style={s.secSub}>.{Math.floor((left % 1) * 10)} 秒</Text>
+            <Text style={s.secSub}>{left >= 0.1 ? `.${Math.floor((left % 1) * 10)}` : ''} 秒</Text>
           </Text>
           <View style={s.meter}>
             <View style={[s.meterFill, { width: `${cur}%` }]} />

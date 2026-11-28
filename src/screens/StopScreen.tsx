@@ -108,7 +108,9 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
   }, []);
 
   const shown = (el: number, t = target) => (dir === 'down' ? t - el : el);
-  const goal = dir === 'down' ? '0.00' : `${target}.00`;
+  const goal = dir === 'down' ? '0' : `${target}.00`;
+  /** カウントダウンは 0 ちょうどなら「0.00」やなくて「0」で終わる */
+  const num = (v: number) => (dir === 'down' && Math.round(v * 100) === 0 ? '0' : fmt(v));
 
   const newRound = (r: number) => {
     setRound(r);
@@ -129,7 +131,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
     const now = performance.now();
     const R = run.current;
     Object.assign(R, { el: 0, prev: now, rate, hideUntil: 0, nextHide: now + 1400 + Math.random() * 1500, jamUntil: 0, jamVal: 0, nextJam: now + 1100 + Math.random() * 1600 });
-    setView({ text: fmt(shown(0)), hide: false, jam: false, over: false, badge: '' });
+    setView({ text: num(shown(0)), hide: false, jam: false, over: false, badge: '' });
     setPhase('play');
     phaseRef.current = 'play';
     play('coin');
@@ -159,7 +161,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
       const hide = t < R.hideUntil || (dir === 'blind' && R.el >= PEEK[level]);
       const jam = t < R.jamUntil;
       setView({
-        text: hide ? '??.??' : fmt(shown(jam ? R.jamVal : R.el)),
+        text: hide ? '??.??' : num(shown(jam ? R.jamVal : R.el)),
         hide,
         jam,
         over: !hide && R.el > target,
@@ -285,7 +287,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: fg }]}>{x.over ? '×' : r + 1}</Text>
               <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[i].name}</Text>
-              <Text style={[s.v, { color: fg }]}>{fmt(x.v)}</Text>
+              <Text style={[s.v, { color: fg }]}>{num(x.v)}</Text>
               <Text style={[s.d, { color: col }]} numberOfLines={1}>{diffText(x)}</Text>
             </View>,
           );
@@ -315,7 +317,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
               return (
                 <Tap key={d} onPress={() => pickDir(d)} style={[s.dirBtn, { borderColor: on ? pal.cardEdge : alpha('#888888', 0.4), backgroundColor: on ? alpha(pal.cardEdge, 0.2) : 'transparent' }]}>
                   <Text style={[s.dirT, { color: fg }]}>{d === 'down' ? '減る' : d === 'up' ? '増える' : '体内時計'}</Text>
-                  <Text style={[s.dirS, { color: fg }]}>{d === 'down' ? '0.00で止める' : d === 'up' ? '目標の秒数で止める' : '数字が見えへん'}</Text>
+                  <Text style={[s.dirS, { color: fg }]}>{d === 'down' ? '0で止める' : d === 'up' ? '目標の秒数で止める' : '数字が見えへん'}</Text>
                 </Tap>
               );
             })}
@@ -387,7 +389,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`${members[who].name}が止めた秒数は…`}</Prog>
-          <Text style={[s.resNum, { color: fg }]}>{fmt(res[who]!.v)}</Text>
+          <Text style={[s.resNum, { color: fg }]}>{num(res[who]!.v)}</Text>
           <Note fg={fg}>{`目標は ${goal}`}</Note>
         </ModeCard>
       );
@@ -398,7 +400,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`${members[who].name}の記録`}</Prog>
-          <Text style={[s.resNum, { color: r.over ? '#ff3b3b' : r.exact ? textOn(T.okBright, fg) : fg }]}>{fmt(r.v)}</Text>
+          <Text style={[s.resNum, { color: r.over ? '#ff3b3b' : r.exact ? textOn(T.okBright, fg) : fg }]}>{num(r.v)}</Text>
           <Text style={[s.verdict, { color: r.over ? '#ff3b3b' : '#1f9d55' }]}>{diffText(r)}</Text>
           {board(who)}
         </ModeCard>

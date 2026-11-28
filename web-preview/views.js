@@ -1496,7 +1496,7 @@ const rvLate = (count) => `rv-late" style="--d:${(RV_START + count * RV_STEP).to
 // ---------- ピタッとストップ（画面） ----------
 const SP_RATE_TXT = { 0.5: "ゆっくり進む", 1.5: "ちょっと速く進む", 2: "倍の速さで進む", 3: "3倍の速さで進む" };
 const spRateBox = (sp) => `<p class="sp-rate-box ${sp.rate > 1 ? "fast" : "slow"}"><small>今回の速さ</small><b>×${sp.rate}</b><span>${SP_RATE_TXT[sp.rate] || ""}（最後までこの速さ）</span></p>`;
-const spGoal = (sp) => sp.dir === "down" ? "0.00" : `${sp.target}.00`;
+const spGoal = (sp) => sp.dir === "down" ? "0" : `${sp.target}.00`;
 const spDiffText = (r) => r.exact ? "ピッタリ！" : r.over ? `${Math.abs(r.diff).toFixed(2)}秒オーバー` : `あと${r.diff.toFixed(2)}秒`;
 function spBoard(hi, rv = false) {
   const sp = S.game.sp;
@@ -1507,7 +1507,7 @@ function spBoard(hi, rv = false) {
   });
   const lose = sp.phase === "rank" || sp.phase === "batsu" ? sp.losers : [];
   return `<ol class="sk-board sp-board">${rows.map((i, r) => { const x = sp.res[i]; return `<li class="${rv ? "rv-item" : ""} ${lose.includes(i) ? "lose" : ""} ${i === hi ? "me" : ""} ${x.exact ? "exact" : ""}" style="--mc:${colorOf(i)}${rv ? `;--d:${rvD(r)}s` : ""}">
-      <span class="sk-rk">${x.over ? "×" : r + 1}</span><span class="sk-nm">${esc(S.members[i].name)}</span><span class="sp-v">${spFmt(x.v)}</span><b>${spDiffText(x)}</b>
+      <span class="sk-rk">${x.over ? "×" : r + 1}</span><span class="sk-nm">${esc(S.members[i].name)}</span><span class="sp-v">${spNum(sp, x.v)}</span><b>${spDiffText(x)}</b>
     </li>`; }).join("")}${S.members.map((_, i) => i).filter((i) => !sp.res[i]).map((i) => `<li class="wait" style="--mc:${colorOf(i)}"><span class="sk-rk">-</span><span class="sk-nm">${esc(S.members[i].name)}</span><span class="sp-v"></span><b>?</b></li>`).join("")}</ol>`;
 }
 function vStopCard() {
@@ -1527,18 +1527,18 @@ function vStopCard() {
     </div>`;
     case "play": return `<div class="odai mode-card center sp-play" id="card">
       <p class="prog">${mName(sp.who)}・<b>${spGoal(sp)}</b>で止めろ</p>
-      <div class="sp-box ${sp.dir === "blind" && !SP_PEEK[S.level] ? "hide" : ""}" id="spBox"><p class="sp-num" id="spNum">${sp.dir === "blind" && !SP_PEEK[S.level] ? "??.??" : spFmt(spShown(sp, 0))}</p></div>
+      <div class="sp-box ${sp.dir === "blind" && !SP_PEEK[S.level] ? "hide" : ""}" id="spBox"><p class="sp-num" id="spNum">${sp.dir === "blind" && !SP_PEEK[S.level] ? "??.??" : spNum(sp, spShown(sp, 0))}</p></div>
       ${sp.rate !== 1 ? `<p class="sp-rate" id="spRate">速さ ×${sp.rate}</p>` : ""}
       <p class="hand-note">${sp.dir === "down" ? "0を過ぎたらオーバー" : `${sp.target}秒を過ぎたらオーバー`}</p>
     </div>`;
     case "check": { const r = sp.res[sp.who]; return `<div class="odai mode-card center" id="card">
       <p class="prog">${mName(sp.who)}が止めた秒数は…</p>
-      <p class="sp-num sp-res sp-check">${spFmt(r.v)}</p>
+      <p class="sp-num sp-res sp-check">${spNum(sp, r.v)}</p>
       <p class="hand-note">目標は <b>${spGoal(sp)}</b></p>
     </div>`; }
     case "done": { const r = sp.res[sp.who]; return `<div class="odai mode-card center board-card ${n >= 7 ? "dense" : ""} ${r.over ? "batsu" : ""}" id="card">
       <p class="prog">${mName(sp.who)}の記録</p>
-      <p class="sp-num sp-res ${r.over ? "over" : r.exact ? "exact" : ""}">${spFmt(r.v)}</p>
+      <p class="sp-num sp-res ${r.over ? "over" : r.exact ? "exact" : ""}">${spNum(sp, r.v)}</p>
       <p class="tl-big ${r.over ? "q-ng" : "q-ok"} sp-verdict">${spDiffText(r)}</p>
       ${spBoard(sp.who)}
     </div>`; }
