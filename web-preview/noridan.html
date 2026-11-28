@@ -737,9 +737,9 @@ body[data-level="jigoku"] .big.has-pen { background: var(--danger); color: #000;
 .sg-cell { position: absolute; box-sizing: border-box; padding: 4px; }
 .sg-cell .in { width: 100%; height: 100%; box-sizing: border-box; border-radius: var(--r-md); background: var(--card-bg); color: var(--card-fg); display: grid; place-items: center; position: relative; box-shadow: var(--sh-press-sm); }
 .sg-cell .no { position: absolute; left: 5px; top: 3px; font-size: var(--fs-cap); font-weight: 900; opacity: .45; font-variant-numeric: tabular-nums; }
-.sg-cell b { font-family: var(--display); font-weight: 400; font-size: clamp(11px, 3.6vw, 17px); line-height: 1.05; text-align: center; padding: 0 2px; overflow-wrap: anywhere; }
-.c-odai b { font-family: var(--body); font-weight: 900; font-size: clamp(11px, 3.3vw, 15px); opacity: .6; }
-.c-text b { font-family: var(--body); font-weight: 900; font-size: clamp(10px, 3.2vw, 14px); letter-spacing: -.04em; }
+.sg-cell b { font-family: var(--display); font-weight: 400; font-size: clamp(11px, calc(var(--cw, 60px) * .23), 24px); line-height: 1.05; text-align: center; padding: 0 2px; overflow-wrap: anywhere; }
+.c-odai b { font-family: var(--body); font-weight: 900; font-size: clamp(11px, calc(var(--cw, 60px) * .215), 20px); opacity: .6; }
+.c-text b { font-family: var(--body); font-weight: 900; font-size: clamp(10px, calc(var(--cw, 60px) * .205), 18px); letter-spacing: -.04em; }
 .c-plus .in { background: #3fd16b; color: #062a12; }
 .c-minus .in { background: var(--danger); color: #fff; }
 .c-skip .in { background: #56688f; color: #fff; }
@@ -749,7 +749,7 @@ body[data-level="jigoku"] .big.has-pen { background: var(--danger); color: #000;
 .c-text .in { background: #ff9a3c; color: #2a1200; }
 .c-start .in { background: var(--ink); color: var(--paper); }
 .c-goal .in { background: conic-gradient(#141210 25%, #fff 0 50%, #141210 0 75%, #fff 0) 0 0 / 14px 14px; }
-.c-goal b, .c-start b { font-size: clamp(10px, 3vw, 14px); }
+.c-goal b, .c-start b { font-size: clamp(10px, calc(var(--cw, 60px) * .195), 18px); }
 .c-goal b { background: var(--yuru); color: var(--ink); border-radius: var(--r-sm); padding: 2px 4px; }
 body[data-level="jigoku"] .sg-cell .in { box-shadow: 0 0 0 1px rgba(255,42,42,.3); }
 
@@ -1021,7 +1021,7 @@ body.stage .odai .gacha { overflow-y: auto; min-height: 0; flex: 1; }
 /* すごろく：盤は残りの高さに収まるサイズに */
 /* すごろく盤は横幅いっぱい、縦は残りの高さいっぱいまで伸ばす（マスは縦長になってもOK、伸ばしすぎない） */
 body.stage .sugo2 .sg-board { flex: 1 1 0; min-height: 0; width: 100%; aspect-ratio: auto !important; max-height: calc((100vw - 32px) * var(--rows) / 6 * 1.5); }
-body.stage .sugo2 .c-start b { font-size: clamp(9px, 2.6vw, 13px); white-space: nowrap; letter-spacing: -.02em; }
+body.stage .sugo2 .c-start b { font-size: clamp(9px, calc(var(--cw, 60px) * .17), 16px); white-space: nowrap; letter-spacing: -.02em; }
 /* 背の低いスマホ・人数が多い時は詰める */
 @media (max-height: 740px) {
   body.stage .turn em { font-size: clamp(30px, 9vw, 40px); }
@@ -1138,7 +1138,7 @@ body.stage.neon .coach { background: #1a1228; border: 1px solid var(--nc); }
 .rank .nm small { font-size: var(--fs-cap); font-weight: 700; color: var(--muted); }
 
 /* START のコマは小さく下に並べる */
-.sg-tok { scale: var(--s, 1); }
+.sg-tok { scale: calc(var(--s, 1) * var(--k, 1)); }
 .c-start .in { align-content: start; padding-top: 12px; }
 .c-text b { white-space: nowrap; }
 /* 遊び方1枚目：札とセーフ／アウト */
@@ -2277,9 +2277,12 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 .mode-row.big-tile .mr-tx span { white-space: nowrap; }
 .mode-row .mr-meta .bd-t { background: color-mix(in srgb, var(--cc) 30%, transparent); }
 .mode-row[disabled] { opacity: .5; }
-/* タブを変えた時の札の入り方。透明から出すと一覧が一瞬消えてチラつくので、薄くしてから少しだけ上がる程度に */
-@keyframes tileIn { from { opacity: .45; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.mode-list.tiles-in .mode-row { animation: tileIn .18s ease-out both; animation-delay: calc(min(var(--i), 6) * 18ms); }
+/* タブを変えた時の札の入り方。押したタブの向きから、ヌルッと横にすべって入る（右のタブなら右から、左なら左から）。
+   完全に透明からにすると一覧が一瞬消えてチラつくので、うっすら見えてる所から */
+@keyframes tileInR { from { opacity: .12; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes tileInL { from { opacity: .12; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+.mode-list.tiles-in .mode-row { animation: tileInR .34s var(--ease-out) both; animation-delay: calc(min(var(--i), 6) * 24ms); }
+.mode-list.tiles-in.from-l .mode-row { animation-name: tileInL; }
 @media (prefers-reduced-motion: reduce) { .mode-list.tiles-in .mode-row { animation: none; } }
 
 /* ===== 第8弾 38 色の役割を全画面に当てる =====
@@ -2436,7 +2439,7 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 .away-toast svg { width: 18px; height: 18px; flex: none; }
 /* 案42 タブの選択がすーっと動く */
 .mode-tabs { position: relative; }
-.tab-pill { position: absolute; z-index: 0; border-radius: 999px; pointer-events: none; transition: left .3s var(--ease-out), width .3s var(--ease-out); }
+.tab-pill { position: absolute; z-index: 0; border-radius: 999px; pointer-events: none; transition: left .34s var(--ease-out), width .34s var(--ease-out); }
 .mode-tabs button { position: relative; z-index: 1; }
 .mode-tabs button.pill-on { background: transparent !important; transition: none; }
 @media (prefers-reduced-motion: reduce) { .spread-fx, .tab-pill { display: none; } }
@@ -8754,7 +8757,7 @@ function vHomeru() {
 }
 
 // ---------- すごろく盤 ----------
-const COLS = 6;
+let COLS = 6; // 横のマス数。画面に余裕がある時は sgFit で減らしてマスを大きくする
 let ROWS = Math.ceil(DATA.board.length / COLS);
 // すごろくの盤：ふつう（31マス）かミニ（20マス）
 S.sgMini = store.get("nd_sgmini", false) === true;
@@ -8806,6 +8809,23 @@ function sgArrows() {
     const deg = (Math.atan2((b.y - a.y) * ROWS, (b.x - a.x) * COLS) * 180) / Math.PI;
     return `<i class="sg-arrow" style="left:${((a.x + b.x) / 2).toFixed(2)}%;top:${((a.y + b.y) / 2).toFixed(2)}%;--a:${deg.toFixed(0)}deg" aria-hidden="true"></i>`;
   }).join("");
+}
+// 盤の大きさを画面に合わせる：横に何マス並べるか（3〜6）を、マスが一番大きくなる数にする。
+// マスが少ない（ミニ）・人数が少ない・背の高いスマホでは横4つなどにして大きく、マスが多い・場所がない時は今まで通り横6つ
+function sgFit() {
+  const bd = document.getElementById("board");
+  if (!bd || !document.body.classList.contains("stage")) return;
+  bd.style.maxHeight = "none";
+  const W = bd.clientWidth, H = bd.clientHeight, N = DATA.board.length;
+  if (!W || !H) return;
+  const size = (c) => Math.min(W / c, H / Math.ceil(N / c) / 1.15); // マスは少し縦長くらいがちょうどいい
+  let best = 6;
+  for (let c = 5; c >= 3; c--) if (size(c) > size(best) * 1.08) best = c; // はっきり大きくなる時だけ減らす
+  if (best !== COLS) { COLS = best; ROWS = Math.ceil(N / COLS); const nb = document.createElement("div"); nb.innerHTML = vBoard(); bd.replaceWith(nb.firstElementChild); return sgFit(); }
+  const cw = W / COLS;
+  bd.style.maxHeight = Math.round(ROWS * cw * 1.5) + "px";
+  bd.style.setProperty("--cw", cw.toFixed(1) + "px");
+  bd.style.setProperty("--k", Math.min(1.45, Math.max(1, cw / 62)).toFixed(2)); // コマもマスに合わせて少し大きく
 }
 // コマだけ動かす（DOMを作り直さないのでスッと動く）
 function paintBoard() {
@@ -9082,7 +9102,7 @@ const ZW_RE = /[​⁠]/g, ZW_ANY = /[​⁠]/;
 let morphDirty = null; // 字が変わった文のかたまり（あとで改行を入れ直す）
 function wrapBlock(el) { let b = el; while (b && b.parentElement && WRAP_INLINE.test(b.tagName)) b = b.parentElement; return b; }
 function morphKids(old, neu) {
-  const a = [...old.childNodes], b = [...neu.childNodes];
+  const a = [...old.childNodes].filter((x) => !(x.nodeType === 1 && x.dataset.fx)), b = [...neu.childNodes]; // 動きの途中で足した飾り（タブの黄色い丸など）は描き直しで消さへん
   let changed = a.length !== b.length;
   for (let i = 0; i < b.length; i++) {
     const o = a[i], n = b[i];
@@ -9097,7 +9117,9 @@ function morphKids(old, neu) {
 function morphEl(o, n) {
   if (o.tagName === "CANVAS" && o.dataset.on) return; // お絵かき中の絵は消さへん
   for (const at of [...o.attributes]) if (!n.hasAttribute(at.name)) o.removeAttribute(at.name);
+  const pillOn = o.classList.contains("pill-on");
   for (const at of [...n.attributes]) if (o.getAttribute(at.name) !== at.value) o.setAttribute(at.name, at.value);
+  if (pillOn && n.getAttribute("aria-selected") === "true") o.classList.add("pill-on"); // 丸がすべってる途中のタブは、そのまま
   if (o.tagName === "INPUT" || o.tagName === "TEXTAREA" || o.tagName === "SELECT") { if (o.value !== n.value) o.value = n.value; if (o.checked !== n.checked) o.checked = n.checked; }
   if (o.tagName === "TEXTAREA") return;
   morphKids(o, n);
@@ -9192,7 +9214,7 @@ function render(anim) {
     paint(overlay, html, !!kind && overlay._kind === kind); overlay._kind = kind;
     if (reopen && S.sheetY) { const sh = overlay.querySelector(".sheet"); if (sh) sh.scrollTop = S.sheetY; } } // 設定を開き直した時も、前に触ってた所から
   jaWrap(overlay);
-  if (onStage) { fixHeight(); fitCard(); }
+  if (onStage) { fixHeight(); fitCard(); if (sc === "sugoroku") sgFit(); }
   if (anim) { window.scrollTo(0, 0); cue(); if (S.gIntro) { clearTimeout(S.speakT); S.speakT = setTimeout(speakNow, GACHA_T * 1000); } else speakNow(); postFx(); }
   if (!onStage && sc !== "result") stopSpeak();
   bigLayout();
@@ -9647,8 +9669,8 @@ function onClick(e) {
       const old = document.querySelector(".mode-tabs [aria-selected=true]");
       const from = old ? { x: old.offsetLeft, w: old.offsetWidth } : null;
       S.tabFx = true; S.modeTab = b.dataset.v; store.set("nd_tab", S.modeTab); render();
-      { const l = document.querySelector(".mode-list.tiles-in"); if (l) { l.classList.remove("tiles-in"); void l.offsetWidth; l.classList.add("tiles-in"); } } // 札は残したまま、入ってくる動きだけやり直す
       const now = document.querySelector(".mode-tabs [aria-selected=true]");
+      { const l = document.querySelector(".mode-list.tiles-in"); if (l) { l.classList.remove("tiles-in", "from-l"); void l.offsetWidth; l.classList.add("tiles-in"); if (from && now && now.offsetLeft < from.x) l.classList.add("from-l"); } } // 札は残したまま、押したタブの向きから入ってくる動きだけやり直す
       if (from && now) tabSlide(now, from);
       now?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
       break;
@@ -10356,14 +10378,16 @@ document.addEventListener("visibilitychange", () => {
 function tabSlide(btn, from) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (from.x === btn.offsetLeft) return;
-  const bg = getComputedStyle(btn).backgroundColor;
+  // 色は変わり終わった後の色を取る。タブを作り直さず書きかえるようになってから、押した直後は色がまだ灰色→黄色の途中で、丸が見えへんかった
+  btn.style.transition = "none"; const bg = getComputedStyle(btn).backgroundColor; btn.style.removeProperty("transition");
   const pill = document.createElement("i");
-  pill.className = "tab-pill";
+  pill.className = "tab-pill"; pill.dataset.fx = "1";
   Object.assign(pill.style, { left: from.x + "px", width: from.w + "px", top: btn.offsetTop + "px", height: btn.offsetHeight + "px", background: bg });
   btn.parentElement.appendChild(pill);
   btn.classList.add("pill-on");
   requestAnimationFrame(() => requestAnimationFrame(() => { pill.style.left = btn.offsetLeft + "px"; pill.style.width = btn.offsetWidth + "px"; }));
-  setTimeout(() => { pill.remove(); btn.classList.remove("pill-on"); }, 320);
+  btn.parentElement.querySelectorAll(".tab-pill").forEach((x) => x !== pill && x.remove()); btn.parentElement.querySelectorAll(".pill-on").forEach((x) => x !== btn && x.classList.remove("pill-on")); // 続けて押した時、前の丸は消す
+  setTimeout(() => { pill.remove(); btn.classList.remove("pill-on"); }, 360);
 }
 
 // 案41 下から出てくるシートは、上の方をつかんで下へ払うと閉じる

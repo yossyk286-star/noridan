@@ -12,10 +12,18 @@ type Pal = (typeof STAGE)[Level];
 export const COLS = 6;
 export const ROWS = Math.ceil(BOARD.length / COLS);
 
+/** 盤の大きさを画面に合わせる：横に何マス並べるか（3〜6）を、マスが一番大きくなる数にする（はっきり大きくなる時だけ減らす） */
+export function fitCols(w: number, h: number, n = BOARD.length) {
+  const size = (c: number) => Math.min(w / c, h / Math.ceil(n / c) / 1.15);
+  let best = COLS;
+  for (let c = 5; c >= 3; c--) if (size(c) > size(best) * 1.08) best = c;
+  return best;
+}
+
 /** ヘビ型：偶数行は左→右、奇数行は右→左 */
-const cellXY = (i: number) => {
-  const r = Math.floor(i / COLS);
-  const c = r % 2 === 0 ? i % COLS : COLS - 1 - (i % COLS);
+const cellXY = (i: number, cols = COLS) => {
+  const r = Math.floor(i / cols);
+  const c = r % 2 === 0 ? i % cols : cols - 1 - (i % cols);
   return { r, c };
 };
 
@@ -43,17 +51,19 @@ function cellFace(c: Cell, pal: Pal): { bg: string; fg: string; label: string; s
 /** すごろく盤。道でつながったマスと、ピョンピョン動くコマ */
 export type Callout = { text: string; at: number; kind: 'plus' | 'minus' | 'swap'; key: number } | null;
 
-export function Board({ pal, members, vpos, cur, callout, height }: { pal: Pal; members: Member[]; vpos: number[]; cur: number; callout?: Callout; /** 指定すると盤をこの高さまで伸ばす（マスは縦長になる） */ height?: number }) {
+export function Board({ pal, members, vpos, cur, callout, height, cols = COLS }: { pal: Pal; members: Member[]; vpos: number[]; cur: number; callout?: Callout; /** 指定すると盤をこの高さまで伸ばす（マスは縦長になる） */ height?: number; /** 横のマス数（fitCols で決める） */ cols?: number }) {
   const [w, setW] = useState(0);
-  const cell = w / COLS;
-  const cellH = height ? height / ROWS : cell;
+  const rows = Math.ceil(BOARD.length / cols);
+  const cell = w / cols;
+  const cellH = height ? height / rows : cell;
+  const k = Math.min(1.45, Math.max(1, cell / 62)); // マスが大きい時は字とコマも少し大きく
   const center = (i: number) => {
-    const { r, c } = cellXY(i);
+    const { r, c } = cellXY(i, cols);
     return { x: (c + 0.5) * cell, y: (r + 0.5) * cellH };
   };
 
   return (
-    <View style={{ width: '100%', height: w ? cellH * ROWS : undefined, aspectRatio: w ? undefined : COLS / ROWS }} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityLabel="すごろく盤">
+    <View style={{ width: '100%', height: w ? cellH * rows : undefined, aspectRatio: w ? undefined : cols / rows }} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityLabel="すごろく盤">
       {w > 0 && (
         <>
           {/* 道 */}
@@ -76,13 +86,13 @@ export function Board({ pal, members, vpos, cur, callout, height }: { pal: Pal; 
           })}
           {/* マス */}
           {BOARD.map((c, i) => {
-            const { r, c: col } = cellXY(i);
+            const { r, c: col } = cellXY(i, cols);
             const f = cellFace(c, pal);
             return (
               <View key={i} style={[s.cell, { left: col * cell, top: r * cellH, width: cell, height: cellH }]}>
                 <View style={[s.cellIn, { backgroundColor: f.bg }, f.stripe && { borderWidth: 4, borderColor: '#141210', borderStyle: 'dashed' }, f.top && { justifyContent: 'flex-start', paddingTop: 8 }]}>
                   {c.type !== 'start' && c.type !== 'goal' && <Text style={[s.no, { color: f.fg }]}>{i}</Text>}
-                  <Text style={[f.small ? s.labelSmall : s.label, { color: f.fg }]} numberOfLines={1} adjustsFontSizeToFit>
+                  <Text style={[f.small ? s.labelSmall : s.label, { color: f.fg }, k > 1 && { fontSize: (f.small ? 13 : 17) * k }]} numberOfLines={1} adjustsFontSizeToFit>
                     {f.label}
                   </Text>
                 </View>
@@ -111,7 +121,7 @@ export function Board({ pal, members, vpos, cur, callout, height }: { pal: Pal; 
               ? { x: (k - (n - 1) / 2) * Math.min(14, 44 / Math.max(1, n - 1)), y: cellH * 0.28 }
               : n === 1 ? { x: 0, y: 0 } : { x: ((k % 2) - 0.5) * 18, y: (Math.floor(k / 2) - (n > 2 ? 0.5 : 0)) * 18 };
             const c = center(vpos[i]);
-            return <Token key={i} name={initialOf(members, i)} color={colorOf(i)} x={c.x + off.x} y={c.y + off.y} active={i === cur} small={atStart} />;
+            return <Token key={i} name={initialOf(members, i)} color={colorOf(i)} x={c.x + off.x} y={c.y + off.y} active={i === cur} small={atStart} scale={k} />;
           })}
           {callout && <Bubble key={callout.key} text={callout.text} kind={callout.kind} x={center(callout.at).x} y={center(callout.at).y} width={w} />}
         </>
@@ -150,7 +160,7 @@ function Bubble({ text, kind, x, y, width }: { text: string; kind: 'plus' | 'min
   );
 }
 
-function Token({ name, color, x, y, active, small }: { name: string; color: string; x: number; y: number; active: boolean; small?: boolean }) {
+function Token({ name, color, x, y, active, small, scale = 1 }: { name: string; color: string; x: number; y: number; active: boolean; small?: boolean; scale?: number }) {
   const pos = useRef(new Animated.ValueXY({ x, y })).current;
   const jump = useRef(new Animated.Value(0)).current;
   const first = useRef(true);
@@ -168,7 +178,7 @@ function Token({ name, color, x, y, active, small }: { name: string; color: stri
       ]),
     ]).start();
   }, [x, y]);
-  const size = small ? (active ? 22 : 18) : active ? 32 : 26;
+  const size = Math.round((small ? (active ? 22 : 18) : active ? 32 : 26) * scale);
   const lift = jump.interpolate({ inputRange: [0, 1], outputRange: [0, -14] });
   return (
     <Animated.View
@@ -190,7 +200,7 @@ function Token({ name, color, x, y, active, small }: { name: string; color: stri
         active && { shadowColor: color, shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
       ]}
     >
-      <Text style={[s.tokText, { fontSize: small ? 10 : active ? 15 : 13 }, iniFit(name)]}>{name}</Text>
+      <Text style={[s.tokText, { fontSize: Math.round((small ? 10 : active ? 15 : 13) * scale) }, iniFit(name)]}>{name}</Text>
     </Animated.View>
   );
 }

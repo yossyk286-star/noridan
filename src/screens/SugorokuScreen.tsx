@@ -8,7 +8,7 @@ import { BombBanner, Coach, Who, Controls, RuleSheet, RulesSheet, SwipeCard, can
 import GameMenu from '../components/GameMenu';
 import { IntroCard, LevelBox } from '../components/ModeParts';
 import { HELP } from '../lib/help';
-import { Board, COLS, Die, ROWS, Ranks, type Callout } from '../components/Board';
+import { Board, Die, Ranks, fitCols, type Callout } from '../components/Board';
 import { Flash } from '../components/Fx';
 import { BOARD, Decks, GOAL, fill, makeCard, nameSeg, othersOf, pick, usable } from '../lib/game';
 import { useTurnFlow } from '../lib/useTurnFlow';
@@ -267,12 +267,13 @@ export default function SugorokuScreen({ members, level, night, onQuit, onSettin
         {/* ルールが出た札そのものを見てる間は、上の枠は出さへん（同じ文が2回並ぶので） */}
         <RuleBanner pal={pal} members={members} rules={st.rules} hideCard={st.phase === 'play' ? st.card : null} onViolate={(r) => { setRule(r); setRuleSheet('pick'); }} />
         <View style={s.boardArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-          {area.w > 0 && (
+          {area.w > 0 && (() => { const cols = fitCols(area.w, area.h); return (
             <View style={{ width: area.w }}>
               {/* 横幅いっぱい、縦は残りの高さまで伸ばす（伸ばしすぎない） */}
-              <Board pal={pal} members={members} vpos={vpos} cur={cur} callout={callout} height={Math.min(area.h, ((area.w * ROWS) / COLS) * 1.5)} />
+              {/* マスが少ない・場所に余裕がある時は、横のマス数を減らしてマスを大きく */}
+              <Board pal={pal} members={members} vpos={vpos} cur={cur} callout={callout} cols={cols} height={Math.min(area.h, ((area.w * Math.ceil(BOARD.length / cols)) / cols) * 1.5)} />
             </View>
-          )}
+          ); })()}
         </View>
         <Ranks pal={pal} members={members} vpos={vpos} skip={skip} cur={cur} />
         <View style={s.dock}>

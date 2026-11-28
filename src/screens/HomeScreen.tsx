@@ -534,7 +534,27 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
     ]).start();
     setPillOn(true);
   };
-  useEffect(() => { if (placed.current) movePill(cur, true); }, [cur]);
+  // タブを変えた時、札が押したタブの向きから ヌルッと横にすべって入る（右のタブなら右から）。うっすら見えてる所からなので一瞬消えたりはせえへん
+  const tileP = useRef(new Animated.Value(1)).current;
+  const [tileDir, setTileDir] = useState(1);
+  const prevTab = useRef<string | null>(null);
+  const tapped = useRef(false); // 札がすべるのは、タブを押した時だけ（開いた時に前のタブを読みこんだ時はすべらへん）
+  useEffect(() => {
+    const was = prevTab.current; prevTab.current = cur;
+    if (!placed.current || was === null || was === cur) return;
+    movePill(cur, true);
+    if (!tapped.current || isCalm()) return;
+    tapped.current = false;
+    setTileDir((lay[cur]?.x ?? 0) < (lay[was]?.x ?? 0) ? -1 : 1);
+    tileP.setValue(0);
+    Animated.timing(tileP, { toValue: 1, duration: TILE_T, easing: Easing.linear, useNativeDriver: true }).start();
+  }, [cur]);
+  const tileFx = (k: number) => {
+    const a = (Math.min(k, 6) * 24) / TILE_T, b = a + 340 / TILE_T;
+    const t = tileP.interpolate({ inputRange: [0, a, b, 1], outputRange: [0, 0, 1, 1], extrapolate: 'clamp' });
+    const e = t.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, 0.6, 0.87, 0.97, 1] }); // ease-out に近い形
+    return { opacity: e.interpolate({ inputRange: [0, 1], outputRange: [0.12, 1] }), transform: [{ translateX: e.interpolate({ inputRange: [0, 1], outputRange: [32 * tileDir, 0] }) }] };
+  };
   const pillColor = cur === 'deep' ? C.deep : cur === 'date' ? ROLE.turn : C.yuru;
   return (
     <View style={{ gap: 12 }}>
@@ -546,7 +566,7 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
           const isDate = k === 'date';
           const n = k === 'date' ? dl.length : k === 'fav' ? favs.length : k === 'all' ? list.length : list.filter((x) => x.cat === k).length;
           return (
-            <Tap key={k} onLayout={(e) => { lay[k] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (k === cur && !placed.current) { placed.current = true; movePill(k, false); } }} onPress={() => { setTab(k); save('nd_tab', k); }} accessibilityState={{ selected: on }} style={[s.tab, isDeep && { borderWidth: 1.5, borderColor: C.deep }, isDate && !on && { borderWidth: 1.5, borderColor: ROLE.turn }, on && { backgroundColor: pillOn ? 'transparent' : isDeep ? C.deep : isDate ? ROLE.turn : C.yuru }]}>
+            <Tap key={k} onLayout={(e) => { lay[k] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (k === cur && !placed.current) { placed.current = true; movePill(k, false); } }} onPress={() => { tapped.current = k !== cur; setTab(k); save('nd_tab', k); }} accessibilityState={{ selected: on }} style={[s.tab, isDeep && { borderWidth: 1.5, borderColor: C.deep }, isDate && !on && { borderWidth: 1.5, borderColor: ROLE.turn }, on && { backgroundColor: pillOn ? 'transparent' : isDeep ? C.deep : isDate ? ROLE.turn : C.yuru }]}>
               {k in CAT_COLOR && <View style={[s.tabDot, { backgroundColor: CAT_COLOR[k as Cat] }, on && { borderWidth: 1.5, borderColor: C.ink }]} />}
               <Text style={[s.tabText, isDeep && { color: C.deep }, isDate && !on && { color: ROLE.turn }, on && { color: isDeep ? '#fff' : C.ink }]}>
                 {t}
@@ -563,7 +583,7 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
           const big = cur === 'fav' ? k === 0 && shown.length > 1 : k < 2 && shown.length > 4;
           const cc = CAT_COLOR[x.cat];
           return (
-            <RowStart key={x.m} style={big ? s.tileFull : s.tileHalf}>{(ref) => (
+            <RowStart key={x.m} style={[big ? s.tileFull : s.tileHalf, tileFx(k)]}>{(ref) => (
               <Tap onPress={() => go(ref, cc, 20, () => onStart(x.m))} disabled={!!why} style={({ pressed }) => [s.tile, big && s.tileBig, { backgroundColor: alpha(cc, 0.24), opacity: why ? 0.5 : 1, transform: [{ translateY: pressed ? 2 : 0 }] }]}>
                 <View style={[s.tileIc, big && { width: 60, height: 60, borderRadius: R.lg }, { backgroundColor: cc }]}>
                   <Icon name={x.ic} color={C.ink} size={big ? 32 : 24} />
@@ -670,9 +690,11 @@ function go(ref: React.RefObject<View | null>, bg: string, _r: number, run: () =
     run();
   });
 }
-function RowStart({ children, style }: { children: (ref: React.RefObject<View | null>) => React.ReactNode; style?: object }) {
+const TILE_T = 340 + 6 * 24;
+
+function RowStart({ children, style }: { children: (ref: React.RefObject<View | null>) => React.ReactNode; style?: object | object[] }) {
   const ref = useRef<View>(null);
-  return <View ref={ref} collapsable={false} style={style}>{children(ref)}</View>;
+  return <Animated.View ref={ref} collapsable={false} style={style}>{children(ref)}</Animated.View>;
 }
 
 const s = StyleSheet.create({
