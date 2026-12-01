@@ -10,7 +10,7 @@ import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Outline, Prog } fro
 import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
 import GameMenu from '../components/GameMenu';
-import { Decks, sexPrefer } from '../lib/game';
+import { CONTENT, Decks, sexPrefer } from '../lib/game';
 import { play } from '../lib/sound';
 import { newStats, type Stats } from '../lib/titles';
 import { C, F, LEVEL_LABEL, STAGE, alpha, colorOf, T, textOn, R } from '../theme';
@@ -62,7 +62,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
   const sc = useRef<number[][]>(members.map(() => [])).current;
   const [losers, setLosers] = useState<number[]>([]);
   // 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタNGの人は入らへん）
-  const pairOk = night === 'shinya' && members.filter((m) => !m.ng).length >= 2;
+  const pairOk = night === 'shinya' && !CONTENT.noTouch && members.filter((m) => !m.ng).length >= 2;
   const [pairOn, setPairOn] = useState(false);
   const pair = pairOn && pairOk;
   const pool = pair ? members.map((_, i) => i).filter((i) => !members[i].ng) : members.map((_, i) => i);

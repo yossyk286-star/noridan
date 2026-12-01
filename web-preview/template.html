@@ -1345,7 +1345,7 @@ body.stage .vote-grid .pen-tile .nm { font-size: clamp(19px, 5.6vw, 26px); }
 /* ピッタリ予想 */
 .pt-disp, .pt-ans { margin: auto 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .pt-disp small, .pt-ans small { width: 100%; text-align: center; font-size: var(--fs-cap); font-weight: 900; opacity: .65; }
-.pt-disp b, .pt-ans b { font-family: var(--display); font-weight: 400; font-size: clamp(48px, 17vw, 72px); line-height: 1; font-variant-numeric: tabular-nums; }
+.pt-disp b, .pt-ans b { font-family: var(--display); font-weight: 400; font-size: clamp(48px, 17vw, 72px); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pt-disp b i { font-style: normal; opacity: .3; }
 .pt-disp span, .pt-ans span { font-weight: 900; font-size: var(--fs-body); }
 .pt-ans { margin: 0; }
@@ -2657,6 +2657,28 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .crash-card p { margin: 0; }
 .crash-t { font-family: var(--display); font-size: 26px; margin-bottom: 8px !important; }
 .crash-note { margin: 0; text-align: center; font-size: var(--fs-cap); opacity: .7; }
+/* 27 小さいiPhone（SE）：下の名前ボタンと「わかった」の吹き出しを詰めて、お題の札に場所をゆずる */
+@media (max-height: 700px) {
+  body.stage .coach { padding: 6px 10px; gap: 8px; font-size: 12px; line-height: 1.35; }
+  body.stage .coach::before { display: none; }
+  body.stage .coach button { padding: 6px 10px; font-size: 12px; }
+  body.stage .pen-tile, body.stage .pen-grid.many .pen-tile { min-height: 40px; padding-block: 4px; }
+  body.stage .pen-tile .doer-lbl { display: none; }
+  body.stage .pen-grid:not(.vote-grid) .pen-tile { flex-direction: row; align-items: center; gap: 6px; }
+  body.stage .pen-grid:not(.vote-grid) .pen-tile .meta { width: auto; margin-left: auto; }
+}
+/* 08 説明カードが入りきらん時（fitIntro が tight を付ける） */
+.mode-card.mid.tight .mid-body { gap: 8px; }
+.mode-card.mid.tight .koma { gap: 6px; }
+.mode-card.mid.tight .koma li { padding: 6px 10px; gap: 12px; }
+.mode-card.mid.tight .koma .k-ic { width: 44px; height: 44px; }
+.mode-card.mid.tight .koma .k-tx b { font-size: 17px; }
+.mode-card.mid.tight .koma .k-tx small { font-size: 12px; }
+.mode-card.mid .mid-body.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); }
+/* 32 スマホを横にした時：札がつぶれて読めへんので「縦にしてな」（おでこ当ては横でも見やすいのでそのまま） */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.stage:not([data-sc="deko"])::after { content: "スマホを縦にしてな"; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(20,18,16,.96); color: #fff8e7; font-family: "Dela Gothic One", sans-serif; font-size: 28px; letter-spacing: .04em; }
+}
 </style>
 
 <div class="frame" aria-hidden="true"></div>

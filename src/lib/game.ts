@@ -34,8 +34,8 @@ export const ALLOW_SHINYA = true;
 export const CONTENT = { sober: false, noTouch: false, kokon: true, ver: 0 };
 /** 設定「古今東西」OFFで外すお題（nd_kokon） */
 export const KOKON_NG = /古今東西|山手線ゲーム/;
-export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲/;
-export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲/;
+export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
+export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ/;
 export function setContent(sober: boolean, noTouch: boolean) {
   if (CONTENT.sober === sober && CONTENT.noTouch === noTouch) return;
   CONTENT.sober = sober;
@@ -53,7 +53,7 @@ export const okList = (list: string[]) => {
   const c = list.filter(contentOk);
   return c.length ? c : list;
 };
-const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date)/;
+const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces)/; // 18 投票もしぼる
 
 // ---------- 改善06 もう出たお題は後回し／07 この札はもう出さん／08 マイお題（Web版の script.js と同じ考え方） ----------
 /** 札の文を短い印（ハッシュ）にして端末に覚える。中身は外に送らへん */
@@ -361,6 +361,10 @@ export class Decks {
     }
     return t;
   }
+  /** 35 ゲームの言葉・問題も「もう出たのは後回し」（アプリを閉じても覚えてる） */
+  take<T>(key: string, list: T[], text: (t: T) => string = (t) => String(t)): T {
+    return this.draw(key, list, text, 99)!;
+  }
   private str(key: string, list: string[], n: number): string | undefined {
     return this.draw(key, list, (t) => t, n);
   }
@@ -425,11 +429,12 @@ export class Decks {
     if (night && !anyNg) pools.push({ list: odai.yoru, yoru: true, deep: false });
     if (night === 'shinya' && ALLOW_SHINYA && !anyNg) pools.push({ list: odai.shinya, yoru: true, deep: true }, { list: odai.shinya, yoru: true, deep: true });
     const used = new Set<string>();
+    const bl = new Set(CARDS.blocked.map((x) => x.id));
     const out: { tpl: string; ch: string; yoru: boolean; deep: boolean }[] = [];
     for (let k = 0; k < 400 && out.length < count; k++) {
       const p = pick(pools);
       const t = pick(p.list);
-      if (!/^\{P\}、/.test(t) || !usable(t, n)) continue;
+      if (!/^\{P\}、/.test(t) || !usable(t, n) || !contentOk(t) || bl.has(cardId(t))) continue; // 01 ほかと同じしぼり込み
       const ch = markOf(t);
       if (!ch || used.has(ch)) continue;
       used.add(ch);

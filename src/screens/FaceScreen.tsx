@@ -6,7 +6,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { CountCard, CountHint, HandWho, IntroCard, LevelBox, ModeCard, Note, Outline, Peek, Prog, tileColors } from '../components/ModeParts';
 import { useReady } from '../lib/useReady';
-import { shuffle, soleBest } from '../lib/game';
+import { Decks, okList, shuffle, soleBest } from '../lib/game';
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
 import { ScoreRank } from '../components/ScoreRank';
 import { useHold, useReveal } from '../components/Reveal';
@@ -34,7 +34,7 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
   const P = usePenalty(members, level, night, 'face');
   const H = useHold();
   const RV = useReveal();
-  const deck = useRef<string[]>([]);
+  const deck = useRef(new Decks()).current; // 35 出たお題を覚える
   const [phase, setPhase] = useState<Phase>('intro');
   const [round, setRound] = useState(0);
   const [k, setK] = useState(0);
@@ -52,11 +52,10 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
   const who = Math.floor(k / PER) % n;
 
   const prompt = (kk: number) => {
-    if (!deck.current.length) deck.current = shuffle(FACES);
-    const tt = deck.current.pop()!;
+    const tt = deck.take('faces', FACES);
     setK(kk);
     setT(tt);
-    setOpts(shuffle([tt, ...shuffle(FACES.filter((x) => x !== tt)).slice(0, 3)]));
+    setOpts(shuffle([tt, ...shuffle(okList(FACES).filter((x) => x !== tt)).slice(0, 3)]));
     setPick('');
     setPhase('hand');
     play('flip');

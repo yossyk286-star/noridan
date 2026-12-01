@@ -13,6 +13,7 @@ import type { Stats } from '../lib/titles';
 import { C, F, LEVEL_LABEL, STAGE, colorOf, T, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import bpassJson from '../data/bpass.json';
+import { okList } from '../lib/game';
 import { bigBoom } from '../lib/fx';
 import { BombArt } from '../components/Fx';
 import { Icon } from '../components/Icon';
@@ -66,7 +67,7 @@ export default function BpassScreen({ members, level, night, onQuit, onSettings,
   // お題はパスするたびに変わる。パスが進むほど かんたん → ふつう → むずい（地獄は最初から1段上）
   const pickTopic = (p: number) => {
     const tr = TIERS[Math.min(2, Math.floor(p / STEP[level]) + (level === 'jigoku' ? 1 : 0))];
-    const all = TOPICS[tr];
+    const all = okList(TOPICS[tr]); // 18 お酒なしで「ビールの銘柄」などを外す
     let left = all.filter((t) => !used.current.includes(t));
     if (!left.length) { used.current = used.current.filter((t) => !all.includes(t)); left = all; }
     const t = left[Math.floor(Math.random() * left.length)];

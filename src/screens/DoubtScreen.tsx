@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
-import { initialOf, shuffle } from '../lib/game';
+import { Decks, initialOf } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { useHold } from '../components/Reveal';
 import { HELP } from '../lib/help';
@@ -29,7 +29,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
   const n = members.length;
   const P = usePenalty(members, level, night, 'doubt');
   const H = useHold();
-  const deck = useRef<string[]>([]);
+  const deck = useRef(new Decks()).current; // 35 出たお題を覚える
   const [phase, setPhase] = useState<Phase>('intro');
   const [round, setRound] = useState(0);
   const [k, setK] = useState(0);
@@ -48,9 +48,8 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
   }, []);
 
   const turn = (kk: number) => {
-    if (!deck.current.length) deck.current = shuffle(TOPICS);
     setK(kk);
-    setTopic(deck.current.pop()!);
+    setTopic(deck.take('doubt', TOPICS));
     setLie(Math.random() < 0.5);
     setVotes({});
     setLosers([]);

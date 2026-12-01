@@ -2303,6 +2303,8 @@ function vTilt() {
 // ---------- ピッタリ予想（画面） ----------
 const ptQ = (pt) => (pt.who >= 0 ? fill(pt.q, pt.who) : esc(pt.q));
 const ptNum = (v) => Number(v).toLocaleString("ja-JP");
+// 20 大きい数字も1行に収める（けた数で字を小さく）
+const ptFit = (v) => { const n = String(v).length; return `style="font-size:min(17vw,72px,${Math.floor(230 / (Math.max(3, n) * 0.72))}px)"`; };
 function vPtPad(act) {
   const pt = S.game.pt;
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clr", "0", "del"];
@@ -2312,7 +2314,7 @@ function vPtPad(act) {
 function vPtCard() {
   const g = S.game, pt = g.pt, n = S.members.length;
   const head = `<div class="head"><span class="who"><b>第${pt.round}問</b></span><span class="meta"><i class="tag">予想</i></span></div>`;
-  const disp = (lab) => `<p class="pt-disp"><small>${lab}</small><b>${pt.input === "" ? "<i>?</i>" : ptNum(pt.input)}</b><span>${esc(pt.u)}</span></p>`;
+  const disp = (lab) => `<p class="pt-disp"><small>${lab}</small><b ${pt.input === "" ? "" : ptFit(ptNum(pt.input))}>${pt.input === "" ? "<i>?</i>" : ptNum(pt.input)}</b><span>${esc(pt.u)}</span></p>`;
   switch (pt.phase) {
     case "q": return `<div class="odai mode-card ${S.anim ? "in" : ""}" id="card">
       ${head}
@@ -2343,7 +2345,7 @@ function vPtCard() {
       return `<div class="odai mode-card" id="card" ${rvCard(rows.length)}>
         ${head}
         <p class="vote-q">${ptQ(pt)}</p>
-        <p class="pt-ans"><small>答え</small><b>${ptNum(pt.answer)}</b><span>${esc(pt.u)}</span></p>
+        <p class="pt-ans"><small>答え</small><b ${ptFit(ptNum(pt.answer))}>${ptNum(pt.answer)}</b><span>${esc(pt.u)}</span></p>
         ${ptLine(pt, rows)}
         <p class="vote-rule ${pt.losers.length ? "bad" : "good"} ${rvLate(rows.length)}">${pt.losers.length ? `一番遠い${pt.losers.map(mName).join("・")}に罰${pt.exact.length ? "（ピッタリが出たので2倍）" : ""}` : "全員同じ差なので、今回は罰なし"}</p>
       </div>`;
@@ -2797,7 +2799,7 @@ function vResult() {
   const rows = S.members.map((m, i) => ({ m, i, n: g.pen[i] })).sort((a, b) => b.n - a.n);
   const top = rows[0];
   const tie = rows.filter((r) => r.n === top.n);
-  const who = top.n === 0 ? "該当者なし" : tie.map((r) => r.m.name).join("・");
+  const who = top.n === 0 ? "該当者なし" : tie.length > 2 ? `${tie[0].m.name} ほか${tie.length - 1}人` : tie.map((r) => r.m.name).join("・"); // 22 同点が多い時は「ほか○人」
   const slot = S.anim && top.n > 0 && S.members.length > 2; // 2人やとスロットで回しても意味ないので、すぐ出す
   const even = S.members.length === 2 && tie.length === 2 && top.n > 0; // 2人で同点＝引き分け（戦犯2人・王冠1人にせえへん）
   const rankOf = (n) => 1 + rows.filter((r) => r.n > n).length; // 同点は同じ順位
@@ -2901,7 +2903,7 @@ function resultImageDraw() {
   x.restore();
   const rows = S.members.map((m, i) => ({ m, i, n: g.pen[i] })).sort((a, b) => b.n - a.n);
   const top = rows[0], tie = rows.filter((r) => r.n === top.n);
-  const who = top.n === 0 ? "該当者なし" : tie.map((r) => r.m.name).join("・");
+  const who = top.n === 0 ? "該当者なし" : tie.length > 2 ? `${tie[0].m.name} ほか${tie.length - 1}人` : tie.map((r) => r.m.name).join("・"); // 22 同点が多い時は「ほか○人」
   // MVPのステッカー（少し傾ける）
   x.save(); x.translate(W / 2, 700); x.rotate(-0.025);
   const cw = W - 180, ch = 380;
@@ -2924,9 +2926,9 @@ function resultImageDraw() {
   x.restore();
   x.restore();
   // ランキング：罰の数をバーで
-  const pol = S.photos.some((p) => p.img?.complete && p.img.naturalWidth);
+  const pol = !S.shareAnon && S.photos.some((p) => p.img?.complete && p.img.naturalWidth); // 21 名前を出さん時は顔写真も入れへん
   const ts = pol ? [] : titles().slice(0, 4);
-  const maxRows = pol ? 5 : ts.length > 2 ? 5 : ts.length ? 6 : 8;
+  const maxRows = pol ? 3 : ts.length > 2 ? 5 : ts.length ? 6 : 8; // 22 写真がある時はランキング3人まで
   const maxN = Math.max(1, top.n), rowH = 66;
   let y = 1000;
   x.fillStyle = "#8d857a"; x.font = `900 32px ${body}`; x.fillText("罰ランキング", 90, y - 20);
@@ -2943,7 +2945,7 @@ function resultImageDraw() {
   });
   if (rows.length > maxRows) { x.fillStyle = "#8d857a"; x.font = `900 30px ${body}`; x.fillText(`ほか${rows.length - maxRows}人`, 216, y + maxRows * rowH + 24); }
   y += Math.min(rows.length, maxRows) * rowH + (rows.length > maxRows ? 56 : 30);
-  if (pol) drawPolas(x, y + 20, W);
+  if (pol) drawPolas(x, y + 50, W);
   // 称号のバッジ
   if (ts.length) {
     y += 30;
@@ -3080,6 +3082,7 @@ function render(anim) {
   } catch {}
   document.body.dataset.level = S.level;
   document.body.classList.toggle("stage", onStage);
+  document.body.dataset.sc = sc; // 32 横向きの時に「縦にしてな」を出すのに使う
   if (S.game?.mode !== "tilt" && tiltHeatNow > 0) tiltHeat(0);
   if (vcMic.stream && S.screen !== "voice") vcRelease(); // 声デカを出たらマイクを止める
   if (onStage) document.body.style.setProperty("--pc", S.game.doer >= 0 ? colorOf(S.game.doer) : modeFrame());
@@ -3134,7 +3137,7 @@ function render(anim) {
     paint(overlay, html, !!kind && overlay._kind === kind); overlay._kind = kind;
     if (reopen && S.sheetY) { const sh = overlay.querySelector(".sheet"); if (sh) sh.scrollTop = S.sheetY; } } // 設定を開き直した時も、前に触ってた所から
   jaWrap(overlay);
-  if (onStage) { fixHeight(); fitCard(); if (sc === "sugoroku") sgFit(); }
+  if (onStage) { fixHeight(); fitCard(); fitIntro(); if (sc === "sugoroku") sgFit(); }
   if (anim) { window.scrollTo(0, 0); cue(); if (S.gIntro) { clearTimeout(S.speakT); S.speakT = setTimeout(speakNow, GACHA_T * 1000); } else speakNow(); postFx(); }
   if (!onStage && sc !== "result") stopSpeak();
   bigLayout();
@@ -3445,6 +3448,14 @@ function cue() {
   else play("jan"); // お題が出る「ジャン！」
 }
 // 1画面に固定してるので、お題が札からはみ出す時は文字を小さくして収める
+// 08 遊び方の説明カードが入りきらん時は詰める。それでもはみ出したら下をぼかしてスクロールの合図
+function fitIntro() {
+  const body = document.querySelector("#card.mid .mid-body"); if (!body) return;
+  const card = body.closest("#card");
+  if (body.scrollHeight > body.clientHeight + 2) card.classList.add("tight");
+  const hint = () => body.classList.toggle("more-below", body.scrollHeight - body.scrollTop - body.clientHeight > 6);
+  hint(); if (!body.dataset.mb) { body.dataset.mb = "1"; body.addEventListener("scroll", hint, { passive: true }); }
+}
 function fitCard() {
   document.querySelectorAll("#card .txt").forEach((t) => {
     let px = parseFloat(getComputedStyle(t).fontSize);

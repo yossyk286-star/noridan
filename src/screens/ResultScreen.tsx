@@ -125,7 +125,8 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   }, []);
   const sm: Member[] = anon ? members.map((m, i) => ({ ...m, name: `${String.fromCharCode(65 + (i % 26))}さん` })) : members;
   const smRows = rows.map((r) => ({ ...r, m: sm[r.i] }));
-  const smWho = top === 0 ? '該当者なし' : smRows.filter((r) => r.n === top).map((r) => r.m.name).join('・');
+  const smTie = smRows.filter((r) => r.n === top);
+  const smWho = top === 0 ? '該当者なし' : smTie.length > 2 ? `${smTie[0].m.name} ほか${smTie.length - 1}人` : smTie.map((r) => r.m.name).join('・'); // 22 同点が多い時は「ほか○人」
   const smWhy = !anon && top > 0 && rows.filter((r) => r.n === top).length === 1 ? whyText(stats, rows[0].i) : '';
 
   /** 結果を画像にして共有シートを出す（そのままストーリーに貼れる） */
@@ -293,7 +294,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
     {/* シェア用のストーリー画像（360×640 で組んで 1080×1920 で撮る） */}
     <View pointerEvents="none" style={s.offscreen}>
       <View ref={shot} collapsable={false}>
-        <StoryCard members={sm} rows={smRows} top={top} who={smWho} line={`${members.length}人・${line}`} ts={ts.slice(0, 4)} why={smWhy} />
+        <StoryCard members={sm} rows={smRows} top={top} who={smWho} line={`${members.length}人・${line}`} ts={ts.slice(0, 4)} why={smWhy} anon={anon} />
       </View>
     </View>
     <Modal visible={shareOpen} transparent animationType="slide" onRequestClose={() => setShareOpen(false)}>
@@ -302,7 +303,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           <Text style={s.shTitle}>結果を画像にする</Text>
           <View style={s.shPrev}>
             <View style={{ width: 360, height: 640, transform: [{ translateX: -90 }, { translateY: -160 }, { scale: 0.5 }] }} pointerEvents="none">
-              <StoryCard members={sm} rows={smRows} top={top} who={smWho} line={`${members.length}人・${line}`} ts={ts.slice(0, 4)} why={smWhy} />
+              <StoryCard members={sm} rows={smRows} top={top} who={smWho} line={`${members.length}人・${line}`} ts={ts.slice(0, 4)} why={smWhy} anon={anon} />
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -415,9 +416,10 @@ function Medal({ color }: { color: string }) {
 }
 
 /** シェア画像：黒地に赤い光、傾いたMVPステッカーとドクロ、罰ランキングのバー、称号バッジ */
-function StoryCard({ members, rows, top, who, line, ts, why }: { members: Member[]; rows: { m: Member; i: number; n: number }[]; top: number; who: string; line: string; ts: { title: string; idx: number[] }[]; why: string }) {
-  const pics = usePhotos().length > 0;
-  const maxRows = pics ? 4 : ts.length > 2 ? 5 : ts.length ? 6 : 8;
+function StoryCard({ members, rows, top, who, line, ts, why, anon = false }: { members: Member[]; rows: { m: Member; i: number; n: number }[]; top: number; who: string; line: string; ts: { title: string; idx: number[] }[]; why: string; anon?: boolean }) {
+  const photos = usePhotos();
+  const pics = !anon && photos.length > 0; // 21 名前を出さん時は顔写真も入れへん
+  const maxRows = pics ? 3 : ts.length > 2 ? 5 : ts.length ? 6 : 8;
   const d = new Date();
   return (
     <View style={st.card}>

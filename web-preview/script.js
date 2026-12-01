@@ -125,10 +125,10 @@ const isSituational = (tpl) => !!tpl && SITUATIONAL.test(tpl);
 // 山札：同じお題が続かないように
 const decks = {};
 // お酒なし・体に触るのなし：お題・罰・指令・王様の命令から外す言葉（ワードウルフの言葉などは外さへん）
-const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲/;
-const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲/;
+const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
+const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ/;
 const KOKON_NG = /古今東西|山手線ゲーム/; // 設定「古今東西」OFFで外すお題
-const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date)/;
+const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date|vote|bpass|faces)/; // 18 投票・爆弾パス・テンション伝言もしぼる
 function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
   return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s));
@@ -880,7 +880,7 @@ function startVoteRound() {
   }
   vt.night = key === "yoru" || key === "shinya" ? key : false;
   vt.duo = n === 2; // 2人版「どっちが？」：自分も選べる。2人が同じ人を選んだら罰、割れたらセーフ
-  const q = vt.duo ? deckPop("vote2_" + key, DATA.vote[key].filter((x) => !VT_DUO_NG.test(textOf(x)))) : draw("vote_" + key, DATA.vote[key]);
+  const q = vt.duo ? deckPop("vote2_" + key, DATA.vote[key].filter((x) => !VT_DUO_NG.test(textOf(x)) && contentOk(x))) : draw("vote_" + key, DATA.vote[key]);
   vt.q = vt.duo ? vtDuo(textOf(q)) : textOf(q);
   vt.good = typeof q === "object" && !!q.good; // 褒める系は票が一番少ない人、イジる系は一番多い人が罰
   // 夜の質問は下ネタNGの人を候補から外す
@@ -1054,7 +1054,7 @@ async function tiltAsk() {
 }
 const tiltLive = () => tiltSensor.at && Date.now() - tiltSensor.at < 1500; // センサーの値が来てるか
 // 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタNGの人は入らへん）
-const tiltPairOk = () => S.night === "shinya" && S.members.filter((m) => !m.ng).length >= 2;
+const tiltPairOk = () => S.night === "shinya" && !S.noTouch && S.members.filter((m) => !m.ng).length >= 2;
 const tiltPool = () => { const tl = S.game.tl; return tl.pair ? S.members.map((_, i) => i).filter(okForYoru) : S.members.map((_, i) => i); };
 const tiltDuo = (tl) => (tl.mate != null ? [tl.who, tl.mate] : [tl.who]);
 const tiltNames = (tl) => tiltDuo(tl).map(mName).join("と");
@@ -1074,6 +1074,7 @@ function count3(st, go, ms) {
   st.phase = "count"; st.n = 3;
   const step = () => {
     if (!Object.values(S.game || {}).includes(st) || st.phase !== "count") return;
+    if (clockPausedAt) { setTimeout(step, ms); return; } // 34 メニュー・結果シートを開いてる間は3・2・1も止める
     st.n--;
     if (st.n <= 0) { go(); return; }
     play("heart"); render(); setTimeout(step, ms);
@@ -1601,7 +1602,7 @@ function drRound() {
   const s0 = (dr.round - 1) % n;
   dr.order = S.members.map((_, k) => (s0 + k) % n);
   if (n % 2) dr.order.push(dr.order[1]); // 奇数人数やと最後が絵で終わるので、2番目の人がもう1回だけ言葉で答える
-  dr.word = draw("deko", Object.values(DATA.deko).flat());
+  dr.word = draw("drw", Object.values(DATA.deko).flat()); // 34 おでこ当てと山を分ける（形がちがう）
   dr.chain = []; dr.step = 0; dr.culprits = [];
   g.doer = dr.order[0]; dr.phase = "hand";
 }
@@ -1862,7 +1863,7 @@ function fcPrompt() {
   const g = S.game, fc = g.fc, n = S.members.length;
   fc.who = Math.floor(fc.k / FC_PER) % n; g.doer = fc.who;
   fc.t = draw("faces", DATA.faces);
-  fc.opts = shuffle([fc.t, ...shuffle(DATA.faces.filter((x) => x !== fc.t)).slice(0, 3)]);
+  fc.opts = shuffle([fc.t, ...shuffle(DATA.faces.filter((x) => x !== fc.t && contentOk(x))).slice(0, 3)]);
   fc.pick = null; fc.phase = "hand";
 }
 function fcGuess(opt) {
@@ -2265,7 +2266,7 @@ function markOf(t) {
   const hit = MARK_RE.find(([re]) => re.test(s));
   return hit ? hit[1] : null;
 }
-const mmOk = (t) => /^\{P\}、/.test(t) && usable(t) && !!markOf(t);
+const mmOk = (t) => /^\{P\}、/.test(t) && usable(t) && contentOk(t) && !blockedIds().has(cardId(t)) && !!markOf(t); // 01 神経衰弱もほかと同じしぼり込みを通す
 function mmDeal() {
   const g = S.game, n = S.members.length;
   g.doer = 0; g.cur = 0;

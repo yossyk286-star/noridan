@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { iniFit, initialOf } from '../lib/game';
 import React from 'react';
-import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { Haptics } from '../lib/vibe';
 import { play } from '../lib/sound';
@@ -63,7 +63,8 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
         <Text style={[s.introTitle, { color: fg }]}>{MODE_TITLE[mode]}</Text>
         {!!tag && <Text style={[s.introTag, { color: fg, borderColor: alpha('#888888', 0.5) }]}>{tag}</Text>}
       </View>
-      <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
+      {/* 08 小さい画面で入りきらん時はスクロールできるように */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 12 }} showsVerticalScrollIndicator>
         {HELP[mode].how.map(([ic, big, sub], k) => (
           <View key={k} style={[s.komaRow, { backgroundColor: alpha('#888888', 0.1) }]}>
             <View style={[s.komaIc, { backgroundColor: KOMA[k] }]}>
@@ -100,7 +101,7 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
           <Text style={[s.komaMore, { color: fg }]}>細かいルール</Text>
           <Icon name="next" size={14} color={fg} />
         </Pressable>
-      </View>
+      </ScrollView>
       <RulesSheet visible={rules} custom={HELP[mode].rules} onClose={() => setRules(false)} />
     </ModeCard>
   );

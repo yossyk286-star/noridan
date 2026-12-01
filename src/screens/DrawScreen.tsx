@@ -6,7 +6,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
-import { shuffle } from '../lib/game';
+import { Decks } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
 import { useCountdown } from '../lib/useCountdown';
@@ -90,7 +90,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
   const n = members.length;
   const sec = SEC[level];
   const P = usePenalty(members, level, night, 'draw');
-  const deck = useRef<string[]>([]);
+  const deck = useRef(new Decks()).current; // 35 出た言葉を覚える
   const [phase, setPhase] = useState<Phase>('intro');
   const [round, setRound] = useState(0);
   const [order, setOrder] = useState<number[]>([]);
@@ -110,14 +110,13 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
   }, []);
 
   const newRound = () => {
-    if (!deck.current.length) deck.current = shuffle(WORDS);
     const r = round + 1;
     const s0 = (r - 1) % n;
     setRound(r);
     const od = members.map((_, k) => (s0 + k) % n);
     if (n % 2) od.push(od[1]); // 奇数人数やと最後が絵で終わるので、2番目の人がもう1回だけ言葉で答える
     setOrder(od);
-    setWord(deck.current.pop()!);
+    setWord(deck.take('drw', WORDS));
     setChain([]);
     setStep(0);
     setCulprits([]);

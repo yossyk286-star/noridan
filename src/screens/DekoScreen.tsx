@@ -6,7 +6,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { DeviceMotion } from 'expo-sensors';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
-import { shuffle, soleBest } from '../lib/game';
+import { Decks, soleBest } from '../lib/game';
 /** 案44 おでこ当ての言葉：札の横いっぱいに入る大きさ（文字数で決める） */
 const wordFs = (t: string) => Math.min(150, Math.floor((Dimensions.get('window').width * 0.78) / Math.max(2, [...t].length)));
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
@@ -39,7 +39,7 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
   const P = usePenalty(members, level, night, 'deko');
   const H = useHold();
   const RV = useReveal();
-  const deck = useRef<Word[]>([]);
+  const deck = useRef(new Decks()).current; // 35 出た言葉を覚える
   const [phase, setPhase] = useState<Phase>('intro');
   const [round, setRound] = useState(0);
   const [k, setK] = useState(0);
@@ -96,8 +96,7 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
   }, []);
 
   const draw = () => {
-    if (!deck.current.length) deck.current = shuffle(ALL);
-    return deck.current.pop()!;
+    return deck.take('deko', ALL, (x) => x.w);
   };
   const newRound = () => {
     setRound((r) => r + 1);
