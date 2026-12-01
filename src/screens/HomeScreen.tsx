@@ -554,13 +554,16 @@ export const MODE_LIST: { m: Mode; ic: IconName; cat: Cat; t: string; min?: numb
   { m: 'hilo', ic: 'hilo', cat: 'brain', t: '1回 2分' },
   { m: 'pittari', ic: 'target', cat: 'brain', t: '1回 3分' },
   { m: 'vote', ic: 'vote', cat: 'brain', t: '1回 2分' },
+  { m: 'aru', ic: 'check', cat: 'talk', t: '1回 2分' },
+  { m: 'hiso', ic: 'eye', cat: 'talk', t: '1回 1分', min: 3 },
+  { m: 'jiko', ic: 'users', cat: 'talk', t: '1人 30秒' },
   { m: 'blind', ic: 'blind', cat: 'deep', t: '1回 1分', ok: 3 },
   { m: 'pocky', ic: 'pocky', cat: 'deep', t: '1回 1分', ok: 2 },
   { m: 'tickle', ic: 'tickle', cat: 'deep', t: '1回 30秒', ok: 2 },
   { m: 'hug', ic: 'hug', cat: 'deep', t: '1回 30秒', ok: 2 },
 ];
 /** デートモードの「デート向け」タブに並べるゲーム（この順） */
-const DATE_MODES: Mode[] = ['odai', 'ito', 'homeru', 'quiz', 'hilo', 'stop', 'deko', 'rtap', 'reflex', 'bpass'];
+const DATE_MODES: Mode[] = ['odai', 'ito', 'homeru', 'quiz', 'hilo', 'stop', 'deko', 'rtap', 'reflex', 'bpass', 'aru'];
 const TABS: [string, string][] = [['fav', '★ よく遊ぶ'], ['all', 'すべて'], ['basic', '定番'], ['phone', 'スマホで勝負'], ['talk', '話す・ノリ'], ['brain', '頭を使う'], ['deep', '深夜']];
 
 /** 遊んだ回数を数える（「よく遊ぶ」タブ用）。App がゲームを始める時に呼ぶ */

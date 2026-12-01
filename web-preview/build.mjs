@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), 'utf8');
 const data = (f) => JSON.parse(read(`../src/data/${f}`));
-const DATA = { odai: data('odai.json'), events: data('events.json'), board: data('board.json'), batsu: data('batsu.json'), bombs: data('bombs.json'), ngwords: data('ngwords.json'), vote: data('vote.json'), ito: data('ito.json'), marks: data('marks.json').marks, gesture: data('gesture.json'), homeru: data('homeru.json'), help: data('help.json'), wolf: data('wolf.json'), pittari: data('pittari.json'), why: data('why.json'), bpass: data('bpass.json'), quiz: data('quiz.json'), faces: data('faces.json').list, deko: data('deko.json').cats, doubt: data('doubt.json').list, king: data('king.json'), yama: data('yama.json'), qr: data('qr.json'), live: data('live.json'), date: data('date.json'), duo: data('duo.json').map };
+const DATA = { odai: data('odai.json'), events: data('events.json'), board: data('board.json'), batsu: data('batsu.json'), bombs: data('bombs.json'), ngwords: data('ngwords.json'), vote: data('vote.json'), ito: data('ito.json'), marks: data('marks.json').marks, gesture: data('gesture.json'), homeru: data('homeru.json'), help: data('help.json'), wolf: data('wolf.json'), pittari: data('pittari.json'), why: data('why.json'), bpass: data('bpass.json'), quiz: data('quiz.json'), faces: data('faces.json').list, deko: data('deko.json').cats, doubt: data('doubt.json').list, king: data('king.json'), yama: data('yama.json'), qr: data('qr.json'), live: data('live.json'), date: data('date.json'), aru: data('aru.json'), hiso: data('hiso.json'), jiko: data('jiko.json'), duo: data('duo.json').map };
 
 // BudouX：日本語を文節の切れ目でだけ折り返すための部品（Safari でも効くように自前で入れる）
-const script = (read('vendor/budoux-ja.js') + '\n' + read('script.js') + '\n' + read('extras.js') + '\n' + read('motion.js') + '\n' + read('live.js') + '\n' + read('views.js')).replace('/*DATA*/null', JSON.stringify(DATA));
+const script = (read('vendor/budoux-ja.js') + '\n' + read('script.js') + '\n' + read('extras.js') + '\n' + read('newgames.js') + '\n' + read('motion.js') + '\n' + read('live.js') + '\n' + read('views.js')).replace('/*DATA*/null', JSON.stringify(DATA));
 const page = read('template.html').replace('/*SCRIPT*/', () => script);
 writeFileSync(join(here, 'noridan.html'), page);
 console.log('built web-preview/noridan.html');
@@ -25,7 +25,7 @@ if (process.argv.includes('--site')) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141210">
-<meta name="description" content="ノリで断れない、身内ノリの飲み会ゲーム。アホお題・王様ゲーム・ワードウルフ・罰ガチャなど27ゲーム">
+<meta name="description" content="ノリで断れない、身内ノリの飲み会ゲーム。アホお題・王様ゲーム・ワードウルフ・罰ガチャなど30ゲーム">
 <meta property="og:title" content="ノリダン">
 <meta property="og:description" content="ノリで断れない、身内ノリの飲み会ゲーム">
 <meta property="og:type" content="website">

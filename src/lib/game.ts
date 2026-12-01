@@ -53,7 +53,7 @@ export const okList = (list: string[]) => {
   const c = list.filter(contentOk);
   return c.length ? c : list;
 };
-const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces)/; // 18 投票もしぼる
+const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces|aru|hiso|jiko)/; // 18 投票もしぼる
 
 // ---------- 改善06 もう出たお題は後回し／07 この札はもう出さん／08 マイお題（Web版の script.js と同じ考え方） ----------
 /** 札の文を短い印（ハッシュ）にして端末に覚える。中身は外に送らへん */

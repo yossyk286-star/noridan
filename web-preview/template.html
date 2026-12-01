@@ -2706,6 +2706,22 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .date-rel span { flex: 1 0 100%; font-size: var(--fs-cap); font-weight: 700; color: var(--muted); }
 .date-rel button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--c-turn) 45%, transparent); background: transparent; color: var(--paper); font-weight: 900; font-size: var(--fs-cap); white-space: nowrap; }
 .date-rel button[aria-pressed="true"] { background: var(--c-turn); color: var(--ink); border-color: transparent; }
+
+/* 案11〜13 新しいゲーム */
+.ar-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.ar-ans button { min-height: 96px; border-radius: var(--r-xl); font-family: var(--display); font-size: clamp(28px, 9vw, 40px); color: var(--ink); box-shadow: var(--sh-press); }
+.ar-ans .ar-yes { background: var(--c-turn); }
+.ar-ans .ar-no { background: var(--info); }
+.ar-ans button:active { transform: translateY(4px); box-shadow: var(--sh-pressed); }
+.ar-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-top: 12px; }
+.ar-nums button { min-height: 64px; border-radius: var(--r-lg); background: var(--c-press); color: var(--ink); font-family: var(--display); font-size: 28px; box-shadow: var(--sh-press-sm); }
+.ar-nums button small { font-family: inherit; font-size: 14px; margin-left: 2px; }
+.ar-nums.many button { min-height: 52px; font-size: 22px; }
+.ar-big { font-family: var(--display); font-size: clamp(40px, 14vw, 64px); line-height: 1.1; margin: 12px 0; }
+.ar-big b { font-weight: 400; font-size: 1.5em; }
+.jk-time { font-family: var(--display); font-size: clamp(36px, 12vw, 52px); line-height: 1; margin: 12px 0 4px; font-variant-numeric: tabular-nums; }
+.jk-time.last10 { color: var(--danger-bright); }
+.jk-321 { font-family: var(--display); font-size: clamp(24px, 8vw, 34px); margin: 8px 0; color: inherit; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
