@@ -431,7 +431,8 @@ function vHome2() {
   <div class="seg-lv" role="group" aria-label="地獄度（お題・罰の攻め具合）">
     ${Object.entries(LV).map(([k, v]) => `<button class="lv-${k}" data-act="lv" data-v="${k}" aria-pressed="${S.level === k}">${v}</button>`).join("")}
   </div>
-  ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" role="switch" aria-checked="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? "2人用のお題と罰。初デートならゆるめで" : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>` : ""}
+  ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" role="switch" aria-checked="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? `2人用のお題と罰（${esc(DATE_REL[S.dateRel].label)}：${esc(DATE_REL[S.dateRel].sub)}）` : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>
+  ${S.date ? `<div class="date-rel" role="group" aria-label="2人の関係"><span>2人の関係</span>${Object.entries(DATE_REL).map(([k, r]) => `<button data-act="dateRel" data-v="${k}" aria-pressed="${S.dateRel === k}">${esc(r.label)}</button>`).join("")}</div>` : ""}` : ""}
   ${vDrinkAsk()}
   ${vResume()}
   ${(() => { const h = dateOn() ? { m: "odai", label: "デートのおすすめ" } : todHero(); return `<button class="hero-mode" data-act="start" data-m="${h.m}">
@@ -4035,6 +4036,7 @@ function onClick(e) {
     case "hlCont": hlCont(); render(true); break;
     case "hlStop": hlStop(); render(true); break;
     case "rtPass": rtPass(); break;
+    case "dateRel": S.dateRel = oneOf(b.dataset.v, Object.keys(DATE_REL), "first"); store.set("nd_daterel", S.dateRel); render(); break;
     case "dateToggle": S.date = !S.date; store.set("nd_date", S.date); if (S.modeTab === "date") S.modeTab = null; render(); break;
     case "gamble": S.gamble = !S.gamble; store.set("nd_gamble", S.gamble); render(); break;
     case "hlGacha": startGacha([g.hl.loser], g.hl.x || 1, "hilo", g.hl); render(true); break;

@@ -1,7 +1,7 @@
 import { TOD_COLOR, todNow } from '../lib/live';
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { iniFit, initialOf } from '../lib/game';
+import { DATE_REL, DATE_RELS, iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
 import { Animated, Easing, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
@@ -336,7 +336,8 @@ function DrinkAsk({ onPick }: { onPick: (sober: boolean) => void }) {
 
 function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, team, resume, onSober }: Props & { onBack: () => void; onAskDeep: () => void }) {
   const [medOpen, setMedOpen] = useState(false);
-  const { date, setDate } = usePrefs();
+  const { date, setDate, dateRel, setDateRel } = usePrefs();
+  const rel = DATE_REL[dateRel ?? 'first'];
   // デートモード：2人の時だけ、オンなら2人用のお題と罰
   const dateMode = members.length === 2 && date !== false;
   const hero = (() => {
@@ -404,10 +405,23 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
           <View style={s.dateIc}><Icon name="heart" color="#fff" size={20} /></View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={s.dateTitle}>デートモード</Text>
-            <Text style={s.dateSub}>{dateMode ? '2人用のお題と罰。初デートならゆるめで' : 'オフ：いつものお題と罰で遊ぶ'}</Text>
+            <Text style={s.dateSub}>{dateMode ? `2人用のお題と罰（${rel.label}：${rel.sub}）` : 'オフ：いつものお題と罰で遊ぶ'}</Text>
           </View>
           <Switch on={dateMode} color={ROLE.turn} />
         </Tap>
+      )}
+      {dateMode && setDateRel && (
+        <View style={s.relRow} accessibilityLabel="2人の関係">
+          <Text style={s.relHead}>2人の関係</Text>
+          {DATE_RELS.map((k) => {
+            const on = (dateRel ?? 'first') === k;
+            return (
+              <Tap key={k} onPress={() => setDateRel(k)} accessibilityState={{ selected: on }} style={[s.relBtn, on && s.relOn]}>
+                <Text style={[s.relText, on && { color: C.ink }]} numberOfLines={1} adjustsFontSizeToFit>{DATE_REL[k].label}</Text>
+              </Tap>
+            );
+          })}
+        </View>
       )}
 
       {onSober && <DrinkAsk onPick={onSober} />}
@@ -796,6 +810,11 @@ const s = StyleSheet.create({
   rowIc: { width: 44, height: 44, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { color: C.paper, fontSize: 17, fontWeight: '900' },
   rowDesc: { color: C.muted, fontSize: 15, marginTop: 2 },
+  relRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: -4 },
+  relHead: { width: '100%', color: C.muted, fontSize: 13, fontWeight: '700' },
+  relBtn: { flex: 1, minHeight: 44, paddingHorizontal: 4, borderRadius: 999, borderWidth: 1.5, borderColor: alpha(ROLE.turn, 0.45), alignItems: 'center', justifyContent: 'center' },
+  relOn: { backgroundColor: ROLE.turn, borderColor: ROLE.turn },
+  relText: { color: C.paper, fontWeight: '900', fontSize: 13 },
   hcRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   hcNote: { width: '100%', color: C.muted, fontSize: 13, fontWeight: '700', lineHeight: 18, marginBottom: 2 },
   hcBtn: { flex: 1, height: 44, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.08)', borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.18)', alignItems: 'center', justifyContent: 'center' },

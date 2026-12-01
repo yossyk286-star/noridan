@@ -2700,6 +2700,12 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .mem-rename input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r-md); border: 1.5px solid rgba(247,243,234,.25); background: rgba(247,243,234,.06); color: var(--paper); font: inherit; font-weight: 700; font-size: 16px; }
 .mem-rename button { flex: none; height: 44px; padding: 0 14px; border-radius: var(--r-md); background: var(--c-press); color: var(--ink); font-weight: 900; font-size: var(--fs-sm); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 案14 デートモードの2人の関係 */
+.date-rel { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; align-items: center; }
+.date-rel span { flex: 1 0 100%; font-size: var(--fs-cap); font-weight: 700; color: var(--muted); }
+.date-rel button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--c-turn) 45%, transparent); background: transparent; color: var(--paper); font-weight: 900; font-size: var(--fs-cap); white-space: nowrap; }
+.date-rel button[aria-pressed="true"] { background: var(--c-turn); color: var(--ink); border-color: transparent; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

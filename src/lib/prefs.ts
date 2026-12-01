@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { DateRel } from './game';
 
 /** ゲーム中の画面がどこからでも読む設定（向かい合わせ表示・読み上げ・番の交代画面） */
 export type Prefs = {
@@ -14,6 +15,9 @@ export type Prefs = {
   /** デートモード（2人の時だけ。2人用のお題と罰）。ホームで切り替える */
   date?: boolean;
   setDate?: (on: boolean) => void;
+  /** 案14 デートモードの2人の関係 */
+  dateRel?: DateRel;
+  setDateRel?: (r: DateRel) => void;
   /** 駆け引きあり：ハイ&ローで降りられる・ロシアンタップで1回パス */
   gamble?: boolean;
   /** 価値観ナンバーを協力型（みんなで並べてライフ制）にする */

@@ -118,9 +118,20 @@ function mixMine<T>(key: string, l: T[], n: number): T[] {
 const CUR_ODAI = /^(yurume|futsu|jigoku|minna|yoru|shinya|date_)/;
 
 /** デートモードの設定（App が設定を読んだ時・変えた時に入れる）。メンバーがちょうど2人の時だけ効く */
-export const DATE = { on: true };
+/** 案14 2人の関係：first 初デート／before 付き合う前／couple カップル／friends 友だち2人 */
+export type DateRel = 'first' | 'before' | 'couple' | 'friends';
+export const DATE = { on: true, rel: 'first' as DateRel };
 export const dateOn = (members: { length: number }) => DATE.on && members.length === 2;
-const DATE_DATA = dateJson as unknown as { odai: Record<Level, string[]>; batsu: string[] };
+const DATE_DATA = dateJson as unknown as { odai: Record<Level, string[]>; batsu: string[]; rel: Record<DateRel, { label: string; sub: string; odai: Record<Level, string[]>; batsu: string[] }>; relNg: Partial<Record<DateRel, string>> };
+export const DATE_REL = DATE_DATA.rel;
+export const DATE_RELS = Object.keys(DATE_REL) as DateRel[];
+const REL_NG = Object.fromEntries(Object.entries(DATE_DATA.relNg).map(([k, v]) => [k, new RegExp(v as string)])) as Partial<Record<DateRel, RegExp>>;
+/** 共通のお題・罰から今の関係に合わへんのを外して、関係ごとの分を足す（lv が null なら罰） */
+export function datePool(lv: Level | null): string[] {
+  const r = DATE_REL[DATE.rel] ?? DATE_REL.first, ng = REL_NG[DATE.rel];
+  const com = lv ? DATE_DATA.odai[lv] : DATE_DATA.batsu;
+  return [...(ng ? com.filter((t) => !ng.test(t)) : com), ...(lv ? r.odai[lv] : r.batsu)];
+}
 
 /** ダブルチャンス：お題の前にたまに「ダブルチャンスに挑戦するか？」を出す（設定 nd_double） */
 export const DOUBLE = { on: true };
@@ -393,7 +404,7 @@ export class Decks {
       }
     }
     // デートモード：2人用のお題（全員参加はなし）
-    if (dateOn(members)) return makeCard(`デート・${LEVEL_LABEL[level]}`, this.str('date_' + level, DATE_DATA.odai[level], n)!, members, p);
+    if (dateOn(members)) return makeCard(`${(DATE_REL[DATE.rel] ?? DATE_REL.first).label}・${LEVEL_LABEL[level]}`, this.str(`date_${DATE.rel}_${level}`, datePool(level), n)!, members, p);
     if (!(CARDS.myMix === 'only' && CARDS.myOdai.length) && Math.random() < CHANCE.minna) { // マイだけの時は全員参加の札も出さへん
       const t = this.str('minna', odai.minna, n);
       if (t) return makeCard('全員参加', t, members, p, { solo: false });
@@ -547,7 +558,7 @@ export class Decks {
       const fo = { noNg: true, shinya: this.night === 'shinya' };
       if (tpl && (!tpl.includes('{X}') || okX)) return { segments: fill(tpl, members, p, fo), lucky: false, night: list, tpl, fo };
     }
-    const tpl = dateOn(members) ? pickFrom('batsu_date', DATE_DATA.batsu)! : pickFrom('batsu', batsu.bad)!;
+    const tpl = dateOn(members) ? pickFrom('batsu_date_' + DATE.rel, datePool(null))! : pickFrom('batsu', batsu.bad)!;
     return { segments: fill(tpl, members, p), lucky: false, tpl, fo: {} };
   }
 

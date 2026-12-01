@@ -146,6 +146,15 @@ function nightStale() {
 }
 function nightCheck() { if (nightStale()) { S.night = false; nightSave(false); } }
 nightCheck();
+// 案14 デートモードの「2人の関係」。共通のお題・罰から合わへんのを外して、関係ごとの分を足す
+const DATE_REL = DATA.date.rel;
+S.dateRel = oneOf(store.get("nd_daterel", "first"), Object.keys(DATE_REL), "first");
+const REL_NG = Object.fromEntries(Object.entries(DATA.date.relNg || {}).map(([k, v]) => [k, new RegExp(v)]));
+function datePool(lv) {
+  const r = DATE_REL[S.dateRel], ng = REL_NG[S.dateRel];
+  const com = lv ? DATA.date.odai[lv] : DATA.date.batsu;
+  return [...(ng ? com.filter((t) => !ng.test(t)) : com), ...(lv ? r.odai[lv] : r.batsu)];
+}
 // 24 iPhone の Safari で2回目に開いた時だけ「ホーム画面に追加」のひとこと（「あとで」で1週間出さへん）
 S.a2hs = (() => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|Line\//.test(navigator.userAgent);
@@ -293,7 +302,7 @@ function drawOdai(p) {
       if (tpl && canYoru(tpl, p)) return makeCard(deep ? "深夜お題" : "夜お題", tpl, p, { noNg: true }, { yoru: true });
     }
   }
-  if (dateOn()) return makeCard(`デート・${LV[S.level]}`, draw("date_" + S.level, DATA.date.odai[S.level]), p);
+  if (dateOn()) return makeCard(`${DATE_REL[S.dateRel].label}・${LV[S.level]}`, draw(`date_${S.dateRel}_${S.level}`, datePool(S.level)), p);
   if (!(S.myMix === "only" && S.myOdai.length) && Math.random() < CHANCE.minna) { const t = draw("minna", DATA.odai.minna); if (t) return makeCard("全員参加", t, p, {}, { solo: false }); }
   return makeCard(`アホお題・${LV[S.level]}`, draw(S.level, DATA.odai[S.level]), p);
 }
@@ -493,7 +502,7 @@ function drawBatsu(i, n = 1, noLucky = false) {
     // 巻き込む相手（{X}）も下ネタNGやない人だけ。おらへんかったら普通の罰
     if (tpl && (!tpl.includes("{X}") || others(i).some(okForYoru))) return { lucky: false, night: list, tpl, fo: { noNg: true }, html: fill(tpl, i, { noNg: true }) };
   }
-  const tpl = dateOn() ? drawBatsuFrom("batsu_date", DATA.date.batsu, n) : drawBatsuFrom("batsu", DATA.batsu.bad, n);
+  const tpl = dateOn() ? drawBatsuFrom("batsu_date_" + S.dateRel, datePool(null), n) : drawBatsuFrom("batsu", DATA.batsu.bad, n);
   return { lucky: false, tpl, fo: {}, html: fill(tpl, i) };
 }
 // 1位の特権：3人以上で、1位が1人に決まってる時は、罰を2つ見せて「最下位にやらせる方」を1位が選ぶ（天使が出たらいつも通りセーフ）
