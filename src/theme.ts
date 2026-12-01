@@ -22,7 +22,7 @@ export const ROLE = { press: C.yuru, turn: C.futsu, danger: C.blood, info: '#4dd
 export const T = {
   press: C.yuru, pressFg: C.ink,
   turn: C.futsu, turnFg: C.ink,
-  danger: '#e8202a', dangerFg: '#ffffff', dangerBright: '#ff3b3b', dangerDeep: '#c8102e',
+  danger: '#e21d27', dangerFg: '#ffffff', dangerBright: '#ff3b3b', dangerDeep: '#c8102e',
   ok: '#17804a', okFg: '#ffffff', okBright: '#1f9d55',
   warn: '#a8540f', warnFg: '#ffffff', warnText: '#9c4e0e',
   info: '#4dd4ff', infoFg: C.ink,
@@ -85,7 +85,7 @@ export const alpha = (hex: string, a: number) => hex + Math.round(a * 255).toStr
 
 export const MEMBER_COLORS = [
   '#ffd23f', '#ff5d8f', '#4dd4ff', '#7cf06b', '#ff9a3c', '#b69cff',
-  '#ffffff', '#ff4f4f', '#3cffc8', '#f5a3ff', '#c8ff3c', '#9ab0ff',
+  '#d0c7b9', '#ff4f4f', '#3cffc8', '#f5a3ff', '#c8ff3c', '#9ab0ff',
 ];
 export const colorOf = (i: number) => MEMBER_COLORS[i % MEMBER_COLORS.length];
 

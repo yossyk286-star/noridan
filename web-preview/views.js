@@ -293,6 +293,7 @@ function vHome1() {
   const open = S.memOpen != null && ms[S.memOpen] ? S.memOpen : null;
   return `
   <div class="home-top">${logoBlock()}<button class="icon-btn" data-act="sheet" aria-label="設定">${ICON.gear}</button></div>
+  ${S.a2hs ? `<div class="a2hs" role="note"><i aria-hidden="true">${ICON.share}</i><p><b>ホーム画面に置いとくと便利</b><small>下の <span class="a2hs-ic">${ICON.share}</span> →「ホーム画面に追加」で、アプリみたいに全画面で開ける</small></p><button data-act="a2hsLater">あとで</button></div>` : ""}
   ${last ? `<button class="last-group" data-act="step2">
     <small>前回のメンバー</small>
     <span class="lg-row">${ms.map((_, i) => dot(i)).join("")}<b>${ms.map((m) => esc(m.name)).join("・")}</b></span>
@@ -429,7 +430,7 @@ function vHome2() {
   <div class="seg-lv" role="group" aria-label="地獄度（お題・罰の攻め具合）">
     ${Object.entries(LV).map(([k, v]) => `<button class="lv-${k}" data-act="lv" data-v="${k}" aria-pressed="${S.level === k}">${v}</button>`).join("")}
   </div>
-  ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" aria-pressed="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? "2人用のお題と罰。初デートならゆるめで" : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>` : ""}
+  ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" role="switch" aria-checked="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? "2人用のお題と罰。初デートならゆるめで" : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>` : ""}
   ${vDrinkAsk()}
   ${vResume()}
   ${(() => { const h = dateOn() ? { m: "odai", label: "デートのおすすめ" } : todHero(); return `<button class="hero-mode" data-act="start" data-m="${h.m}">
@@ -526,29 +527,29 @@ function vSheet() {
       <h2>設定</h2>
       ${vPresets()}
       <p class="sheet-sec">よく変えるもの</p>
-      <button class="toggle" data-act="sound" role="switch" aria-checked="${S.sound}" aria-pressed="${S.sound}"><span>効果音<small>めくる音・ガチャ・爆発</small></span><b>${S.sound ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="sound" role="switch" aria-checked="${S.sound}"><span>効果音<small>めくる音・ガチャ・爆発</small></span><b>${S.sound ? "ON" : "OFF"}</b></button>
       ${S.sound ? `<div class="vol-row" role="group" aria-label="音量"><span>音量</span>${[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => `<button data-act="vol" data-v="${v}" aria-pressed="${S.vol === v}">${t}</button>`).join("")}</div>` : ""}
-      ${navigator.vibrate ? `<button class="toggle" data-act="vibe" role="switch" aria-checked="${S.vibe}" aria-pressed="${S.vibe}"><span>振動<small>アウト・セーフ・罰が決まった時にブルッ</small></span><b>${S.vibe ? "ON" : "OFF"}</b></button>` : ""}
-      <button class="toggle" data-act="sober" role="switch" aria-checked="${S.sober}" aria-pressed="${S.sober}"><span>お酒なし<small>「飲む」罰やお題を出さへん</small></span><b>${S.sober ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="voice" role="switch" aria-checked="${S.voice}" aria-pressed="${S.voice}"><span>お題の読み上げ<small>札が出たら声で読む（爆弾の中身は読まへん）</small></span><b>${S.voice ? "ON" : "OFF"}</b></button>
+      ${navigator.vibrate ? `<button class="toggle" data-act="vibe" role="switch" aria-checked="${S.vibe}"><span>振動<small>アウト・セーフ・罰が決まった時にブルッ</small></span><b>${S.vibe ? "ON" : "OFF"}</b></button>` : ""}
+      <button class="toggle" data-act="sober" role="switch" aria-checked="${S.sober}"><span>お酒なし<small>「飲む」罰やお題を出さへん</small></span><b>${S.sober ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="voice" role="switch" aria-checked="${S.voice}"><span>お題の読み上げ<small>札が出たら声で読む（爆弾の中身は読まへん）</small></span><b>${S.voice ? "ON" : "OFF"}</b></button>
       <p class="sheet-sec">まとまりごと</p>
       ${sgGroup("rule", "遊びのルール", 7, "ダブルチャンス・古今東西・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム", `
-      <button class="toggle" data-act="dblOn" role="switch" aria-checked="${S.dblOn}" aria-pressed="${S.dblOn}"><span>ダブルチャンス<small>お題の前にたまに「ダブルチャンスに挑戦するか？」が出る</small></span><b>${S.dblOn ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="kokon" role="switch" aria-checked="${S.kokon}" aria-pressed="${S.kokon}"><span>古今東西<small>お題に「古今東西」「山手線ゲーム」の札を出す</small></span><b>${S.kokon ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="gamble" role="switch" aria-checked="${S.gamble}" aria-pressed="${S.gamble}"><span>駆け引きあり<small>ハイ&ローで降りられる・ロシアンタップで1回パス</small></span><b>${S.gamble ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="noTouch" role="switch" aria-checked="${S.noTouch}" aria-pressed="${S.noTouch}"><span>体に触るのなし<small>くすぐり・ハグ・肩もみ系の罰と命令を出さへん</small></span><b>${S.noTouch ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}" aria-pressed="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="dblOn" role="switch" aria-checked="${S.dblOn}"><span>ダブルチャンス<small>お題の前にたまに「ダブルチャンスに挑戦するか？」が出る</small></span><b>${S.dblOn ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="kokon" role="switch" aria-checked="${S.kokon}"><span>古今東西<small>お題に「古今東西」「山手線ゲーム」の札を出す</small></span><b>${S.kokon ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="gamble" role="switch" aria-checked="${S.gamble}"><span>駆け引きあり<small>ハイ&ローで降りられる・ロシアンタップで1回パス</small></span><b>${S.gamble ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="noTouch" role="switch" aria-checked="${S.noTouch}"><span>体に触るのなし<small>くすぐり・ハグ・肩もみ系の罰と命令を出さへん</small></span><b>${S.noTouch ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
-      <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}" aria-pressed="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
+      <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
       ${sgGroup("cards", "お題と罰の札", 4, "マイお題・マイ罰・もう出さん札・出たお題の記録", vCardSettings())}
       ${sgGroup("live", "演出", 6, "実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
       ${sgGroup("view", "画面", 6, "番の交代・今やること・考える時間・向かい合わせ・暗い店・大画面", `
-      <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}" aria-pressed="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="nowLine" role="switch" aria-checked="${S.nowLine}" aria-pressed="${S.nowLine}"><span>今やることを1行で<small>アホお題の札に「たろうがやる・みんなで判定」みたいに出す</small></span><b>${S.nowLine ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="nowLine" role="switch" aria-checked="${S.nowLine}"><span>今やることを1行で<small>アホお題の札に「たろうがやる・みんなで判定」みたいに出す</small></span><b>${S.nowLine ? "ON" : "OFF"}</b></button>
       <div class="vol-row think-row" role="group" aria-label="考える時間のバー"><span>考える時間</span>${[[0, "なし"], [20, "20秒"], [30, "30秒"], [60, "60秒"]].map(([v, t]) => `<button data-act="think" data-v="${v}" aria-pressed="${S.think === v}">${t}</button>`).join("")}</div>
-      <button class="toggle" data-act="dual" role="switch" aria-checked="${S.dual}" aria-pressed="${S.dual}"><span>向かい合わせ表示<small>机の真ん中に置いて両側から読める</small></span><b>${S.dual ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="dim" role="switch" aria-checked="${S.dim}" aria-pressed="${S.dim}"><span>暗い店モード<small>居酒屋やバーの暗い席で、白い札とボタンをまぶしくしない</small></span><b>${S.dim ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="big" role="switch" aria-checked="${S.big}" aria-pressed="${S.big}"><span>大画面モード<small>テレビやパソコンに映す時。文字を大きく、横に罰ランキング</small></span><b>${S.big ? "ON" : "OFF"}</b></button>`)}
+      <button class="toggle" data-act="dual" role="switch" aria-checked="${S.dual}"><span>向かい合わせ表示<small>机の真ん中に置いて両側から読める</small></span><b>${S.dual ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="dim" role="switch" aria-checked="${S.dim}"><span>暗い店モード<small>居酒屋やバーの暗い席で、白い札とボタンをまぶしくしない</small></span><b>${S.dim ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="big" role="switch" aria-checked="${S.big}"><span>大画面モード<small>テレビやパソコンに映す時。文字を大きく、横に罰ランキング</small></span><b>${S.big ? "ON" : "OFF"}</b></button>`)}
       ${!S.night ? `<div class="night-box off">
         <p class="h2">夜モード<span class="age">20歳以上</span></p>
         <p class="note">恋愛・下ネタ寄りのお題が混ざる。全員が20歳以上で、全員OKの時だけ。選んだら確認画面が出る。</p>
@@ -3197,6 +3198,7 @@ function jaMerge(parts, cap) {
   }
   return fin;
 }
+const WRAP_MEMO = new Map();
 function jaWrap(root) {
   if (!root || !window.BUDOUX) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!JA_RE.test(n.nodeValue) || /[\u200b\u2060]/.test(n.nodeValue) || n.parentElement?.closest("textarea,script,style,svg,.no-bx") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
@@ -3213,7 +3215,9 @@ function jaWrap(root) {
     const fs = parseFloat(getComputedStyle(blk).fontSize) || 16, cw = blk.clientWidth;
     const cap = cw > 0 ? Math.max(4, Math.floor(cw / fs)) : 99;   // 1行に入る文字数の目安
     const P = nodes.map((t) => (t.parentElement?.closest("mark") && t.nodeValue.length >= 2 ? "名".repeat(t.nodeValue.length) : t.nodeValue)).join(""); // 名前は「名名名」にして分ける（名前の中で分けられんように）
-    const parts = jaMerge(window.BUDOUX.parse(P), cap);
+    const key = cap + "|" + P;   // 15 同じ文と幅なら切れ目は同じ → 覚えておいて BudouX を何回も回さへん
+    let parts = WRAP_MEMO.get(key);
+    if (!parts) { parts = jaMerge(window.BUDOUX.parse(P), cap); if (WRAP_MEMO.size > 800) WRAP_MEMO.clear(); WRAP_MEMO.set(key, parts); }
     const cut = new Set(); let pos = 0;
     for (let k = 0; k < parts.length - 1; k++) { pos += parts[k].length; cut.add(pos); }
     let off = 0;
@@ -3613,6 +3617,7 @@ function onClick(e) {
     case "lv": S.level = b.dataset.v; store.set("nd_level", S.level); render(); break;
     case "step1": S.step = 1; render(); break;
     case "members": stopTimer(); S.screen = "home"; S.step = 1; render(); window.scrollTo(0, 0); break;
+    case "a2hsLater": S.a2hs = false; store.set("nd_a2hs_until", Date.now() + 7 * 864e5); render(); break;
     case "step2": S.step = 2; render(); window.scrollTo(0, 0); break;
     case "start": rememberGroup(); mvRemember(b); newGame(b.dataset.m); break;
     case "home": stopTimer(); S.menu = false; S.ask = null; S.screen = "home"; S.step = 2; render(); break;

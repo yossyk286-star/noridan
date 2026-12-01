@@ -763,7 +763,7 @@ const s = StyleSheet.create({
   medSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: -6 },
   medN: { flex: 1, paddingVertical: 12, borderRadius: R.md, borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', alignItems: 'center' },
   medNText: { color: C.paper, fontWeight: '900', fontSize: 15 },
-  tabCount: { fontSize: 13, opacity: 0.6 },
+  tabCount: { fontSize: 13, opacity: 0.78 },
   rowItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.06)' },
   rowIc: { width: 44, height: 44, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { color: C.paper, fontSize: 17, fontWeight: '900' },

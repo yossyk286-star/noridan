@@ -1,5 +1,5 @@
 const DATA = /*DATA*/null;
-const COLORS = ["#ffd23f", "#ff5d8f", "#4dd4ff", "#7cf06b", "#ff9a3c", "#b69cff", "#ffffff", "#ff4f4f", "#3cffc8", "#f5a3ff", "#c8ff3c", "#9ab0ff"];
+const COLORS = ["#ffd23f", "#ff5d8f", "#4dd4ff", "#7cf06b", "#ff9a3c", "#b69cff", "#d0c7b9", "#ff4f4f", "#3cffc8", "#f5a3ff", "#c8ff3c", "#9ab0ff"];
 const LV = { yurume: "ゆるめ", futsu: "普通", jigoku: "地獄" };
 const BOARD_FULL = DATA.board;
 const BOARD_MINI = [...BOARD_FULL.slice(0, 19), BOARD_FULL[BOARD_FULL.length - 1]]; // マス20のミニ（15分くらい）
@@ -146,6 +146,13 @@ function nightStale() {
 }
 function nightCheck() { if (nightStale()) { S.night = false; nightSave(false); } }
 nightCheck();
+// 24 iPhone の Safari で2回目に開いた時だけ「ホーム画面に追加」のひとこと（「あとで」で1週間出さへん）
+S.a2hs = (() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|Line\//.test(navigator.userAgent);
+  const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  const opens = (+store.get("nd_opens", 0) || 0) + 1; store.set("nd_opens", opens);
+  return ios && !standalone && opens >= 2 && Date.now() > (+store.get("nd_a2hs_until", 0) || 0);
+})();
 // 山札：同じお題が続かないように
 const decks = {};
 // お酒なし・体に触るのなし：お題・罰・指令・王様の命令から外す言葉（ワードウルフの言葉などは外さへん）
