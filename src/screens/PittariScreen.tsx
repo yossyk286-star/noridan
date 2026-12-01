@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, SegText, AcceptButton } from '../components/Stage';
+import { BigButton, penWho, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, SegText, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { Tap } from '../components/Tap';
 import { useWindowDimensions } from 'react-native';
@@ -309,7 +309,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
         </ModeCard>
       );
       controls = losers.length ? (
-        <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} />
+        <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={doGacha} />
       ) : (
         <BigButton pal={pal} label="次のお題" onPress={() => nextRound()} />
       );

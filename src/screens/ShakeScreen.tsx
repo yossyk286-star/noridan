@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { DeviceMotion } from 'expo-sensors';
-import { BigButton, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
+import { BigButton, penWho, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
 import { Icon } from '../components/Icon';
 import { HELP } from '../lib/help';
@@ -411,7 +411,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
           </ModeCard>
         </Pressable>
       );
-      controls = RV.ready ? (tie ? <BigButton pal={pal} label="罰なしで、もう1回戦" onPress={accept} /> : <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} />) : <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text>;
+      controls = RV.ready ? (tie ? <BigButton pal={pal} label="罰なしで、もう1回戦" onPress={accept} /> : <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={doGacha} />) : <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text>;
       break;
     case 'batsu':
       card = (

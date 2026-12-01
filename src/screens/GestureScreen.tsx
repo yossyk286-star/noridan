@@ -7,7 +7,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Tap } from '../components/Tap';
-import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
+import { BigButton, penWho, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { CountCard, CountHint, HandWho, IntroCard, Lead, LevelBox, ModeCard, NameTiles, Note, Outline, Prog, Roulette } from '../components/ModeParts';
 import { useReady } from '../lib/useReady';
 import { HELP } from '../lib/help';
@@ -205,7 +205,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
           })()}
         </ModeCard>
       );
-      controls = turnLosers().why === 'safe' ? <BigButton pal={pal} label="セーフ！次へ" onPress={nextActor} /> : <BigButton pal={pal} danger label={`${turnLosers().who.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doLow} />;
+      controls = turnLosers().why === 'safe' ? <BigButton pal={pal} label="セーフ！次へ" onPress={nextActor} /> : <BigButton pal={pal} danger {...penWho(turnLosers().who.map((i) => members[i].name), '罰ガチャ')} onPress={doLow} />;
       break;
     case 'over':
     case 'end': {

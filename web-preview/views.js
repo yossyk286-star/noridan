@@ -387,7 +387,9 @@ function vModeTabs() {
   const dl = dateOn() ? DATE_MODES.map((m) => list.find((x) => x.m === m)).filter(Boolean) : [];
   const tabs = MODE_TABS.filter(([k]) => (k !== "deep" || deep) && (k !== "fav" || favs.length) && (k !== "date" || dl.length));
   let tab = tabs.some(([k]) => k === S.modeTab) ? S.modeTab : dl.length ? "date" : favs.length ? "fav" : "all";
-  const shown = tab === "date" ? dl : tab === "fav" ? favs : tab === "all" ? list : list.filter((x) => x.cat === tab);
+  // 改善13 「すべて」では上の大きいカードと同じゲームを外す（1画面に同じのが2つ並ばんように）
+  const heroM = dateOn() ? "odai" : todHero().m;
+  const shown = tab === "date" ? dl : tab === "fav" ? favs : tab === "all" ? list.filter((x) => x.m !== heroM) : list.filter((x) => x.cat === tab);
   const okN = S.members.filter((m) => !m.ng).length;
   const tabFx = !!S.tabFx && !calmMotion(); S.tabFx = false;
   // 色面のタイル（種類ごとに色を決めて、タイル全体とアイコンの色で見分ける）。よく遊ぶタブの1番目だけ大きく
@@ -403,6 +405,19 @@ function vModeTabs() {
     <div class="mode-list ${tabFx ? "tiles-in" : ""}">${shown.map(card).join("")}</div>`;
 }
 
+// 改善09 その日最初にゲームを選ぶ時だけ「今日は飲む？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる）
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function vDrinkAsk() {
+  if (store.get("nd_drinkday", "") === todayKey()) return "";
+  return `<section class="drink-ask" aria-label="今日は飲む？">
+    <p class="h2">今日は飲む？</p>
+    <div class="row2">
+      <button data-act="drinkPick" data-v="yes"><b>お酒あり</b><small>罰に「ひと口」も出る（ソフドリOK）</small></button>
+      <button data-act="drinkPick" data-v="no"><b>お酒なし</b><small>飲む罰・お題は出えへん</small></button>
+    </div>
+    <p class="note">あとで設定の「お酒なし」で変えられる</p>
+  </section>`;
+}
 function vHome2() {
   return `
   <div class="home-top bar2">
@@ -415,6 +430,7 @@ function vHome2() {
     ${Object.entries(LV).map(([k, v]) => `<button class="lv-${k}" data-act="lv" data-v="${k}" aria-pressed="${S.level === k}">${v}</button>`).join("")}
   </div>
   ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" aria-pressed="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? "2人用のお題と罰。初デートならゆるめで" : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>` : ""}
+  ${vDrinkAsk()}
   ${vResume()}
   ${(() => { const h = dateOn() ? { m: "odai", label: "デートのおすすめ" } : todHero(); return `<button class="hero-mode" data-act="start" data-m="${h.m}">
     <span><small>${h.label}</small><b>${esc(MODE_NAME[h.m])}</b><em>${esc(HELP[h.m].desc)}</em></span>`; })()}
@@ -466,6 +482,38 @@ function vNightAsk() {
   </div>`;
 }
 
+// 改善07 メニューの「この札はもう出さん」の対象：罰ガチャ中はその罰、それ以外は今の札
+function menuBlockTarget() {
+  const g = S.game; if (!g) return null;
+  if (g.phase === "batsu") { const x = (g.gacha || []).find((y) => y.tpl && !y.lucky); return x ? { t: x.tpl, batsu: true } : null; }
+  return g.card && g.card.tpl && !g.card.ev ? { t: g.card.tpl, batsu: false } : null;
+}
+// 改善06・07・08 設定の「お題と罰の札」
+const myShow = (t) => esc(t).replace(/\{P\}/g, "〈番の人〉").replace(/\{[XY]\}/g, "〈誰か〉");
+function vMyList(kind) {
+  const list = kind === "odai" ? S.myOdai : S.myBatsu;
+  return `<div class="my-box">
+    <p class="my-h">${kind === "odai" ? "マイお題" : "マイ罰"}<em>${list.length}枚</em></p>
+    ${list.length ? `<ul class="my-list">${list.map((t, k) => `<li><span>${myShow(t)}</span><button class="my-del" data-act="myDel" data-v="${kind}" data-i="${k}" aria-label="消す">${ICON.x || "×"}</button></li>`).join("")}</ul>` : `<p class="note">${kind === "odai" ? "例：部長のモノマネで乾杯の音頭" : "例：次の乾杯の音頭をとる"}</p>`}
+    <div class="my-add"><input id="my-${kind}-in" type="text" maxlength="120" placeholder="${kind === "odai" ? "お題を書く" : "罰を書く"}" autocomplete="off"><button data-act="myAdd" data-v="${kind}">足す</button></div>
+    <button class="my-x" data-act="myX" data-v="${kind}">＋〈誰か〉を入れる<small>遊ぶ時にほかの人の名前に変わる</small></button>
+  </div>`;
+}
+function vCardSettings() {
+  const n = usedCount();
+  return `${vMyList("odai")}${vMyList("batsu")}
+    <div class="vol-row" role="group" aria-label="マイお題の混ぜ方"><span>混ぜ方</span>${[["some", "ときどき"], ["more", "多め"], ["only", "マイだけ"]].map(([v, t]) => `<button data-act="myMix" data-v="${v}" aria-pressed="${S.myMix === v}">${t}</button>`).join("")}</div>
+    <p class="note">マイお題はアホお題・すごろくに、マイ罰は罰ガチャに混ざる。このスマホの中だけに残って、外には送らへん</p>
+    <div class="my-box">
+      <p class="my-h">もう出さん札<em>${S.blocked.length}枚</em></p>
+      ${S.blocked.length ? `<ul class="my-list">${S.blocked.map((x) => `<li><span>${esc(x.t)}</span><button class="my-back" data-act="unblock" data-v="${esc(x.id)}">戻す</button></li>`).join("")}</ul>` : `<p class="note">ゲーム中の「⋯」から「この札はもう出さん」で外せる</p>`}
+    </div>
+    <div class="my-box">
+      <p class="my-h">出たお題の記録<em>${n}枚</em></p>
+      <p class="note">まだ出てへんお題から先に出す。全部出たら最初から</p>
+      ${n ? `<button class="ghost" data-act="usedClear">記録を消す</button>` : ""}
+    </div>`;
+}
 function sgGroup(id, title, n, sub, body) {
   const open = !!(S.sgOpen && S.sgOpen[id]);
   return `<section class="sg-grp ${open ? "open" : ""}"><button class="sg-head" data-act="sgToggle" data-v="${id}" aria-expanded="${open}"><span>${title}<em>${n}こ</em><small>${sub}</small></span>${ICON.chev}</button><div class="sg-body"><div class="sg-in">${body}</div></div></section>`;
@@ -492,6 +540,7 @@ function vSheet() {
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}" aria-pressed="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}" aria-pressed="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
+      ${sgGroup("cards", "お題と罰の札", 4, "マイお題・マイ罰・もう出さん札・出たお題の記録", vCardSettings())}
       ${sgGroup("live", "演出", 6, "実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
       ${sgGroup("view", "画面", 6, "番の交代・今やること・考える時間・向かい合わせ・暗い店・大画面", `
       <button class="toggle" data-act="handoff" role="switch" aria-checked="${S.handoff}" aria-pressed="${S.handoff}"><span>番の交代<small>アホお題で札が飛んで、次の人の名前つき札が来る</small></span><b>${S.handoff ? "ON" : "OFF"}</b></button>
@@ -571,7 +620,7 @@ function nextText(base) {
   if (!g.add.size && mustPick(g.card?.tpl)) return `${penHead(g.card.tpl).replace(/は？$/, "")}を選んで`;
   if (!g.add.size) return `${clearText(g.card?.tpl) || "アウトなし"}・${base}`;
   const names = [...g.add.keys()].map((i) => esc(S.members[i].name));
-  return `${names.length > 2 ? names.slice(0, 2).join("・") + ` ほか${names.length - 2}人` : names.join("・")}に罰・${base}`;
+  return names.length > 2 ? `${names.length}人に罰・${base}<small class="big-who">${names.join("・")}</small>` : `${names.join("・")}に罰・${base}`;
 }
 
 function vControls() {
@@ -946,6 +995,7 @@ function vMenu() {
         <button class="mb" data-act="undo" ${canUndo ? "" : "disabled"}>${ICON.undo}<span>1手戻す</span></button>
         <button class="mb" data-act="rules">${ICON.book}<span>ルール</span></button>
       </div>
+      ${(() => { const b = menuBlockTarget(); return b ? `<button class="menu-item" data-act="blockCard">${ICON.exit}<span>${b.batsu ? "この罰" : "この札"}はもう出さん<small>次から出えへん。設定の「お題と罰の札」で戻せる</small></span></button>` : ""; })()}
       <button class="menu-item" data-act="inout">${ICON.users}<span>メンバーの出入り<small>今来た人を入れる・先に帰る人を外す</small></span></button>
       <button class="menu-item" data-act="flip" aria-pressed="${S.flip}">${ICON.flip}<span>上下反転${S.flip ? "（オン）" : ""}<small>向かいの人に画面を向ける</small></span></button>
       <button class="menu-item" data-act="dual" aria-pressed="${S.dual}">${ICON.split}<span>向かい合わせ表示${S.dual ? "（オン）" : ""}<small>机の真ん中に置いて、両側から読める</small></span></button>
@@ -1097,6 +1147,8 @@ function vHandoff(i, left, right, btn) {
 // ---------- NGワード（画面） ----------
 const NG_MIN = [3, 5, 10, 15, 0];
 const mName = (i) => esc(S.members[i].name);
+// 改善03 下のボタンで3人以上に罰の時は「3人に罰ガチャ」を大きく、名前は2行目に小さく（字が切れへんように）
+const penWho = (list, tail, pre = "") => list.length >= 3 ? `${pre}${list.length}人に${tail}<small class="big-who">${list.map(mName).join("・")}</small>` : `${pre}${list.map(mName).join("・")}に${tail}`;
 const bigWho = (i, sub) => `<div class="hand-who" style="--mc:${colorOf(i)}"><span class="hand-dot">${ini(i)}</span><b>${mName(i)}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
 function ngWordsFor(viewer) {
   const ng = S.game.ng;
@@ -1223,13 +1275,13 @@ function vVoteCard() {
       <p class="how-note">${vt.duo ? "自分も選べる。" : "自分以外の誰かに、"}こっそり1票${vt.night ? "（下ネタNGの人は候補に出えへん）" : ""}</p>
     </div>`;
     case "hand": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card center" id="card">
-      <p class="prog">投票 ${vt.k + 1} / ${n}</p>
+      <p class="prog">${vt.runoff ? "決選投票 " : "投票 "}${vt.k + 1} / ${n}</p>
       ${bigWho(v, "の番")}
       <p class="hand-note">スマホを${mName(v)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`; }
     case "vote": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(v)}"><i></i><b>${mName(v)}</b><small>の投票</small></span></div>
-      <p class="vote-q">${esc(vt.q)}</p>
+      ${vt.runoff ? `<p class="vote-rule bad">決選投票：同票やった${vt.cands.length}人だけ</p>` : ""}<p class="vote-q">${esc(vt.q)}</p>
       <div class="pen-grid vote-grid ${n > 6 ? "many" : ""}">${vt.cands.filter((i) => vt.duo || i !== v).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="vPick" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span></button>`).join("")}</div>
     </div>`; }
     case "done": return `<div class="odai ${nc} mode-card center" id="card">
@@ -1252,12 +1304,14 @@ function vVoteCard() {
     case "reveal": {
       const c = voteCounts(), max = Math.max(...c);
       const rows = vt.cands.map((i) => ({ i, v: c[i] })).sort((a, b) => b.v - a.v);
-      const rule = `<p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.duo ? (vt.top.length ? (vt.good ? "2人とも同じ人を選んだので、選ばれへんかった方が罰" : "2人とも同じ人を選んだので、その人が罰") : "意見が割れた！2人ともセーフ") : vt.good ? "褒める系なので、票が一番少ない人が罰" : "イジる系なので、票が一番多い人が罰"}</p>`;
+      const rule = vt.tie ? `<p class="vote-rule bad"><b>同票！</b>${vt.top.map(mName).join("・")}が${c[vt.top[0]]}票ずつ。この${vt.top.length}人だけで、もう1回投票（また同票ならくじで1人）</p>`
+        : vt.lot ? `<p class="vote-rule bad">決選投票もまた同票！くじで<b>${mName(vt.top[0])}</b>が罰</p>`
+        : `<p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.runoff ? "決選投票：" : ""}${vt.duo ? (vt.top.length ? (vt.good ? "2人とも同じ人を選んだので、選ばれへんかった方が罰" : "2人とも同じ人を選んだので、その人が罰") : "意見が割れた！2人ともセーフ") : vt.good ? "褒める系なので、票が一番少ない人が罰" : "イジる系なので、票が一番多い人が罰"}</p>`;
       return `<div class="odai ${nc} mode-card" id="card">
         ${qHead}
         <p class="vote-q">${esc(vt.q)}</p>
         ${rule}
-        ${vbars(rows, max, (i) => vt.top.includes(i), true)}
+        ${vbars(rows, max, (i) => !vt.tie && vt.top.includes(i), true)}
       </div>`;
     }
     case "batsu": return vCard();
@@ -1273,7 +1327,8 @@ function vVoteControls() {
     case "done": return `<button class="big" data-act="vReveal">結果発表</button>`;
     case "count": return `<p class="hint">1票ずつ開けてる…</p>`;
     case "reveal": if (!vt.top.length) return `<button class="big" data-act="vSafe">次の質問</button>`;
-      return `<button class="big has-pen" data-act="vGacha">${vt.top.map(mName).join("・")}に罰ガチャ</button>`;
+      if (vt.tie) return `<button class="big" data-act="vRunoff">決選投票へ</button>`;
+      return `<button class="big has-pen" data-act="vGacha">${penWho(vt.top, "罰ガチャ")}</button>`;
     case "batsu": return `${vAccept("vNext", `次の質問`, g.gacha.every((x) => x.lucky))}`;
   }
   return "";
@@ -1562,7 +1617,7 @@ function vStopControls() {
     case "play": return `<button class="big sp-stop" data-tap="stop">ストップ！</button>`;
     case "check": return `<button class="big" data-act="spReveal">結果を見る</button>`;
     case "done": return `<button class="big" data-act="spNext">次は${mName(spWho({ k: sp.k + 1, round: sp.round }))}</button>`;
-    case "rank": return sp.losers.length ? `<button class="big has-pen" data-act="spGacha">${sp.losers.map(mName).join("・")}に罰ガチャ</button>` : roundEnd("spAgain");
+    case "rank": return sp.losers.length ? `<button class="big has-pen" data-act="spGacha">${penWho(sp.losers, "罰ガチャ")}</button>` : roundEnd("spAgain");
     case "batsu": return roundEnd("spAccept", true);
   }
   return "";
@@ -1665,7 +1720,7 @@ function vNyok() {
     return stageWrap(card, `<p class="hint">言いながら自分のエリアを押す。かぶったらアウト</p>`);
   }
   const card = `<div class="odai mode-card center board-card batsu" id="card"><p class="prog">第${ny.round}回戦</p><p class="sp-num sp-res over rf-fly">${ny.why}</p>${zones(false)}<p class="ng-lead">${ny.losers.map(mName).join("・")}がアウト</p></div>`;
-  return stageWrap(card, `<button class="big has-pen" data-act="nyGacha">${ny.losers.map(mName).join("・")}に罰ガチャ</button>`);
+  return stageWrap(card, `<button class="big has-pen" data-act="nyGacha">${penWho(ny.losers, "罰ガチャ")}</button>`);
 }
 
 // 爆弾パス
@@ -1755,7 +1810,7 @@ function vKing() {
   } else {
     const nos = kg.cmd ? [kg.cmd.A, kg.cmd.B].filter((x) => x != null) : S.members.map((_, i) => kg.num[i]).filter((x) => x > 0).sort((a, b) => a - b);
     card = `<div class="odai mode-card center board-card" id="card"><p class="prog">${kg.cmd ? kgText(kg.cmd) : "番号の答え"}</p><ul class="kg-list">${nos.map((no) => { const w = kgWho(kg, no); return `<li style="--mc:${colorOf(w)}"><b>${no}番</b><span>${mName(w)}</span></li>`; }).join("")}</ul><p class="hand-note">命令を実行！できへんかった人は下で選んで罰ガチャ<b>2倍</b></p><div class="kg-refuse">${(kg.cmd ? nos.map((no) => kgWho(kg, no)) : S.members.map((_, i) => i).filter((i) => i !== kg.king)).map((w) => `<button data-act="kgRefuse" data-i="${w}" aria-pressed="${kg.refuse.includes(w)}" style="--mc:${colorOf(w)}">${mName(w)}</button>`).join("")}</div></div>`;
-    controls = kg.refuse.length ? `<button class="big has-pen" data-act="kgGacha">できへんかった${kg.refuse.map(mName).join("・")}に罰ガチャ×2</button>` : roundEnd("kgNextRound");
+    controls = kg.refuse.length ? `<button class="big has-pen" data-act="kgGacha">${penWho(kg.refuse, "罰ガチャ×2", "できへんかった")}</button>` : roundEnd("kgNextRound");
   }
   return stageWrap(card, controls);
 }
@@ -1788,7 +1843,7 @@ function vDraw() {
     const who = [...new Set(dr.chain.map((x) => x.by))];
     const did = (w) => dr.chain.filter((x) => x.by === w).map((x) => (x.type === "pic" ? "絵" : `「${esc(x.val)}」`)).join("・");
     card = `<div class="odai mode-card center dr-judge" id="card"><p class="prog">第${dr.round}回戦</p><p class="dr-flow">お題「<b>${esc(dr.word)}</b>」→ 最後は「<b>${esc(last.type === "guess" ? last.val : "絵")}</b>」</p><p class="dr-q">戦犯は誰？</p><p class="hand-note">ズラしたと思う人を押して（何人でも）</p><div class="dr-pick">${who.map((w) => `<button data-act="drBlame" data-i="${w}" aria-pressed="${dr.culprits.includes(w)}" style="--mc:${colorOf(w)}"><b>${mName(w)}</b><small>${did(w)}</small></button>`).join("")}</div><button class="link dr-back" data-act="drBack">答えをもう1回見る</button></div>`;
-    controls = dr.culprits.length ? `<button class="big has-pen" data-act="drGacha">戦犯の${dr.culprits.map(mName).join("・")}に罰ガチャ</button>` : `<button class="big" data-act="drNext">戦犯なし！全員セーフ、次の回戦</button>`;
+    controls = dr.culprits.length ? `<button class="big has-pen" data-act="drGacha">${penWho(dr.culprits, "罰ガチャ", "戦犯の")}</button>` : `<button class="big" data-act="drNext">戦犯なし！全員セーフ、次の回戦</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -1812,7 +1867,7 @@ function vWhack() {
   } else {
     const idx = S.members.map((_, i) => i).sort((a, b) => wk.score[b] - wk.score[a]);
     card = `<div class="odai mode-card center board-card batsu" id="card" ${rvCard(n)}><p class="prog">第${wk.round}回戦の結果</p>${rankList(idx.map((i) => ({ i, v: `${wk.score[i]}点`, sub: wk.skull[i] ? `ドクロ${wk.skull[i]}` : "", bad: wk.losers.includes(i) })), -1, true)}<p class="ng-lead ${rvLate(n)}">${wk.losers.map(mName).join("・")}が最下位</p></div>`;
-    controls = `<button class="big has-pen" data-act="wkGacha">${wk.losers.map(mName).join("・")}に罰ガチャ</button>`;
+    controls = `<button class="big has-pen" data-act="wkGacha">${penWho(wk.losers, "罰ガチャ")}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -1840,7 +1895,7 @@ function vDeko() {
   } else {
     const idx = S.members.map((_, i) => i).sort((a, b) => dk.score[b] - dk.score[a]);
     card = `<div class="odai mode-card center board-card batsu" id="card" ${rvCard(n)}><p class="prog">第${dk.round}回戦の結果</p>${rankList(idx.map((i) => ({ i, v: `${dk.score[i]}問`, bad: dk.losers.includes(i) })), -1, true)}<p class="ng-lead ${rvLate(n)}">${dk.losers.map(mName).join("・")}が最下位</p></div>`;
-    controls = `<button class="big has-pen" data-act="dkGacha">${dk.losers.map(mName).join("・")}に罰ガチャ</button>`;
+    controls = `<button class="big has-pen" data-act="dkGacha">${penWho(dk.losers, "罰ガチャ")}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -1867,7 +1922,7 @@ function vDoubt() {
     controls = `<button class="big" data-act="duOpen" ${done ? "" : "disabled"}>${done ? "開票" : `あと${voters.filter((i) => !du.votes[i]).length}人`}</button>`;
   } else {
     card = `<div class="odai mode-card center ${du.caught ? "batsu" : "lucky"}" id="card"><p class="prog">「${esc(du.topic)}」は…</p><p class="tl-big sp-verdict ${du.lie ? "q-ng" : "q-ok"}">${du.lie ? "嘘！" : "本当！"}</p><p class="ng-lead">${du.caught ? "見破られた！" : "騙された！"}</p><p class="hand-note">${du.caught ? `見破られた${mName(du.who)}${du.wrong.length ? `と、外した${du.wrong.map(mName).join("・")}` : ""}が罰` : `外した${du.losers.map(mName).join("・")}が罰`}</p></div>`;
-    controls = `<button class="big has-pen" data-act="duGacha">${du.losers.map(mName).join("・")}に罰ガチャ</button>`;
+    controls = `<button class="big has-pen" data-act="duGacha">${penWho(du.losers, "罰ガチャ")}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -1898,7 +1953,7 @@ function vQuiz() {
     controls = `<button class="big" data-act="qzAfter">${qz.k < QZ_N ? `次の問題（${qz.k + 1}/${QZ_N}）` : "結果発表"}</button>`;
   } else {
     card = `<div class="odai mode-card center board-card batsu" id="card" ${rvCard(n)}><p class="prog">第${qz.round}回戦の結果</p>${qzScoreRows(qz, true)}<p class="ng-lead ${rvLate(n)}">${qz.losers.map(mName).join("・")}が最下位</p></div>`;
-    controls = `<button class="big has-pen" data-act="qzGacha">${qz.losers.map(mName).join("・")}に罰ガチャ</button>`;
+    controls = `<button class="big has-pen" data-act="qzGacha">${penWho(qz.losers, "罰ガチャ")}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -1928,7 +1983,7 @@ function vFace() {
   } else {
     const idx = S.members.map((_, i) => i).sort((a, b) => fc.score[b] - fc.score[a]);
     card = `<div class="odai mode-card center board-card batsu" id="card" ${rvCard(n)}><p class="prog">第${fc.round}回戦の結果</p>${rankList(idx.map((i) => ({ i, v: `${fc.score[i]}点`, bad: fc.losers.includes(i) })), -1, true)}<p class="ng-lead ${rvLate(n)}">${fc.losers.map(mName).join("・")}が一番伝わらへんかった</p></div>`;
-    controls = `<button class="big has-pen" data-act="fcGacha">${fc.losers.map(mName).join("・")}に罰ガチャ</button>`;
+    controls = `<button class="big has-pen" data-act="fcGacha">${penWho(fc.losers, "罰ガチャ")}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -2031,7 +2086,7 @@ function vReflex() {
   } else {
     const r = rf.res[rf.who];
     card = `<div class="odai mode-card center board-card ${n >= 7 ? "dense" : ""} ${rf.phase === "rank" || r.fly || r.ms >= RF_LATE ? "batsu" : ""}" id="card" ${rf.phase === "rank" ? rvCard(n) : ""}><p class="prog">${rf.phase === "rank" ? `第${rf.round}回戦の結果` : `${mName(rf.who)}の記録`}</p>${rf.phase === "done" ? `<p class="sp-num sp-res ${r.fly || r.ms >= RF_LATE ? "over rf-fly" : ""}">${r.fly ? "フライング" : r.ms >= RF_LATE ? "遅すぎ" : r.ms + "<small>ms</small>"}</p>` : ""}${rankList(rfRows(rf), rf.phase === "done" ? rf.who : -1, rf.phase === "rank")}${rf.phase === "rank" ? `<p class="ng-lead ${rvLate(n)}">${rf.losers.map(mName).join("・")}が${rf.losers.some((i) => rf.res[i].fly || rf.res[i].ms >= RF_LATE) ? rfOutWord(rf) : "一番遅い"}</p>` : ""}</div>`;
-    controls = rf.phase === "rank" ? `<button class="big has-pen" data-act="rfGacha">${rf.losers.map(mName).join("・")}に罰ガチャ</button>` : `<button class="big" data-act="rfNext">次は${mName(rfWho({ k: rf.k + 1, round: rf.round }))}</button>`;
+    controls = rf.phase === "rank" ? `<button class="big has-pen" data-act="rfGacha">${penWho(rf.losers, "罰ガチャ")}</button>` : `<button class="big" data-act="rfNext">次は${mName(rfWho({ k: rf.k + 1, round: rf.round }))}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -2085,7 +2140,7 @@ function vVoice() {
     controls = `<p class="hint">大きさだけ測ってる（録音はしてへん）</p>`;
   } else {
     card = `<div class="odai mode-card center board-card ${n >= 7 ? "dense" : ""} ${vc.phase === "rank" ? "batsu" : ""}" id="card" ${vc.phase === "rank" ? rvCard(n) : ""}><p class="prog">${vc.phase === "rank" ? `第${vc.round}回戦の結果` : `${mName(vc.who)}の記録`}</p>${vc.phase === "done" ? `<p class="sk-cnt sk-cnt-l"><b>${vc.res[vc.who]}</b><small>点</small></p>` : ""}${rankList(rows(), vc.phase === "done" ? vc.who : -1, vc.phase === "rank")}${vc.phase === "rank" ? `<p class="ng-lead ${rvLate(n)}">${vc.losers.map(mName).join("・")}が一番小さい${S.level === "jigoku" ? "（罰2倍）" : ""}</p>` : ""}</div>`;
-    controls = vc.phase === "rank" ? `<button class="big has-pen" data-act="vcGacha">${vc.losers.map(mName).join("・")}に罰ガチャ</button>` : `<button class="big" data-act="vcNext">次は${mName(vcWho({ k: vc.k + 1, round: vc.round }))}</button>`;
+    controls = vc.phase === "rank" ? `<button class="big has-pen" data-act="vcGacha">${penWho(vc.losers, "罰ガチャ")}</button>` : `<button class="big" data-act="vcNext">次は${mName(vcWho({ k: vc.k + 1, round: vc.round }))}</button>`;
   }
   return stageWrap(card, controls);
 }
@@ -2147,7 +2202,7 @@ function vShakeControls() {
     case "count": return `<p class="hint">まだ振らんといて</p>`;
     case "play": return `<p class="hint">${sk.manual ? "画面を連打！" : "振れ振れ振れ！（手は離さへん）"}</p>`;
     case "done": return `<button class="big" data-act="skNext">次は${mName(skWho({ k: sk.k + 1, round: sk.round }))}</button>`;
-    case "rank": return sk.losers.length >= n ? `<button class="big" data-act="skRetry">罰なしで、もう1回戦</button>` : `<button class="big has-pen" data-act="skGacha">${sk.losers.map(mName).join("・")}に罰ガチャ</button>`;
+    case "rank": return sk.losers.length >= n ? `<button class="big" data-act="skRetry">罰なしで、もう1回戦</button>` : `<button class="big has-pen" data-act="skGacha">${penWho(sk.losers, "罰ガチャ")}</button>`;
     case "batsu": return roundEnd("skAccept", true);
   }
   return "";
@@ -2305,7 +2360,7 @@ function vPtControls() {
     case "input": return vPtPad("ptOk");
     case "done": return `<button class="big" data-act="ptAns">答えを入れる</button>`;
     case "answer": return vPtPad("ptAnsOk");
-    case "reveal": return pt.losers.length ? `<button class="big has-pen" data-act="ptGacha">${pt.losers.map(mName).join("・")}に罰ガチャ</button>` : `<button class="big" data-act="ptNext">次のお題</button>`;
+    case "reveal": return pt.losers.length ? `<button class="big has-pen" data-act="ptGacha">${penWho(pt.losers, "罰ガチャ")}</button>` : `<button class="big" data-act="ptNext">次のお題</button>`;
     case "batsu": return `${vAccept("ptNext", `次のお題`, g.gacha.every((x) => x.lucky))}`;
   }
   return "";
@@ -2461,7 +2516,7 @@ function vItControls() {
     case "talk": return `<div class="sub-acts two"><button data-act="itPeek">数字を見直す</button><button data-act="itSkip">お題を変える</button></div><button class="big" data-act="itOrder">言い終わった、並べる</button>`;
     case "who": return `${vChipsSimple("誰が数字を見直す？", "itWho", S.members.map((_, i) => i))}<button class="ghost" data-act="itBack">やめる</button>`;
     case "order": return it.order.length === n ? `<div class="sub-acts two"><button data-act="itUndo">1つ戻す</button><button data-act="itClear">やり直す</button></div><button class="big" data-act="itCheck">この順で答え合わせ</button>` : `<div class="sub-acts two"><button data-act="itUndo" ${it.order.length ? "" : "disabled"}>1つ戻す</button><button data-act="itTalk">お題に戻る</button></div>`;
-    case "reveal": return it.punish ? `<button class="big has-pen" data-act="itGacha">全員に罰ガチャ（みんなで軽く）</button>` : it.coop || !it.bad.length ? `<button class="big" data-act="itNew">次のお題へ</button>` : `<button class="big has-pen" data-act="itGacha">${it.bad.map(mName).join("・")}に罰ガチャ</button>`;
+    case "reveal": return it.punish ? `<button class="big has-pen" data-act="itGacha">全員に罰ガチャ（みんなで軽く）</button>` : it.coop || !it.bad.length ? `<button class="big" data-act="itNew">次のお題へ</button>` : `<button class="big has-pen" data-act="itGacha">${penWho(it.bad, "罰ガチャ")}</button>`;
     case "batsu": return `${vAccept("itAccept", `次のお題へ`, g.gacha.every((x) => x.lucky))}`;
   }
   return "";
@@ -3737,6 +3792,22 @@ function onClick(e) {
     case "think": S.think = +b.dataset.v; store.set("nd_think", S.think); if (S.game?.card) S.game.card.thinkAt = 0; render(); break;
     case "dim": S.dim = !S.dim; store.set("nd_dim", S.dim); document.body.classList.toggle("dim", S.dim); render(); break;
     case "handoff": S.handoff = !S.handoff; store.set("nd_handoff", S.handoff); render(); break;
+    case "blockCard": { const t = menuBlockTarget(); if (t && blockCard(t.t)) toast(t.batsu ? "この罰はもう出えへん" : "この札はもう出えへん"); S.menu = false; render(); break; }
+    case "unblock": unblockCard(b.dataset.v); render(); break;
+    case "usedClear": clearUsed(); toast("出たお題の記録を消した"); render(); break;
+    case "myMix": S.myMix = b.dataset.v; store.set("nd_mymix", S.myMix); resetDecks(); render(); break;
+    case "myAdd": case "myX": {
+      const kind = b.dataset.v, inp = document.getElementById(`my-${kind}-in`);
+      if (!inp) break;
+      if (act === "myX") { inp.value = (inp.value + "{X}").slice(0, 120); inp.focus(); break; }
+      const t = inp.value.trim().slice(0, 120); if (!t) { inp.focus(); break; }
+      const list = kind === "odai" ? S.myOdai : S.myBatsu;
+      if (list.length >= 200) { toast("200枚までやで"); break; }
+      if (!list.includes(t)) list.push(t);
+      store.set(kind === "odai" ? "nd_myodai" : "nd_mybatsu", list); inp.value = ""; resetDecks(); render(); break;
+    }
+    case "myDel": { const kind = b.dataset.v, list = kind === "odai" ? S.myOdai : S.myBatsu; list.splice(+b.dataset.i, 1); store.set(kind === "odai" ? "nd_myodai" : "nd_mybatsu", list); resetDecks(); render(); break; }
+    case "drinkPick": S.sober = b.dataset.v === "no"; store.set("nd_sober", S.sober); store.set("nd_drinkday", todayKey()); resetDecks(); render(); break;
     case "sober": S.sober = !S.sober; store.set("nd_sober", S.sober); resetDecks(); render(); break;
     case "noTouch": S.noTouch = !S.noTouch; store.set("nd_notouch", S.noTouch); resetDecks(); render(); break;
     case "kokon": S.kokon = !S.kokon; store.set("nd_kokon", S.kokon); resetDecks(); render(); break;
@@ -4027,6 +4098,7 @@ function onClick(e) {
       g.phase = "batsu"; g.vt.phase = "batsu"; render(true); break;
     case "vNext": applyAdds(); g.gacha = []; startVoteRound(); render(true); break;
     case "vSafe": g.gacha = []; startVoteRound(); render(true); break;
+    case "vRunoff": voteRunoff(); render(true); break;
 
     // 夜モード
     case "nightPick":

@@ -13,6 +13,7 @@ import wolfJson from '../data/wolf.json';
 import pittariJson from '../data/pittari.json';
 import duoJson from '../data/duo.json';
 import { LEVEL_LABEL } from '../theme';
+import { load, save } from './storage';
 import type { Card, Cell, GameEvent, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 
 export const BOARD = boardJson as Cell[];
@@ -53,6 +54,68 @@ export const okList = (list: string[]) => {
   return c.length ? c : list;
 };
 const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date)/;
+
+// ---------- 改善06 もう出たお題は後回し／07 この札はもう出さん／08 マイお題（Web版の script.js と同じ考え方） ----------
+/** 札の文を短い印（ハッシュ）にして端末に覚える。中身は外に送らへん */
+export const cardId = (x: string) => { let h = 5381; for (let k = 0; k < x.length; k++) h = ((h * 33) ^ x.charCodeAt(k)) >>> 0; return h.toString(36); };
+export type MyMix = 'some' | 'more' | 'only';
+export const CARDS = {
+  used: {} as Record<string, string[]>,
+  blocked: [] as { id: string; t: string }[],
+  myOdai: [] as string[],
+  myBatsu: [] as string[],
+  myMix: 'some' as MyMix,
+  /** 直前に出たお題か罰（⋯メニューの「この札はもう出さん」用） */
+  current: null as null | { t: string; batsu: boolean },
+  ver: 0,
+};
+const cleanMine = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim().slice(0, 120)).slice(0, 200) : []);
+/** 起動した時に1回読む */
+export async function loadCards() {
+  const [u, b, mo, mb, mx] = await Promise.all([load<unknown>('nd_used', {}), load<unknown>('nd_block', []), load<unknown>('nd_myodai', []), load<unknown>('nd_mybatsu', []), load<unknown>('nd_mymix', 'some')]);
+  CARDS.used = u && typeof u === 'object' && !Array.isArray(u) ? (u as Record<string, string[]>) : {};
+  CARDS.blocked = Array.isArray(b) ? (b as { id: unknown; t: unknown }[]).filter((x) => x && typeof x.id === 'string' && typeof x.t === 'string').slice(0, 500) as { id: string; t: string }[] : [];
+  CARDS.myOdai = cleanMine(mo);
+  CARDS.myBatsu = cleanMine(mb);
+  CARDS.myMix = mx === 'more' || mx === 'only' ? mx : 'some';
+  CARDS.ver++;
+}
+let usedT: ReturnType<typeof setTimeout> | null = null;
+function markUsed(key: string, id: string) {
+  (CARDS.used[key] = Array.isArray(CARDS.used[key]) ? CARDS.used[key] : []).push(id);
+  if (usedT) clearTimeout(usedT);
+  usedT = setTimeout(() => save('nd_used', CARDS.used), 800);
+}
+export const usedCount = () => Object.values(CARDS.used).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0);
+export function clearUsed() { CARDS.used = {}; save('nd_used', {}); CARDS.ver++; }
+export function blockCard(t: string): boolean {
+  const id = cardId(t);
+  if (!t || CARDS.blocked.some((x) => x.id === id)) return false;
+  CARDS.blocked = [...CARDS.blocked, { id, t: t.replace(/\{[PXY]\}/g, '○○').slice(0, 80) }];
+  save('nd_block', CARDS.blocked);
+  CARDS.ver++;
+  return true;
+}
+export function unblockCard(id: string) { CARDS.blocked = CARDS.blocked.filter((x) => x.id !== id); save('nd_block', CARDS.blocked); CARDS.ver++; }
+export function setMine(kind: 'odai' | 'batsu', list: string[]) {
+  const v = cleanMine(list);
+  if (kind === 'odai') CARDS.myOdai = v; else CARDS.myBatsu = v;
+  save(kind === 'odai' ? 'nd_myodai' : 'nd_mybatsu', v);
+  CARDS.ver++;
+}
+export function setMyMix(m: MyMix) { CARDS.myMix = m; save('nd_mymix', m); CARDS.ver++; }
+const MY_ODAI_KEY = /^(yurume|futsu|jigoku)$/;
+/** 番の人がやるお題にする：{P} も {X} も無くて「全員」で始まらんかったら「{P}、」をつける */
+export const myOdaiTpl = (t: string) => (/\{[PXY]\}/.test(t) || /^全員/.test(t) ? t : `{P}、${t}`);
+function mixMine<T>(key: string, l: T[], n: number): T[] {
+  const mine = (MY_ODAI_KEY.test(key) ? CARDS.myOdai.map(myOdaiTpl) : key === 'batsu' ? CARDS.myBatsu : []).filter((t) => usable(t, n));
+  if (!mine.length) return l;
+  const m = mine as unknown as T[];
+  if (CARDS.myMix === 'only') return m;
+  if (CARDS.myMix === 'more') { const reps = Math.max(1, Math.min(20, Math.round((l.length * 0.45) / m.length))); return [...l, ...Array.from({ length: reps }, () => m).flat()]; }
+  return [...l, ...m];
+}
+const CUR_ODAI = /^(yurume|futsu|jigoku|minna|yoru|shinya|date_)/;
 
 /** デートモードの設定（App が設定を読んだ時・変えた時に入れる）。メンバーがちょうど2人の時だけ効く */
 export const DATE = { on: true };
@@ -256,6 +319,7 @@ export class Decks {
   private decks: Record<string, unknown[]> = {};
   /** お酒なし・触るのなしが変わったら山札を作り直す */
   private ver = CONTENT.ver;
+  private cver = CARDS.ver;
 
   /** ラッキー（天使）のなだめ：出てへん人が続いたら少し上げて、出た直後は下げる */
   private dry: number[] = [];
@@ -270,17 +334,32 @@ export class Decks {
 
   /** 人数的に使えるお題が無ければ undefined */
   private draw<T>(key: string, list: T[], text: (t: T) => string, n: number): T | undefined {
-    if (this.ver !== CONTENT.ver) {
+    if (this.ver !== CONTENT.ver || this.cver !== CARDS.ver) {
       this.decks = {};
       this.ver = CONTENT.ver;
+      this.cver = CARDS.ver;
     }
+    const id = (t: T) => cardId(text(t) || JSON.stringify(t));
     let d = this.decks[key] as T[] | undefined;
     if (!d || !d.length) {
-      const l = list.filter((t) => usable(text(t), n));
+      const bl = new Set(CARDS.blocked.map((x) => x.id));
+      const l = mixMine(key, list, n).filter((t) => usable(text(t), n) && !bl.has(id(t)));
       const c = CONTENT_KEY.test(key) ? l.filter((t) => contentOk(text(t))) : l;
-      d = this.decks[key] = shuffle(c.length ? c : l);
+      const all = c.length ? c : l;
+      // もう出た札は下に回す（まだ出てへん札から先に出る）。全部出てたら記録を消して最初から
+      const seen = new Set(CARDS.used[key] ?? []);
+      let fresh = all.filter((t) => !seen.has(id(t)));
+      if (!fresh.length) { CARDS.used[key] = []; fresh = all; }
+      const fs = new Set(fresh);
+      d = this.decks[key] = [...shuffle(all.filter((t) => !fs.has(t))), ...shuffle(fresh)];
     }
-    return d.pop();
+    const t = d.pop();
+    if (t !== undefined) {
+      markUsed(key, id(t));
+      if (CUR_ODAI.test(key)) CARDS.current = { t: text(t), batsu: false };
+      else if (/^batsu(_x2|_yoru|_shinya|_date)?/.test(key) && !/^batsu_group/.test(key)) CARDS.current = { t: text(t), batsu: true };
+    }
+    return t;
   }
   private str(key: string, list: string[], n: number): string | undefined {
     return this.draw(key, list, (t) => t, n);
@@ -301,7 +380,7 @@ export class Decks {
     }
     // デートモード：2人用のお題（全員参加はなし）
     if (dateOn(members)) return makeCard(`デート・${LEVEL_LABEL[level]}`, this.str('date_' + level, DATE_DATA.odai[level], n)!, members, p);
-    if (Math.random() < CHANCE.minna) {
+    if (!(CARDS.myMix === 'only' && CARDS.myOdai.length) && Math.random() < CHANCE.minna) { // マイだけの時は全員参加の札も出さへん
       const t = this.str('minna', odai.minna, n);
       if (t) return makeCard('全員参加', t, members, p, { solo: false });
     }

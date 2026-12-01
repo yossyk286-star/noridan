@@ -844,12 +844,16 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
 }
 
 /** 次へボタンの文字。誰に罰がつくかをそのまま書く */
-function nextText(members: Member[], add: Map<number, number>, base: string, tpl?: string) {
-  if (!add.size && mustPick(tpl)) return `${penHead(tpl).replace(/は？$/, '')}を選んで`;
-  if (!add.size) return `${clearText(tpl) || 'アウトなし'}・${base}`;
+function nextText(members: Member[], add: Map<number, number>, base: string, tpl?: string): { label: string; sub?: string } {
+  if (!add.size && mustPick(tpl)) return { label: `${penHead(tpl).replace(/は？$/, '')}を選んで` };
+  if (!add.size) return { label: `${clearText(tpl) || 'アウトなし'}・${base}` };
   const names = [...add.keys()].map((i) => members[i].name);
-  const who = names.length > 2 ? `${names.slice(0, 2).join('・')} ほか${names.length - 2}人` : names.join('・');
-  return `${who}に罰・${base}`;
+  return penWho(names, `罰・${base}`);
+}
+
+/** 改善03 下のボタンで3人以上に罰の時は「3人に罰ガチャ」を大きく、名前は2行目に小さく（字が縮みすぎへんように） */
+export function penWho(names: string[], tail: string, pre = ''): { label: string; sub?: string } {
+  return names.length >= 3 ? { label: `${pre}${names.length}人に${tail}`, sub: names.join('・') } : { label: `${pre}${names.join('・')}に${tail}` };
 }
 
 function Choice({ pal, title, sub, hot, onPress }: { pal: Pal; title: string; sub: string; hot?: boolean; onPress: () => void }) {
@@ -968,7 +972,7 @@ export function Controls({
           <PenGrid pal={pal} members={members} flow={flow} />
           <BigButton
             pal={pal}
-            label={nextText(members, st.add, nextLabel, st.card.tpl)}
+            {...nextText(members, st.add, nextLabel, st.card.tpl)}
             onPress={flow.next}
             disabled={!st.add.size && mustPick(st.card.tpl)}
             danger={st.add.size > 0}
@@ -1255,8 +1259,8 @@ export function RoundEnd({ pal, next, onNext, onEnd, endLabel = '結果発表へ
 }
 
 export function BigButton({
-  pal, label, onPress, disabled, danger, onBack, icon,
-}: { pal: Pal; label: string; onPress: () => void; disabled?: boolean; danger?: boolean; onBack?: () => void; icon?: IconName }) {
+  pal, label, sub, onPress, disabled, danger, onBack, icon,
+}: { pal: Pal; label: string; /** 2行目に小さく（罰の人の名前など） */ sub?: string; onPress: () => void; disabled?: boolean; danger?: boolean; onBack?: () => void; icon?: IconName }) {
   // 遊び方の説明の画面だけ、左に小さい「戻る」（遊び方を選び直せる）
   if (onBack) {
     return (
@@ -1266,7 +1270,7 @@ export function BigButton({
           <Text style={[styles.introBackT, { color: pal.neon ? '#fff' : pal.muted }]}>戻る</Text>
         </Tap>
         <View style={{ flex: 1 }}>
-          <BigButton pal={pal} label={label} onPress={onPress} disabled={disabled} danger={danger} />
+          <BigButton pal={pal} label={label} sub={sub} onPress={onPress} disabled={disabled} danger={danger} />
         </View>
       </View>
     );
@@ -1301,12 +1305,14 @@ export function BigButton({
       ) : (
       <Text style={[styles.bigText, { color: disabled ? disabledText(pal.fg) : tube ? '#fff' : fg }, tube && !disabled && { textShadowColor: pal.neon, textShadowRadius: 8 }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
       )}
+      {sub ? <Text style={[styles.bigSub, { color: disabled ? disabledText(pal.fg) : tube ? '#fff' : fg }]} numberOfLines={2}>{sub}</Text> : null}
     </Tap>
   );
 }
 
 const styles = StyleSheet.create({
   introRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
+  bigSub: { marginTop: 4, fontSize: 13, fontWeight: '700', textAlign: 'center', opacity: 0.9 },
   introBack: { width: 64, borderRadius: R.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 1 },
   introBackT: { fontSize: 13, fontWeight: '900' },
   x2Meter: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: R.lg, backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 2, borderColor: 'rgba(255,42,42,0.6)' },

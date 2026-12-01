@@ -8,6 +8,8 @@ import { Icon, type IconName } from './Icon';
 import { SwipeSheet } from './Motion';
 import { usePrefs } from '../lib/prefs';
 import { isClockRunning, useClockHold } from '../lib/useCountdown';
+import { CARDS, blockCard } from '../lib/game';
+import { toastFx } from '../lib/fx';
 
 type Props = {
   visible: boolean;
@@ -101,6 +103,8 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
             {big('undo', '1手戻す', onUndo ?? (() => {}), { off: !onUndo })}
             {big('book', 'ルール', onRules)}
           </View>
+          {/* 改善07 直前に出たお題か罰を、次から出さへん（設定の「お題と罰の札」で戻せる） */}
+          {CARDS.current && item('exit', `${CARDS.current.batsu ? 'この罰' : 'この札'}はもう出さん`, `「${CARDS.current.t.replace(/\{[PXY]\}/g, '○○').slice(0, 24)}…」次から出えへん。設定で戻せる`, () => { const c = CARDS.current; if (c && blockCard(c.t)) toastFx(c.batsu ? 'この罰はもう出えへん' : 'この札はもう出えへん'); CARDS.current = null; })}
           {onInout && item('users', 'メンバーの出入り', '今来た人を入れる・先に帰る人を外す', onInout)}
           {onFlip && item('flip', '上下反転', '向かいの人に画面を向ける', onFlip, { state: flipped ? 'オン' : 'オフ' })}
           {item('split', '向かい合わせ表示', '机の真ん中に置いて、両側から読める', () => setDual(!dual), { state: dual ? 'オン' : 'オフ' })}

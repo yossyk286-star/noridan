@@ -3,7 +3,7 @@ import type React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, GachaCard, RoundEnd, AcceptButton } from '../components/Stage';
+import { BigButton, penWho, DeckStack, GachaCard, RoundEnd, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
 import { initialOf, shuffle } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
@@ -163,7 +163,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           <Note fg={caught ? '#f7f3ea' : fg}>{caught ? `見破られた${members[who].name}${wrongs.length ? `と、外した${wrongs.map((i) => members[i].name).join('・')}` : ''}が罰` : `外した${losers.map((i) => members[i].name).join('・')}が罰`}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={() => { P.draw(losers); setPhase('batsu'); }} />;
+      controls = <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers); setPhase('batsu'); }} />;
       break;
     case 'batsu':
       card = (

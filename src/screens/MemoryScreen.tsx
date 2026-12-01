@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Tap } from '../components/Tap';
-import { BigButton, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
+import { BigButton, penWho, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, RuleSheet, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { IntroCard, LevelBox, ModeCard } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { Skull } from '../components/Fx';
@@ -211,7 +211,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
         <Text style={[s.small, { color: pal.cardFg }]}>点数が一番低い人が罰</Text>
       </ModeCard>
     );
-    controls = phase === 'end' ? <BigButton pal={pal} label="結果発表" onPress={finish} /> : <BigButton pal={pal} danger label={`${low.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={() => startGacha(low, 'mlow', 'low')} />;
+    controls = phase === 'end' ? <BigButton pal={pal} label="結果発表" onPress={finish} /> : <BigButton pal={pal} danger {...penWho(low.map((i) => members[i].name), '罰ガチャ')} onPress={() => startGacha(low, 'mlow', 'low')} />;
   } else {
     body = (
       <View style={s.grid}>

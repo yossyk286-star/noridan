@@ -1,6 +1,7 @@
 // お試し版HTMLを組み立てる: src/data の JSON と script.js を template.html に埋め込む
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -36,9 +37,30 @@ if (process.argv.includes('--site')) {
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 `;
   writeFileSync(join(out, 'index.html'), head + page.replace('<div class="frame"', '</head>\n<body>\n<div class="frame"') + '\n</body>\n</html>\n');
   const pub = join(here, 'public');
   for (const f of readdirSync(pub)) copyFileSync(join(pub, f), join(out, f));
+  // 改善12 電波なしでも開けるように：1回開いたらページとアイコンを端末に覚える（service worker）。
+  // 開くたびに裏で新しい版を取りにいって、あったら次に開いた時に入れ替わる。版の名前は中身から作る
+  const ver = createHash('sha1').update(page).digest('hex').slice(0, 10);
+  const files = ['/', '/manifest.webmanifest', '/privacy.html', ...readdirSync(pub).filter((f) => /\.(png|webmanifest)$/.test(f)).map((f) => '/' + f)];
+  writeFileSync(join(out, 'sw.js'), `// 自動で作る（web-preview/build.mjs）。電波なしでも開けるように
+const CACHE = "noridan-${ver}";
+const FILES = ${JSON.stringify([...new Set(files)])};
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  const key = u.pathname === "/index.html" ? "/" : u.pathname;
+  // 覚えてる分をすぐ出して、裏で新しいのを取りにいく（電波がなかったら覚えてる分だけ）
+  e.respondWith(caches.open(CACHE).then((c) => c.match(key).then((hit) => {
+    const net = fetch(e.request).then((r) => { if (r && r.ok) c.put(key, r.clone()); return r; }).catch(() => hit);
+    return hit || net;
+  })));
+});
+`);
   console.log('built dist/ (site)');
 }

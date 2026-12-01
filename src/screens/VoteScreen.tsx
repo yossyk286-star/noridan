@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { Tap } from '../components/Tap';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, AcceptButton } from '../components/Stage';
+import { BigButton, penWho, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, NameTiles, Note, Outline, Prog } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
@@ -30,7 +30,7 @@ type Props = {
   skipIntro?: boolean;
 };
 type Phase = 'intro' | 'q' | 'hand' | 'vote' | 'done' | 'count' | 'reveal' | 'batsu';
-type Round = { q: string; good: boolean; night: 'yoru' | 'shinya' | false; cands: number[]; order: number[]; votes: (number | null)[]; no: number };
+type Round = { q: string; good: boolean; night: 'yoru' | 'shinya' | false; cands: number[]; order: number[]; votes: (number | null)[]; no: number; /** 改善05 決選投票中 */ runoff?: boolean; /** 決選投票もまた同票→くじで選んだ人 */ lot?: number };
 
 
 /** ぶっちゃけ投票：「この中で一番○○なのは？」に全員がこっそり投票。一番票を集めた人が罰 */
@@ -70,7 +70,10 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   // 2人版「どっちが？」：自分も選べる。2人が同じ人を選んだら罰（褒める系は選ばれへんかった方）、割れたらセーフ
   const duo = n === 2;
   const same = duo && round.votes[0] != null && round.votes[0] === round.votes[1];
-  const top = duo ? (same ? [round.good ? 1 - (round.votes[0] as number) : (round.votes[0] as number)] : []) : round.cands.filter((i) => counts[i] === goal);
+  const rawTop = duo ? (same ? [round.good ? 1 - (round.votes[0] as number) : (round.votes[0] as number)] : []) : round.cands.filter((i) => counts[i] === goal);
+  // 改善05 同票 → 同票の人だけで決選投票。決選投票もまた同票ならくじで1人
+  const tie = !duo && !round.runoff && rawTop.length >= 2;
+  const top = round.lot != null ? [round.lot] : tie ? [] : rawTop;
   const tally = useVoteCount(counts, phase === 'reveal');
   const ruleTag = (
     <Text style={[s.rule, round.good ? s.ruleGood : s.ruleBad]}>
@@ -78,7 +81,9 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
         ? phase === 'reveal'
           ? top.length ? (round.good ? '2人とも同じ人を選んだので、選ばれへんかった方が罰' : '2人とも同じ人を選んだので、その人が罰') : '意見が割れた！2人ともセーフ'
           : `2人が同じ人を選んだら、${round.good ? '選ばれへんかった方' : 'その人'}が罰。割れたらセーフ`
-        : round.good ? '褒める系：票が一番少ない人が罰' : 'イジる系：票が一番多い人が罰'}
+        : phase === 'reveal' && tie ? `同票！${rawTop.map((i) => members[i].name).join('・')}が${counts[rawTop[0]]}票ずつ。この${rawTop.length}人だけで、もう1回投票（また同票ならくじで1人）`
+        : phase === 'reveal' && round.lot != null ? `決選投票もまた同票！くじで${members[round.lot].name}が罰`
+        : `${round.runoff ? '決選投票：' : ''}${round.good ? '褒める系：票が一番少ない人が罰' : 'イジる系：票が一番多い人が罰'}`}
     </Text>
   );
   const voter = round.order[k];
@@ -105,9 +110,18 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   const cntT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endCount = () => {
     if (cntT.current) clearTimeout(cntT.current);
-    counts.forEach((v, i) => (stats.votes![i] += v));
-    setDone((d) => d + 1);
+    if (round.runoff) {
+      if (rawTop.length >= 2) setRound({ ...round, lot: rawTop[Math.floor(Math.random() * rawTop.length)] });
+    } else {
+      counts.forEach((v, i) => (stats.votes![i] += v)); // 決選投票の票は数えへん
+      setDone((d) => d + 1);
+    }
     setPhase('reveal');
+  };
+  const runoff = () => {
+    setRound({ ...round, runoff: true, cands: rawTop, votes: Array(n).fill(null) });
+    setK(0);
+    setPhase('hand');
   };
   const reveal = () => {
     const list = round.votes.filter((t): t is number => t != null).sort(() => Math.random() - 0.5);
@@ -193,7 +207,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
     case 'hand':
       card = (
         <ModeCard pal={pal} center>
-          <Prog fg={fg}>{`投票 ${k + 1} / ${n}`}</Prog>
+          <Prog fg={fg}>{`${round.runoff ? '決選投票' : '投票'} ${k + 1} / ${n}`}</Prog>
           <HandWho members={members} i={voter} sub="の番" fg={fg} />
           <Note fg={fg}>{`スマホを${members[voter].name}に渡して。\nほかの人は画面を見たらアカン`}</Note>
         </ModeCard>
@@ -204,6 +218,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal}>
           <Text style={[s.voter, { color: fg }]}>{members[voter].name}<Text style={s.voterSub}> の投票</Text></Text>
+          {round.runoff ? <Text style={[s.rule, s.ruleBad]}>{`決選投票：同票やった${round.cands.length}人だけ`}</Text> : null}
           <Text style={[s.qVote, { color: fg }]}>{round.q}</Text>
           <View style={{ flex: 1 }} />
           <NameTiles members={members} list={round.cands.filter((i) => duo || i !== voter)} fg={fg} cols={2} fill={round.cands.length <= 6} onPress={vote} />
@@ -262,7 +277,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
           </View>
         </ModeCard>
       );
-      controls = top.length ? <BigButton pal={pal} danger label={`${top.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} /> : <BigButton pal={pal} label="次の質問" onPress={() => nextRound()} />;
+      controls = tie ? <BigButton pal={pal} label="決選投票へ" onPress={runoff} /> : top.length ? <BigButton pal={pal} danger {...penWho(top.map((i) => members[i].name), '罰ガチャ')} onPress={doGacha} /> : <BigButton pal={pal} label="次の質問" onPress={() => nextRound()} />;
       break;
     }
     case 'batsu':

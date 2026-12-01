@@ -491,3 +491,27 @@ function applyPreset(k) {
   }
   render();
 }
+
+// ---------- 改善11 もし止まっても「続きから」 ----------
+// どこかでエラーが出たら、固まった画面のままにせんと「続きから／最初の画面」を出す。エラーの中身は外に送らへん
+let crashShown = false;
+function crashScreen() {
+  if (crashShown || !document.body) return;
+  crashShown = true;
+  try { resumeSave(); } catch {}
+  let r = null; try { r = resumeGet(); } catch {}
+  const d = document.createElement("div");
+  d.className = "crash"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-label", "止まってもうた");
+  d.innerHTML = `<div class="crash-in"><div class="crash-card"><p class="crash-t">ごめん、止まってもうた</p><p>${r ? "点数と罰の数は残ってるで" : "最初の画面からやり直してな"}</p></div>
+    ${r ? `<button class="big" data-crash="resume">さっきの続きから</button>` : ""}
+    <button class="${r ? "ghost" : "big"}" data-crash="home">最初の画面に戻る</button>
+    <p class="crash-note">何が起きたかは外に送らへん（このスマホだけ）</p></div>`;
+  d.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-crash]"); if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.crash === "resume") { d.remove(); crashShown = false; try { S.menu = false; S.sheet = false; resumeGame(); } catch { location.reload(); } }
+    else location.reload();
+  });
+  document.body.appendChild(d);
+}
+window.addEventListener("error", (e) => { if (e && e.error) crashScreen(); });

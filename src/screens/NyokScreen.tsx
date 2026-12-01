@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
+import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { IntroCard, LevelBox, ModeCard, Note, Prog, TableArt } from '../components/ModeParts';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
@@ -178,7 +178,7 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
           <Text style={s.lose}>{`${losers.map((i) => members[i].name).join('・')}がアウト`}</Text>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={() => { P.draw(losers); setPhase('batsu'); }} />;
+      controls = <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers); setPhase('batsu'); }} />;
       break;
     case 'batsu':
       card = (

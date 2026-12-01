@@ -51,7 +51,7 @@ import FxLayer from './src/components/FxLayer';
 import { Entrance, MeterGraph, MeterHost, Polaroids } from './src/components/Live';
 import { liveNow, loadLive, setLiveLevel, useLive } from './src/lib/live';
 import { PrefsContext } from './src/lib/prefs';
-import { DATE, DOUBLE, Decks, PASS, setContent, setKokon } from './src/lib/game';
+import { CARDS, DATE, DOUBLE, Decks, PASS, loadCards, setContent, setKokon } from './src/lib/game';
 import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
 import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
@@ -137,6 +137,7 @@ export default function App() {
   const [entrance, setEntrance] = useState<{ mode: Mode; k: number } | null>(null);
 
   useEffect(() => {
+    loadCards(); // 改善06・07・08 出たお題の記録・もう出さん札・マイお題
     (async () => {
       const m = cleanMembers(await load<unknown>('nd_members', null));
       if (m) {
@@ -396,6 +397,7 @@ export default function App() {
   }, [onStageNow, goHome, water]);
 
   const start = (mode: Mode, again = false) => {
+    CARDS.current = null; // 改善07 前のゲームの札をメニューに出さへん
     if (screen.name === 'home') rememberGroup();
     const fromMed = medKeep.current;
     if (medKeep.current) medKeep.current = false;
@@ -547,6 +549,7 @@ export default function App() {
               onLevel={updateLevel}
               onNight={updateNight}
               onStart={start}
+              onSober={updateSober}
               resume={resume ? { title: MODE_TITLE[resume.m], line: resume.names.map((n, i) => (resume.pen[i] ? `${n} 罰${resume.pen[i]}` : '')).filter(Boolean).join('・'), onPress: doResume } : null}
               medN={medN}
               onMedN={updateMedN}

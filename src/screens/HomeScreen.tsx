@@ -47,6 +47,8 @@ type Props = {
   /** 案29 さっきの続きから */
   resume?: { title: string; line: string; onPress: () => void } | null;
   onMedley?: () => void;
+  /** 改善09 「今日は飲む？」で選んだ時（true=お酒なし） */
+  onSober?: (on: boolean) => void;
 };
 
 const LEVELS: Level[] = ['yurume', 'futsu', 'jigoku'];
@@ -278,7 +280,32 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
   );
 }
 
-function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, team, resume }: Props & { onBack: () => void; onAskDeep: () => void }) {
+/** 改善09 その日最初にゲームを選ぶ時だけ「今日は飲む？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる） */
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function DrinkAsk({ onPick }: { onPick: (sober: boolean) => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => { load<string>('nd_drinkday', '').then((v) => setShow(v !== todayKey())); }, []);
+  if (!show) return null;
+  const pick = (sober: boolean) => { onPick(sober); save('nd_drinkday', todayKey()); setShow(false); };
+  return (
+    <View style={s.drink} accessibilityLabel="今日は飲む？">
+      <Text style={s.drinkH}>今日は飲む？</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Tap style={[s.drinkBtn, { backgroundColor: C.paper }]} onPress={() => pick(false)} accessibilityRole="button">
+          <Text style={[s.drinkB, { color: C.ink }]}>お酒あり</Text>
+          <Text style={[s.drinkS, { color: C.ink }]}>罰に「ひと口」も出る（ソフドリOK）</Text>
+        </Tap>
+        <Tap style={s.drinkBtn} onPress={() => pick(true)} accessibilityRole="button">
+          <Text style={s.drinkB}>お酒なし</Text>
+          <Text style={s.drinkS}>飲む罰・お題は出えへん</Text>
+        </Tap>
+      </View>
+      <Text style={s.drinkNote}>あとで設定の「お酒なし」で変えられる</Text>
+    </View>
+  );
+}
+
+function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings, onBack, onAskDeep, tools, medN, onMedN, onMedley, onKanji, team, resume, onSober }: Props & { onBack: () => void; onAskDeep: () => void }) {
   const [medOpen, setMedOpen] = useState(false);
   const { date, setDate } = usePrefs();
   // デートモード：2人の時だけ、オンなら2人用のお題と罰
@@ -354,6 +381,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
         </Tap>
       )}
 
+      {onSober && <DrinkAsk onPick={onSober} />}
       {resume && (
         <Tap style={s.resume} onPress={resume.onPress} accessibilityLabel={`さっきの続きから：${resume.title}`}>
           <View style={{ flex: 1, gap: 2 }}>
@@ -413,7 +441,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
         </View>
       )}
       {tools}
-      <ModeTabs members={members} night={night} onStart={onStart} dateMode={dateMode} />
+      <ModeTabs members={members} night={night} onStart={onStart} dateMode={dateMode} heroM={hero.m} />
 
       {night && (
         <View style={{ gap: 12 }}>
@@ -500,7 +528,7 @@ export async function countPlay(m: Mode) {
   save('nd_plays', pl);
 }
 
-function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; night: Night; onStart: (m: Mode) => void; dateMode?: boolean }) {
+function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Member[]; night: Night; onStart: (m: Mode) => void; dateMode?: boolean; /** 上の大きいカードに出てるゲーム（「すべて」では外す） */ heroM?: Mode }) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const [tab, setTab] = useState<string | null>(null);
   useEffect(() => {
@@ -516,7 +544,8 @@ function ModeTabs({ members, night, onStart, dateMode }: { members: Member[]; ni
   const dl = dateMode ? DATE_MODES.map((m) => list.find((x) => x.m === m)).filter((x): x is (typeof MODE_LIST)[number] => !!x) : [];
   const tabs = [...(dl.length ? [['date', 'デート向け'] as [string, string]] : []), ...TABS.filter(([k]) => (k !== 'deep' || deep) && (k !== 'fav' || favs.length))];
   const cur = tabs.some(([k]) => k === tab) ? tab! : dl.length ? 'date' : favs.length ? 'fav' : 'all';
-  const shown = cur === 'date' ? dl : cur === 'fav' ? favs : cur === 'all' ? list : list.filter((x) => x.cat === cur);
+  // 改善13 「すべて」では上の大きいカードと同じゲームを外す（1画面に同じのが2つ並ばんように）
+  const shown = cur === 'date' ? dl : cur === 'fav' ? favs : cur === 'all' ? list.filter((x) => x.m !== heroM) : list.filter((x) => x.cat === cur);
   const okN = members.filter((m) => !m.ng).length;
   // 案42 選んだタブの色の丸が、前のタブから すーっと動く
   const lay = useRef<Record<string, { x: number; w: number }>>({}).current;
@@ -712,6 +741,12 @@ const s = StyleSheet.create({
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2, marginTop: 2 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   tabDot: { width: 9, height: 9, borderRadius: 5, marginRight: 6 },
+  drink: { gap: 8, padding: 14, borderRadius: R.lg, borderWidth: 2, borderColor: C.paper },
+  drinkH: { fontFamily: F.display, fontSize: 20, color: C.paper },
+  drinkBtn: { flex: 1, minHeight: 64, padding: 12, gap: 2, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(247,243,234,0.16)', backgroundColor: 'rgba(247,243,234,0.08)' },
+  drinkB: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  drinkS: { color: C.paper, fontSize: 12, fontWeight: '700', opacity: 0.8, lineHeight: 16 },
+  drinkNote: { color: C.muted, fontSize: 12, fontWeight: '700' },
   resume: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 18, borderRadius: R.xl, borderWidth: 2, borderColor: C.yuru, backgroundColor: alpha(C.yuru, 0.1) },
   resumeHead: { color: C.yuru, fontSize: 13, fontWeight: '900', letterSpacing: 0.8 },
   resumeTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },

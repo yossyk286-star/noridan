@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
+import { BigButton, penWho, DeckStack, Frame, GachaCard, RulesSheet, ScoreBar, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, NameTiles, Note, Outline, Prog, Peek } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { useHold } from '../components/Reveal';
@@ -302,7 +302,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
           <Text style={[s.verdict, bad.length ? s.verdictBad : s.verdictGood]}>{coop ? (bad.length ? `${members[broke]?.name ?? ''}で崩れた… ${punish ? 'ライフがなくなった' : 'ライフが1つ減った'}` : '全員成功！ライフはそのまま') : bad.length ? `順番が逆：${bad.map((i) => members[i].name).join('・')}に罰` : '完璧！全員セーフ'}</Text>
         </ModeCard>
       );
-      controls = punish ? <BigButton pal={pal} danger label="全員に罰ガチャ（みんなで軽く）" onPress={doGacha} /> : coop || !bad.length ? <BigButton pal={pal} label="次のお題へ" onPress={newRound} /> : <BigButton pal={pal} danger label={`${bad.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} />;
+      controls = punish ? <BigButton pal={pal} danger label="全員に罰ガチャ（みんなで軽く）" onPress={doGacha} /> : coop || !bad.length ? <BigButton pal={pal} label="次のお題へ" onPress={newRound} /> : <BigButton pal={pal} danger {...penWho(bad.map((i) => members[i].name), '罰ガチャ')} onPress={doGacha} />;
       break;
     case 'batsu':
       card = (

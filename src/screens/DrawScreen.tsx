@@ -4,7 +4,7 @@ import { PanResponder, Pressable, ScrollView, StyleSheet, TextInput, View } from
 import { Text } from '../components/JaText';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
+import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { shuffle } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
@@ -267,7 +267,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
         </ModeCard>
       );
       controls = culprits.length ? (
-        <BigButton pal={pal} danger label={`戦犯の${culprits.map((w) => members[w].name).join('・')}に罰ガチャ`} onPress={() => { P.draw([...culprits]); setPhase('batsu'); }} />
+        <BigButton pal={pal} danger {...penWho(culprits.map((w) => members[w].name), '罰ガチャ', '戦犯の')} onPress={() => { P.draw([...culprits]); setPhase('batsu'); }} />
       ) : (
         <BigButton pal={pal} label="戦犯なし！全員セーフ、次の回戦" onPress={newRound} />
       );

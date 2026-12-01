@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
-import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
+import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
 import { soleBest } from '../lib/game';
 import { StageShell, pickView, usePenalty } from '../components/StageShell';
@@ -280,7 +280,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
         </ModeCard>
         </Pressable>
       );
-      controls = !RV.ready ? <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text> : <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={() => { P.draw(losers, x, soleBest(members.map((_, i) => i), (i) => res[i])); setPhase('batsu'); }} />;
+      controls = !RV.ready ? <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text> : <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers, x, soleBest(members.map((_, i) => i), (i) => res[i])); setPhase('batsu'); }} />;
       break;
     case 'batsu':
       card = (

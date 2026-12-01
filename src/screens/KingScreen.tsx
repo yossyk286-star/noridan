@@ -3,7 +3,7 @@ import type React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
+import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Outline, Peek, Prog } from '../components/ModeParts';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { HELP } from '../lib/help';
@@ -178,7 +178,7 @@ export default function KingScreen({ members, level, night, onQuit, onSettings, 
         </ModeCard>
       );
       controls = refuse.length ? (
-        <BigButton pal={pal} danger label={`できへんかった${refuse.map((i) => members[i].name).join('・')}に罰ガチャ×2`} onPress={() => { P.draw(refuse, 2); setPhase('batsu'); }} />
+        <BigButton pal={pal} danger {...penWho(refuse.map((i) => members[i].name), '罰ガチャ×2', 'できへんかった')} onPress={() => { P.draw(refuse, 2); setPhase('batsu'); }} />
       ) : (
         <RoundEnd pal={pal} next="もう1回" onNext={deal} onEnd={() => finish()} />
       );

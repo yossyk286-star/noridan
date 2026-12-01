@@ -4,7 +4,7 @@ import { Animated, ScrollView, Pressable, StyleSheet, View } from 'react-native'
 import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BigButton, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
+import { BigButton, penWho, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
 import { Tap } from '../components/Tap';
 import { HELP } from '../lib/help';
@@ -421,7 +421,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
         </Pressable>
       );
       controls = !RV.ready ? <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text> : losers.length ? (
-        <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('・')}に罰ガチャ`} onPress={doGacha} />
+        <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={doGacha} />
       ) : (
         <RoundEnd pal={pal} next="もう1回戦" onNext={() => newRound(round + 1)} onEnd={() => finish()} />
       );

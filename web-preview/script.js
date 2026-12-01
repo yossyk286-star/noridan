@@ -135,13 +135,60 @@ function contentOk(t) {
 }
 /** 設定が変わったら山札を作り直す */
 function resetDecks() { for (const k of Object.keys(decks)) delete decks[k]; }
+
+// ---------- 改善06 もう出たお題は後回し／07 この札はもう出さん／08 マイお題 ----------
+// 札の文を短い印（ハッシュ）にして端末に覚える。中身は外に送らへん
+const cardId = (t) => { const x = textOf(t) || (t && typeof t === "object" ? JSON.stringify(t) : String(t ?? "")); let h = 5381; for (let k = 0; k < x.length; k++) h = ((h * 33) ^ x.charCodeAt(k)) >>> 0; return h.toString(36); };
+const USED = ((v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}))(store.get("nd_used", {})); // { 山札の名前: [印…] }
+let usedT = null;
+function markUsed(key, t) {
+  if (t == null) return;
+  (USED[key] = Array.isArray(USED[key]) ? USED[key] : []).push(cardId(t));
+  clearTimeout(usedT); usedT = setTimeout(() => store.set("nd_used", USED), 800);
+}
+const usedCount = () => Object.values(USED).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0);
+function clearUsed() { for (const k of Object.keys(USED)) delete USED[k]; store.set("nd_used", USED); resetDecks(); }
+// 「もう出さん」にした札 [{id, t}]（t は設定の一覧に出す文）
+S.blocked = ((v) => (Array.isArray(v) ? v.filter((x) => x && typeof x.id === "string" && typeof x.t === "string").slice(0, 500) : []))(store.get("nd_block", []));
+const blockedIds = () => new Set(S.blocked.map((x) => x.id));
+function blockCard(t) {
+  const id = cardId(t); if (!textOf(t) || S.blocked.some((x) => x.id === id)) return false;
+  S.blocked.push({ id, t: textOf(t).replace(/\{[PXY]\}/g, "○○").slice(0, 80) }); store.set("nd_block", S.blocked);
+  for (const k of Object.keys(decks)) decks[k] = decks[k].filter((x) => cardId(x) !== id);
+  return true;
+}
+function unblockCard(id) { S.blocked = S.blocked.filter((x) => x.id !== id); store.set("nd_block", S.blocked); resetDecks(); }
+// マイお題・マイ罰（このスマホだけ）。mix: "some"=ときどき "more"=多め "only"=マイお題だけ
+const cleanMine = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 120)).slice(0, 200) : []);
+S.myOdai = cleanMine(store.get("nd_myodai", []));
+S.myBatsu = cleanMine(store.get("nd_mybatsu", []));
+S.myMix = oneOf(store.get("nd_mymix", "some"), ["some", "more", "only"], "some");
+const MY_ODAI_KEY = /^(yurume|futsu|jigoku)$/;
+// 番の人がやるお題にする：{P} も {X} も無くて「全員」で始まらんかったら「{P}、」をつける
+const myOdaiTpl = (t) => (/\{[PXY]\}/.test(t) || /^全員/.test(t) ? t : `{P}、${t}`);
+function mixMine(key, l) {
+  const mine = MY_ODAI_KEY.test(key) ? S.myOdai.map(myOdaiTpl) : key === "batsu" ? S.myBatsu : [];
+  const ok = mine.filter(usable);
+  if (!ok.length) return l;
+  if (S.myMix === "only") return ok;
+  if (S.myMix === "more") { const reps = Math.max(1, Math.min(20, Math.round((l.length * 0.45) / ok.length))); return [...l, ...Array.from({ length: reps }, () => ok).flat()]; } // 3枚に1枚くらい
+  return [...l, ...ok];
+}
 function draw(key, list) {
   if (!decks[key] || !decks[key].length) {
-    const l = list.filter(usable);
+    const bl = blockedIds();
+    const l = mixMine(key, list).filter((x) => usable(x) && !bl.has(cardId(x)));
     const c = CONTENT_KEY.test(key) ? l.filter(contentOk) : /^quiz_/.test(key) ? l.filter((x) => !(S.sober && x.d)) : l; // クイズのお酒問題はお酒なしで外す
-    decks[key] = shuffle(c.length ? c : l); // 全部外れたら仕方なくそのまま
+    const all = c.length ? c : l; // 全部外れたら仕方なくそのまま
+    // もう出た札は下に回す（まだ出てへん札から先に出る）。全部出てたら記録を消して最初から
+    const seen = new Set(USED[key] || []);
+    let fresh = all.filter((x) => !seen.has(cardId(x)));
+    if (!fresh.length) { USED[key] = []; fresh = all; }
+    decks[key] = [...shuffle(all.filter((x) => !fresh.includes(x))), ...shuffle(fresh)];
   }
-  return decks[key].pop(); // 人数的に使えるお題が無ければ undefined
+  const t = decks[key].pop(); // 人数的に使えるお題が無ければ undefined
+  markUsed(key, t);
+  return t;
 }
 
 // solo=true のカードは「その人がやるお題」= リベンジ・ダブルアップの対象
@@ -216,7 +263,7 @@ function drawOdai(p) {
     }
   }
   if (dateOn()) return makeCard(`デート・${LV[S.level]}`, draw("date_" + S.level, DATA.date.odai[S.level]), p);
-  if (Math.random() < CHANCE.minna) { const t = draw("minna", DATA.odai.minna); if (t) return makeCard("全員参加", t, p, {}, { solo: false }); }
+  if (!(S.myMix === "only" && S.myOdai.length) && Math.random() < CHANCE.minna) { const t = draw("minna", DATA.odai.minna); if (t) return makeCard("全員参加", t, p, {}, { solo: false }); }
   return makeCard(`アホお題・${LV[S.level]}`, draw(S.level, DATA.odai[S.level]), p);
 }
 // 「次の自分の番まで語尾が〜」みたいな、しばらく続く罰・お題
@@ -842,7 +889,16 @@ function startVoteRound() {
   const s0 = (vt.round - 1) % n;
   vt.order = S.members.map((_, k) => (s0 + k) % n);
   vt.k = 0; vt.phase = "q";
+  vt.runoff = false; vt.tie = false; vt.lot = null; // 改善05 決選投票
   g.phase = "play"; g.gacha = [];
+}
+// 改善05 同票の人だけで、もう1回だけ投票（また同票ならくじで1人）
+function voteRunoff() {
+  const vt = S.game.vt;
+  vt.runoff = true; vt.tie = false;
+  vt.cands = vt.top.slice();
+  vt.votes = Array(S.members.length).fill(null);
+  vt.k = 0; vt.phase = "hand";
 }
 function voteCounts() {
   const vt = S.game.vt, c = Array(S.members.length).fill(0);
@@ -877,9 +933,8 @@ function voteCountEnd() {
 }
 function voteReveal() {
   const g = S.game, c = voteCounts();
-  c.forEach((v, i) => (g.st.votes[i] += v));
-  g.turn++;
   const vt = g.vt, cv = vt.cands.map((i) => c[i]);
+  if (!vt.runoff) { c.forEach((v, i) => (g.st.votes[i] += v)); g.turn++; } // 決選投票の票は数えへん
   if (vt.duo) { // 2人：同じ人を選んだら罰（褒める系は選ばれへんかった方）、割れたらセーフ
     const [a, b] = vt.votes;
     vt.top = a === b ? [vt.good ? 1 - a : a] : [];
@@ -887,6 +942,8 @@ function voteReveal() {
   }
   const goal = vt.good ? Math.min(...cv) : Math.max(...cv);
   vt.top = vt.cands.filter((i) => c[i] === goal);
+  if (vt.top.length >= 2 && !vt.runoff) vt.tie = true; // 同票 → 決選投票へ
+  else if (vt.top.length >= 2) { vt.lot = vt.top.slice(); vt.top = [vt.lot[rnd(vt.lot.length)]]; } // また同票 → くじで1人
   g.vt.phase = "reveal";
 }
 
