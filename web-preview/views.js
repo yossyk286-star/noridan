@@ -1075,9 +1075,9 @@ function vRules() {
       <div class="sheet-grip"></div>
       <h2>ルール早見表</h2>
       <p class="rules-lead">大事なのはこの3つだけ</p>
-      <ol class="rules-key">${h.how.map(([ic, big, sub]) => `<li><span class="rk-ic">${ICON[ic] || ""}</span><span><b>${big}</b>${sub ? `<small>${sub}</small>` : ""}</span></li>`).join("")}</ol>
+      <ol class="rules-key">${h.how.map(([ic, big, sub]) => `<li><span class="rk-ic">${ICON[ic] || ""}</span><span><b>${duoText(big)}</b>${sub ? `<small>${duoText(sub)}</small>` : ""}</span></li>`).join("")}</ol>
       <details class="rules-more"><summary><span>${esc(items.slice(0, 3).map(([t]) => t).join("・"))}など細かいルール</span><i aria-hidden="true">＋</i></summary>
-      <dl class="rules">${items.map(([h, t]) => `<div><dt>${h}</dt><dd>${t}</dd></div>`).join("")}</dl></details>
+      <dl class="rules">${items.map(([h, t]) => `<div><dt>${h}</dt><dd>${duoText(t)}</dd></div>`).join("")}</dl></details>
       <button class="ghost" data-act="rulesClose">閉じる</button>
     </div>
   </div>`;
@@ -1628,7 +1628,7 @@ function vStop() {
     const lv = S.level === "yurume" ? "ふつうの速さ" : S.level === "futsu" ? "番ごとに速さが×0.5・×1.5・×2のどれか" : "番ごとに速さが変わる（×0.5〜×3）＋数字が消える＋邪魔が入る";
     return vIntroStage("stop", { extra: `${lvBox(lv, false)}<div class="sp-dir" role="group" aria-label="モード">
         <button data-act="spDir" data-v="down" aria-pressed="${sp.dir === "down"}"><b>減る</b><small>0.00で止める</small></button>
-        <button data-act="spDir" data-v="up" aria-pressed="${sp.dir === "up"}"><b>増える</b><small>目標の秒数で止める</small></button>
+        <button data-act="spDir" data-v="up" aria-pressed="${sp.dir === "up"}"><b>増える</b><small>目標の秒数で<span style="white-space:nowrap">止める</span></small></button>
         <button data-act="spDir" data-v="blind" aria-pressed="${sp.dir === "blind"}"><b>体内時計</b><small>数字が見えへん</small></button>
       </div>`, btn: "スタート", act: "spStart" });
   }
@@ -2543,7 +2543,7 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
     <div class="deck"><div class="odai mode-card mid" id="card">
       <div class="head"><span class="who"><b>${MODE_NAME[mode]}</b></span><span class="meta"><i class="tag">${tag || `${S.members.length}人`}</i></span></div>
       <div class="mid-body">
-        <ol class="koma">${h.how.map(([ic, big, sub], i) => `<li class="k${i + 1}"><span class="k-ic">${ICON[ic] || ""}<b>${i + 1}</b></span><span class="k-tx"><b>${big}</b>${sub ? `<small>${sub}</small>` : ""}</span></li>`).join("")}</ol>
+        <ol class="koma">${h.how.map(([ic, big, sub], i) => `<li class="k${i + 1}"><span class="k-ic">${ICON[ic] || ""}<b>${i + 1}</b></span><span class="k-tx"><b>${duoText(big)}</b>${sub ? `<small>${duoText(sub)}</small>` : ""}</span></li>`).join("")}</ol>
         ${extra}
         ${vMedIntro()}
         <button class="koma-more" data-act="rules" data-m="${mode}">細かいルール${ICON.next}</button>
@@ -2553,7 +2553,9 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
   </div>`;
 }
 const nightNote = (noNg) => (S.night ? `<small>${S.night === "shinya" ? "深夜" : "夜"}モードのお題も出る${noNg && S.members.some((m) => m.ng) ? "（下ネタNGの人がおるので今回は混ぜへん）" : ""}</small>` : "");
-const lvBox = (text = "", noNg = true) => `<p class="ng-lv">地獄度は「${LV[S.level]}」${text ? `：${text}` : ""}${nightNote(noNg)}</p>`;
+const lvBox = (text = "", noNg = true) => `<p class="ng-lv">地獄度は「${LV[S.level]}」${text ? `：${duoText(text)}` : ""}${nightNote(noNg)}</p>`;
+// 28 2人の時は説明の「一番〇〇な人」→「〇〇な方」、「全員」→「2人とも」
+const duoText = (t) => (S.members.length === 2 && t ? String(t).replace(/一番([^、。「」（）()\s<>]{1,10}?)人/g, "$1方").replace(/全員/g, "2人とも") : t);
 
 // ---------- 最初の人ルーレット（画面） ----------
 function vRoulette(title, picked, label) {
@@ -3514,7 +3516,7 @@ function boomFlash() {
 }
 function paintDie() { const d = document.getElementById("die"); if (d) d.innerHTML = dieFace(S.game.die); play("clack"); }
 
-function saveMembers() { S.isExample = false; S.restored = false; store.set("nd_members", S.members); }
+function saveMembers() { S.isExample = false; S.restored = false; store.set("nd_members", S.members); nightCheck(); }
 function onAdd(e) {
   e.preventDefault();
   const input = document.getElementById("inName");
@@ -4113,16 +4115,16 @@ function onClick(e) {
 
     // 夜モード
     case "nightPick":
-      if (b.dataset.v === "off") { S.night = false; store.set("nd_night", false); render(); break; }
+      if (b.dataset.v === "off") { S.night = false; nightSave(false); render(); break; }
       if (b.dataset.v === "shinya" && S.night !== "shinya") { S.nightAsk = "shinya"; render(); window.scrollTo(0, 0); }
-      else { S.night = b.dataset.v; store.set("nd_night", S.night); render(); }
+      else { S.night = b.dataset.v; nightSave(S.night); render(); }
       break;
     case "nightAskOpen": S.sheet = false; S.nightAsk = b.dataset.v === "shinya" ? "shinya" : "yoru"; render(); window.scrollTo(0, 0); break;
-    case "nightOn": S.night = S.nightAsk || "yoru"; S.nightAsk = false; store.set("nd_night", S.night); render(); break;
+    case "nightOn": S.night = S.nightAsk || "yoru"; S.nightAsk = false; nightSave(S.night); render(); break;
     case "nightLv": // 深夜に上げる時は確認画面をはさむ（最初の画面だけ）
       if (b.dataset.v === "shinya" && S.night !== "shinya") { if (S.screen === "home") { S.sheet = false; S.nightAsk = "shinya"; render(); window.scrollTo(0, 0); } break; }
-      S.night = b.dataset.v; store.set("nd_night", S.night); render(); break;
-    case "nightOff": S.night = false; S.nightAsk = false; S.sheet = false; store.set("nd_night", false); render(); break;
+      S.night = b.dataset.v; nightSave(S.night); render(); break;
+    case "nightOff": S.night = false; S.nightAsk = false; S.sheet = false; nightSave(false); render(); break;
     case "nightCancel": S.nightAsk = false; render(); break;
     case "ng": S.members[i].ng = !S.members[i].ng; saveMembers(); render(); break;
     // 性別：押したらその性別、もう1回押したら未設定に戻る

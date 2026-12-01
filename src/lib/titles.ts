@@ -183,18 +183,22 @@ export function titles(pen: number[], st: Stats | undefined): Title[] {
 }
 
 /** 案27 全員に賞：戦犯は「今日の戦犯」、ほかは称号から1人1つ。称号がない人にも何か1つ（Web版 script.js の awards と同じ） */
-const AWARD_FILL: [string, string][] = [['場をあたためた人', '最後までおった'], ['ナイスリアクション', '盛り上げ担当'], ['いてくれて助かる人', 'ノリの土台'], ['安定の人', 'ブレへんかった']];
+/** 31 大人数でも同じ称号がかぶらんように：穴うめは12こ、同じ称号は2人まで */
+const AWARD_FILL: [string, string][] = [['場をあたためた人', '最後までおった'], ['ナイスリアクション', '盛り上げ担当'], ['いてくれて助かる人', 'ノリの土台'], ['安定の人', 'ブレへんかった'], ['ツッコミ担当', 'よう見てた'], ['聞き上手', '話を広げた'], ['笑い声MVP', 'よう笑ってた'], ['縁の下の力持ち', '場を回した'], ['ムードメーカー', '空気が明るなった'], ['名サポーター', '人の番も盛り上げた'], ['粘り強い人', '最後まで食らいついた'], ['次回の主役候補', '伸びしろしかない']];
 export function awards(pen: number[], ts: Title[]) {
   const n = pen.length, max = Math.max(...pen);
   const got: ({ title: string; desc: string } | null)[] = Array(n).fill(null);
   const used = new Set<number>();
+  const cnt: Record<string, number> = {};
+  const give = (i: number, title: string, desc: string) => { if (got[i] || (cnt[title] ?? 0) >= 2) return false; got[i] = { title, desc }; cnt[title] = (cnt[title] ?? 0) + 1; return true; };
   if (max > 0) pen.forEach((v, i) => { if (v === max) got[i] = { title: '今日の戦犯', desc: `罰 ${v}回` }; });
-  ts.forEach((t, k) => t.idx.forEach((i) => { if (!got[i]) { got[i] = { title: t.title, desc: t.desc }; used.add(k); } }));
+  ts.forEach((t, k) => t.idx.forEach((i) => { if (give(i, t.title, t.desc)) used.add(k); }));
   let f = 0;
   got.forEach((x, i) => {
     if (x) return;
-    if (pen[i] === 0 && max > 0) got[i] = { title: '無傷の人', desc: '罰ゼロ' };
-    else { const a = AWARD_FILL[f++ % AWARD_FILL.length]; got[i] = { title: a[0], desc: a[1] }; }
+    if (pen[i] === 0 && max > 0 && give(i, '無傷の人', '罰ゼロ')) return;
+    const a = AWARD_FILL[f++ % AWARD_FILL.length];
+    got[i] = { title: a[0], desc: a[1] };
   });
   const order = pen.map((_, i) => i).sort((a, b) => pen[b] - pen[a] || a - b);
   return { list: order.map((i) => ({ i, ...got[i]! })), used };

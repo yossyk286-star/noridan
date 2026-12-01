@@ -590,7 +590,7 @@ body.stage .odai.board-card { overflow-y: auto; justify-content: flex-start !imp
 .sp-dir { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .sp-dir button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: var(--r-lg); border: 2px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .sp-dir button b { font-size: var(--fs-body); }
-.sp-dir button small { font-size: var(--fs-cap); opacity: .65; line-height: 1.3; text-align: center; }
+.sp-dir button small { font-size: var(--fs-cap); opacity: .65; line-height: 1.3; text-align: center; text-wrap: balance; }
 .sp-dir button[aria-pressed="true"] { border-color: var(--acc, #ffd23f); background: color-mix(in srgb, var(--acc, #ffd23f) 22%, transparent); }
 /* 全力シェイク */
 .sk-safe { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; padding: 12px 12px; border-radius: var(--r-md); background: rgba(255, 176, 46, .16); border: 2px solid #ffb02e; text-align: left; font-size: var(--fs-cap); line-height: 1.55; }
@@ -2643,10 +2643,10 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .my-x small { display: block; font-weight: 700; opacity: .7; }
 /* 改善09 今日は飲む？ */
 .drink-ask { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--r-lg); border: 2px solid var(--fg); }
-.drink-ask .h2 { margin: 0; font-family: var(--display); font-size: var(--fs-title-s, 20px); }
+.drink-ask .h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: var(--fs-title-s, 20px); } /* 05 太字の重ねがけで字がつぶれてた */
 .drink-ask .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .drink-ask .row2 button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; min-height: 64px; border-radius: var(--r-md); background: rgba(247,243,234,.08); border: 1px solid var(--line); text-align: left; }
-.drink-ask .row2 button:first-child { background: var(--fg); color: var(--bg); }
+/* 05 お酒あり・なしは同じ見た目（どっちかを推してるように見せへん） */
 .drink-ask .row2 b { font-weight: 900; font-size: var(--fs-body); }
 .drink-ask .row2 small { font-size: var(--fs-cap); font-weight: 700; opacity: .8; line-height: 1.35; }
 .drink-ask .note { margin: 0; }

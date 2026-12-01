@@ -174,6 +174,14 @@ export function soleBest(idx: number[], score: (i: number) => number | null | un
 const DUO = duoJson.map as Record<string, string>;
 export const duoOf = (t: string, n: number): string | null => (n === 2 && Object.prototype.hasOwnProperty.call(DUO, t) ? DUO[t] : null);
 
+/** 29 お題に名前が出る回数をならす：これまで {X}{Y} に出た回数が少ない人から選ぶ（同じならランダム） */
+const NAMED: Record<string, number> = {};
+function pickFair(members: Member[], list: number[]): number {
+  const c = (i: number) => NAMED[members[i]?.name ?? ''] ?? 0;
+  const min = Math.min(...list.map(c));
+  return pick(list.filter((i) => c(i) === min));
+}
+const named = (members: Member[], i: number) => { const k = members[i]?.name; if (k != null) NAMED[k] = (NAMED[k] ?? 0) + 1; };
 export function fill(tpl: string, members: Member[], p: number, opts: { noNg?: boolean; shinya?: boolean } = {}): Segment[] {
   tpl = duoOf(tpl, members.length) || tpl;
   let others = othersOf(members, p).filter((i) => !opts.noNg || !members[i].ng);
@@ -181,9 +189,11 @@ export function fill(tpl: string, members: Member[], p: number, opts: { noNg?: b
     const pref = sexPrefer(members, p, others);
     if (pref.length >= (tpl.includes('{Y}') ? 2 : 1)) others = pref;
   }
-  const x = pick(others);
+  const x = others.length ? pickFair(members, others) : pick(others);
   const yPool = others.filter((i) => i !== x);
-  const y = yPool.length ? pick(yPool) : x;
+  const y = yPool.length ? pickFair(members, yPool) : x;
+  if (tpl.includes('{X}')) named(members, x);
+  if (tpl.includes('{Y}')) named(members, y);
 
   const out: Segment[] = [];
   const re = /\{(P|X|Y)\}/g;

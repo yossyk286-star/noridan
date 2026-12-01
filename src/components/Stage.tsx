@@ -19,7 +19,7 @@ import type { Bomb, Card, GachaItem, Level, Member, Rule, Segment } from '../typ
 import type { BatsuPick } from '../lib/game';
 import { Angel, BombArt, Capsule, Coin, Crown, Fuse, GACHA_MS, GachaMachine, Skull, TwinSkulls } from './Fx';
 import { Icon, type IconName } from './Icon';
-import { HELP } from '../lib/help';
+import { HELP, duoText } from '../lib/help';
 import { capOf, isSpun, markSpun, useLive } from '../lib/live';
 import { flyFx, releaseCue, spreadFx } from '../lib/fx';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -1164,8 +1164,8 @@ export function RulesSheet({ visible, night, onClose, custom }: { visible: boole
               <View key={k} style={[styles.ruleItem, styles.ruleKey]}>
                 <View style={styles.ruleKeyIc}><Icon name={ic as IconName} color="#141210" size={28} /></View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.ruleKeyBig}>{big}</Text>
-                  {!!sub && <Text style={styles.ruleKeySub}>{sub}</Text>}
+                  <Text style={styles.ruleKeyBig}>{duoText(big)}</Text>
+                  {!!sub && <Text style={styles.ruleKeySub}>{duoText(sub)}</Text>}
                 </View>
               </View>
             ))}
@@ -1176,7 +1176,7 @@ export function RulesSheet({ visible, night, onClose, custom }: { visible: boole
             {more && items.map(([h, t]) => (
               <View key={h} style={styles.ruleItem}>
                 <Text style={styles.ruleItemHead}>{h}</Text>
-                <Text style={styles.ruleItemText}>{t}</Text>
+                <Text style={styles.ruleItemText}>{duoText(t)}</Text>
               </View>
             ))}
             <Tap onPress={onClose} style={styles.sheetGhost}>

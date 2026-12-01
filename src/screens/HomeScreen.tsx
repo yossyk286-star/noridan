@@ -291,9 +291,10 @@ function DrinkAsk({ onPick }: { onPick: (sober: boolean) => void }) {
     <View style={s.drink} accessibilityLabel="今日は飲む？">
       <Text style={s.drinkH}>今日は飲む？</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Tap style={[s.drinkBtn, { backgroundColor: C.paper }]} onPress={() => pick(false)} accessibilityRole="button">
-          <Text style={[s.drinkB, { color: C.ink }]}>お酒あり</Text>
-          <Text style={[s.drinkS, { color: C.ink }]}>罰に「ひと口」も出る（ソフドリOK）</Text>
+        {/* 05 お酒あり・なしは同じ見た目 */}
+        <Tap style={s.drinkBtn} onPress={() => pick(false)} accessibilityRole="button">
+          <Text style={s.drinkB}>お酒あり</Text>
+          <Text style={s.drinkS}>罰に「ひと口」も出る（ソフドリOK）</Text>
         </Tap>
         <Tap style={s.drinkBtn} onPress={() => pick(true)} accessibilityRole="button">
           <Text style={s.drinkB}>お酒なし</Text>

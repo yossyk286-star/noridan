@@ -10,7 +10,7 @@ import { F, ROLE, alpha, colorOf, R } from '../theme';
 import { usePrefs } from '../lib/prefs';
 import type { STAGE } from '../theme';
 import type { Level, Member, Mode } from '../types';
-import { HELP } from '../lib/help';
+import { HELP, duoText } from '../lib/help';
 import { RulesSheet } from './Stage';
 import { Icon, type IconName } from './Icon';
 import Svg, { Circle, Ellipse, Line, Rect, Text as SvgText } from 'react-native-svg';
@@ -72,8 +72,8 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
               <Text style={s.komaNo}>{k + 1}</Text>
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text lineBreakStrategyIOS="standard" style={[s.komaBig, { color: fg }]}>{big}</Text>
-              {!!sub && <Text lineBreakStrategyIOS="standard" style={[s.komaSub, { color: fg }]}>{sub}</Text>}
+              <Text lineBreakStrategyIOS="standard" style={[s.komaBig, { color: fg }]}>{duoText(big)}</Text>
+              {!!sub && <Text lineBreakStrategyIOS="standard" style={[s.komaSub, { color: fg }]}>{duoText(sub)}</Text>}
             </View>
           </View>
         ))}
@@ -111,7 +111,7 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
 export function LevelBox({ pal, text, note }: { pal: Pal; text: string; note?: string }) {
   return (
     <View style={[s.lvBox, { backgroundColor: alpha(pal.cardEdge, 0.16) }]}>
-      <Text style={[s.lvText, { color: pal.cardFg }]}>{text}</Text>
+      <Text style={[s.lvText, { color: pal.cardFg }]}>{duoText(text)}</Text>
       {!!note && <Text style={[s.lvNote, { color: pal.cardFg }]}>{note}</Text>}
     </View>
   );

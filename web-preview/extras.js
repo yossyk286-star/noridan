@@ -481,8 +481,8 @@ function applyPreset(k) {
   const lv = (v) => { S.level = v; store.set("nd_level", v); };
   const touch = (v) => { if (S.noTouch !== v) { S.noTouch = v; store.set("nd_notouch", v); resetDecks(); } };
   const date = (v) => { S.date = v; store.set("nd_date", v); if (!v && S.modeTab === "date") S.modeTab = null; };
-  if (k === "first") { lv("yurume"); touch(true); date(false); S.night = false; store.set("nd_night", false); }
-  else if (k === "friends") { lv("futsu"); touch(false); date(false); S.night = false; store.set("nd_night", false); }
+  if (k === "first") { lv("yurume"); touch(true); date(false); S.night = false; nightSave(false); }
+  else if (k === "friends") { lv("futsu"); touch(false); date(false); S.night = false; nightSave(false); }
   else if (k === "date") { lv("yurume"); date(true); }
   else if (k === "late") {
     lv("jigoku"); date(false);

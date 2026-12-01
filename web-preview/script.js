@@ -94,13 +94,24 @@ function sexPrefer(p, list) {
 }
 // 2人の時は「全員」「誰か1人」などを相手の名前に言い換える（src/data/duo.json。表示だけ）
 const duoOf = (t) => (S.members.length === 2 && DATA.duo && Object.hasOwn(DATA.duo, t) ? DATA.duo[t] : null);
+// 29 お題に名前が出る回数をならす：これまで {X}{Y} に出た回数が少ない人から選ぶ（同じならランダム）
+const NAMED = {};
+function pickFair(list) {
+  if (!list.length) return undefined;
+  const c = (i) => NAMED[S.members[i]?.name] || 0;
+  const min = Math.min(...list.map(c));
+  return pick(list.filter((i) => c(i) === min));
+}
+const named = (i) => { const k = S.members[i]?.name; if (k != null) NAMED[k] = (NAMED[k] || 0) + 1; };
 function fill(tpl, pIdx, opts = {}) {
   const ms = S.members;
   tpl = duoOf(tpl) || tpl;
   let os = others(pIdx).filter((i) => !opts.noNg || !ms[i].ng);
   if (opts.noNg && pIdx >= 0) { const pref = sexPrefer(pIdx, os); if (pref.length >= (tpl.includes("{Y}") ? 2 : 1)) os = pref; }
-  const x = pick(os);
-  const y = pick(os.filter((i) => i !== x));
+  const x = pickFair(os);
+  const y = pickFair(os.filter((i) => i !== x));
+  if (tpl.includes("{X}")) named(x);
+  if (tpl.includes("{Y}")) named(y);
   return esc(tpl)
     .replaceAll("{P}", nm(pIdx))
     .replaceAll("{X}", nm(x))
@@ -122,6 +133,19 @@ function usable(t) {
 const SITUATIONAL = /元恋人|恋人|キス|初体験|ラブホ|ワンナイト|付き合|好きやった|ドキッとした相手|グイグイ|トイレ|親に|親と|寝言|夢|フラれ|フり方|失恋|告白され|初恋|片思い|\{X\}のLINE|登録名|\{X\}の口ぐせ/;
 const isSituational = (tpl) => !!tpl && SITUATIONAL.test(tpl);
 
+// 02 夜・深夜は「その日だけ」：オンにした時刻とメンバーを覚えて、12時間たつかメンバーが半分以上入れ替わったら切る（次はもう一回「全員OK？」）
+const NIGHT_TTL = 12 * 3600 * 1000;
+function nightSave(v) { store.set("nd_night", v); store.set("nd_night_at", v ? Date.now() : 0); store.set("nd_night_mem", v ? S.members.map((m) => m.name) : []); }
+function nightStale() {
+  if (!S.night) return false;
+  const at = +store.get("nd_night_at", 0) || 0, mem = store.get("nd_night_mem", []);
+  if (!at || Date.now() - at > NIGHT_TTL) return true;
+  const was = new Set(Array.isArray(mem) ? mem : []), now = S.members.map((m) => m.name);
+  if (!was.size) return false; // オンにした時はまだ名前が無かった
+  return now.length > 0 && now.filter((n) => was.has(n)).length * 2 < now.length;
+}
+function nightCheck() { if (nightStale()) { S.night = false; nightSave(false); } }
+nightCheck();
 // 山札：同じお題が続かないように
 const decks = {};
 // お酒なし・体に触るのなし：お題・罰・指令・王様の命令から外す言葉（ワードウルフの言葉などは外さへん）
@@ -741,14 +765,16 @@ function titles() {
 }
 const titleNames = (t) => t.idx.map((i) => S.members[i].name).join("・");
 // 案27 全員に賞：戦犯は「今日の戦犯」、ほかは称号から1人1つ。称号がない人にも何か1つ（src/lib/titles.ts の awards と同じ）
-const AWARD_FILL = [["場をあたためた人", "最後までおった"], ["ナイスリアクション", "盛り上げ担当"], ["いてくれて助かる人", "ノリの土台"], ["安定の人", "ブレへんかった"]];
+// 31 大人数でも同じ称号がかぶらんように：穴うめは12こ、同じ称号は2人まで
+const AWARD_FILL = [["場をあたためた人", "最後までおった"], ["ナイスリアクション", "盛り上げ担当"], ["いてくれて助かる人", "ノリの土台"], ["安定の人", "ブレへんかった"], ["ツッコミ担当", "よう見てた"], ["聞き上手", "話を広げた"], ["笑い声MVP", "よう笑ってた"], ["縁の下の力持ち", "場を回した"], ["ムードメーカー", "空気が明るなった"], ["名サポーター", "人の番も盛り上げた"], ["粘り強い人", "最後まで食らいついた"], ["次回の主役候補", "伸びしろしかない"]];
 function awards(ts) {
   const pen = S.game.pen, n = pen.length, max = Math.max(...pen);
-  const got = Array(n).fill(null), used = new Set();
+  const got = Array(n).fill(null), used = new Set(), cnt = {};
+  const give = (i, title, desc) => { if (got[i] || (cnt[title] || 0) >= 2) return false; got[i] = { title, desc }; cnt[title] = (cnt[title] || 0) + 1; return true; };
   if (max > 0) pen.forEach((v, i) => { if (v === max) got[i] = { title: "今日の戦犯", desc: `罰 ${v}回` }; });
-  ts.forEach((t, k) => t.idx.forEach((i) => { if (!got[i]) { got[i] = { title: t.title, desc: t.desc }; used.add(k); } }));
+  ts.forEach((t, k) => t.idx.forEach((i) => { if (give(i, t.title, t.desc)) used.add(k); }));
   let f = 0;
-  got.forEach((x, i) => { if (!x) got[i] = pen[i] === 0 && max > 0 ? { title: "無傷の人", desc: "罰ゼロ" } : { title: AWARD_FILL[f % 4][0], desc: AWARD_FILL[f++ % 4][1] }; });
+  got.forEach((x, i) => { if (x) return; if (pen[i] === 0 && max > 0 && give(i, "無傷の人", "罰ゼロ")) return; const a = AWARD_FILL[f++ % AWARD_FILL.length]; got[i] = { title: a[0], desc: a[1] }; });
   const order = pen.map((v, i) => i).sort((a, b) => pen[b] - pen[a] || a - b);
   return { list: order.map((i) => ({ i, ...got[i] })), used };
 }

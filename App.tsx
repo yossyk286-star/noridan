@@ -1,4 +1,5 @@
 import { setWrapNames } from './src/lib/jawrap';
+import { setDuo } from './src/lib/help';
 import { pauseWhileAway } from './src/lib/useCountdown';
 import { toastFx } from './src/lib/fx';
 import { ExpandLayer, shrinkBack } from './src/components/Motion';
@@ -84,10 +85,19 @@ const EXAMPLE: Member[] = [
 type Resume = { m: Mode; names: string[]; pen: number[]; at: number };
 type Screen = { name: 'home'; step?: 1 | 2 } | { name: Mode; key: number; again?: boolean } | { name: 'result'; mode: Mode; pen: number[]; turns: number; stats?: Stats; words?: string[]; scores?: number[] };
 
+/** 02 夜・深夜をオンにしてから12時間たったか、メンバーが半分以上入れ替わったか */
+function nightStale(meta: { at: number; mem: string[] }, now: string[]): boolean {
+  if (!meta.at || Date.now() - meta.at > 12 * 3600e3) return true;
+  if (!meta.mem.length || !now.length) return false;
+  const was = new Set(meta.mem);
+  return now.filter((n) => was.has(n)).length * 2 < now.length;
+}
+
 export default function App() {
   useFonts({ DelaGothicOne_400Regular }); // 読み込み前はシステムフォントで表示
+  const nightMeta = useRef<{ at: number; mem: string[] }>({ at: 0, mem: [] });
   const [members, setMembers] = useState<Member[]>([]); // 最初は空。例の3人は「例で試す」を押した時だけ
-  useEffect(() => { setWrapNames(members.map((m) => m.name)); }, [members]); // 折り返しで名前を割らんように
+  useEffect(() => { setWrapNames(members.map((m) => m.name)); setDuo(members.length === 2); }, [members]); // 折り返しで名前を割らんように
   useEffect(() => pauseWhileAway(() => toastFx('離れてる間は時計を止めてた。続きから')), []); // 案14 他のアプリに行ったら時計を止める
   const [isExample, setIsExample] = useState(false);
   const [level, setLevel] = useState<Level>('futsu');
@@ -147,7 +157,10 @@ export default function App() {
       const lv = await load<unknown>('nd_level', 'futsu');
       setLevel(lv === 'yurume' || lv === 'jigoku' ? lv : 'futsu');
       const nv = await load<unknown>('nd_night', false);
-      setNight(nv === true ? 'yoru' : nv === 'yoru' || nv === 'shinya' ? nv : false);
+      nightMeta.current = { at: Number(await load<number>('nd_night_at', 0)) || 0, mem: ((v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []))(await load<unknown>('nd_night_mem', [])) };
+      const nv2: Night = nv === true ? 'yoru' : nv === 'yoru' || nv === 'shinya' ? nv : false;
+      // 02 夜・深夜は「その日だけ」：12時間たつかメンバーが半分以上入れ替わってたら切る
+      if (nv2 && nightStale(nightMeta.current, (m ?? []).map((x) => x.name))) { setNight(false); save('nd_night', false); } else setNight(nv2);
       const sv = (await load<unknown>('nd_sound', true)) !== false;
       setSound(sv);
       setSoundEnabled(sv);
@@ -196,6 +209,7 @@ export default function App() {
     setMembers(m);
     setIsExample(false);
     save('nd_members', m);
+    if (night && nightStale(nightMeta.current, m.map((x) => x.name))) updateNight(false); // 02 メンバーが入れ替わったら夜を切る
   };
   const updateLevel = (l: Level) => {
     setLevel(l);
@@ -290,6 +304,9 @@ export default function App() {
   const updateNight = (n: Night) => {
     setNight(n);
     save('nd_night', n);
+    nightMeta.current = { at: n ? Date.now() : 0, mem: n ? members.map((x) => x.name) : [] };
+    save('nd_night_at', nightMeta.current.at);
+    save('nd_night_mem', nightMeta.current.mem);
   };
   /** ゲームを始めた時のメンバーを「前回のメンバー」として3組まで覚えておく */
   const rememberGroup = () => {
