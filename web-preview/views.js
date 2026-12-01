@@ -2561,7 +2561,7 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
 const nightNote = (noNg) => (S.night ? `<small>${S.night === "shinya" ? "深夜" : "夜"}モードのお題も出る${noNg && S.members.some((m) => m.ng) ? "（下ネタNGの人がおるので今回は混ぜへん）" : ""}</small>` : "");
 const lvBox = (text = "", noNg = true) => `<p class="ng-lv">地獄度は「${LV[S.level]}」${text ? `：${duoText(text)}` : ""}${nightNote(noNg)}</p>`;
 // 28 2人の時は説明の「一番〇〇な人」→「〇〇な方」、「全員」→「2人とも」
-const duoText = (t) => (S.members.length === 2 && t ? String(t).replace(/一番([^、。「」（）()\s<>]{1,10}?)人/g, "$1方").replace(/全員/g, "2人とも") : t);
+const duoText = (t) => (S.members.length === 2 && t ? String(t).replace(/一番([^、。「」（）()\s<>]{1,10}?)人/g, "$1方").replace(/全員の/g, "2人の").replace(/全員/g, "2人とも") : t);
 
 // ---------- 最初の人ルーレット（画面） ----------
 function vRoulette(title, picked, label) {

@@ -2903,7 +2903,7 @@ const decks = {};
 const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
 const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ/;
 const KOKON_NG = /古今東西|山手線ゲーム/; // 設定「古今東西」OFFで外すお題
-const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date|vote|bpass|faces|aru|hiso|jiko)/; // 18 投票・爆弾パス・テンション伝言もしぼる
+const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date|vote|bpass|faces|aru|hiso|jiko|gs_)/; // 18 投票・爆弾パス・テンション伝言もしぼる
 function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
   return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s));
@@ -9126,7 +9126,7 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
 const nightNote = (noNg) => (S.night ? `<small>${S.night === "shinya" ? "深夜" : "夜"}モードのお題も出る${noNg && S.members.some((m) => m.ng) ? "（下ネタNGの人がおるので今回は混ぜへん）" : ""}</small>` : "");
 const lvBox = (text = "", noNg = true) => `<p class="ng-lv">地獄度は「${LV[S.level]}」${text ? `：${duoText(text)}` : ""}${nightNote(noNg)}</p>`;
 // 28 2人の時は説明の「一番〇〇な人」→「〇〇な方」、「全員」→「2人とも」
-const duoText = (t) => (S.members.length === 2 && t ? String(t).replace(/一番([^、。「」（）()\s<>]{1,10}?)人/g, "$1方").replace(/全員/g, "2人とも") : t);
+const duoText = (t) => (S.members.length === 2 && t ? String(t).replace(/一番([^、。「」（）()\s<>]{1,10}?)人/g, "$1方").replace(/全員の/g, "2人の").replace(/全員/g, "2人とも") : t);
 
 // ---------- 最初の人ルーレット（画面） ----------
 function vRoulette(title, picked, label) {
