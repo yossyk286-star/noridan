@@ -3,7 +3,8 @@ import type React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { AudioModule, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { METER_PRESET, dropFile } from '../lib/tmpfile';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
 import { HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
 import { soleBest } from '../lib/game';
@@ -32,7 +33,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
   const P = usePenalty(members, level, night, 'voice');
   const H = useHold();
   const RV = useReveal();
-  const recorder = useAudioRecorder({ ...RecordingPresets.LOW_QUALITY, isMeteringEnabled: true });
+  const recorder = useAudioRecorder(METER_PRESET);
   const [phase, setPhase] = useState<Phase>('intro');
   const phaseRef = useRef<Phase>('intro');
   phaseRef.current = phase;
@@ -52,7 +53,8 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
   const stopAll = () => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
-    try { recorder.stop(); } catch {}
+    const uri = recorder.uri;
+    Promise.resolve().then(() => recorder.stop()).catch(() => {}).finally(() => dropFile(uri)); // 26 測り終わったら録音ファイルを消す
     setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
   };
   useEffect(() => {
@@ -255,7 +257,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
           <Note fg={fg}>{`${members[who].name}、叫べ！`}</Note>
         </ModeCard>
       );
-      controls = <Text style={[s.hint, { color: pal.muted }]}>大きさだけ測ってる（録音はしてへん）</Text>;
+      controls = <Text style={[s.hint, { color: pal.muted }]}>大きさだけ測ってる（音は残さへん）</Text>;
       break;
     case 'done':
       card = (

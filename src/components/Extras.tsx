@@ -29,7 +29,7 @@ function Sheet({ visible, title, onClose, children }: { visible: boolean; title:
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={s.back} onPress={onClose}>
         <Pressable style={s.sheet} onPress={() => {}}>
-          <ScrollView contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <View style={s.grip} />
             <Text style={s.title}>{title}</Text>
             {children}

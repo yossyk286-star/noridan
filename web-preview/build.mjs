@@ -25,11 +25,16 @@ if (process.argv.includes('--site')) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141210">
-<meta name="description" content="ノリで断れない、身内ノリの飲み会ゲーム。アホお題・すごろく・罰ガチャ・時限爆弾">
+<meta name="description" content="ノリで断れない、身内ノリの飲み会ゲーム。アホお題・王様ゲーム・ワードウルフ・罰ガチャなど27ゲーム">
 <meta property="og:title" content="ノリダン">
 <meta property="og:description" content="ノリで断れない、身内ノリの飲み会ゲーム">
-<meta property="og:image" content="/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://noridan.vercel.app/">
+<meta property="og:image" content="https://noridan.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://noridan.vercel.app/og.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">

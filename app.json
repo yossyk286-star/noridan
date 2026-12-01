@@ -11,8 +11,8 @@
       "bundleIdentifier": "com.yoshi.noridan",
       "infoPlist": {
         "NSMotionUsageDescription": "「傾けたらアウト」「伏せて出す」「振ってガチャ」でスマホの傾きや揺れを測るのに使います",
-        "NSMicrophoneUsageDescription": "「声デカ選手権」と「盛り上がりメーター」で声の大きさを測るのに使います（録音はしません）",
-        "NSCameraUsageDescription": "「罰の瞬間カメラ」で罰をやってる人の写真を撮るのに使います（写真はこのスマホの中だけに残ります）"
+        "NSMicrophoneUsageDescription": "「声デカ選手権」と「盛り上がりメーター」で声の大きさを測るのに使います。測るために一瞬だけ音を取り、すぐ消します（外には送りません）",
+        "NSCameraUsageDescription": "「罰の瞬間カメラ」で罰をやってる人の写真を撮るのに使います（写真はこのスマホの中だけで、次のゲームを始めたら消えます）"
       },
       "config": {
         "usesNonExemptEncryption": false
@@ -37,13 +37,13 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "「声デカ選手権」と「盛り上がりメーター」で声の大きさを測るのに使います（録音はしません）"
+          "microphonePermission": "「声デカ選手権」と「盛り上がりメーター」で声の大きさを測るのに使います。測るために一瞬だけ音を取り、すぐ消します（外には送りません）"
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "「罰の瞬間カメラ」で罰をやってる人の写真を撮るのに使います（写真はこのスマホの中だけに残ります）",
+          "cameraPermission": "「罰の瞬間カメラ」で罰をやってる人の写真を撮るのに使います（写真はこのスマホの中だけで、次のゲームを始めたら消えます）",
           "photosPermission": false,
           "microphonePermission": false
         }

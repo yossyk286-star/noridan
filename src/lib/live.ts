@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { dropFile } from './tmpfile';
 import { load, save } from './storage';
 import type { Tally } from './extras';
 import liveJson from '../data/live.json';
@@ -47,6 +48,7 @@ let J = { n: 0, last: -9, lead: -1, clean: new Set<number>() };
 let photos: Photo[] = [];
 let spunSet = new WeakSet<object>();
 export function resetLive() {
+  photos.forEach((p) => dropFile(p.uri)); // 26 前のゲームの罰カメラの写真を消す
   pen = [];
   J = { n: 0, last: -9, lead: -1, clean: new Set() };
   photos = [];
@@ -143,7 +145,9 @@ export const markSpun = (items: object) => spunSet.add(items);
 // ---------- 25 罰の瞬間カメラ ----------
 export type Photo = { key: object; i: number; txt: string; uri: string };
 export function addPhoto(p: Photo) {
-  photos = [...photos.filter((x) => x.key !== p.key), p].slice(-8);
+  const next = [...photos.filter((x) => x.key !== p.key), p].slice(-8);
+  photos.filter((x) => !next.includes(x)).forEach((x) => dropFile(x.uri)); // 26 撮り直し・あふれた写真は消す
+  photos = next;
   emit();
 }
 export const getPhotos = () => photos;

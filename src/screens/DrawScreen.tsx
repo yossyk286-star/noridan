@@ -204,10 +204,15 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal}>
           <Text style={[s.src, { color: fg }]}>これは何の絵？</Text>
           <View style={s.canvas}><Pic val={chain[step - 1].val} /></View>
-          <TextInput value={guess} onChangeText={setGuess} maxLength={20} placeholder="1語で書いて" placeholderTextColor="#8d857a" style={[s.input, { color: fg, borderColor: fg }]} />
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="決定" disabled={!guess.trim()} onPress={() => submit('guess', guess.trim())} />;
+      // 37 答えの欄は「決定」のすぐ上（キーボードの上に出る）。改行キーでも決定
+      controls = (
+        <View style={{ gap: 8 }}>
+          <TextInput value={guess} onChangeText={setGuess} maxLength={20} placeholder="1語で書いて" placeholderTextColor="#8d857a" returnKeyType="done" onSubmitEditing={() => { if (guess.trim()) submit('guess', guess.trim()); }} style={[s.input, { color: C.paper, borderColor: C.paper }]} />
+          <BigButton pal={pal} label="決定" disabled={!guess.trim()} onPress={() => submit('guess', guess.trim())} />
+        </View>
+      );
       break;
     case 'reveal': {
       const last = chain[chain.length - 1];

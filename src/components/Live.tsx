@@ -4,8 +4,9 @@ import { Text } from './JaText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { DeviceMotion } from 'expo-sensors';
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
+import { AudioModule, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import * as ImagePicker from 'expo-image-picker';
+import { METER_PRESET, dropFile } from '../lib/tmpfile';
 import { Tap } from './Tap';
 import { Icon } from './Icon';
 import { MODE_TITLE } from './ModeParts';
@@ -302,7 +303,7 @@ export function StoryPolas({ members }: { members: Member[] }) {
 // ---------- 26 盛り上がりメーター ----------
 // マイクで場の声の大きさだけを見る（録音ファイルは残さへん）。静かな時間が続いたら地獄度を上げるか聞く
 export function MeterHost({ active, screen, level, onLevel }: { active: boolean; screen: string; level: Level; onLevel: (l: Level) => void }) {
-  const recorder = useAudioRecorder({ ...RecordingPresets.LOW_QUALITY, isMeteringEnabled: true });
+  const recorder = useAudioRecorder(METER_PRESET);
   const [lv, setLv] = useState(0);
   const [ask, setAsk] = useState(false);
   const st = useRef({ start: 0, asked: 0, smooth: 0, on: false });
@@ -347,9 +348,12 @@ export function MeterHost({ active, screen, level, onLevel }: { active: boolean;
       if (t) clearInterval(t);
       if (st.current.on) {
         st.current.on = false;
-        try {
-          recorder.stop();
-        } catch {}
+        const uri = recorder.uri;
+        // 26 止めたらすぐ録音ファイルを消す（音は残さへん）
+        Promise.resolve()
+          .then(() => recorder.stop())
+          .catch(() => {})
+          .finally(() => dropFile(uri));
         setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
       }
     };
@@ -438,7 +442,7 @@ const ROWS: [keyof LiveSet, string, string][] = [
   ['faceDeal', '伏せて出す', 'アホお題：伏せたスマホを起こしたらお題が出る'],
   ['spinGacha', '振ってガチャ', '罰ガチャをスマホを振って回す（ボタンでもOK）'],
   ['camera', '罰の瞬間カメラ', '罰が出たら写真を撮れる。写真はこのスマホの中だけ'],
-  ['meter', '盛り上がりメーター', 'マイクで声の大きさだけ見る（録音はせえへん）'],
+  ['meter', '盛り上がりメーター', 'マイクで声の大きさだけ見る（音は残さへん・外に送らへん）'],
 ];
 export function LiveSettings({ Toggle, hideHead }: { hideHead?: boolean; Toggle: (p: { label: string; sub: string; on: boolean; onPress: () => void }) => ReactElement }) {
   const v = useLive();

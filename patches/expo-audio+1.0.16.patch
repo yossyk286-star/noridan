@@ -1,0 +1,27 @@
+diff --git a/node_modules/expo-audio/ios/AudioModule.swift b/node_modules/expo-audio/ios/AudioModule.swift
+index f3fbaea..4585672 100644
+--- a/node_modules/expo-audio/ios/AudioModule.swift
++++ b/node_modules/expo-audio/ios/AudioModule.swift
+@@ -511,6 +511,8 @@ public class AudioModule: Module {
+ #if !os(tvOS)
+       if category == .playAndRecord {
+         categoryOptions.insert(.allowBluetooth)
++        // noridan 36: 録音中も効果音は下のスピーカーから鳴らす（受話口から小さく鳴らへんように）
++        categoryOptions.insert(.defaultToSpeaker)
+       }
+ #endif
+ 
+diff --git a/node_modules/expo-audio/ios/AudioRecorder.swift b/node_modules/expo-audio/ios/AudioRecorder.swift
+index 9e5e7f9..2ad17fa 100644
+--- a/node_modules/expo-audio/ios/AudioRecorder.swift
++++ b/node_modules/expo-audio/ios/AudioRecorder.swift
+@@ -72,7 +72,8 @@ class AudioRecorder: SharedRef<AVAudioRecorder>, RecordingResultHandler {
+     resetDurationTracking()
+     let session = AVAudioSession.sharedInstance()
+     do {
+-      try session.setCategory(.playAndRecord, mode: .default, options: sessionOptions)
++      // noridan 36: 録音中も効果音は下のスピーカーから鳴らす
++      try session.setCategory(.playAndRecord, mode: .default, options: sessionOptions.union([.defaultToSpeaker, .allowBluetooth]))
+       try session.setActive(true)
+     } catch {
+       currentState = .error

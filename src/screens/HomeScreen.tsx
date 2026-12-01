@@ -155,7 +155,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={s.top}>
           <View style={{ flex: 1 }}>
             {tod && <Text style={[s.todSub, { color: TOD_COLOR[tod.k] }]}>{tod.sub}</Text>}

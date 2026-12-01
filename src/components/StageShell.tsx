@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { Frame, PickCard, RulesSheet, ScoreBar } from './Stage';
 import GameMenu from './GameMenu';
@@ -76,7 +76,8 @@ export function StageShell({
   const [showRules, setShowRules] = useState(false);
   const [flipped, setFlipped] = useState(false);
   return (
-    <View style={{ flex: 1, backgroundColor: pal.bg }}>
+    // 37 文字を打つ画面でキーボードに入力欄とボタンが隠れんように、下を持ち上げる
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: pal.bg }}>
       <View style={[s.wrap, flipped && { transform: [{ rotate: '180deg' }] }]}>
         <ScoreBar onEnd={onEnd} pal={pal} members={members} pen={pen} rev={Array(members.length).fill(false)} doer={doer} onMenu={() => setMenu(true)} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
         <View style={{ flex: 1 }}>{card}</View>
@@ -96,7 +97,7 @@ export function StageShell({
         onQuit={onQuit}
         onClose={() => setMenu(false)}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
