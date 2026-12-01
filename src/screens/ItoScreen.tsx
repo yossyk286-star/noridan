@@ -190,7 +190,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{dealing ? `数字配り ${seen + 1} / ${n}` : '数字の見直し'}</Prog>
           <HandWho members={members} i={viewer} sub="だけ見て" fg={fg} />
-          <Note fg={fg}>{`スマホを${members[viewer].name}に渡して。\n他の人は画面を見たらアカン`}</Note>
+          <Note fg={fg}>{`スマホを${members[viewer].name}に渡して。\nほかの人は画面を見たらアカン`}</Note>
         </ModeCard>
       );
       controls = (

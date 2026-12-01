@@ -255,7 +255,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`予想 ${k + 1} / ${round.order.length}`}</Prog>
           <HandWho members={members} i={guesser} sub="の番" fg={fg} />
-          <Note fg={fg}>{`スマホを${members[guesser].name}に渡して。\n他の人は画面を見たらアカン`}</Note>
+          <Note fg={fg}>{`スマホを${members[guesser].name}に渡して。\nほかの人は画面を見たらアカン`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={`${members[guesser].name}です。予想する`} onPress={() => { setInput(''); setPhase('input'); }} />;

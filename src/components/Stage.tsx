@@ -958,7 +958,7 @@ export function Controls({
                   )}
                 </View>
                 <Tap onPress={flow.openPen}>
-                  <Text style={[styles.link, { color: pal.fg }]}>他の人に罰をつける</Text>
+                  <Text style={[styles.link, { color: pal.fg }]}>ほかの人に罰をつける</Text>
                 </Tap>
                 <View style={styles.footSide} />
               </View>
@@ -1102,7 +1102,7 @@ export function cardTag(c: Card): string {
 
 /** 初めて出てきた仕組みだけ、札の下にひとこと説明（1回見たら二度と出えへん） */
 const COACH: Record<string, string> = {
-  double: 'ダブルチャンス：できたら誰かに罰、できへんかったら罰2回',
+  double: 'ダブルチャンス：できたら誰かに罰、できへんかったら罰2倍',
   bomb: '時限爆弾：仕掛け人だけがNG行動を知ってる。やった人は後で全員罰',
   rule: 'このルールは上に出しとく。破った人が出たら「違反者に罰」',
   event: '緊急指令：アウトの人を下で選ぶ',

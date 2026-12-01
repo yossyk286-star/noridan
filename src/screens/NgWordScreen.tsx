@@ -207,7 +207,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{dealing ? `ワード配り ${viewer + 1} / ${n}` : 'ワードの見直し'}</Prog>
           <HandWho members={members} i={viewer} sub="だけ見て" fg={fg} />
-          <Note fg={fg}>{`スマホを${members[viewer].name}に渡して。\n他の人は画面を見たらアカン`}</Note>
+          <Note fg={fg}>{`スマホを${members[viewer].name}に渡して。\nほかの人は画面を見たらアカン`}</Note>
         </ModeCard>
       );
       controls = (
@@ -333,7 +333,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
           <Prog fg={fg}>{`自分のワード当て ${gk + 1} / ${n}`}</Prog>
           <HandWho members={members} i={gk} sub="の番" fg={fg} />
           <Lead fg={fg}>{'自分のNGワードは\n何やと思う？'}</Lead>
-          <Note fg={fg}>声に出して答えて。合ってるかは他のみんなが判定</Note>
+          <Note fg={fg}>声に出して答えて。合ってるかはほかのみんなが判定</Note>
         </ModeCard>
       );
       controls = (

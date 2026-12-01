@@ -618,7 +618,7 @@ function vControls() {
           <button class="vd ok" data-act="clear"><b>${MARK.ok}セーフ！</b><small>${nextLabel}</small></button>
         </div>
         ${earlyTurns() ? `<p class="swipe-hint"><span>左へ払うとアウト</span><span>右へ払うとセーフ</span></p>` : ""}
-        <p class="verdict-foot">${canUndoNow() ? `<button class="foot-undo" data-act="undo">${ICON.undo}<span>1手戻す</span></button>` : "<span></span>"}<button class="link" data-act="penOpen">他の人に罰をつける</button><span></span></p>`;
+        <p class="verdict-foot">${canUndoNow() ? `<button class="foot-undo" data-act="undo">${ICON.undo}<span>1手戻す</span></button>` : "<span></span>"}<button class="link" data-act="penOpen">ほかの人に罰をつける</button><span></span></p>`;
       }
       return `
         ${subs ? `<div class="sub-acts">${subs}</div>` : ""}
@@ -982,7 +982,7 @@ function tagLabel(t, doer) {
 }
 // 初めて出てきた仕組みだけ、札の下にひとこと説明（1回見たら二度と出えへん）
 const COACH = {
-  double: "ダブルチャンス：できたら誰かに罰、できへんかったら罰2回",
+  double: "ダブルチャンス：できたら誰かに罰、できへんかったら罰2倍",
   bomb: "時限爆弾：仕掛け人だけがNG行動を知ってる。やった人は後で全員罰",
   rule: "このルールは上に出しとく。破った人が出たら「違反者に罰」",
   event: "緊急指令：アウトの人を下で選ぶ",
@@ -1108,7 +1108,7 @@ function vNgCard() {
     case "hand": return `<div class="odai mode-card center" id="card">
       ${ng.dealing ? `<p class="prog">ワード配り ${ng.viewer + 1} / ${n}</p>` : `<p class="prog">ワードの見直し</p>`}
       ${bigWho(ng.viewer, "だけ見て")}
-      <p class="hand-note">スマホを${mName(ng.viewer)}に渡して。<br>他の人は画面を見たらアカン</p>
+      <p class="hand-note">スマホを${mName(ng.viewer)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`;
     case "look": return `<div class="odai mode-card mid" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(ng.viewer)}"><i></i><b>${mName(ng.viewer)}</b><small>以外のNGワード</small></span></div>
@@ -1152,7 +1152,7 @@ function vNgCard() {
       <p class="prog">自分のワード当て ${ng.gk + 1} / ${n}</p>
       ${bigWho(ng.gk, "の番")}
       <p class="ng-lead">自分のNGワードは<br>何やと思う？</p>
-      <p class="hand-note">声に出して答えて。合ってるかは他のみんなが判定</p>
+      <p class="hand-note">声に出して答えて。合ってるかはほかのみんなが判定</p>
     </div>`;
     case "gres": {
       const rows = S.members.map((_, i) => i);
@@ -1225,7 +1225,7 @@ function vVoteCard() {
     case "hand": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card center" id="card">
       <p class="prog">投票 ${vt.k + 1} / ${n}</p>
       ${bigWho(v, "の番")}
-      <p class="hand-note">スマホを${mName(v)}に渡して。<br>他の人は画面を見たらアカン</p>
+      <p class="hand-note">スマホを${mName(v)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`; }
     case "vote": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(v)}"><i></i><b>${mName(v)}</b><small>の投票</small></span></div>
@@ -1338,7 +1338,7 @@ function vWfCard() {
     case "hand": return `<div class="odai mode-card center" id="card">
       <p class="prog">${wf.dealing ? `お題配り ${wf.dealt + 1} / ${n}` : "お題の見直し"}</p>
       ${bigWho(wf.viewer, "だけ見て")}
-      <p class="hand-note">スマホを${mName(wf.viewer)}に渡して。<br>他の人は画面を見たらアカン</p>
+      <p class="hand-note">スマホを${mName(wf.viewer)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`;
     case "look": return `<div class="odai ${nc} mode-card center" id="card">
       <p class="prog">${mName(wf.viewer)}のお題</p>
@@ -1353,7 +1353,7 @@ function vWfCard() {
     case "vhand": { const v = wf.order[wf.k]; return `<div class="odai mode-card center" id="card">
       <p class="prog">投票 ${wf.k + 1} / ${n}</p>
       ${bigWho(v, "の番")}
-      <p class="hand-note">スマホを${mName(v)}に渡して。<br>他の人は画面を見たらアカン</p>
+      <p class="hand-note">スマホを${mName(v)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`; }
     case "vote": { const v = wf.order[wf.k]; return `<div class="odai mode-card" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(v)}"><i></i><b>${mName(v)}</b><small>の投票</small></span></div>
@@ -1435,7 +1435,7 @@ function vWfControls() {
     case "vote": return `<p class="hint">押したらすぐ次の人へ。誰に入れたかは出えへん</p>`;
     case "done": return `<button class="big" data-act="wfReveal">結果発表</button>`;
     case "reveal": return wf.caught ? `<button class="big" data-act="wfGuess">逆転チャンスへ</button>` : `<button class="big ${wfLosers().length ? "has-pen" : ""}" data-act="wfResult">${wf.allCit ? "結果を見る" : "罰を決める"}</button>`;
-    case "guess": return `<div class="verdict"><button class="vd ng" data-act="wfMiss"><b>外れ</b><small>ウルフに罰</small></button><button class="vd ok" data-act="wfHit"><b>当たり！</b><small>市民に罰</small></button></div>`;
+    case "guess": return `<div class="verdict"><button class="vd ng" data-act="wfMiss"><b>ハズレ</b><small>ウルフに罰</small></button><button class="vd ok" data-act="wfHit"><b>当たり！</b><small>市民に罰</small></button></div>`;
     case "result": return wfLosers().length ? `<button class="big has-pen" data-act="wfGacha">罰ガチャ</button>` : `<button class="big" data-act="wfDone">次の回戦</button>`;
     case "group": return `${vAccept("wfDone", `次の回戦`, wf.res.lucky)}`;
     case "batsu": return `${vAccept("wfDone", `次の回戦`, g.gacha.every((x) => x.lucky))}`;
@@ -2267,7 +2267,7 @@ function vPtCard() {
     case "hand": { const v = pt.order[pt.k]; return `<div class="odai mode-card center" id="card">
       <p class="prog">予想 ${pt.k + 1} / ${pt.order.length}</p>
       ${bigWho(v, "の番")}
-      <p class="hand-note">スマホを${mName(v)}に渡して。<br>他の人は画面を見たらアカン</p>
+      <p class="hand-note">スマホを${mName(v)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`; }
     case "input": { const v = pt.order[pt.k]; return `<div class="odai mode-card pt-card" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(v)}"><i></i><b>${mName(v)}</b><small>の予想</small></span></div>
@@ -2416,7 +2416,7 @@ function vItCard() {
     case "hand": return `<div class="odai mode-card center" id="card">
       <p class="prog">${it.dealing ? `数字配り ${it.seen + 1} / ${n}` : "数字の見直し"}</p>
       ${bigWho(it.viewer, "だけ見て")}
-      <p class="hand-note">スマホを${mName(it.viewer)}に渡して。<br>他の人は画面を見たらアカン</p>
+      <p class="hand-note">スマホを${mName(it.viewer)}に渡して。<br>ほかの人は画面を見たらアカン</p>
     </div>`;
     case "look": return `<div class="odai ${nc} mode-card center" id="card">
       <p class="prog">${mName(it.viewer)}の数字</p>
@@ -2563,7 +2563,7 @@ function vGsControls() {
 }
 function vGesture() {
   const g = S.game, gs = g.gs;
-  if (gs.phase === "intro") return vIntroStage("gesture", { extra: `${lvBox({ yurume: "簡単なお題", futsu: "ふつうのお題", jigoku: "むずいお題" }[S.level])}<div class="ng-min-wrap"><p class="ng-min-h">1人の持ち時間</p><div class="ng-min three">${GS_SEC.map((v) => `<button data-act="gsSec" data-v="${v}" aria-pressed="${gs.sec === v}">${v}秒</button>`).join("")}</div></div>`, btn: "ルーレットで最初の人を決める", act: "gsRoul" });
+  if (gs.phase === "intro") return vIntroStage("gesture", { extra: `${lvBox({ yurume: "かんたんなお題", futsu: "ふつうのお題", jigoku: "むずいお題" }[S.level])}<div class="ng-min-wrap"><p class="ng-min-h">1人の持ち時間</p><div class="ng-min three">${GS_SEC.map((v) => `<button data-act="gsSec" data-v="${v}" aria-pressed="${gs.sec === v}">${v}秒</button>`).join("")}</div></div>`, btn: "ルーレットで最初の人を決める", act: "gsRoul" });
   if (gs.phase === "low") return `<div id="stage" class="${S.flip ? "flipped" : ""}">${vBar()}<div class="deck">${vCard()}</div>${vAccept("gsAccept", `${gs.acted + 1 >= S.members.length ? "点数を見る" : `次は${mName((gs.actor + 1) % S.members.length)}が演じる`}`, g.gacha.every((x) => x.lucky))}</div>`;
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
     ${vBar()}
@@ -2580,7 +2580,7 @@ function vHmCard() {
     case "roul": return vRoulette("最初に褒める人は…", hm.picked, "から褒める！");
     case "count": return countCard(hm.n, `${mName(hm.praiser)}、息を吸って…`, `${mName(hm.target)}は真顔で構えて`, nc);
     case "ready": case "go": return `<div class="odai ${nc} mode-card center" id="card">
-      ${hm.phase === "go" ? `<p class="gs-timer" id="modeTimer">${timerSec(hm.sec)}</p>` : `<p class="prog">第${g.turn + 1}戦</p>`}
+      ${hm.phase === "go" ? `<p class="gs-timer" id="modeTimer">${timerSec(hm.sec)}</p>` : `<p class="prog">第${g.turn + 1}回戦</p>`}
       <div class="hm-vs">
         <span style="--mc:${colorOf(hm.praiser)}"><i>${ini(hm.praiser)}</i><b>${mName(hm.praiser)}</b><small>褒める</small></span>
         <em>${ICON.next}</em>

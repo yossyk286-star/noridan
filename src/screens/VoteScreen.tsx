@@ -195,7 +195,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`投票 ${k + 1} / ${n}`}</Prog>
           <HandWho members={members} i={voter} sub="の番" fg={fg} />
-          <Note fg={fg}>{`スマホを${members[voter].name}に渡して。\n他の人は画面を見たらアカン`}</Note>
+          <Note fg={fg}>{`スマホを${members[voter].name}に渡して。\nほかの人は画面を見たらアカン`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={`${members[voter].name}です。投票する`} onPress={() => setPhase('vote')} />;

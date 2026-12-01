@@ -307,7 +307,7 @@ function present(card) {
   if (S.dblOn && card.solo && g.turn > 1 && Math.random() < CHANCE.double) {
     g.pending = card;
     g.phase = "offer";
-    g.card = { kind: "ダブルチャンスのチャンス", html: `${nm(g.doer)}、お題を見る前にダブルチャンスに挑戦するか？` };
+    g.card = { kind: "ダブルチャンス", html: `${nm(g.doer)}、お題を見る前にダブルチャンスに挑戦するか？` };
   } else {
     g.phase = "play";
     g.card = card;
@@ -487,7 +487,7 @@ function advance() {
     const owner = rnd(S.members.length);
     g.bomb = { cond: draw("bomb", DATA.bombs), owner, left: 3 + rnd(3) };
     g.bombJust = true; g.doer = owner; g.double = false; g.phase = "bombSet";
-    g.card = { kind: "時限爆弾セット", bomb: true, alert: true, html: `${nm(owner)}だけ画面を見ろ。他の奴は目そらせ！` };
+    g.card = { kind: "時限爆弾セット", bomb: true, alert: true, html: `${nm(owner)}だけ画面を見ろ。ほかの奴は目そらせ！` };
     render(true); return;
   }
   g.bombJust = false;

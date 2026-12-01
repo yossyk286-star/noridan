@@ -31,7 +31,7 @@ type Props = {
 };
 type Phase = 'intro' | 'roul' | 'hand' | 'act' | 'timeup' | 'over' | 'low' | 'end';
 const SECS = [30, 60, 90];
-const LV_DESC: Record<Level, string> = { yurume: '簡単なお題', futsu: 'ふつうのお題', jigoku: 'むずいお題' };
+const LV_DESC: Record<Level, string> = { yurume: 'かんたんなお題', futsu: 'ふつうのお題', jigoku: 'むずいお題' };
 
 
 /** 早押しジェスチャー：演じる人だけお題を見て体で伝える。当てた人と演じた人に1点。全員演じたら最下位が罰 */

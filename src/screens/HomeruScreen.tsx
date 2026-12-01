@@ -164,7 +164,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
     case 'go':
       card = (
         <ModeCard pal={pal} center bg={bg} edge={edge}>
-          {phase === 'go' ? <Text style={[s.timer, { color: clock.left <= 10 ? textOn(T.dangerBright, fg) : fg }]}>{clock.left}</Text> : <Prog fg={fg}>{`第${round + 1}戦`}</Prog>}
+          {phase === 'go' ? <Text style={[s.timer, { color: clock.left <= 10 ? textOn(T.dangerBright, fg) : fg }]}>{clock.left}</Text> : <Prog fg={fg}>{`第${round + 1}回戦`}</Prog>}
           <View style={s.vs}>
             {person(praiser, '褒める')}
             <Icon name="next" size={22} color={fg} />

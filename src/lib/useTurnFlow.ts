@@ -6,7 +6,7 @@ import { newStats, type Why } from './titles';
 import type { Bomb, Card, GachaItem, Member, Phase, Rule, Segment } from '../types';
 
 const OFFER_CARD = (members: Member[], doer: number): Card => ({
-  kind: 'ダブルチャンスのチャンス',
+  kind: 'ダブルチャンス',
   segments: nameSeg(members[doer].name, '、お題を見る前にダブルチャンスに挑戦するか？', doer),
 });
 
@@ -36,7 +36,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
     /** これ以上爆弾を仕掛けない（すごろくのゴール後など） */
     noPlant: false,
     cards: 0,
-    /** 「他の人に罰をつける」で一覧を開いた札（札が変わったら閉じる） */
+    /** 「ほかの人に罰をつける」で一覧を開いた札（札が変わったら閉じる） */
     penOpenFor: null as Card | null,
     /** 今たまってる罰の理由（なければアウト。爆弾札なら爆弾） */
     addReason: null as Why | null,
@@ -139,7 +139,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
       st.doer = owner;
       st.double = false;
       st.phase = 'bombSet';
-      st.card = { kind: '時限爆弾セット', bomb: true, alert: true, segments: nameSeg(members[owner].name, 'だけ画面を見ろ。他の奴は目そらせ！', owner) };
+      st.card = { kind: '時限爆弾セット', bomb: true, alert: true, segments: nameSeg(members[owner].name, 'だけ画面を見ろ。ほかの奴は目そらせ！', owner) };
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
       rerender();
       return;
@@ -186,7 +186,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
       st.card = card;
       rerender();
     },
-    /** お題カードを出す。たまにダブルチャンスのチャンスを挟む */
+    /** お題カードを出す。たまにダブルチャンスの誘いを挟む */
     present(card: Card, doer: number, allowDouble: boolean) {
       st.doer = doer;
       st.double = false;
@@ -234,7 +234,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
       rerender();
       return item;
     }),
-    /** 他の人に罰をつけたい時だけ一覧を開く */
+    /** ほかの人に罰をつけたい時だけ一覧を開く */
     openPen() {
       st.penOpenFor = st.card;
       rerender();

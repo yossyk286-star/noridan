@@ -438,7 +438,7 @@ const ROWS: [keyof LiveSet, string, string][] = [
   ['faceDeal', '伏せて出す', 'アホお題：伏せたスマホを起こしたらお題が出る'],
   ['spinGacha', '振ってガチャ', '罰ガチャをスマホを振って回す（ボタンでもOK）'],
   ['camera', '罰の瞬間カメラ', '罰が出たら写真を撮れる。写真はこのスマホの中だけ'],
-  ['meter', '盛り上がりメーター', 'マイクで声の大きさだけ見る（録音は残さへん）'],
+  ['meter', '盛り上がりメーター', 'マイクで声の大きさだけ見る（録音はせえへん）'],
 ];
 export function LiveSettings({ Toggle, hideHead }: { hideHead?: boolean; Toggle: (p: { label: string; sub: string; on: boolean; onPress: () => void }) => ReactElement }) {
   const v = useLive();
