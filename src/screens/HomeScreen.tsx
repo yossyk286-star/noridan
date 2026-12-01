@@ -139,6 +139,13 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
     setName('');
     setTimeout(() => input.current?.focus(), 0);
   };
+  const rename = (i: number, t: string) => {
+    const n = t.trim().slice(0, 10);
+    if (!n || n === members[i]?.name) return;
+    if (members.some((m, k) => k !== i && m.name === n)) { setAddMsg(`「${n}」はもうおるで。ちょっと変えて入れて`); return; }
+    setAddMsg('');
+    onMembers(members.map((m, k) => (k === i ? { ...m, name: n } : m)));
+  };
   const toggleNg = (i: number) => onMembers(members.map((m, j) => (j === i ? { ...m, ng: !m.ng } : m)));
   // 性別：押したらその性別、もう1回押したら未設定に戻る
   const setSex = (i: number, v: 'm' | 'f') =>
@@ -219,6 +226,16 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
         </View>
         {!!addMsg && <Text style={s.addMsg} accessibilityRole="alert">{addMsg}</Text>}
 
+        {!members.length && (
+          <View style={s.hcRow} accessibilityLabel="名前なしで人数だけ選ぶ">
+            <Text style={s.hcNote}>名前を打つのがめんどいなら、人数だけ選んで始める（あとで名前を押して変えられる）</Text>
+            {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <Tap key={n} style={s.hcBtn} accessibilityLabel={`${n}人で始める`} onPress={() => { setAddMsg(''); onMembers(Array.from({ length: n }, (_, k) => ({ name: `${k + 1}番さん` }))); onNext(); }}>
+                <Text style={s.hcText}>{n}</Text>
+              </Tap>
+            ))}
+          </View>
+        )}
         {isExample && <Text style={s.note}>↓は例。自分らの名前に入れ替えてな</Text>}
 
         <View style={s.chips}>
@@ -238,7 +255,18 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
         </View>
         {sel !== null && (
           <View style={[s.detail, { borderColor: colorOf(sel) }]}>
-            <Text style={[s.memName, { flex: 1 }]} numberOfLines={1}>{members[sel].name}</Text>
+            {/* 案10 名前を変える（人数だけで始めた「1番さん」をあとから名前に） */}
+            <TextInput
+              key={`rn-${sel}-${members[sel].name}`}
+              style={[s.input, s.rename]}
+              defaultValue={members[sel].name}
+              maxLength={10}
+              returnKeyType="done"
+              accessibilityLabel="名前を変える"
+              selectTextOnFocus
+              onEndEditing={(e) => rename(sel, e.nativeEvent.text)}
+              onSubmitEditing={(e) => rename(sel, e.nativeEvent.text)}
+            />
             <View style={s.sex} accessibilityLabel={`${members[sel].name}の性別`}>
               {(['m', 'f'] as const).map((v, k) => {
                 const on = members[sel].sex === v;
@@ -768,6 +796,11 @@ const s = StyleSheet.create({
   rowIc: { width: 44, height: 44, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { color: C.paper, fontSize: 17, fontWeight: '900' },
   rowDesc: { color: C.muted, fontSize: 15, marginTop: 2 },
+  hcRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  hcNote: { width: '100%', color: C.muted, fontSize: 13, fontWeight: '700', lineHeight: 18, marginBottom: 2 },
+  hcBtn: { flex: 1, height: 44, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.08)', borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.18)', alignItems: 'center', justifyContent: 'center' },
+  hcText: { color: C.paper, fontWeight: '900', fontSize: 17 },
+  rename: { flex: 1, minWidth: 120, height: 44, paddingVertical: 0 },
   rowMetaBox: { alignItems: 'flex-end', gap: 4 },
   rowBadge: { color: C.paper, fontSize: 13, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.14)', overflow: 'hidden' },
   rowMeta: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'right' },
@@ -802,7 +835,7 @@ const s = StyleSheet.create({
   chipName: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingLeft: 4, paddingRight: 2 },
   chipText: { color: C.paper, fontWeight: '900', fontSize: 17, maxWidth: 160 },
   chipSub: { color: C.muted, fontWeight: '900', fontSize: 13 },
-  detail: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: R.lg, borderWidth: 1.5 },
+  detail: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: R.lg, borderWidth: 1.5 },
   tab: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
   tabPill: { position: 'absolute', top: 2, bottom: 2, borderRadius: 999 },
   tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },

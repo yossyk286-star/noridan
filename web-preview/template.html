@@ -2689,6 +2689,17 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .a2hs small { font-size: var(--fs-cap); font-weight: 700; line-height: 1.45; color: color-mix(in srgb, var(--paper) 85%, transparent); }
 .a2hs-ic svg { width: 14px; height: 14px; vertical-align: -2px; }
 .a2hs button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba(247,243,234,.3); background: transparent; color: var(--paper); font-weight: 900; font-size: var(--fs-cap); }
+
+/* 案10 名前なしで人数だけ／名前を変える */
+.hc-row { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+.hc-row button { flex: 1 1 0; min-width: 0; }
+.hc-row span { flex: 1 0 100%; font-size: var(--fs-cap); font-weight: 700; line-height: 1.4; color: var(--muted); margin-bottom: 2px; }
+.hc-row button { height: 44px; border-radius: var(--r-md); background: rgba(247,243,234,.08); border: 1.5px solid rgba(247,243,234,.18); color: var(--paper); font-weight: 900; font-size: var(--fs-body); }
+.mem-detail { flex-wrap: wrap; }
+.mem-rename { display: flex; gap: 8px; width: 100%; }
+.mem-rename input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r-md); border: 1.5px solid rgba(247,243,234,.25); background: rgba(247,243,234,.06); color: var(--paper); font: inherit; font-weight: 700; font-size: 16px; }
+.mem-rename button { flex: none; height: 44px; padding: 0 14px; border-radius: var(--r-md); background: var(--c-press); color: var(--ink); font-weight: 900; font-size: var(--fs-sm); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

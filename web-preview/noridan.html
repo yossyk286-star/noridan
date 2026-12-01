@@ -2689,6 +2689,17 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .a2hs small { font-size: var(--fs-cap); font-weight: 700; line-height: 1.45; color: color-mix(in srgb, var(--paper) 85%, transparent); }
 .a2hs-ic svg { width: 14px; height: 14px; vertical-align: -2px; }
 .a2hs button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba(247,243,234,.3); background: transparent; color: var(--paper); font-weight: 900; font-size: var(--fs-cap); }
+
+/* 案10 名前なしで人数だけ／名前を変える */
+.hc-row { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+.hc-row button { flex: 1 1 0; min-width: 0; }
+.hc-row span { flex: 1 0 100%; font-size: var(--fs-cap); font-weight: 700; line-height: 1.4; color: var(--muted); margin-bottom: 2px; }
+.hc-row button { height: 44px; border-radius: var(--r-md); background: rgba(247,243,234,.08); border: 1.5px solid rgba(247,243,234,.18); color: var(--paper); font-weight: 900; font-size: var(--fs-body); }
+.mem-detail { flex-wrap: wrap; }
+.mem-rename { display: flex; gap: 8px; width: 100%; }
+.mem-rename input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r-md); border: 1.5px solid rgba(247,243,234,.25); background: rgba(247,243,234,.06); color: var(--paper); font: inherit; font-weight: 700; font-size: 16px; }
+.mem-rename button { flex: none; height: 44px; padding: 0 14px; border-radius: var(--r-md); background: var(--c-press); color: var(--ink); font-weight: 900; font-size: var(--fs-sm); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
@@ -6630,12 +6641,13 @@ function vHome1() {
     <button class="add-btn" type="submit" aria-label="追加">${ICON.plus}</button>
   </form>
   ${S.addMsg ? `<p class="add-msg" role="alert">${esc(S.addMsg)}</p>` : ""}
+  ${!ms.length ? `<div class="hc-row" role="group" aria-label="名前なしで人数だけ選ぶ"><span>名前を打つのがめんどいなら、人数だけ選んで始める（あとで名前を押して変えられる）</span>${[2, 3, 4, 5, 6, 7, 8].map((n) => `<button data-act="headCount" data-n="${n}" aria-label="${n}人で始める">${n}</button>`).join("")}</div>` : ""}
   ${S.isExample ? `<p class="note">↓は例。自分らの名前に入れ替えてな</p>` : ""}
   <section class="mem-chips" aria-label="メンバー">
     ${ms.map((m, i) => `<span class="mem-chip ${open === i ? "open" : ""}" style="--mc:${colorOf(i)}"><button class="mc-name" data-act="memOpen" data-i="${i}" aria-expanded="${open === i}">${dot(i)}<b>${esc(m.name)}</b>${m.sex ? `<em>${m.sex === "m" ? "男" : "女"}</em>` : ""}${S.night && m.ng ? `<em class="ngm">NG</em>` : ""}</button><button class="x" data-act="del" data-i="${i}" aria-label="${esc(m.name)}を外す">${ICON.close}</button></span>`).join("")}
   </section>
   ${open !== null ? `<div class="mem-detail" style="--mc:${colorOf(open)}">
-    <b>${esc(ms[open].name)}</b>
+    <form class="mem-rename" id="renameForm" data-i="${open}"><label for="renameIn" class="sr">名前を変える</label><input id="renameIn" maxlength="10" value="${esc(ms[open].name)}" autocomplete="off" enterkeyhint="done"><button type="submit">名前を変える</button></form>
     <div class="sex" role="group" aria-label="${esc(ms[open].name)}の性別">${[["m", "男"], ["f", "女"]].map(([v, t]) => `<button data-act="sex" data-i="${open}" data-v="${v}" aria-pressed="${ms[open].sex === v}" class="${v}">${t}</button>`).join("")}</div>
     ${S.night ? `<button class="ng" data-act="ng" data-i="${open}" aria-pressed="${!!ms[open].ng}">${ms[open].ng ? "下ネタNG" : "下ネタOK"}</button>` : ""}
   </div>` : ""}
@@ -9470,6 +9482,8 @@ function render(anim) {
   syncWake();
   const f = document.getElementById("addForm");
   if (f) f.addEventListener("submit", onAdd);
+  const rf = document.getElementById("renameForm");
+  if (rf) rf.addEventListener("submit", onRename);
 }
 // 日本語の文を「読みやすい切れ目」にだけ折り返す。BudouX で文節に分けたあと、読みにくい切れ目をつぶして、折り返し位置（ゼロ幅スペース）を入れる。
 // 文ごとに（名前の <mark> や <b> をまたいで）まとめて分けるので、「、」や助詞だけ行頭に残ったり、名前が割れたりしにくい。
@@ -9844,6 +9858,15 @@ function boomFlash() {
 function paintDie() { const d = document.getElementById("die"); if (d) d.innerHTML = dieFace(S.game.die); play("clack"); }
 
 function saveMembers() { S.isExample = false; S.restored = false; store.set("nd_members", S.members); nightCheck(); }
+// 案10 名前を変える（人数だけで始めた「1番さん」をあとから名前に）
+function onRename(e) {
+  e.preventDefault();
+  const i = +e.currentTarget.dataset.i, m = S.members[i];
+  const name = document.getElementById("renameIn").value.trim().slice(0, 10);
+  if (!m || !name || name === m.name) return;
+  if (S.members.some((x, k) => k !== i && x.name === name)) { S.addMsg = `「${name}」はもうおるで。ちょっと変えて入れて`; render(); return; }
+  S.addMsg = ""; m.name = name; S.memOpen = null; saveMembers(); play("tick"); render();
+}
 function onAdd(e) {
   e.preventDefault();
   const input = document.getElementById("inName");
@@ -9971,6 +9994,7 @@ function onClick(e) {
     case "shareOpen": S.shareSheet = true; S.shareMsg = ""; render(); sharePreview(); break;
     case "shareClose": S.shareSheet = false; S.shareMsg = ""; render(); break;
     case "shareAnon": S.shareAnon = b.dataset.v === "true"; store.set("nd_shareanon", S.shareAnon); render(); sharePreview(); break;
+    case "headCount": { const n = +b.dataset.n; S.members = Array.from({ length: n }, (_, k) => ({ name: `${k + 1}番さん` })); S.addMsg = ""; saveMembers(); play("tick"); S.step = 2; render(); window.scrollTo(0, 0); break; }
     case "tryEx": S.members = EXAMPLE.map((m) => ({ ...m })); S.isExample = true; S.restored = false; render(); break;
     case "clearAll": S.members = []; saveMembers(); render(); document.getElementById("inName")?.focus(); break;
     case "loadGroup": {

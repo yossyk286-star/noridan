@@ -307,12 +307,13 @@ function vHome1() {
     <button class="add-btn" type="submit" aria-label="追加">${ICON.plus}</button>
   </form>
   ${S.addMsg ? `<p class="add-msg" role="alert">${esc(S.addMsg)}</p>` : ""}
+  ${!ms.length ? `<div class="hc-row" role="group" aria-label="名前なしで人数だけ選ぶ"><span>名前を打つのがめんどいなら、人数だけ選んで始める（あとで名前を押して変えられる）</span>${[2, 3, 4, 5, 6, 7, 8].map((n) => `<button data-act="headCount" data-n="${n}" aria-label="${n}人で始める">${n}</button>`).join("")}</div>` : ""}
   ${S.isExample ? `<p class="note">↓は例。自分らの名前に入れ替えてな</p>` : ""}
   <section class="mem-chips" aria-label="メンバー">
     ${ms.map((m, i) => `<span class="mem-chip ${open === i ? "open" : ""}" style="--mc:${colorOf(i)}"><button class="mc-name" data-act="memOpen" data-i="${i}" aria-expanded="${open === i}">${dot(i)}<b>${esc(m.name)}</b>${m.sex ? `<em>${m.sex === "m" ? "男" : "女"}</em>` : ""}${S.night && m.ng ? `<em class="ngm">NG</em>` : ""}</button><button class="x" data-act="del" data-i="${i}" aria-label="${esc(m.name)}を外す">${ICON.close}</button></span>`).join("")}
   </section>
   ${open !== null ? `<div class="mem-detail" style="--mc:${colorOf(open)}">
-    <b>${esc(ms[open].name)}</b>
+    <form class="mem-rename" id="renameForm" data-i="${open}"><label for="renameIn" class="sr">名前を変える</label><input id="renameIn" maxlength="10" value="${esc(ms[open].name)}" autocomplete="off" enterkeyhint="done"><button type="submit">名前を変える</button></form>
     <div class="sex" role="group" aria-label="${esc(ms[open].name)}の性別">${[["m", "男"], ["f", "女"]].map(([v, t]) => `<button data-act="sex" data-i="${open}" data-v="${v}" aria-pressed="${ms[open].sex === v}" class="${v}">${t}</button>`).join("")}</div>
     ${S.night ? `<button class="ng" data-act="ng" data-i="${open}" aria-pressed="${!!ms[open].ng}">${ms[open].ng ? "下ネタNG" : "下ネタOK"}</button>` : ""}
   </div>` : ""}
@@ -3147,6 +3148,8 @@ function render(anim) {
   syncWake();
   const f = document.getElementById("addForm");
   if (f) f.addEventListener("submit", onAdd);
+  const rf = document.getElementById("renameForm");
+  if (rf) rf.addEventListener("submit", onRename);
 }
 // 日本語の文を「読みやすい切れ目」にだけ折り返す。BudouX で文節に分けたあと、読みにくい切れ目をつぶして、折り返し位置（ゼロ幅スペース）を入れる。
 // 文ごとに（名前の <mark> や <b> をまたいで）まとめて分けるので、「、」や助詞だけ行頭に残ったり、名前が割れたりしにくい。
@@ -3521,6 +3524,15 @@ function boomFlash() {
 function paintDie() { const d = document.getElementById("die"); if (d) d.innerHTML = dieFace(S.game.die); play("clack"); }
 
 function saveMembers() { S.isExample = false; S.restored = false; store.set("nd_members", S.members); nightCheck(); }
+// 案10 名前を変える（人数だけで始めた「1番さん」をあとから名前に）
+function onRename(e) {
+  e.preventDefault();
+  const i = +e.currentTarget.dataset.i, m = S.members[i];
+  const name = document.getElementById("renameIn").value.trim().slice(0, 10);
+  if (!m || !name || name === m.name) return;
+  if (S.members.some((x, k) => k !== i && x.name === name)) { S.addMsg = `「${name}」はもうおるで。ちょっと変えて入れて`; render(); return; }
+  S.addMsg = ""; m.name = name; S.memOpen = null; saveMembers(); play("tick"); render();
+}
 function onAdd(e) {
   e.preventDefault();
   const input = document.getElementById("inName");
@@ -3648,6 +3660,7 @@ function onClick(e) {
     case "shareOpen": S.shareSheet = true; S.shareMsg = ""; render(); sharePreview(); break;
     case "shareClose": S.shareSheet = false; S.shareMsg = ""; render(); break;
     case "shareAnon": S.shareAnon = b.dataset.v === "true"; store.set("nd_shareanon", S.shareAnon); render(); sharePreview(); break;
+    case "headCount": { const n = +b.dataset.n; S.members = Array.from({ length: n }, (_, k) => ({ name: `${k + 1}番さん` })); S.addMsg = ""; saveMembers(); play("tick"); S.step = 2; render(); window.scrollTo(0, 0); break; }
     case "tryEx": S.members = EXAMPLE.map((m) => ({ ...m })); S.isExample = true; S.restored = false; render(); break;
     case "clearAll": S.members = []; saveMembers(); render(); document.getElementById("inName")?.focus(); break;
     case "loadGroup": {
