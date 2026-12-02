@@ -240,7 +240,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
                     })}
                   </View>
                 )}
-                <Text style={s.note}>夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐは無し）。下ネタNGの人には振られへん。夜お題は「無理」で罰なしパス。</Text>
+                <Text style={s.note}>夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐ系はなし）。下ネタNGの人には振られへん。夜お題は「無理」で罰なしパス。</Text>
                 <Tap style={s.ghost} onPress={() => { onNight(false); onClose(); }}>
                   <Text style={s.ghostText}>夜モードをやめる</Text>
                 </Tap>

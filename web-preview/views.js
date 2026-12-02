@@ -569,7 +569,7 @@ function vSheet() {
           <button data-act="nightLv" data-v="yoru" aria-pressed="${S.night === "yoru"}">夜<small>たまに下ネタ</small></button>
           <button data-act="nightLv" data-v="shinya" aria-pressed="${S.night === "shinya"}"${S.night !== "shinya" && S.screen !== "home" ? " disabled" : ""}>深夜<small>${S.night !== "shinya" && S.screen !== "home" ? "最初の画面で選べる" : "全部下ネタ"}</small></button>
         </div>
-        <p class="note">夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐは無し）。下ネタNGの人には振られへん。夜お題は「無理」で罰なしパス。</p>
+        <p class="note">夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐ系はなし）。下ネタNGの人には振られへん。夜お題は「無理」で罰なしパス。</p>
         <button class="ghost" data-act="nightOff">夜モードをやめる</button>
       </div>` : ""}
       <button class="ghost" data-act="coachReset">ひとこと説明をもう1回出す<small class="ghost-sub">ゲーム中に出る「わかった」の説明がまた出る</small></button>
