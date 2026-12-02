@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Haptics } from '../lib/vibe';
 import { Text } from './JaText';
 import { Tap } from './Tap';
@@ -70,6 +70,8 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={s.back} onPress={onClose}>
         <SwipeSheet style={s.sheet} onClose={onClose}>
+          {/* 縦が足りん端末では中身をスクロール（項目は縮めへん。閉じるはいつも下に見える） */}
+          <ScrollView style={s.scroll} contentContainerStyle={s.scrollIn} bounces={false} showsVerticalScrollIndicator={false}>
           <Text style={s.meta}>{meta}</Text>
           {isClockRunning() && (
             <View style={s.hold}>
@@ -110,10 +112,13 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
           {item('split', '向かい合わせ表示', '机の真ん中に置いて、両側から読める', () => setDual(!dual), { state: dual ? 'オン' : 'オフ' })}
           {item('gear', '設定', '効果音・読み上げ・遊び方', onSettings)}
           <HoldQuit onDone={() => { onClose(); onQuit(); }} />
-          <Tap style={s.ghost} onPress={onClose}>
-            <Text style={s.ghostText}>閉じる</Text>
-          </Tap>
           </>
+          )}
+          </ScrollView>
+          {!ask && (
+            <Tap style={s.ghost} onPress={onClose}>
+              <Text style={s.ghostText}>閉じる</Text>
+            </Tap>
           )}
         </SwipeSheet>
       </Pressable>
@@ -160,12 +165,14 @@ const s = StyleSheet.create({
   big: { flex: 1, minHeight: 76, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.08)', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 },
   bigText: { color: C.paper, fontWeight: '900', fontSize: 13 },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '88%' },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  scrollIn: { gap: 8 },
   grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(247,243,234,0.25)', alignSelf: 'center', marginBottom: 6 },
   meta: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 2, marginBottom: 4 },
   hold: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   holdText: { color: C.muted, fontSize: 13, fontWeight: '800' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.06)' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, minHeight: 56, flexShrink: 0, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.06)' },
   hot: { backgroundColor: '#ffd23f' },
   askTitle: { color: C.paper, fontSize: 24, fontWeight: '900' },
   askBtn: { borderRadius: R.lg, padding: 20, alignItems: 'center', marginTop: 8 },

@@ -913,6 +913,9 @@ body[data-level="jigoku"] .sg-cell .in { box-shadow: 0 0 0 1px rgba(255,42,42,.3
 .menu-btn { width: 42px; height: 42px; border-radius: 50%; }
 .menu-btn svg { width: 20px; height: 20px; }
 .sheet.menu { gap: 8px; }
+/* 縦が足りん時に項目が縮まんように（overflow:hidden の長押しボタンは最小高さ0になって潰れてた）。はみ出た分はシートがスクロール */
+.sheet > * { flex-shrink: 0; }
+.sheet .menu-item { min-height: 56px; }
 .menu-pause { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--c-info, #4cc9f0) 16%, transparent); color: var(--c-info, #4cc9f0); font-size: var(--fs-cap); font-weight: 900; }
 .menu-pause svg { width: 16px; height: 16px; flex: none; }
 .menu-meta { margin: 0 0 4px; font-size: var(--fs-cap); font-weight: 900; letter-spacing: .14em; color: var(--muted); }
