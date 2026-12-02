@@ -146,7 +146,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
           </View>
         </IntroCard>
       );
-      controls = <BigButton onBack={onQuit} pal={pal} label="ルーレットで最初の人を決める" onPress={() => { setPicked(null); setPhase('roul'); }} />;
+      controls = <BigButton onBack={onQuit} pal={pal} label="最初の人を決める" onPress={() => { setPicked(null); setPhase('roul'); }} />;
       break;
     case 'roul':
       card = (

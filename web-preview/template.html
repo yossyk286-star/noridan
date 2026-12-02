@@ -440,6 +440,22 @@ body.hurry10::after { content: ""; position: fixed; inset: 0; pointer-events: no
 /* 傾けたらアウト：水準器 */
 .tl-lim { margin: 4px 0 0; font-family: var(--display); font-size: var(--fs-d1); line-height: 1; }
 .tl-lim small { display: block; font-family: inherit; font-size: var(--fs-cap); opacity: .65; margin-top: 4px; }
+.tl-scale { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tl-scale .tl-lim { font-size: var(--fs-head); }
+.tl-scale .tl-lim small { display: inline; font-size: var(--fs-sm); opacity: 1; margin: 0 0 0 4px; }
+.tl-sc-row { display: flex; justify-content: center; gap: 10px; }
+.tl-sc { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: .45; }
+.tl-sc.on { opacity: 1; }
+.tl-sc svg { width: 84px; height: 37px; }
+.tl-sc-floor { stroke: currentColor; stroke-width: 2; stroke-dasharray: 3 3; }
+.tl-sc-ph { fill: var(--muted); }
+.tl-sc.on .tl-sc-ph { fill: var(--futsu); }
+.tl-sc b { font-family: var(--display); font-weight: 400; font-size: var(--fs-sm); line-height: 1.1; }
+.tl-sc.on b { font-size: var(--fs-title-s); }
+.tl-sc.on .tl-sc-mm { font-size: var(--fs-sm); }
+.tl-sc-mm { font-family: var(--body); font-size: 13px; font-weight: 900; }
+.tl-sc-note { margin: 0; font-size: 13px; font-weight: 900; color: var(--muted); line-height: 1.5; }
+@media (max-height: 760px) { .tl-sc-note { display: none; } .tl-sc svg { width: 64px; height: 28px; } .tl-scale { gap: 2px; } .tl-scale .tl-lim { font-size: var(--fs-title); } }
 .tl-count { margin: 0; font-family: var(--display); font-size: clamp(96px, 34vw, 150px); line-height: 1; animation: pulse .8s ease-in-out infinite; }
 /* ため（結果の前のドラムロール） */
 .hold-card { cursor: pointer; gap: 20px !important; }

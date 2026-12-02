@@ -2234,12 +2234,12 @@ function vTiltCard() {
       <p class="prog">第${tl.round}回戦・${tl.pass + 1}回目・${tl.k % pn + 1}/${pn}組目</p>
       <div class="tl-duo">${bigWho(tl.who)}<span class="tl-x">×</span>${bigWho(tl.mate)}</div>
       <p class="hand-note">2人で向かい合って、片手ずつ<b>手のひらをぴったり合わせて</b>並べる。<br>その上にスマホを平らに乗せて10秒キープ。<br>どっちが傾けても<b>2人ともアウト</b></p>
-      <p class="tl-lim">${lim}°<small>超えたら2人ともアウト</small></p>
+${tiltScale(lim, "2人ともアウト")}
     </div>` : `<div class="odai mode-card center" id="card">
       <p class="prog">第${tl.round}回戦・${tl.pass + 1}回目・${tl.k % pn + 1}/${pn}人目</p>
       ${bigWho(tl.who, "の番")}
       <p class="hand-note">画面を上にして、手のひらに平らに乗せて。<br>周りは触らへんかったら、しゃべって邪魔してOK</p>
-      <p class="tl-lim">${lim}°<small>超えたらアウト</small></p>
+${tiltScale(lim, "アウト")}
     </div>`; }
     case "count": return `<div class="odai mode-card center" id="card">
       <p class="prog">${tiltNames(tl)}、動くな…</p>
@@ -2276,6 +2276,12 @@ function vTiltCard() {
     case "batsu": return vCard();
   }
   return "";
+}
+// 案01(review-11) ○°がピンとこない → 横から見たスマホの絵で「片側が約○ミリ浮いたら」を見せる（幅71mmのスマホ、絵は3倍に大げさ）
+const TILT_MM = { 1: 1, 3: 4, 5: 6 };
+function tiltScale(lim, who) {
+  const one = (d) => `<span class="tl-sc${d === lim ? " on" : ""}"><svg viewBox="0 0 92 40" aria-hidden="true"><line x1="4" y1="34" x2="88" y2="34" class="tl-sc-floor"/><rect x="10" y="26" width="72" height="7" rx="3" class="tl-sc-ph" transform="rotate(${-d * 3} 10 32)"/></svg><b>${d}°<span class="tl-sc-mm">＝約${TILT_MM[d]}ミリ</span></b></span>`;
+  return `<div class="tl-scale"><p class="tl-lim">${lim}°<small>超えたら${who}</small></p><div class="tl-sc-row">${[1, 3, 5].map(one).join("")}</div><p class="tl-sc-note">横から見て、スマホの片側がこれだけ浮いたらアウト（絵は3倍に大げさにしてる）</p></div>`;
 }
 function vTiltControls() {
   const g = S.game, tl = g.tl, pool = tiltPool(), n = pool.length, last = tl.k % n === n - 1; // その回戦の最後の人（組）
@@ -2628,7 +2634,7 @@ function vGsControls() {
 }
 function vGesture() {
   const g = S.game, gs = g.gs;
-  if (gs.phase === "intro") return vIntroStage("gesture", { extra: `${lvBox({ yurume: "かんたんなお題", futsu: "ふつうのお題", jigoku: "むずいお題" }[S.level])}<div class="ng-min-wrap"><p class="ng-min-h">1人の持ち時間</p><div class="ng-min three">${GS_SEC.map((v) => `<button data-act="gsSec" data-v="${v}" aria-pressed="${gs.sec === v}">${v}秒</button>`).join("")}</div></div>`, btn: "ルーレットで最初の人を決める", act: "gsRoul" });
+  if (gs.phase === "intro") return vIntroStage("gesture", { extra: `${lvBox({ yurume: "かんたんなお題", futsu: "ふつうのお題", jigoku: "むずいお題" }[S.level])}<div class="ng-min-wrap"><p class="ng-min-h">1人の持ち時間</p><div class="ng-min three">${GS_SEC.map((v) => `<button data-act="gsSec" data-v="${v}" aria-pressed="${gs.sec === v}">${v}秒</button>`).join("")}</div></div>`, btn: "最初の人を決める", act: "gsRoul" });
   if (gs.phase === "low") return `<div id="stage" class="${S.flip ? "flipped" : ""}">${vBar()}<div class="deck">${vCard()}</div>${vAccept("gsAccept", `${gs.acted + 1 >= S.members.length ? "点数を見る" : `次は${mName((gs.actor + 1) % S.members.length)}が演じる`}`, g.gacha.every((x) => x.lucky))}</div>`;
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
     ${vBar()}
@@ -2674,7 +2680,7 @@ function vHmControls() {
 }
 function vHomeru() {
   const g = S.game, hm = g.hm;
-  if (hm.phase === "intro") return vIntroStage("homeru", { tag: `${hm.sec}秒`, btn: "ルーレットで最初の人を決める", act: "hmRoul" });
+  if (hm.phase === "intro") return vIntroStage("homeru", { tag: `${hm.sec}秒`, btn: "最初の人を決める", act: "hmRoul" });
   const top = hm.phase === "batsu" ? `<p class="hm-result">${hm.loser === hm.target ? `${mName(hm.target)}が笑ってもうた！` : `${mName(hm.target)}が耐え切った！`}</p>` : "";
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
     ${vBar()}

@@ -5,6 +5,7 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { DeviceMotion } from 'expo-sensors';
+import Svg, { Line, Rect } from 'react-native-svg';
 import { BigButton, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack, AcceptButton } from '../components/Stage';
 import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Outline, Prog } from '../components/ModeParts';
 import { HELP } from '../lib/help';
@@ -352,16 +353,14 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
               <View style={{ flex: 1 }}><HandWho members={members} i={duo[1]} fg="#fff" /></View>
             </View>
             <Note fg="#fff">{'2人で向かい合って、片手ずつ手のひらをぴったり合わせて並べる。\nその上にスマホを平らに乗せて10秒キープ。\nどっちが傾けても2人ともアウト'}</Note>
-            <Text style={[s.lim, { color: '#fff' }]}>{lim}°</Text>
-            <Text style={[s.small, { color: '#fff' }]}>超えたら2人ともアウト</Text>
+            <TiltScale lim={lim} who="2人ともアウト" fg="#fff" />
           </ModeCard>
         ) : (
           <ModeCard pal={pal} center>
             <Prog fg={fg}>{`第${round}回戦・${pass + 1}回目・${(k % pn) + 1}/${pn}人目`}</Prog>
             <HandWho members={members} i={who} sub="の番" fg={fg} />
             <Note fg={fg}>{'画面を上にして、手のひらに平らに乗せて。\n周りは触らへんかったら、しゃべって邪魔してOK'}</Note>
-            <Text style={[s.lim, { color: fg }]}>{lim}°</Text>
-            <Text style={[s.small, { color: fg }]}>超えたらアウト</Text>
+            <TiltScale lim={lim} who="アウト" fg={fg} />
           </ModeCard>
         )
       );
@@ -534,6 +533,37 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
         onQuit={() => { clear(); onQuit(); }}
         onClose={() => setMenu(false)}
       />
+    </View>
+  );
+}
+
+// 案01(review-11) ○°がピンとこない → 横から見たスマホの絵で「片側が約○ミリ浮いたら」を見せる（幅71mmのスマホ、絵は3倍に大げさ）。Web版 tiltScale と同じ
+const TILT_MM: Record<number, number> = { 1: 1, 3: 4, 5: 6 };
+function TiltScale({ lim, who, fg }: { lim: number; who: string; fg: string }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <Text style={{ color: fg, textAlign: 'center' }}>
+        <Text style={[s.lim, { fontSize: 30, lineHeight: 38 }]}>{lim}°</Text>
+        <Text style={{ fontSize: 15, fontWeight: '900' }}>{` 超えたら${who}`}</Text>
+      </Text>
+      <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
+        {[1, 3, 5].map((d) => {
+          const on = d === lim;
+          return (
+            <View key={d} style={{ alignItems: 'center', gap: 2, opacity: on ? 1 : 0.45 }}>
+              <Svg width={84} height={37} viewBox="0 0 92 40">
+                <Line x1={4} y1={34} x2={88} y2={34} stroke={fg} strokeWidth={2} strokeDasharray="3 3" />
+                <Rect x={10} y={26} width={72} height={7} rx={3} fill={on ? C.futsu : C.muted} transform={`rotate(${-d * 3} 10 32)`} />
+              </Svg>
+              <Text style={{ color: fg }}>
+                <Text style={{ fontFamily: F.display, fontSize: on ? 20 : 15 }}>{`${d}°`}</Text>
+                <Text style={{ fontSize: on ? 15 : 13, fontWeight: '900' }}>{`＝約${TILT_MM[d]}ミリ`}</Text>
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      <Text style={{ color: C.muted, fontSize: 13, fontWeight: '900', lineHeight: 19, textAlign: 'center' }}>横から見て、スマホの片側がこれだけ浮いたらアウト（絵は3倍に大げさにしてる）</Text>
     </View>
   );
 }

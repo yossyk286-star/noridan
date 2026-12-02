@@ -148,7 +148,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
   switch (phase) {
     case 'intro':
       card = <IntroCard pal={pal} mode="homeru" tag={`${SEC}秒`} />;
-      controls = <BigButton onBack={onQuit} pal={pal} label="ルーレットで最初の人を決める" onPress={() => { setPicked(null); setPhase('roul'); }} />;
+      controls = <BigButton onBack={onQuit} pal={pal} label="最初の人を決める" onPress={() => { setPicked(null); setPhase('roul'); }} />;
       break;
     case 'roul':
       card = (
