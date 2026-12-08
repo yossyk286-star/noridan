@@ -23,7 +23,7 @@ const K = kingJson as unknown as Record<Kind, string[]>;
 
 /**
  * 王様ゲーム：1人ずつ長押しで番号を見る（1人だけ王様）。王様だーれだ！→ 命令（アプリのおすすめ or 自分で）→ 番号を公開。
- * できへんかった人は罰ガチャ2倍（絶対服従）。夜モードなら夜・深夜の命令も（深夜の触れ合う系は下ネタNGの人を選ばへん・なるべく男女）
+ * できへんかった人は罰ガチャ2倍（絶対服従）。夜モードなら夜・深夜の命令も（深夜の触れ合う系は下ネタ・タッチNGの人を選ばへん・なるべく男女）
  */
 export default function KingScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
   useKeepAwake();

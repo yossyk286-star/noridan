@@ -62,7 +62,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
   const missed = useRef(false);
   const sc = useRef<number[][]>(members.map(() => [])).current;
   const [losers, setLosers] = useState<number[]>([]);
-  // 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタNGの人は入らへん）
+  // 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタ・タッチNGの人は入らへん）
   const pairOk = night === 'shinya' && !CONTENT.noTouch && members.filter((m) => !m.ng).length >= 2;
   const [pairOn, setPairOn] = useState(false);
   const pair = pairOn && pairOk;

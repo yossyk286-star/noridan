@@ -21,7 +21,7 @@ const DEEP = { bg: '#120c1d', edge: C.deep };
 
 /**
  * ポッキーゲーム（深夜だけ）：2人で両端をくわえて交互に食べ進める。
- * 先に離した方が罰、折れたら2人とも罰、最後まで行けたらセーフ。下ネタNGの人は入らへん。組む相手はなるべく異性
+ * 先に離した方が罰、折れたら2人とも罰、最後まで行けたらセーフ。下ネタ・タッチNGの人は入らへん。組む相手はなるべく異性
  */
 export default function PockyScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
   useKeepAwake();

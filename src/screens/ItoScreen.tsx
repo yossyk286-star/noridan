@@ -180,7 +180,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
               );
             })}
           </View>
-          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」`} note={night ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る${members.some((m) => m.ng) ? '（下ネタNGの人がおるので今回は混ぜへん）' : ''}` : undefined} />
+          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」`} note={night ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る${members.some((m) => m.ng) ? '（下ネタ・タッチNGの人がおるので今回は混ぜへん）' : ''}` : undefined} />
         </IntroCard>
       );
       controls = <BigButton onBack={onQuit} pal={pal} label="数字を配る" onPress={newRound} />;

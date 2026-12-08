@@ -194,7 +194,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
             <Text style={[s.qBig, { color: fg }]} adjustsFontSizeToFit>{round.q}</Text>
           </View>
           {ruleTag}
-          <Text style={[s.small, { color: fg }]}>{duo ? '自分も選べる。' : '自分以外の誰かに、'}こっそり1票{round.night ? '（下ネタNGの人は候補に出えへん）' : ''}</Text>
+          <Text style={[s.small, { color: fg }]}>{duo ? '自分も選べる。' : '自分以外の誰かに、'}こっそり1票{round.night ? '（下ネタ・タッチNGの人は候補に出えへん）' : ''}</Text>
         </ModeCard>
       );
       controls = (

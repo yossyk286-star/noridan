@@ -306,7 +306,7 @@ export function makeCard(kind: string, tpl: string, members: Member[], p: number
   };
 }
 
-/** 夜お題を出していいか（下ネタNGの人を巻き込まない） */
+/** 夜お題を出していいか（下ネタ・タッチNGの人を巻き込まない） */
 function canYoru(tpl: string, members: Member[], p: number) {
   // 全員参加の夜お題は、NGの人も指差される側に入ってしまうので出さない
   if (tpl.startsWith('全員') && members.some((m) => m.ng)) return false;
@@ -430,7 +430,7 @@ export class Decks {
   }
 
   /** NGワードを1つ（今配ってるワードとは被らせへん） */
-  /** 地獄度で言葉の言いやすさが変わる。夜・深夜は恋愛・下ネタ寄りも混ざる（下ネタNGの人には配らへん） */
+  /** 地獄度で言葉の言いやすさが変わる。夜・深夜は恋愛・下ネタ寄りも混ざる（下ネタ・タッチNGの人には配らへん） */
   ngWord(exclude: string[], member?: Member): string {
     let key: Level | 'yoru' | 'shinya' = this.level;
     const shinya = this.night === 'shinya' && ALLOW_SHINYA;
@@ -442,7 +442,7 @@ export class Decks {
     }
     return pick(words[this.level].filter((w) => !exclude.includes(w)));
   }
-  /** 神経衰弱のペア（マークが被らんように）。夜・深夜はお題も夜寄りに混ぜる（下ネタNGの人がおる時は混ぜへん） */
+  /** 神経衰弱のペア（マークが被らんように）。夜・深夜はお題も夜寄りに混ぜる（下ネタ・タッチNGの人がおる時は混ぜへん） */
   memoryPairs(level: Level, night: Night, members: Member[], count = 7): { tpl: string; ch: string; yoru: boolean; deep: boolean }[] {
     const n = members.length;
     const anyNg = members.some((m) => m.ng);
@@ -463,7 +463,7 @@ export class Decks {
     }
     return out;
   }
-  /** 早押しジェスチャーのお題。夜・深夜は恋愛・ちょいエロ寄りも混ぜる（下ネタNGの人がおる時は混ぜへん） */
+  /** 早押しジェスチャーのお題。夜・深夜は恋愛・ちょいエロ寄りも混ぜる（下ネタ・タッチNGの人がおる時は混ぜへん） */
   gesture(level: Level, night: Night, members: Member[]): { text: string; night: 'yoru' | 'shinya' | false } {
     let key: Level | 'yoru' | 'shinya' = level;
     const shinya = night === 'shinya' && ALLOW_SHINYA;
@@ -471,7 +471,7 @@ export class Decks {
     const text = this.str('gs_' + key, (gestureJson as unknown as Record<string, string[]>)[key], 99)!;
     return { text, night: key === 'yoru' || key === 'shinya' ? key : false };
   }
-  /** 褒め殺しのテーマ。夜・深夜は色気寄りも（どっちかが下ネタNGなら普通のだけ） */
+  /** 褒め殺しのテーマ。夜・深夜は色気寄りも（どっちかが下ネタ・タッチNGなら普通のだけ） */
   homeru(night: Night, okNight: boolean): { theme: string; night: 'yoru' | 'shinya' | false } {
     const shinya = night === 'shinya' && ALLOW_SHINYA;
     const key = night && okNight && Math.random() < (shinya ? 0.5 : 0.3) ? (shinya && Math.random() < 0.6 ? 'shinya' : 'yoru') : 'normal';
@@ -482,7 +482,7 @@ export class Decks {
   ngTopic(): string {
     return this.str('ngt', ngwords.topics, 99)!;
   }
-  /** ぶっちゃけ投票の質問。夜・深夜はたまに下ネタ（候補から下ネタNGの人を外す） */
+  /** ぶっちゃけ投票の質問。夜・深夜はたまに下ネタ（候補から下ネタ・タッチNGの人を外す） */
   vote(level: Level, night: Night, members: Member[]): { q: string; good: boolean; night: 'yoru' | 'shinya' | false; cands: number[] } {
     const ok = members.map((_, i) => i).filter((i) => !members[i].ng);
     const shinya = night === 'shinya' && ALLOW_SHINYA;
@@ -506,7 +506,7 @@ export class Decks {
     if (!d || !d.length) d = this.decks[key] = shuffle(list.slice());
     return d.pop()!;
   }
-  /** ワードウルフのお題の組。どっちが市民のお題かはランダム。夜は下ネタNGの人がおらん時だけ */
+  /** ワードウルフのお題の組。どっちが市民のお題かはランダム。夜は下ネタ・タッチNGの人がおらん時だけ */
   wolf(level: Level, night: Night, members: Member[]): { maj: string; min: string; night: 'yoru' | 'shinya' | false } {
     let key: Level | 'yoru' | 'shinya' = level;
     const shinya = night === 'shinya' && ALLOW_SHINYA;
@@ -537,8 +537,8 @@ export class Decks {
   /** 地獄度（深夜×地獄は罰も全部深夜系） */
   level: Level = 'futsu';
 
-  /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタNGの人には普通の罰） */
-  /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタNGの人には普通の罰）。n が2以上（罰2倍）の時は、2倍にしても意味が通る罰だけ */
+  /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタ・タッチNGの人には普通の罰） */
+  /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタ・タッチNGの人には普通の罰）。n が2以上（罰2倍）の時は、2倍にしても意味が通る罰だけ */
   batsu(members: Member[], p: number, n = 1, noLucky = false): { segments: Segment[]; lucky: boolean; night?: 'yoru' | 'shinya'; tpl?: string; fo?: { noNg?: boolean; shinya?: boolean } } {
     const pickFrom = (key: string, list: string[]) => {
       if (n < 2) return this.str(key, list, members.length);
@@ -553,7 +553,7 @@ export class Decks {
     }
     if (list !== 'bad') {
       const tpl = pickFrom('batsu_' + list, batsu[list]);
-      // 巻き込む相手（{X}）も下ネタNGやない人だけ。おらへんかったら普通の罰
+      // 巻き込む相手（{X}）も下ネタ・タッチNGやない人だけ。おらへんかったら普通の罰
       const okX = members.some((m, j) => j !== p && !m.ng);
       const fo = { noNg: true, shinya: this.night === 'shinya' };
       if (tpl && (!tpl.includes('{X}') || okX)) return { segments: fill(tpl, members, p, fo), lucky: false, night: list, tpl, fo };
@@ -569,7 +569,7 @@ export class Decks {
   gachaOrPick(members: Member[], losers: number[], cnt: (i: number) => number, winner = -1): { items: GachaItem[] } | { pick: BatsuPick } {
     const items = () => ({ items: losers.map((i) => ({ i, n: cnt(i), ...this.batsu(members, i, cnt(i)) })) });
     if (members.length <= 2 || winner < 0 || !losers.length || losers.includes(winner) || Math.random() < CHANCE.lucky) return items();
-    // 下ネタNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
+    // 下ネタ・タッチNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
     const ref = losers.find((i) => members[i].ng) ?? losers[0];
     const n = cnt(ref);
     const opts: ReturnType<Decks['batsu']>[] = [];

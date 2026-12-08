@@ -279,7 +279,7 @@ function clearText(tpl) {
   if (/たら2人とも罰/.test(tpl)) return "2人ともセーフ";
   return "";
 }
-// 夜お題に巻き込める人（下ネタNGの人は外す）
+// 夜お題に巻き込める人（下ネタ・タッチNGの人は外す）
 const okForYoru = (i) => !S.members[i].ng;
 function canYoru(tpl, p) {
   // 全員参加の夜お題は、NGの人も指差される側に入ってしまうので、NGが1人でもいたら出さない
@@ -442,7 +442,7 @@ function finishCard() {
     render(true);
   } else advance();
 }
-// 罰ガチャの中身を1つ引く。夜・深夜は罰も過激に（下ネタNGの人には普通の罰）
+// 罰ガチャの中身を1つ引く。夜・深夜は罰も過激に（下ネタ・タッチNGの人には普通の罰）
 // 罰2倍（×2）の時は、2倍にしても意味が通る罰だけ（「ひと口飲む」「10秒」「3つ言う」みたいに数があるやつ）
 const DOUBLEABLE = /ひと口|ふた口|飲む|\d+\s*(秒|回|つ|個|件|枚|小節|連発|発|杯|周|曲|本|段|行|文字)|[一二三]回/;
 // 2倍にすると気まずい・しんどい・意味が変になる罰は2倍の対象から外す：同じ言葉を何回も言う／見つめる・触れる・ハグを長くする／選ぶ数が増える／写真や履歴を2つ見せる／ふた口→4口／長すぎる時間・多すぎる個数
@@ -502,7 +502,7 @@ function drawBatsu(i, n = 1, noLucky = false) {
   }
   if (list !== "bad") {
     const tpl = drawBatsuFrom("batsu_" + list, DATA.batsu[list], n);
-    // 巻き込む相手（{X}）も下ネタNGやない人だけ。おらへんかったら普通の罰
+    // 巻き込む相手（{X}）も下ネタ・タッチNGやない人だけ。おらへんかったら普通の罰
     if (tpl && (!tpl.includes("{X}") || others(i).some(okForYoru))) return { lucky: false, night: list, tpl, fo: { noNg: true }, html: fill(tpl, i, { noNg: true }) };
   }
   const tpl = dateOn() ? drawBatsuFrom("batsu_date_" + S.dateRel, datePool(null), n) : drawBatsuFrom("batsu", DATA.batsu.bad, n);
@@ -520,7 +520,7 @@ function makeGacha(losers, n, winner = -1) {
   const g = S.game;
   g.pick = null;
   if (S.members.length > 2 && winner >= 0 && losers.length && !losers.includes(winner) && Math.random() >= CHANCE.lucky) { // 2人の時は選ばせんと、いつも通りランダム
-    // 下ネタNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
+    // 下ネタ・タッチNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
     const ref = losers.find((t) => S.members[t].ng) ?? losers[0];
     const opts = [];
     for (let k = 0; k < 8 && opts.length < 2; k++) {
@@ -842,7 +842,7 @@ function cardSpeech() {
 // ---------- NGワード ----------
 // 1人ずつスマホを回して「自分以外のNGワード」を覚える。自分のワードは自分だけ知らん。言わされたらアウト
 // 地獄度で言葉の言いやすさが変わる（ゆるめ=たまにしか言わん、地獄=絶対言うてまう口ぐせ）。
-// 夜・深夜は恋愛・下ネタ寄りのワードも混ざる（下ネタNGの人には配らへん）
+// 夜・深夜は恋愛・下ネタ寄りのワードも混ざる（下ネタ・タッチNGの人には配らへん）
 const NG_LV = { yurume: "たまにしか言わん言葉", futsu: "そこそこ言う言葉", jigoku: "絶対言うてまう口ぐせ" };
 function ngPick(exclude, i) {
   const used = new Set(exclude);
@@ -928,7 +928,7 @@ function startVoteRound() {
   const q = vt.duo ? deckPop("vote2_" + key, DATA.vote[key].filter((x) => !VT_DUO_NG.test(textOf(x)) && contentOk(x))) : draw("vote_" + key, DATA.vote[key]);
   vt.q = vt.duo ? vtDuo(textOf(q)) : textOf(q);
   vt.good = typeof q === "object" && !!q.good; // 褒める系は票が一番少ない人、イジる系は一番多い人が罰
-  // 夜の質問は下ネタNGの人を候補から外す
+  // 夜の質問は下ネタ・タッチNGの人を候補から外す
   vt.cands = S.members.map((_, i) => i).filter((i) => !vt.night || okForYoru(i));
   vt.votes = Array(n).fill(null);
   const s0 = (vt.round - 1) % n;
@@ -1098,7 +1098,7 @@ async function tiltAsk() {
   if (tiltSensor.perm === "granted") tiltListen();
 }
 const tiltLive = () => tiltSensor.at && Date.now() - tiltSensor.at < 1500; // センサーの値が来てるか
-// 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタNGの人は入らへん）
+// 深夜モードだけ：2人で手を合わせて、その上にスマホを乗せる。どっちが傾けても2人ともアウト（下ネタ・タッチNGの人は入らへん）
 const tiltPairOk = () => S.night === "shinya" && !S.noTouch && S.members.filter((m) => !m.ng).length >= 2;
 const tiltPool = () => { const tl = S.game.tl; return tl.pair ? S.members.map((_, i) => i).filter(okForYoru) : S.members.map((_, i) => i); };
 const tiltDuo = (tl) => (tl.mate != null ? [tl.who, tl.mate] : [tl.who]);
@@ -1619,7 +1619,7 @@ function kgRound() {
   kg.k = 0; kg.cmd = null; kg.refuse = []; g.doer = 0; kg.phase = "deal";
 }
 const kgWho = (kg, no) => kg.num.findIndex((v, i) => v === no && i !== kg.king);
-// 命令を選ぶ：夜モードなら夜・深夜の命令も。深夜の触れ合う系は下ネタNGの人を選ばへん＆なるべく男女
+// 命令を選ぶ：夜モードなら夜・深夜の命令も。深夜の触れ合う系は下ネタ・タッチNGの人を選ばへん＆なるべく男女
 function kgPick() {
   const kg = S.game.kg, n = S.members.length, nums = S.members.map((_, i) => i).filter((i) => i !== kg.king);
   const r = Math.random();
@@ -1929,7 +1929,7 @@ function fcAfter() {
 }
 
 // ---------- 深夜だけの接触系（目隠し当て・ポッキーゲーム） ----------
-// 下ネタNGの人は入らへん。組む相手はなるべく異性（sexPrefer）
+// 下ネタ・タッチNGの人は入らへん。組む相手はなるべく異性（sexPrefer）
 const nightPool = () => S.members.map((_, i) => i).filter(okForYoru);
 // 目隠し当て：番の人が目をつぶって、アプリが決めた人がそっと触る。誰やったか当てる。当てたら触った人、外したら当てた人が罰
 const BL_SEC = 5; // 触る時間（秒）
@@ -2315,7 +2315,7 @@ const mmOk = (t) => /^\{P\}、/.test(t) && usable(t) && contentOk(t) && !blocked
 function mmDeal() {
   const g = S.game, n = S.members.length;
   g.doer = 0; g.cur = 0;
-  // 夜・深夜はお題も夜寄りに混ぜる（下ネタNGの人がおる時は、誰が揃えるかわからへんので混ぜへん）
+  // 夜・深夜はお題も夜寄りに混ぜる（下ネタ・タッチNGの人がおる時は、誰が揃えるかわからへんので混ぜへん）
   const pools = [DATA.odai[S.level]];
   if (S.night && !S.members.some((m) => m.ng)) pools.push(DATA.odai.yoru);
   if (S.night === "shinya" && !S.members.some((m) => m.ng)) pools.push(DATA.odai.shinya, DATA.odai.shinya);
@@ -2417,7 +2417,7 @@ function itRound() {
   it.round++;
   it.coop = S.itCoop; it.punish = null; it.won = false; it.broke = -1;
   if (it.life == null || it.life <= 0) it.life = ITO_LIFE; // 協力型のライフ（0になったら罰のあと回復）
-  // 夜・深夜はお題も夜寄りに（下ネタNGの人がおる時は混ぜへん）
+  // 夜・深夜はお題も夜寄りに（下ネタ・タッチNGの人がおる時は混ぜへん）
   let key = S.level;
   if (S.night && !S.members.some((m) => m.ng) && Math.random() < (S.night === "shinya" ? 0.6 : 0.3)) key = S.night === "shinya" && Math.random() < 0.6 ? "shinya" : "yoru";
   it.night = key === "yoru" || key === "shinya" ? key : false;

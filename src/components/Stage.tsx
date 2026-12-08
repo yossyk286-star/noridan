@@ -1152,7 +1152,7 @@ export function RulesSheet({ visible, night, onClose, custom }: { visible: boole
   useEffect(() => { if (!visible) setMore(false); }, [visible]);
   const help = Object.values(HELP).find((h) => h && (h as { rules?: unknown }).rules === custom) ?? HELP.odai;
   const items: [string, string][] = [...(custom ?? HELP.odai.rules)];
-  if (night) items.push(['夜モード', '夜・深夜のお題や罰も混ざる。下ネタNGの人には振られへん。夜お題は「無理！」で罰なしパス']);
+  if (night) items.push(['夜モード', '夜・深夜のお題や罰も混ざる。下ネタ・タッチNGの人には振られへん。夜お題は「無理！」で罰なしパス']);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.sheetBack} onPress={onClose}>

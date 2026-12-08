@@ -25,7 +25,7 @@ const DEEP = { bg: '#120c1d', edge: C.deep };
 
 /**
  * 目隠し当て（深夜だけ）：番の人が目をつぶって、アプリが決めた人がそっと触る。誰やったか当てる。
- * 当てたら触った人（バレた）、外したら当てた人が罰。下ネタNGの人は入らへん。組む相手はなるべく異性
+ * 当てたら触った人（バレた）、外したら当てた人が罰。下ネタ・タッチNGの人は入らへん。組む相手はなるべく異性
  */
 export default function BlindScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
   useKeepAwake();

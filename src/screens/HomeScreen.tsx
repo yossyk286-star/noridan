@@ -279,12 +279,12 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             </View>
             {night && (
               <Tap onPress={() => toggleNg(sel)} accessibilityState={{ selected: !!members[sel].ng }} style={[s.ng, members[sel].ng && s.ngOn]}>
-                <Text style={[s.ngText, members[sel].ng && { color: C.ink }]}>{members[sel].ng ? '下ネタNG' : '下ネタOK'}</Text>
+                <Text style={[s.ngText, members[sel].ng && { color: C.ink }]}>{members[sel].ng ? '下ネタ・タッチNG' : '下ネタ・タッチOK'}</Text>
               </Tap>
             )}
           </View>
         )}
-        {night ? <Text style={s.note}>名前を押すと 男/女・下ネタNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</Text> : null}
+        {night ? <Text style={s.note}>名前を押すと 男/女・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</Text> : null}
 
         {others.length > 0 && (
           <View style={{ gap: 8, marginTop: 6 }}>
@@ -524,7 +524,7 @@ function StepHead({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-// 遊び方の一覧（タブで分ける）。cat: basic=定番 / phone=スマホで勝負 / talk=話す・ノリ / brain=頭を使う / deep=深夜。min=最低人数、ok=下ネタOKの人の最低人数、t=目安時間
+// 遊び方の一覧（タブで分ける）。cat: basic=定番 / phone=スマホで勝負 / talk=話す・ノリ / brain=頭を使う / deep=深夜。min=最低人数、ok=下ネタ・タッチOKの人の最低人数、t=目安時間
 type Cat = 'basic' | 'phone' | 'talk' | 'brain' | 'deep';
 export const MODE_LIST: { m: Mode; ic: IconName; cat: Cat; t: string; min?: number; ok?: number }[] = [
   { m: 'odai', ic: 'cards', cat: 'basic', t: '好きなだけ' },
@@ -653,7 +653,7 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
       </ScrollView>
       <View style={s.tiles}>
         {shown.map((x, k) => {
-          const why = x.min && members.length < x.min ? `${x.min}人から遊べる` : x.ok && okN < x.ok ? `下ネタOKの人が${x.ok}人から` : '';
+          const why = x.min && members.length < x.min ? `${x.min}人から遊べる` : x.ok && okN < x.ok ? `下ネタ・タッチOKの人が${x.ok}人から` : '';
           // 案3 どのタブでも上の2つを横長で大きく（よく遊ぶは1番目だけ）
           const big = cur === 'fav' ? k === 0 && shown.length > 1 : k < 2 && shown.length > 4;
           const cc = CAT_COLOR[x.cat];
@@ -720,7 +720,7 @@ function NightAsk({ kind, onOk, onCancel }: { kind: 'yoru' | 'shinya'; onOk: () 
         <Neon color={C.deep} style={[s.nightTitle, { fontSize: 30, lineHeight: 34, marginTop: -6 }]}>（エロがりモード）</Neon>
         <Text style={s.nightLead}>お題が全部下ネタになる。ハグや手つなぎくらいの軽いタッチもあり（脱ぐ系はなし）。嫌なお題は罰なしでパスできる。</Text>
         <View style={{ gap: 8 }}>
-          {['全員20歳以上で、全員がOKしてること', '触られるのが嫌な人は「下ネタNG」に。NGの人には振られへん', '戻りたくなったらモード選択の「夜」「通常」で戻れる'].map((r) => (
+          {['全員20歳以上で、全員がOKしてること', '触られるのが嫌な人は「下ネタ・タッチNG」に。NGの人には振られへん', '戻りたくなったらモード選択の「夜」「通常」で戻れる'].map((r) => (
             <Text key={r} style={s.nightRule}>・{r}</Text>
           ))}
         </View>
@@ -740,7 +740,7 @@ function NightAsk({ kind, onOk, onCancel }: { kind: 'yoru' | 'shinya'; onOk: () 
       <Neon color={C.night} style={s.nightTitle}>夜モード</Neon>
       <Text style={s.nightLead}>恋愛・下ネタ寄りのお題が混ざるモード。夜はしゃべるだけ、深夜はハグや手つなぎくらいの軽いタッチもあり（脱ぐ系はなし）。嫌なお題は罰なしでパスできる。</Text>
       <View style={{ gap: 8 }}>
-        {['全員20歳以上で、全員がOKしてること', '夜お題は「無理」を押したら罰なしでパスできる', 'メンバーごとに「下ネタNG」にできる。NGの人には振られへん'].map((r) => (
+        {['全員20歳以上で、全員がOKしてること', '夜お題は「無理」を押したら罰なしでパスできる', 'メンバーごとに「下ネタ・タッチNG」にできる。NGの人には振られへん'].map((r) => (
           <Text key={r} style={s.nightRule}>・{r}</Text>
         ))}
       </View>

@@ -261,7 +261,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
     case 'intro':
       card = (
         <IntroCard pal={pal} mode="wolf" tag={`${n}人`}>
-          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」`} note={night ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る${members.some((m) => m.ng) ? '（下ネタNGの人がおるので今回は混ぜへん）' : ''}` : undefined} />
+          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」`} note={night ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る${members.some((m) => m.ng) ? '（下ネタ・タッチNGの人がおるので今回は混ぜへん）' : ''}` : undefined} />
           <Text style={{ color: fg, fontSize: 15, fontWeight: '800' }}>{`おまかせ：話し合い${minutes}分・ウルフ${Math.min(wolfCount(), maxCount(n))}人${n >= 4 && peace ? '・全員市民の回もたまにある' : ''}`}</Text>
           {!setOpen ? (
             <Tap onPress={() => setSetOpen(true)} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>

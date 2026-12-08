@@ -315,9 +315,9 @@ function vHome1() {
   ${open !== null ? `<div class="mem-detail" style="--mc:${colorOf(open)}">
     <form class="mem-rename" id="renameForm" data-i="${open}"><label for="renameIn" class="sr">名前を変える</label><input id="renameIn" maxlength="10" value="${esc(ms[open].name)}" autocomplete="off" enterkeyhint="done"><button type="submit">名前を変える</button></form>
     <div class="sex" role="group" aria-label="${esc(ms[open].name)}の性別">${[["m", "男"], ["f", "女"]].map(([v, t]) => `<button data-act="sex" data-i="${open}" data-v="${v}" aria-pressed="${ms[open].sex === v}" class="${v}">${t}</button>`).join("")}</div>
-    ${S.night ? `<button class="ng" data-act="ng" data-i="${open}" aria-pressed="${!!ms[open].ng}">${ms[open].ng ? "下ネタNG" : "下ネタOK"}</button>` : ""}
+    ${S.night ? `<button class="ng" data-act="ng" data-i="${open}" aria-pressed="${!!ms[open].ng}">${ms[open].ng ? "下ネタ・タッチNG" : "下ネタ・タッチOK"}</button>` : ""}
   </div>` : ""}
-  ${S.night ? `<p class="note">名前を押すと 男/女・下ネタNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</p>` : ""}
+  ${S.night ? `<p class="note">名前を押すと 男/女・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</p>` : ""}
   ${groups.length ? `<section class="groups">
     <p class="h2">ほかのメンバー</p>
     ${groups.map((g, k) => `<button class="group" data-act="loadGroup" data-i="${k}">${ICON.users}<span>${g.map((m) => esc(m.name)).join("・")}</span></button>`).join("")}
@@ -343,7 +343,7 @@ function vQuickPicks() {
 }
 
 // ---------- 遊び方の一覧（タブで分ける） ----------
-// cat: 定番 / phone=スマホで勝負 / talk=話す・ノリ / brain=頭を使う / deep=深夜。min=最低人数、ok=下ネタOKの人の最低人数（深夜）、t=目安時間
+// cat: 定番 / phone=スマホで勝負 / talk=話す・ノリ / brain=頭を使う / deep=深夜。min=最低人数、ok=下ネタ・タッチOKの人の最低人数（深夜）、t=目安時間
 const MODE_LIST = [
   { m: "odai", ic: "cards", cat: "basic", t: "好きなだけ" },
   { m: "king", ic: "king", cat: "basic", t: "1回 2分", min: 3 },
@@ -399,7 +399,7 @@ function vModeTabs() {
   const tabFx = !!S.tabFx && !calmMotion(); S.tabFx = false;
   // 色面のタイル（種類ごとに色を決めて、タイル全体とアイコンの色で見分ける）。よく遊ぶタブの1番目だけ大きく
   const card = (x, k) => {
-    const why = x.min && S.members.length < x.min ? `${x.min}人から遊べる` : x.ok && okN < x.ok ? `下ネタOKの人が${x.ok}人から` : "";
+    const why = x.min && S.members.length < x.min ? `${x.min}人から遊べる` : x.ok && okN < x.ok ? `下ネタ・タッチOKの人が${x.ok}人から` : "";
     const ppl = x.ok ? `OK${x.ok}人〜` : `${x.min || 2}人〜`;
     // 案3 どのタブでも上の2つ（すべて・定番ならアホお題と王様）を横長で大きく。よく遊ぶは1番目だけ
     const big = tab === "fav" ? k === 0 && shown.length > 1 : k < 2 && shown.length > 4;
@@ -469,7 +469,7 @@ function vNightAsk() {
     <p class="night-lead">お題が<b>全部</b>下ネタになる。ハグや手つなぎくらいの軽いタッチもあり（脱ぐ系はなし）。嫌なお題は罰なしでパスできる。</p>
     <ul class="night-rules">
       <li>全員20歳以上で、全員がOKしてること</li>
-      <li>触られるのが嫌な人は「下ネタNG」に。NGの人には振られへん</li>
+      <li>触られるのが嫌な人は「下ネタ・タッチNG」に。NGの人には振られへん</li>
       <li>戻りたくなったらモード選択の「夜」「通常」で戻れる</li>
     </ul>
     <div class="row2"><button class="ghost" data-act="nightCancel">やめとく</button><button class="big" data-act="nightOn">全員OK</button></div>
@@ -482,7 +482,7 @@ function vNightAsk() {
     <ul class="night-rules">
       <li>全員20歳以上で、全員がOKしてること</li>
       <li>夜お題は「無理」を押したら罰なしでパスできる</li>
-      <li>メンバーごとに「下ネタNG」にできる。NGの人には振られへん</li>
+      <li>メンバーごとに「下ネタ・タッチNG」にできる。NGの人には振られへん</li>
     </ul>
     <div class="row2"><button class="ghost" data-act="nightCancel">やめとく</button><button class="big" data-act="nightOn">全員OK</button></div>
   </div>`;
@@ -569,7 +569,7 @@ function vSheet() {
           <button data-act="nightLv" data-v="yoru" aria-pressed="${S.night === "yoru"}">夜<small>たまに下ネタ</small></button>
           <button data-act="nightLv" data-v="shinya" aria-pressed="${S.night === "shinya"}"${S.night !== "shinya" && S.screen !== "home" ? " disabled" : ""}>深夜<small>${S.night !== "shinya" && S.screen !== "home" ? "最初の画面で選べる" : "全部下ネタ"}</small></button>
         </div>
-        <p class="note">夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐ系はなし）。下ネタNGの人には振られへん。夜お題は「無理」で罰なしパス。</p>
+        <p class="note">夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐ系はなし）。下ネタ・タッチNGの人には振られへん。夜お題は「無理」で罰なしパス。</p>
         <button class="ghost" data-act="nightOff">夜モードをやめる</button>
       </div>` : ""}
       <button class="ghost" data-act="coachReset">ひとこと説明をもう1回出す<small class="ghost-sub">ゲーム中に出る「わかった」の説明がまた出る</small></button>
@@ -1074,7 +1074,7 @@ function vRules() {
   const md = S.rulesMode || S.game?.mode || "odai";
   const h = HELP[md] || HELP.odai;
   const items = [...h.rules];
-  if (S.night && md !== "vote") items.push(["夜モード", "夜・深夜のお題や罰も混ざる。下ネタNGの人には振られへん。夜お題は「無理！」で罰なしパス"]);
+  if (S.night && md !== "vote") items.push(["夜モード", "夜・深夜のお題や罰も混ざる。下ネタ・タッチNGの人には振られへん。夜お題は「無理！」で罰なしパス"]);
   return `
   <div class="sheet-back" data-act="rulesClose">
     <div class="sheet rules-sheet" role="dialog" aria-label="ルール早見表" data-stop>
@@ -1278,7 +1278,7 @@ function vVoteCard() {
       ${qHead}
       <p class="txt" style="font-size:${fitSize(vt.q, false)}"><span>${esc(vt.q)}</span></p>
       <p class="vote-rule ${vt.good ? "good" : "bad"}">${vt.duo ? (vt.good ? "2人が同じ人を選んだら、<b>選ばれへんかった方</b>が罰" : "2人が同じ人を選んだら、<b>その人</b>が罰") + "。割れたらセーフ" : vt.good ? "褒める系：票が一番<b>少ない</b>人が罰" : "イジる系：票が一番<b>多い</b>人が罰"}</p>
-      <p class="how-note">${vt.duo ? "自分も選べる。" : "自分以外の誰かに、"}こっそり1票${vt.night ? "（下ネタNGの人は候補に出えへん）" : ""}</p>
+      <p class="how-note">${vt.duo ? "自分も選べる。" : "自分以外の誰かに、"}こっそり1票${vt.night ? "（下ネタ・タッチNGの人は候補に出えへん）" : ""}</p>
     </div>`;
     case "hand": { const v = vt.order[vt.k]; return `<div class="odai ${nc} mode-card center" id="card">
       <p class="prog">${vt.runoff ? "決選投票 " : "投票 "}${vt.k + 1} / ${n}</p>
@@ -2564,7 +2564,7 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
     <div class="intro-acts"><button class="intro-back" data-act="home" aria-label="遊び方を選び直す">${ICON.back}<span>戻る</span></button><button class="big" data-act="${act}" ${disabled ? "disabled" : ""}>${btn}</button></div>
   </div>`;
 }
-const nightNote = (noNg) => (S.night ? `<small>${S.night === "shinya" ? "深夜" : "夜"}モードのお題も出る${noNg && S.members.some((m) => m.ng) ? "（下ネタNGの人がおるので今回は混ぜへん）" : ""}</small>` : "");
+const nightNote = (noNg) => (S.night ? `<small>${S.night === "shinya" ? "深夜" : "夜"}モードのお題も出る${noNg && S.members.some((m) => m.ng) ? "（下ネタ・タッチNGの人がおるので今回は混ぜへん）" : ""}</small>` : "");
 const lvBox = (text = "", noNg = true) => `<p class="ng-lv">地獄度は「${LV[S.level]}」${text ? `：${duoText(text)}` : ""}${nightNote(noNg)}</p>`;
 // 28 2人の時は説明の「一番〇〇な人」→「〇〇な方」、「全員」→「2人とも」
 const duoText = (t) => (S.members.length === 2 && t ? String(t).replace(/一番([^、。「」（）()\s<>]{1,10}?)人/g, "$1方").replace(/全員の/g, "2人の").replace(/全員/g, "2人とも") : t);
@@ -2672,7 +2672,7 @@ function vHmControls() {
     case "count": return `<p class="hint">まだやで…</p>`;
     case "go": return `<div class="verdict">
       <button class="vd ng" data-act="hmLaugh"><b>笑った・照れた</b><small>${mName(hm.target)}に罰</small></button>
-      <button class="vd ok" data-act="hmGiveUp"><b>褒めるの限界</b><small>${mName(hm.praiser)}に罰</small></button>
+      <button class="vd ok" data-act="hmGiveUp"><b>もう褒められへん</b><small>${mName(hm.praiser)}に罰</small></button>
     </div><p class="hint">${hm.sec}秒耐えたら${mName(hm.praiser)}に罰</p>`;
     case "batsu": return `${vAccept("hmAccept", `次は${mName((hm.praiser + 1) % S.members.length)}が褒める`, g.gacha.every((x) => x.lucky))}`;
   }

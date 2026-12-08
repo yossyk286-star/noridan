@@ -22,7 +22,7 @@ const DEEP = { bg: '#120c1d', edge: C.deep };
 
 /**
  * ハグタイム当て（深夜だけ）：2人でハグして、目をつぶったまま「ちょうど○秒」で離れる。
- * 周りの人が離れた瞬間を押す。ズレが大きかったら2人とも罰。下ネタNGの人は入らへん。組む相手はなるべく異性
+ * 周りの人が離れた瞬間を押す。ズレが大きかったら2人とも罰。下ネタ・タッチNGの人は入らへん。組む相手はなるべく異性
  */
 export default function HugScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
   useKeepAwake();

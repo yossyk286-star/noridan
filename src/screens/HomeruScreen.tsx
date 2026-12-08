@@ -190,7 +190,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <View style={{ flex: 1 }}><BigButton pal={pal} danger label="笑った・照れた" onPress={() => lose(target)} /></View>
-              <View style={{ flex: 1 }}><BigButton pal={pal} label="褒めるの限界" onPress={() => lose(praiser)} /></View>
+              <View style={{ flex: 1 }}><BigButton pal={pal} label="もう褒められへん" onPress={() => lose(praiser)} /></View>
             </View>
             <Text style={[s.hint, { color: pal.muted }]}>{`${SEC}秒耐えたら${members[praiser].name}に罰`}</Text>
           </View>
