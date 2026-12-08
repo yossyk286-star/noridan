@@ -177,8 +177,8 @@ export function DealIn({ k, name, initial, color, ghost, onDone, children }: { k
       <Animated.View style={[{ flex: 1 }, inStyle]}>
         {children}
         {cover && (
-          <Animated.View style={[s.dealCover, { backgroundColor: color, opacity: coverV }]} accessibilityLabel={`つぎは${name}。スマホ渡してな`}>
-            <Text style={s.hoNext}>つぎは</Text>
+          <Animated.View style={[s.dealCover, { backgroundColor: color, opacity: coverV }]} accessibilityLabel={`次は${name}。スマホ渡してな`}>
+            <Text style={s.hoNext}>次は</Text>
             <View style={[s.dealDot, { backgroundColor: '#141210' }]}>
               <Text style={[s.dealDotText, { color }]}>{initial}</Text>
             </View>
@@ -198,13 +198,13 @@ export function Handoff({ members, i, left, right, label, onGo }: { members: Mem
   const after = [1, 2].slice(0, n - 1).map((k) => (i + k) % n);
   const ink = '#141210';
   return (
-    <Pressable onPress={() => { play('pop'); onGo(); }} style={[s.ho, { backgroundColor: colorOf(i) }]} accessibilityRole="button" accessibilityLabel={`つぎは${members[i].name}。${label}`}>
+    <Pressable onPress={() => { play('pop'); onGo(); }} style={[s.ho, { backgroundColor: colorOf(i) }]} accessibilityRole="button" accessibilityLabel={`次は${members[i].name}。${label}`}>
       <View style={s.hoTop}>
         <Text style={s.hoTopText}>{left}</Text>
         <Text style={s.hoTopText}>{right}</Text>
       </View>
       <View style={s.hoMid}>
-        <Text style={s.hoNext}>つぎは</Text>
+        <Text style={s.hoNext}>次は</Text>
         <View style={[s.hoDot, { backgroundColor: ink }]}>
           <Text style={[s.hoDotText, { color: colorOf(i) }]}>{initialOf(members, i)}</Text>
         </View>

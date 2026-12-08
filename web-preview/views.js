@@ -572,7 +572,7 @@ function vSheet() {
         <p class="note">夜はしゃべるだけ、深夜は軽いタッチあり（脱ぐ系はなし）。下ネタ・タッチNGの人には振られへん。夜お題は「無理」で罰なしパス。</p>
         <button class="ghost" data-act="nightOff">夜モードをやめる</button>
       </div>` : ""}
-      <button class="ghost" data-act="coachReset">ひとこと説明をもう1回出す<small class="ghost-sub">ゲーム中に出る「わかった」の説明がまた出る</small></button>
+      <button class="ghost" data-act="coachReset">ひと言説明をもう1回出す<small class="ghost-sub">ゲーム中に出る「わかった」の説明がまた出る</small></button>
       <button class="ghost" data-act="sheetClose">閉じる</button>
       <p class="sheet-foot"><a href="/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>・お酒は20歳から。飲めへん人はソフドリでOK</p>
     </div>
@@ -774,7 +774,7 @@ function vCard() {
   if (playing && S.think && !c.thinkAt) c.thinkAt = Date.now();
   const thinkLeft = playing && S.think ? Math.max(0, S.think - (Date.now() - c.thinkAt) / 1000) : 0;
   return `<div class="odai ${cardClass(c)} ${deal ? "deal" : anim} ${edge ? "turn-edge" : ""}" id="card" style="${edge}">
-    ${deal ? `<div class="deal-name" style="--mc:${colorOf(g.doer)}" aria-hidden="true"><small>つぎは</small><i>${ini(g.doer)}</i><b>${mName(g.doer)}</b><small class="deal-pass">${ICON.handoff}スマホ渡してな</small></div>` : ""}
+    ${deal ? `<div class="deal-name" style="--mc:${colorOf(g.doer)}" aria-hidden="true"><small>次は</small><i>${ini(g.doer)}</i><b>${mName(g.doer)}</b><small class="deal-pass">${ICON.handoff}スマホ渡してな</small></div>` : ""}
     <div class="head">${vWho()}<span class="meta">${plainKind(c) ? "" : `<span class="kind">${esc(shortKind(c.kind))}</span>`}${cardTag(c) && g.phase === "play" ? `<i class="tag" data-t="${cardTag(c)}" style="--mc:${g.doer >= 0 ? colorOf(g.doer) : "#ff5d8f"}">${esc(tagLabel(cardTag(c), g.doer))}</i>` : ""}${badge}</span></div>
     ${playing && S.nowLine && !dual ? nowLine(c) : ""}
     ${c.solo && !needsPick(c.tpl) && g.phase === "play" && !g.double ? `<i class="sw-stamp ok">${MARK.ok}セーフ</i><i class="sw-stamp ng">${MARK.ng}アウト</i>` : ""}
@@ -782,7 +782,7 @@ function vCard() {
     ${dual ? `<p class="txt mirror" aria-hidden="true" style="font-size:${fitSize(c.html, g.mode === "sugoroku", 0.74)}"><span>${c.html}</span></p><hr class="dual-line">` : ""}
     <p class="txt" style="font-size:${fitSize(c.html, g.mode === "sugoroku", dual ? 0.74 : 1)}"><span>${c.html}</span></p>
     ${playing && (S.think || (c.solo && !c.passed && isSituational(c.tpl))) ? `<div class="card-foot">
-      ${S.think ? `<div class="think ${thinkLeft <= 0 ? "done" : ""}" id="think" style="--think:${S.think}s;--past:${(S.think - thinkLeft).toFixed(2)}s"><span>考える時間</span><em id="thinkLeft">${thinkLeft > 0 ? `のこり${Math.ceil(thinkLeft)}秒` : "時間やで！"}</em><i><b></b></i></div>` : "<span></span>"}
+      ${S.think ? `<div class="think ${thinkLeft <= 0 ? "done" : ""}" id="think" style="--think:${S.think}s;--past:${(S.think - thinkLeft).toFixed(2)}s"><span>考える時間</span><em id="thinkLeft">${thinkLeft > 0 ? `残り${Math.ceil(thinkLeft)}秒` : "時間やで！"}</em><i><b></b></i></div>` : "<span></span>"}
       ${c.solo && !c.passed && isSituational(c.tpl) ? `<button class="card-notme" data-act="notme">当てはまらん・回す</button>` : ""}
     </div>` : ""}
   </div>`;
@@ -808,7 +808,7 @@ setInterval(() => {
   const left = S.think - (Date.now() - c.thinkAt) / 1000;
   const box = document.getElementById("think");
   if (box) box.style.setProperty("--past", Math.min(S.think, S.think - left).toFixed(2) + "s");
-  if (left > 0) { el.textContent = `のこり${Math.ceil(left)}秒`; return; }
+  if (left > 0) { el.textContent = `残り${Math.ceil(left)}秒`; return; }
   el.textContent = "時間やで！";
   if (!c.thinkDone) { c.thinkDone = true; box?.classList.add("done"); play("tik"); vib([20, 40, 20]); }
 }, 250);
@@ -1144,7 +1144,7 @@ function vHandoff(i, left, right, btn) {
   const after = [1, 2].slice(0, n - 1).map((k) => (i + k) % n);
   return `<button class="handoff" data-act="handoffGo" style="--mc:${colorOf(i)}">
     <span class="ho-top"><span>${left}</span><span>${right}</span></span>
-    <span class="ho-mid"><span class="ho-next">つぎは</span><span class="ho-dot">${ini(i)}</span><b class="ho-name">${mName(i)}</b><span class="ho-pass">${ICON.handoff}スマホ渡してな</span></span>
+    <span class="ho-mid"><span class="ho-next">次は</span><span class="ho-dot">${ini(i)}</span><b class="ho-name">${mName(i)}</b><span class="ho-pass">${ICON.handoff}スマホ渡してな</span></span>
     <span class="ho-btn">${btn}</span>
     <span class="ho-after"><small>そのあと</small>${after.map((j) => `<span class="ho-av" style="--mc:${colorOf(j)}">${ini(j)}</span>${mName(j)}`).join(`<small class="ho-arr">${ICON.next}</small>`)}</span>
   </button>`;
@@ -1833,7 +1833,7 @@ function vDraw() {
     controls = `<button class="big" data-act="drGo">${mName(who)}が受け取った</button>`;
   } else if (dr.phase === "pic") {
     const src = dr.step === 0 ? `お題：<b>${esc(dr.word)}</b>` : `「<b>${esc(dr.chain[dr.step - 1].val)}</b>」を描いて`;
-    card = `<div class="odai mode-card center dr-card" id="card"><p class="dr-src">${src}</p><canvas id="drCanvas" class="dr-canvas"></canvas><p class="dr-time">のこり <b id="modeTimer">${timerSec(drSec())}</b> 秒</p></div>`;
+    card = `<div class="odai mode-card center dr-card" id="card"><p class="dr-src">${src}</p><canvas id="drCanvas" class="dr-canvas"></canvas><p class="dr-time">残り <b id="modeTimer">${timerSec(drSec())}</b> 秒</p></div>`;
     controls = `<div class="row3"><button class="ghost" data-act="drUndo">${ICON.undo}<span>戻す</span></button><button class="ghost" data-act="drClear">全部消す</button><button class="big" data-act="drDone">完成！</button></div>`;
   } else if (dr.phase === "guess") {
     card = `<div class="odai mode-card center dr-card" id="card"><p class="dr-src">これは何の絵？</p><img class="dr-img" src="${dr.chain[dr.step - 1].val}" alt="前の人の絵"><input id="drIn" class="dr-in" maxlength="20" placeholder="1語で書いて" autocomplete="off" enterkeyhint="done"></div>`;
@@ -1864,7 +1864,7 @@ function vWhack() {
     card = `<div class="odai mode-card center" id="card"><p class="prog">第${wk.round}回戦・${wk.k + 1}/${n}人目</p>${bigWho(wk.who, "の番")}<p class="hand-note">出てきたワニをタップで1点。<br><b>ドクロを押したらマイナス1点</b></p><p class="tl-lim">${WK_SEC}秒</p></div>`;
     controls = `<button class="big" data-act="wkGo">3・2・1でスタート</button>`;
   } else if (wk.phase === "play") {
-    card = `<div class="odai mode-card center wk-card" id="card"><div class="wk-hud"><div class="wk-pill wk-time"><span class="wk-lbl">のこり</span><b id="modeTimer">${timerSec(WK_SEC)}</b><i class="wk-tbar"><i style="animation-duration:${WK_SEC}s"></i></i></div><div class="wk-pill wk-pt" style="--mc:${colorOf(wk.who)}"><span class="wk-lbl">${mName(wk.who)}</span><b id="wkScore">${wk.score[wk.who]}</b><small>点</small></div><div class="wk-pill wk-skp" id="wkSkull" ${wk.skull[wk.who] ? "" : "hidden"}>${SKULL}<b>${wk.skull[wk.who]}</b></div></div><div class="wk-board"><div class="wk-grid">${Array.from({ length: 9 }, (_, i) => `<div class="wk-hole" data-wk="${i}"></div>`).join("")}</div></div></div>`;
+    card = `<div class="odai mode-card center wk-card" id="card"><div class="wk-hud"><div class="wk-pill wk-time"><span class="wk-lbl">残り</span><b id="modeTimer">${timerSec(WK_SEC)}</b><i class="wk-tbar"><i style="animation-duration:${WK_SEC}s"></i></i></div><div class="wk-pill wk-pt" style="--mc:${colorOf(wk.who)}"><span class="wk-lbl">${mName(wk.who)}</span><b id="wkScore">${wk.score[wk.who]}</b><small>点</small></div><div class="wk-pill wk-skp" id="wkSkull" ${wk.skull[wk.who] ? "" : "hidden"}>${SKULL}<b>${wk.skull[wk.who]}</b></div></div><div class="wk-board"><div class="wk-grid">${Array.from({ length: 9 }, (_, i) => `<div class="wk-hole" data-wk="${i}"></div>`).join("")}</div></div></div>`;
     controls = `<p class="hint">ワニだけタップ！ドクロはアカン</p>`;
   } else if (wk.phase === "turn") {
     const sk = wk.skull[wk.who];

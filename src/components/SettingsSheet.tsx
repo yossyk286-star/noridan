@@ -57,7 +57,7 @@ type Props = {
 
 const PRESETS = [
   ['first', '初めまして', 'ゆるめ・触るのなし'],
-  ['friends', 'いつもの友達', '普通・ぜんぶあり'],
+  ['friends', 'いつもの友だち', '普通・ぜんぶあり'],
   ['date', 'デート', '2人用・ゆるめ'],
   ['late', '深夜のノリ', '地獄・夜モード'],
 ] as const;
@@ -253,7 +253,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
                 onClose();
               }}
             >
-              <Text style={s.ghostText}>ひとこと説明をもう1回出す</Text>
+              <Text style={s.ghostText}>ひと言説明をもう1回出す</Text>
               <Text style={s.ghostSub}>ゲーム中に出る「わかった」の説明がまた出る</Text>
             </Tap>
             <Tap style={s.ghost} onPress={onClose}>

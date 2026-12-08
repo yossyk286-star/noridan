@@ -188,7 +188,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal}>
           <Text style={[s.src, { color: fg }]}>{step === 0 ? `お題：${word}` : `「${chain[step - 1].val}」を描いて`}</Text>
           <Canvas clearKey={clearKey} undoKey={undoKey} onChange={(p) => (paths.current = p)} />
-          <Text style={[s.time, { color: fg }]}>{`のこり ${clock.left} 秒`}</Text>
+          <Text style={[s.time, { color: fg }]}>{`残り ${clock.left} 秒`}</Text>
         </ModeCard>
       );
       controls = (

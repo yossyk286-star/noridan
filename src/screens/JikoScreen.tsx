@@ -137,7 +137,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Outline fg={pal.fg} label="まちがえた人がいた" style={{ flex: 1 }} onPress={() => { setSel([]); setPhase('who'); }} />
+          <Outline fg={pal.fg} label="間違えた人がいた" style={{ flex: 1 }} onPress={() => { setSel([]); setPhase('who'); }} />
           <View style={{ flex: 1 }}><BigButton pal={pal} label="全員あってた" onPress={() => { play('tick'); ckNext(); }} /></View>
         </View>
       );
@@ -146,18 +146,18 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
     case 'who':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">{`「${members[ck[ci]].name}」をまちがえたのは？`}</Prog>
+          <Prog fg="#f7f3ea">{`「${members[ck[ci]].name}」を間違えたのは？`}</Prog>
           <NameTiles members={members} list={members.map((_, i) => i)} fg="#f7f3ea" onPress={(i) => setSel((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]))} count={(i) => (sel.includes(i) ? '← 罰' : '')} />
           <Note fg="#f7f3ea">何人でも選べる</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} danger disabled={!sel.length} label={sel.length ? `${sel.length}人が罰` : 'まちがえた人を押して'} onPress={() => ckNext(sel)} />;
+      controls = <BigButton pal={pal} danger disabled={!sel.length} label={sel.length ? `${sel.length}人が罰` : '間違えた人を押して'} onPress={() => ckNext(sel)} />;
       break;
     case 'miss':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Prog fg="#f7f3ea">名前チェック おしまい</Prog>
-          <Text style={[s.lead, { color: '#f7f3ea' }]}>名前をまちがえた・呼べへんかった人</Text>
+          <Text style={[s.lead, { color: '#f7f3ea' }]}>名前を間違えた・呼べへんかった人</Text>
           <View style={s.chips}>
             {losers.map((i) => (
               <Text key={i} style={[s.chip, { backgroundColor: colorOf(i) }]}>{members[i].name}{miss.filter((x) => x === i).length > 1 ? ` ×${miss.filter((x) => x === i).length}` : ''}</Text>

@@ -140,15 +140,15 @@ function vJiko() {
       <p class="ng-lead">「${mName(v)}」はだれ？</p>
       <p class="jk-321">せーので指さして！</p>
       <p class="hand-note">${mName(v)}本人は、自分を指さす</p></div>`,
-      `<div class="row2"><button class="ghost" data-act="jkCkNg">まちがえた人がいた</button><button class="big" data-act="jkCkOk">全員あってた</button></div>`); }
+      `<div class="row2"><button class="ghost" data-act="jkCkNg">間違えた人がいた</button><button class="big" data-act="jkCkOk">全員あってた</button></div>`); }
     case "who": { const v = jk.ck[jk.ci]; return stageWrap(`<div class="odai mode-card center batsu" id="card">
-      <p class="prog">「${mName(v)}」をまちがえたのは？</p>
+      <p class="prog">「${mName(v)}」を間違えたのは？</p>
       <div class="vc-pick big2">${S.members.map((m, i) => `<button class="vc-name ${jk.sel.includes(i) ? "sel" : ""}" style="--mc:${colorOf(i)}" data-act="jkSel" data-i="${i}" aria-pressed="${jk.sel.includes(i)}">${esc(m.name)}</button>`).join("")}</div>
       <p class="hand-note">何人でも選べる</p></div>`,
-      `<button class="big" data-act="jkWhoOk" ${jk.sel.length ? "" : "disabled"}>${jk.sel.length ? `${jk.sel.length}人が罰` : "まちがえた人を押して"}</button>`); }
+      `<button class="big" data-act="jkWhoOk" ${jk.sel.length ? "" : "disabled"}>${jk.sel.length ? `${jk.sel.length}人が罰` : "間違えた人を押して"}</button>`); }
     case "miss": return stageWrap(`<div class="odai mode-card center batsu" id="card">
       <p class="prog">名前チェック おしまい</p>
-      <p class="ng-lead">名前をまちがえた・呼べへんかった人</p>
+      <p class="ng-lead">名前を間違えた・呼べへんかった人</p>
       <p class="vcn-chips">${[...new Set(jk.miss)].map((i) => `<span class="on" style="--mc:${colorOf(i)}">${mName(i)}${jk.miss.filter((x) => x === i).length > 1 ? ` ×${jk.miss.filter((x) => x === i).length}` : ""}</span>`).join("")}</p></div>`,
       `<button class="big has-pen" data-act="jkGacha">罰ガチャ</button>`);
     case "safe": return stageWrap(`<div class="odai mode-card center" id="card">

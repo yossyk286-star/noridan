@@ -317,7 +317,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           <Tap style={s.shBig} onPress={share}>
             <Text style={s.shBigText}>画像にして保存・送る</Text>
           </Tap>
-          <Text style={s.shNote}>出てくる画面で「画像を保存」や LINE などをえらべる</Text>
+          <Text style={s.shNote}>出てくる画面で「画像を保存」や LINE などを選べる</Text>
           {!!msg && <Text style={s.shNote}>{msg}</Text>}
           <Tap style={[s.ghost, { flex: 0 }]} onPress={() => setShareOpen(false)}>
             <Text style={s.ghostText}>閉じる</Text>

@@ -443,7 +443,7 @@ function vResume() {
   const r = resumeGet();
   if (!r) return "";
   const pens = r.names.map((n, i) => (r.pen[i] ? `${esc(n)} 罰${r.pen[i]}` : "")).filter(Boolean).join("・");
-  const nx = r.m === "odai" ? `<span>つぎは ${esc(r.names[r.cur % r.names.length])}</span>` : "";
+  const nx = r.m === "odai" ? `<span>次は ${esc(r.names[r.cur % r.names.length])}</span>` : "";
   return `<button class="resume-card" data-act="resume"><small>さっきの続きから</small><b>${esc(MODE_NAME[r.m])}</b><span>${pens}</span>${nx}<em>続ける${ICON.next}</em></button>`;
 }
 function resumeGame() {
@@ -458,7 +458,7 @@ function resumeGame() {
 // ---------- 案30 今日はどんな集まり？（まとめて変わる） ----------
 const PRESETS = [
   ["first", "初めまして", "ゆるめ・触るのなし"],
-  ["friends", "いつもの友達", "普通・ぜんぶあり"],
+  ["friends", "いつもの友だち", "普通・ぜんぶあり"],
   ["date", "デート", "2人用・ゆるめ"],
   ["late", "深夜のノリ", "地獄・夜モード"],
 ];

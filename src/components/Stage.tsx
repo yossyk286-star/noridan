@@ -512,7 +512,7 @@ export function CardFoot({ cardKey, sec, fg, edge, onNotMe }: { cardKey: unknown
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>考える時間</Text>
-            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : `のこり${left}秒`}</Text>
+            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : `残り${left}秒`}</Text>
           </View>
           <View style={[styles.thinkTrack, { backgroundColor: alpha(fg.slice(0, 7), 0.12) }]}>
             <Animated.View style={[styles.thinkFill, { backgroundColor: edge, width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
