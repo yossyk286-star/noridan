@@ -2610,7 +2610,7 @@ function vGsCard() {
       return `<div class="odai mode-card" id="card">
         <div class="head"><span class="who"><b>全員演じた！</b></span><span class="meta"><i class="tag">点数</i></span></div>
         <ul class="vbars">${rows.map((r, k) => `<li style="--mc:${colorOf(r.i)};--d:${(0.15 + (rows.length - k) * 0.12).toFixed(2)}s"><span class="nm">${mName(r.i)}</span><span class="bar"><i style="--w:${max ? (r.v / max) * 100 : 0}%"></i></span><b>${r.v}</b></li>`).join("")}</ul>
-        <p class="vote-rule good">全員演じ終わった！罰は1人ごとに執行済み</p>
+        <p class="vote-rule good">全員演じ終わった！罰は1人ずつもう済んでる</p>
       </div>`;
     }
   }

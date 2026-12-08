@@ -221,7 +221,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
               </View>
             ))}
           </View>
-          <Text style={[s.small, { color: fg }]}>全員演じ終わった！罰は1人ごとに執行済み</Text>
+          <Text style={[s.small, { color: fg }]}>全員演じ終わった！罰は1人ずつもう済んでる</Text>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label="結果発表" onPress={finish} />;
