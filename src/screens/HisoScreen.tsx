@@ -88,7 +88,7 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
           <Prog fg={fg}>{`${members[holder].name}が選んだのは…`}</Prog>
           <HandWho members={members} i={named} fg={fg} />
           <Text style={[s.lead, { color: fg }]}>{`${members[named].name}、何の質問か知りたい？`}</Text>
-          <Note fg={fg}>{`知りたかったら罰を受けたら見られる。見んかったら${members[named].name}が次の番`}</Note>
+          <Note fg={fg}>{`罰を受けたら見られる。見んかったら${members[named].name}が次の番`}</Note>
         </ModeCard>
       );
       controls = (

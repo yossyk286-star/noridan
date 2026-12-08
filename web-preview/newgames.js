@@ -74,7 +74,7 @@ function vHiso() {
     case "named": { const Y = hs.named; return stageWrap(`<div class="odai mode-card center" id="card">
       <p class="prog">${mName(H)}が選んだのは…</p>${bigWho(Y, "")}
       <p class="ng-lead">${mName(Y)}、何の質問か知りたい？</p>
-      <p class="hand-note">知りたかったら罰を受けたら見られる。見んかったら${mName(Y)}が次の番</p></div>`,
+      <p class="hand-note">罰を受けたら見られる。見んかったら${mName(Y)}が次の番</p></div>`,
       `<div class="row2"><button class="ghost" data-act="hsPass">見ない</button><button class="big has-pen" data-act="hsOpen">罰を受けて見る</button></div>`); }
     case "open": { const Y = hs.named; return stageWrap(`<div class="odai mode-card batsu" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(Y)}"><i></i><b>${mName(Y)}</b><small>が見た</small></span><span class="meta"><i class="tag">質問はこれ</i></span></div>
