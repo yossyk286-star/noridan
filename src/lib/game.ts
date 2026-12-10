@@ -52,7 +52,7 @@ export function setShyCount(n: number) {
 }
 /** 設定「古今東西」OFFで外すお題（nd_kokon） */
 export const KOKON_NG = /古今東西|山手線ゲーム/;
-export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲みに|飲みっぷり|酒に|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
+export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲みに|飲みっぷり|酒に|二日酔|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
 export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|耳打ち|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ|大きさを当ててから、くらべ/;
 export function setContent(sober: boolean, noTouch: boolean) {
   if (CONTENT.sober === sober && CONTENT.noTouch === noTouch) return;
@@ -71,7 +71,7 @@ export const okList = (list: string[]) => {
   const c = list.filter(contentOk);
   return c.length ? c : list;
 };
-const CONTENT_KEY = /^(hm_|yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces|doubt|aru|hiso|jiko|icchi|ogiri|gs_)/; // 18 投票・ダウトもしぼる
+const CONTENT_KEY = /^(hm_|yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces|doubt|aru|hiso|jiko|icchi|ogiri|gs_|kata_)/; // 18 投票・ダウトもしぼる
 
 // ---------- 改善06 もう出たお題は後回し／07 この札はもう出さん／08 マイお題（Web版の script.js と同じ考え方） ----------
 /** 札の文を短い印（ハッシュ）にして端末に覚える。中身は外に送らへん */
@@ -361,7 +361,7 @@ export const VT_DUO_NG = /恋人にしたい|一緒に旅行したくない/;
 export const vtDuo = (t: string) => t.replace('この中で一番', 'どっちが').replace(/(な|)のは？$/, '？');
 
 /** ピッタリ予想の2人版：「{P}の〜」は「2人の〜（合計）」に。合計にすると意味がないお題は外す */
-export const PT_DUO_NG = /一番|個目|台目|何時何分|何年前|度合い|あと何日/;
+export const PT_DUO_NG = /^\{P\}に|一番|個目|台目|何時何分|何年前|度合い|あと何日/;
 export const ptDuo = (t: string) => t.replace(/^\{P\}(の|が)/, '2人$1');
 
 /** 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる） */
