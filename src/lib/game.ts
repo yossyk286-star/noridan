@@ -325,7 +325,7 @@ export const PT_DUO_NG = /一番|個目|台目|何時何分|何年前|度合い|
 export const ptDuo = (t: string) => t.replace(/^\{P\}(の|が)/, '2人$1');
 
 /** 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる） */
-const NEEDS_3 = /この中で|少数派|かぶらへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|かぶったら|かぶらんかった|全員に判定|一番多かった|判定は全員/;
+const NEEDS_3 = /この中で|少数派|かぶらへんかった|多数決|一番指された|指差せ|一番似てない|一番高い点|ひとりぼっち|かぶったら|かぶらんかった|全員に判定|一番多かった|判定は全員/;
 
 export function usable(t: string, n: number) {
   if (NEEDS_3.test(t) && n < 3) return false;
@@ -623,8 +623,8 @@ export function isDuel(tpl?: string): boolean {
 /** 罰なしで進む時のボタンの言葉（揃ったらクリアのお題は「揃った！クリア」） */
 export function clearText(tpl?: string): string {
   if (!tpl) return '';
-  if (/揃ったらクリア/.test(tpl)) return '揃った！クリア';
-  if (/揃わんかったら/.test(tpl)) return '揃った！セーフ';
+  if (/そろったらクリア/.test(tpl)) return 'そろった！クリア';
+  if (/そろわんかったら/.test(tpl)) return 'そろった！セーフ';
   if (/たら2人とも罰/.test(tpl)) return '2人ともセーフ';
   return '';
 }

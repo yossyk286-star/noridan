@@ -119,7 +119,7 @@ function fill(tpl, pIdx, opts = {}) {
 }
 const textOf = (t) => (typeof t === "string" ? t : t?.text ?? "");
 // 3人以上おらんと成立せえへんお題（2人やと必ず引き分け・全員該当になる）
-const NEEDS_3 = /この中で|少数派|かぶらへんかった|多数決|一番指された|指差せ|一番似てない|一番低い点|ひとりぼっち|かぶったら|かぶらんかった|全員に判定|一番多かった|判定は全員/;
+const NEEDS_3 = /この中で|少数派|かぶらへんかった|多数決|一番指された|指差せ|一番似てない|一番高い点|ひとりぼっち|かぶったら|かぶらんかった|全員に判定|一番多かった|判定は全員/;
 function usable(t) {
   const s = textOf(t), n = S.members.length;
   if (NEEDS_3.test(s) && n < 3) return false;
@@ -274,8 +274,8 @@ function mustPick(tpl) {
 // 罰なしで進む時のボタンの言葉（揃ったらクリアのお題は「揃った！クリア」）
 function clearText(tpl) {
   if (!tpl) return "";
-  if (/揃ったらクリア/.test(tpl)) return "揃った！クリア";
-  if (/揃わんかったら/.test(tpl)) return "揃った！セーフ";
+  if (/そろったらクリア/.test(tpl)) return "そろった！クリア";
+  if (/そろわんかったら/.test(tpl)) return "そろった！セーフ";
   if (/たら2人とも罰/.test(tpl)) return "2人ともセーフ";
   return "";
 }
