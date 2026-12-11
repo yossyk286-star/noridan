@@ -17,7 +17,7 @@ export const rvTotal = (count: number) => RV_START + count * RV_STEP + 0.15;
  * 画面側は holding の間 view(pal) の card / controls を出す
  */
 export function useHold() {
-  const [h, setH] = useState<{ text: string; ms: number } | null>(null);
+  const [h, setH] = useState<{ text: string; ms: number; sub?: string; quiet?: boolean } | null>(null);
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
   const then = useRef<() => void>(() => {});
   useEffect(() => () => { if (t.current) clearTimeout(t.current); }, []);
@@ -29,11 +29,12 @@ export function useHold() {
     setH(null);
     f();
   };
-  const hold = (text: string, ms: number, fn: () => void) => {
+  /** opt.quiet：ドラムロールなし（「次の問題」みたいな軽いつなぎ）。opt.sub：下の小さい字 */
+  const hold = (text: string, ms: number, fn: () => void, opt: { sub?: string; quiet?: boolean } = {}) => {
     if (t.current) clearTimeout(t.current);
     then.current = fn;
-    setH({ text, ms });
-    play('drumroll');
+    setH({ text, ms, ...opt });
+    play(opt.quiet ? 'flip' : 'drumroll');
     t.current = setTimeout(done, ms);
   };
   const cancel = () => {
@@ -49,12 +50,13 @@ export function useHold() {
             <Pressable style={{ flex: 1 }} onPress={done} accessibilityLabel="タップで飛ばす">
               <ModeCard pal={pal} center>
                 <HoldText text={h.text} fg={pal.cardFg} />
+                {h.sub ? <Text style={[s.holdSub, { color: pal.cardFg }]}>{h.sub}</Text> : null}
                 <HoldBar ms={h.ms} fg={pal.cardFg} />
                 <Note fg={pal.cardFg}>タップで飛ばす</Note>
               </ModeCard>
             </Pressable>
           ),
-          controls: <Text style={[s.hint, { color: pal.muted }]}>ドゥルルルル…</Text>,
+          controls: h.quiet ? null : <Text style={[s.hint, { color: pal.muted }]}>ドゥルルルル…</Text>,
         }
       : null;
   return { holding: !!h, hold, cancel, view };
@@ -160,5 +162,6 @@ export function RevealItem({ k, rv, lose, children }: { k: number; rv: ReturnTyp
 const s = StyleSheet.create({
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
   holdT: { fontFamily: F.display, fontSize: 56, lineHeight: 62, textAlign: 'center' },
+  holdSub: { fontSize: 22, fontWeight: '900', opacity: 0.75, textAlign: 'center', marginTop: 10 },
   bar: { width: 220, height: 6, borderRadius: 3, overflow: 'hidden', marginVertical: 14 },
 });

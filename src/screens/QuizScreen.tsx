@@ -108,7 +108,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
     } else setPhase('q');
   };
   const after = () => {
-    if (k < N) return next();
+    if (k < N) return H.hold('次の問題', 1100, next, { sub: `第${k + 1}問 / ${N}`, quiet: true });
     const min = Math.min(...score);
     setLosers(members.map((_, i) => i).filter((i) => score[i] === min));
     setTurns((t) => t + 1);

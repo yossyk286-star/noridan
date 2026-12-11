@@ -1888,7 +1888,7 @@ function qzWrongNext() {
 function qzReveal() { const qz = S.game.qz; qz.phase = "res"; qz.ok = false; qz.buzz = null; render(true); }
 function qzAfter() {
   const g = S.game, qz = g.qz;
-  if (qz.k < QZ_N) { qzNext(); render(true); return; }
+  if (qz.k < QZ_N) { hold("次の問題", 1100, qzNext, { sub: `第${qz.k + 1}問 / ${QZ_N}`, quiet: true }); return; }
   const min = Math.min(...qz.score);
   qz.losers = S.members.map((_, i) => i).filter((i) => qz.score[i] === min);
   g.turn++;

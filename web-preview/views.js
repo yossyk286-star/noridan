@@ -1536,10 +1536,11 @@ function roundEnd(nextAct, batsu = false) {
 
 // ---------- ため：結果の前にドラムロール（タップで飛ばせる） ----------
 // hold("結果は…", 1800, () => { 次の画面にする }) で、その間「結果は…」を出してドラムロール
-function hold(text, ms, then) {
+function hold(text, ms, then, opt = {}) {
   clearTimeout(S.holdT);
-  S.hold = { text, then, sc: S.screen, ms };
-  if (S.sound) try { SFX.drumroll(Math.max(0.4, ms / 1000 - 0.35)); } catch {}
+  S.hold = { text, then, sc: S.screen, ms, sub: opt.sub || "", quiet: !!opt.quiet };
+  if (S.hold.quiet) play("flip");
+  else if (S.sound) try { SFX.drumroll(Math.max(0.4, ms / 1000 - 0.35)); } catch {}
   S.holdT = setTimeout(holdDone, ms);
   render(true);
 }
@@ -1549,7 +1550,7 @@ function holdDone() {
   if (S.screen !== h.sc) return;
   h.then(); render(true);
 }
-const vHold = () => stageWrap(`<div class="odai mode-card center hold-card" id="card" data-act="holdSkip" style="--hold:${(S.hold.ms / 1000).toFixed(2)}s"><p class="hold-t">${esc(S.hold.text)}</p><p class="hold-dots" aria-hidden="true"><i></i><i></i><i></i></p><i class="hold-bar" aria-hidden="true"></i><p class="hand-note">タップで飛ばす</p></div>`, `<p class="hint">ドゥルルルル…</p>`);
+const vHold = () => stageWrap(`<div class="odai mode-card center hold-card" id="card" data-act="holdSkip" style="--hold:${(S.hold.ms / 1000).toFixed(2)}s"><p class="hold-t">${esc(S.hold.text)}</p>${S.hold.sub ? `<p class="hold-sub">${esc(S.hold.sub)}</p>` : `<p class="hold-dots" aria-hidden="true"><i></i><i></i><i></i></p>`}<i class="hold-bar" aria-hidden="true"></i><p class="hand-note">タップで飛ばす</p></div>`, S.hold.quiet ? "" : `<p class="hint">ドゥルルルル…</p>`);
 // 1人ずつ出す演出：順位表の行に rv-item と --d（何秒後に出るか）。最後の人（罰の人）が出た瞬間に画面が赤く光る
 const RV_STEP = 0.55, RV_START = 0.25;
 const rvD = (k) => (RV_START + k * RV_STEP).toFixed(2);
