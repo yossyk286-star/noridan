@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type React from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
+import { useKeepAwake } from 'expo-keep-awake';
 import { Frame, PickCard, RulesSheet, ScoreBar } from './Stage';
 import GameMenu from './GameMenu';
 import { Decks, type BatsuPick } from '../lib/game';
@@ -75,6 +76,9 @@ export function StageShell({
   const [menu, setMenu] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [flipped, setFlipped] = useState(false);
+  // 案9 ゲーム中は画面を消さへん（話してる間・罰の間に真っ暗→顔認証やり直しにならんように）。
+  // 各画面にもあるけど、外枠でまとめてかけとけば新しいゲームでも漏れへん。ホーム・結果では普通に消える
+  useKeepAwake('noridan-stage');
   return (
     // 37 文字を打つ画面でキーボードに入力欄とボタンが隠れんように、下を持ち上げる
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: pal.bg }}>
