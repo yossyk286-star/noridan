@@ -2770,6 +2770,13 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .help-alt, .help-no { background: rgba(20,18,16,.08); color: var(--ink); }
 .help-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .help-who button { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--mc) 22%, transparent); color: var(--ink); }
+/* 案19 上のバー：丸は小さめ30px、戻すは押せへん時は薄く、入りきらん人は「+3」 */
+.bar .score .av { width: 30px; height: 30px; font-size: var(--fs-cap); }
+.bar .score { gap: 6px; padding-left: 4px; padding-right: 4px; }
+.bar { gap: 6px; }
+.bar .bar-undo { width: 58px; }
+.bar-undo:disabled { opacity: .3; cursor: default; }
+.av.more { font-size: var(--fs-cap); letter-spacing: 0; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

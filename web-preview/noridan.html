@@ -1087,12 +1087,12 @@ body.stage.neon .vd.ok { background: transparent; color: #fff; border: 2px solid
 /* ===== ルール違反 ===== */
 .rule span { flex: 1; min-width: 0; }
 .rule .rule-txt { display: flex; flex-direction: column; gap: 2px; line-break: strict; }
-.rule .rule-txt > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rule .rule-txt > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rule .rule-txt em { font-style: normal; margin-left: 8px; opacity: .7; }
 /* 小さい画面：ルールの枠は1行に詰めて、札が潰れんようにする（全文は「違反者に罰」を押すと出る） */
 @media (max-height: 740px) {
   .rule { padding: 4px 12px; }
-  .rule .rule-txt > span { -webkit-line-clamp: 1; }
+  .rule .rule-txt > span { -webkit-line-clamp: 3; } /* 案18 ルールは最後まで読めるように（3行まで出す） */
   .rule .rule-out { padding: 8px 8px; font-size: var(--fs-cap); }
 }
 .rule + .rule { margin-top: -8px; }
@@ -1207,6 +1207,8 @@ body.stage[data-level="jigoku"] { --acc: var(--blood); --card-edge: var(--blood)
 /* ボタン：枠だけ（2番目に大事） */
 .sub-acts button, .sub-acts .revenge { background: transparent; border: 1.5px solid rgba(247,243,234,.35); border-radius: var(--r-md); font-size: var(--fs-sm); }
 .sub-acts .revenge { border-color: var(--acc, var(--fg)); }
+.revenge > span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.revenge small { font-size: var(--fs-cap); font-weight: 700; opacity: .75; }
 .choice { background: transparent; border: 1.5px solid rgba(247,243,234,.35); }
 .choice.hot { background: var(--fg); color: var(--bg); border-color: transparent; }
 .ghost { border-width: 1.5px; }
@@ -2768,6 +2770,13 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .help-alt, .help-no { background: rgba(20,18,16,.08); color: var(--ink); }
 .help-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .help-who button { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--mc) 22%, transparent); color: var(--ink); }
+/* 案19 上のバー：丸は小さめ30px、戻すは押せへん時は薄く、入りきらん人は「+3」 */
+.bar .score .av { width: 30px; height: 30px; font-size: var(--fs-cap); }
+.bar .score { gap: 6px; padding-left: 4px; padding-right: 4px; }
+.bar { gap: 6px; }
+.bar .bar-undo { width: 58px; }
+.bar-undo:disabled { opacity: .3; cursor: default; }
+.av.more { font-size: var(--fs-cap); letter-spacing: 0; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
@@ -7295,7 +7304,7 @@ function vControls() {
       const subs = [
         g.mode !== "odai" && g.card.solo && !g.card.passed && isSituational(g.card.tpl) ? `<button data-act="notme">当てはまらん（誰かに回す）</button>` : "",
         g.card.yoru ? `<button data-act="pass">無理！罰なしでパス</button>` : "",
-        g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">${ICON.rev}<span>リベンジ権を使う</span></button>` : "",
+        g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">${ICON.rev}<span>リベンジ権を使う<small>このお題を1回だけ誰かに回せる</small></span></button>` : "",
       ].join("");
       // 1人用のお題は「やった／できへんかった」の2択（札のスワイプでもOK）。他の人に罰をつけたい時だけ一覧を開く
       if (g.card.solo && !needsPick(g.card.tpl) && g.penOpen !== g.card) {
@@ -7486,8 +7495,9 @@ function vBar() {
   const frameW = Math.min(window.innerWidth, 560) - 32;
   // 右：結果(74)・⋯(38)とすき間6px。上下反転・向かい合わせは⋯の中へ。顔は1人34px＋すき間6px
   // 「戻す」(66)が出てる時はその分もよける
-  const undoW = canUndoNow() && !isVerdictView() ? 66 + 6 : 0;
-  const fit = Math.max(2, Math.floor((frameW - (74 + 38 + 2 * 6) - undoW - 15 + 6) / 40));
+  // 案19 上のバーは全ゲームで同じ並び：丸・戻す・結果・⋯。戻すは押せへん時も薄くして置いとく（出たり消えたりでガタッとならんように）
+  // 戻す58・結果74・⋯44・すき間6×3・丸の列の左右4×2。丸は30px＋すき間6px
+  const fit = Math.max(2, Math.floor((frameW - 58 - 74 - 44 - 18 - 8 + 6) / 36));
   let shown = S.members.map((_, i) => i);
   if (n > fit) {
     shown = shown.slice(0, fit - 1);
@@ -7517,8 +7527,8 @@ function vBar() {
     <div class="score" aria-label="罰スコア">${shown.map((i) => `
       <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" ${flyL.includes(i) ? `data-fly="${i}"` : ""} style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${pen[i]}回">
         ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">×${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">${ICON.rev}</i>` : ""}
-      </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る">…<b class="cnt">${hidden}</b></button>` : ""}</div>
-    ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : ""}
+      </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る（ほか${hidden}人）">+${hidden}</button>` : ""}</div>
+    ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : `<button class="bar-undo" disabled aria-label="1手戻す（いまは戻せへん）">${ICON.undo}<span>戻す</span></button>`}
     ${S.medley && !medLast() ? `<button class="bar-res" data-act="medArm" aria-label="次のゲームへ">${ICON.play}<span>次へ</span></button>` : `<button class="bar-res" data-act="endArm" aria-label="結果発表">${ICON.flag}<span>結果</span></button>`}
     <button class="icon-btn menu-btn" data-act="menu" aria-label="メニュー">${ICON.more}</button>
   </div>`;
@@ -7693,7 +7703,6 @@ function coachKey() {
     if (c.solo && !needsPick(c.tpl) && g.penOpen !== c) keys.push("swipe");
     if (c.solo && !c.passed && isSituational(c.tpl)) keys.push("notme");
     if (c.yoru) keys.push("pass");
-    if (c.solo && g.rev[g.doer]) keys.push("revenge");
   }
   return keys.find((k) => !S.seen[k]) || null;
 }

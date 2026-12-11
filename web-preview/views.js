@@ -859,8 +859,9 @@ function vBar() {
   const frameW = Math.min(window.innerWidth, 560) - 32;
   // 右：結果(74)・⋯(38)とすき間6px。上下反転・向かい合わせは⋯の中へ。顔は1人34px＋すき間6px
   // 「戻す」(66)が出てる時はその分もよける
-  const undoW = canUndoNow() && !isVerdictView() ? 66 + 6 : 0;
-  const fit = Math.max(2, Math.floor((frameW - (74 + 38 + 2 * 6) - undoW - 15 + 6) / 40));
+  // 案19 上のバーは全ゲームで同じ並び：丸・戻す・結果・⋯。戻すは押せへん時も薄くして置いとく（出たり消えたりでガタッとならんように）
+  // 戻す58・結果74・⋯44・すき間6×3・丸の列の左右4×2。丸は30px＋すき間6px
+  const fit = Math.max(2, Math.floor((frameW - 58 - 74 - 44 - 18 - 8 + 6) / 36));
   let shown = S.members.map((_, i) => i);
   if (n > fit) {
     shown = shown.slice(0, fit - 1);
@@ -890,8 +891,8 @@ function vBar() {
     <div class="score" aria-label="罰スコア">${shown.map((i) => `
       <span class="av ${i === g.doer ? "is-turn" : ""} ${bump(i) ? "bump" : ""} ${teamOf(i) >= 0 ? "tm" : ""}" ${flyL.includes(i) ? `data-fly="${i}"` : ""} style="--mc:${colorOf(i)};--tc:${teamOf(i) >= 0 ? TEAM[teamOf(i)].color : "transparent"}" title="${esc(S.members[i].name)} 罰${pen[i]}" role="img" aria-label="${esc(S.members[i].name)}${i === g.doer ? "、今やる人" : ""}、罰${pen[i]}回">
         ${kings.includes(i) ? (prevKings.includes(i) ? CROWN.replace('class="crown"', 'class="crown still"') : CROWN) : ""}${ini(i)}${bump(i) ? `<i class="plus1">+1</i>` : ""}${pen[i] ? `<b class="cnt">×${pen[i]}</b>` : ""}${rv(i) ? `<i class="rv">${ICON.rev}</i>` : ""}
-      </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る">…<b class="cnt">${hidden}</b></button>` : ""}</div>
-    ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : ""}
+      </span>`).join("")}${hidden ? `<button class="av more" data-act="scores" aria-label="全員の罰を見る（ほか${hidden}人）">+${hidden}</button>` : ""}</div>
+    ${canUndoNow() && !isVerdictView() ? `<button class="bar-undo" data-act="undo" aria-label="1手戻す">${ICON.undo}<span>戻す</span></button>` : `<button class="bar-undo" disabled aria-label="1手戻す（いまは戻せへん）">${ICON.undo}<span>戻す</span></button>`}
     ${S.medley && !medLast() ? `<button class="bar-res" data-act="medArm" aria-label="次のゲームへ">${ICON.play}<span>次へ</span></button>` : `<button class="bar-res" data-act="endArm" aria-label="結果発表">${ICON.flag}<span>結果</span></button>`}
     <button class="icon-btn menu-btn" data-act="menu" aria-label="メニュー">${ICON.more}</button>
   </div>`;

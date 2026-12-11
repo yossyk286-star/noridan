@@ -99,7 +99,8 @@ export function ScoreBar({
   if (carry?.some((v) => v)) pen = pen.map((v, i) => v + (carry[i] ?? 0));
   // 右のボタン（結果・⋯）をよけて、入る人数だけ顔を出す。上下反転・向かい合わせは⋯の中。入りきらん分は「…」にまとめる
   // 結果 74px・⋯ 37px（＋すき間6px）、顔1人 34px＋すき間6px
-  const fit = Math.max(2, Math.floor((Math.min(width, 560) - 32 - (onEnd ? 80 : 0) - (onUndo ? 72 : 0) - 43 - 15 + 6) / 40));
+  // 案19 全ゲームで同じ並び：丸・戻す・結果・⋯。戻すは押せへん時も薄くして置いとく。丸は30px＋すき間6px
+  const fit = Math.max(2, Math.floor((Math.min(width, 560) - 32 - (onEnd ? 80 : 0) - 64 - 50 - 8 + 6) / 36));
   let shown = members.map((_, i) => i);
   if (members.length > fit) {
     shown = shown.slice(0, fit - 1);
@@ -138,16 +139,13 @@ export function ScoreBar({
           </Bump>
         ))}
         {hidden > 0 && (
-          <Tap onPress={() => setAll(true)} accessibilityLabel="全員の罰を見る" style={[styles.av, { backgroundColor: pal.chip, borderColor: pal.muted }]}>
-            <Text style={[styles.avText, { color: pal.fg }]}>…</Text>
-            <View style={[styles.cnt, { borderColor: pal.bg, backgroundColor: pal.fg }]}>
-              <Text style={[styles.cntText, { color: pal.bg }]}>{hidden}</Text>
-            </View>
+          <Tap onPress={() => setAll(true)} accessibilityLabel={`全員の罰を見る（ほか${hidden}人）`} style={[styles.av, { backgroundColor: pal.chip, borderColor: pal.muted }]}>
+            <Text style={[styles.avText, { color: pal.fg, fontSize: 13 }]}>{`+${hidden}`}</Text>
           </Tap>
         )}
       </View>
-      {onUndo && (
-        <Tap onPress={onUndo} accessibilityLabel="1手戻す" style={[styles.undoBtn, { backgroundColor: pal.chip }]}>
+      {(
+        <Tap onPress={onUndo ?? (() => {})} disabled={!onUndo} accessibilityLabel={onUndo ? '1手戻す' : '1手戻す（いまは戻せへん）'} accessibilityState={{ disabled: !onUndo }} style={[styles.undoBtn, { backgroundColor: pal.chip }, !onUndo && { opacity: 0.3 }]}>
           <Icon name="undo" color={pal.fg} size={16} />
           <Text style={{ fontSize: 15, fontWeight: '900', color: pal.fg }}>戻す</Text>
         </Tap>
@@ -1369,8 +1367,8 @@ const styles = StyleSheet.create({
   roundEndGhost: { flex: 1, borderWidth: 2, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   roundEndGhostText: { fontSize: 15, fontWeight: '900' },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  score: { gap: 10, paddingVertical: 12, paddingLeft: 8, paddingRight: 8, alignItems: 'center' },
-  av: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#141210' },
+  score: { gap: 6, paddingVertical: 12, paddingLeft: 4, paddingRight: 4, alignItems: 'center' },
+  av: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#141210' },
   avText: { color: '#141210', fontWeight: '900', fontSize: 15 },
   cnt: { position: 'absolute', bottom: -7, left: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e8202a', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   cntText: { color: '#fff', fontSize: 13, fontWeight: '900' },
@@ -1379,7 +1377,7 @@ const styles = StyleSheet.create({
   rvText: { fontSize: 13, fontWeight: '900' },
   quip: { color: '#8a6a00', fontSize: 15, fontWeight: '900', opacity: 0.85 },
   teamLine: { position: 'absolute', left: 6, right: 6, bottom: -8, height: 4, borderRadius: 2 },
-  undoBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 66, height: 37, borderRadius: R.md },
+  undoBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 58, height: 37, borderRadius: R.md },
   menuBtn: { width: 44, height: 44, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center' },
   nextUp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nextText: { fontSize: 13, fontWeight: '900' },
