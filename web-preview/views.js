@@ -2321,7 +2321,8 @@ const ptFit = (v) => { const n = String(v).length; return `style="font-size:min(
 function vPtPad(act) {
   const pt = S.game.pt;
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clr", "0", "del"];
-  return `<div class="pt-pad">${keys.map((k) => `<button data-act="ptKey" data-v="${k}" ${k === "clr" || k === "del" ? `class="fn" aria-label="${k === "del" ? "1文字消す" : "全部消す"}"` : ""}>${k === "del" ? "⌫" : k === "clr" ? "C" : k}</button>`).join("")}</div>
+  const cap = ptCap(pt), over = (k) => /\d/.test(k) && +ptNext(pt, k) > cap, anyOver = keys.some(over);
+  return `${anyOver ? `<p class="pt-cap">${ptNum(cap)}${esc(pt.u)}まで</p>` : ""}<div class="pt-pad">${keys.map((k) => `<button data-act="ptKey" data-v="${k}" ${over(k) ? "disabled" : ""} ${k === "clr" || k === "del" ? `class="fn" aria-label="${k === "del" ? "1文字消す" : "全部消す"}"` : ""}>${k === "del" ? "⌫" : k === "clr" ? "C" : k}</button>`).join("")}</div>
     <button class="big" data-act="${act}" ${pt.input === "" ? "disabled" : ""}>${pt.input === "" ? "数字を入れてな" : act === "ptAnsOk" ? "答え合わせ" : "決定"}</button>`;
 }
 function vPtCard() {
@@ -3972,7 +3973,7 @@ function onClick(e) {
     case "drGo": { const dr = g.dr; dr.phase = drKind(dr.step); render(true); if (dr.phase === "pic") startTimer(drSec(), () => { if (S.game?.dr === dr && dr.phase === "pic") drFinishPic(); }); else setTimeout(() => document.getElementById("drIn")?.focus(), 50); break; }
     case "drUndo": document.getElementById("drCanvas")?.drUndo?.(); break;
     case "drClear": document.getElementById("drCanvas")?.drClear?.(); break;
-    case "drDone": if (g.dr.phase === "pic") drFinishPic(); break;
+    case "drDone": { if (g.dr.phase !== "pic") break; const cv = document.getElementById("drCanvas"); if (cv?.drCount && !cv.drCount()) { toast("まだ何も描いてへんで"); vib(40); break; } drFinishPic(); break; }
     case "drGuess": { const v = (document.getElementById("drIn")?.value || "").trim().slice(0, 20); if (!v) { document.getElementById("drIn")?.focus(); break; } drSubmit(v); break; }
     case "drJudge": g.dr.phase = "judge"; g.dr.culprits = []; render(true); break;
     case "drBack": g.dr.phase = "reveal"; render(); break;

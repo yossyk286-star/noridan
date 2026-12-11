@@ -1681,6 +1681,7 @@ function drSetup() {
   const up = () => { drPen = null; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.drColor = (cl, w2) => { col = cl; wd = w2; c.strokeStyle = cl; c.lineWidth = w2; };
+  cv.drCount = () => strokes.length; // 案8 白紙のまま「完成！」を止める
   cv.drClear = () => { strokes.length = 0; c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); };
   cv.drUndo = () => {
     if (!strokes.length) return;
@@ -2280,11 +2281,18 @@ function ptRound() {
   g.phase = "play"; g.gacha = []; g.doer = pt.who;
 }
 const PT_MAX = 7; // 入力できる桁数
+// 案8 単位で決まる上限（睡眠7,288時間みたいなふざけた数字で毎回その人が罰になるのを止める）。全員の合計は人数分、2人の合計は2人分
+const PT_CAP = { "時間": 24, "%": 100, "歳": 120, "cm": 250, "分": 1440, "県": 47, "点": 100 };
+function ptCap(pt) {
+  const c = PT_CAP[pt.u]; if (!c) return Infinity;
+  return c * (/^(この中の)?全員/.test(pt.q) ? S.members.length : pt.duo ? 2 : 1);
+}
+const ptNext = (pt, v) => (pt.input === "0" ? v : pt.input + v);
 function ptKey(v) {
   const pt = S.game.pt;
   if (v === "del") pt.input = pt.input.slice(0, -1);
   else if (v === "clr") pt.input = "";
-  else if (pt.input.length < PT_MAX) pt.input = pt.input === "0" ? v : pt.input + v;
+  else if (pt.input.length < PT_MAX && +ptNext(pt, v) <= ptCap(pt)) pt.input = ptNext(pt, v);
 }
 function ptReveal() {
   const g = S.game, pt = g.pt;

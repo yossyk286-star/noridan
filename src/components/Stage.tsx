@@ -828,7 +828,8 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
             >
               <Text style={[styles.penName, { color: on ? onText : pal.fg }]} numberOfLines={1}>{m.name}</Text>
               <Text style={[styles.penMeta, { color: on ? onText : pal.fg }]}>
-                {i === st.doer && !many ? 'いまの番' : ''}{st.rev[i] ? ' リベンジ権' : ''}{on ? '' : `  罰${st.pen[i]}`}
+                {/* 案8 2人の時「いまの番 ↻ 罰1」の罰が切れるので、印があったら罰は2行目へ */}
+                {(() => { const tag = `${i === st.doer && !many ? 'いまの番' : ''}${st.rev[i] ? ' リベンジ権' : ''}`.trim(); const p = on ? '' : `罰${st.pen[i]}`; return tag && p ? `${tag}\n${p}` : tag || p; })()}
               </Text>
               {on && (
                 <View style={[styles.stamp, { borderColor: onText }]}>
@@ -1337,7 +1338,7 @@ const styles = StyleSheet.create({
   quip: { color: '#8a6a00', fontSize: 15, fontWeight: '900', opacity: 0.85 },
   teamLine: { position: 'absolute', left: 6, right: 6, bottom: -8, height: 4, borderRadius: 2 },
   undoBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 66, height: 37, borderRadius: R.md },
-  menuBtn: { width: 37, height: 37, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center' },
+  menuBtn: { width: 44, height: 44, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center' },
   nextUp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nextText: { fontSize: 13, fontWeight: '900' },
   avSm: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

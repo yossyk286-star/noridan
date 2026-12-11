@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../components/JaText';
+import { Vibration } from '../lib/vibe';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd } from '../components/Stage';
@@ -101,6 +102,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
   const [culprits, setCulprits] = useState<number[]>([]);
   const [turns, setTurns] = useState(0);
   const [guess, setGuess] = useState('');
+  const [blank, setBlank] = useState(false); // 案8 白紙のまま「完成！」を押した
   const [clearKey, setClearKey] = useState(0);
   const [undoKey, setUndoKey] = useState(0);
   const paths = useRef<string[]>([]);
@@ -187,7 +189,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal}>
           <Text style={[s.src, { color: fg }]}>{step === 0 ? `お題：${word}` : `「${chain[step - 1].val}」を描いて`}</Text>
-          <Canvas clearKey={clearKey} undoKey={undoKey} onChange={(p) => (paths.current = p)} />
+          <Canvas clearKey={clearKey} undoKey={undoKey} onChange={(p) => { paths.current = p; if (p.length && blank) setBlank(false); }} />
           <Text style={[s.time, { color: fg }]}>{`残り ${clock.left} 秒`}</Text>
         </ModeCard>
       );
@@ -195,7 +197,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
         <View style={s.row}>
           <Outline label="戻す" fg={pal.fg} onPress={() => setUndoKey((x) => x + 1)} style={{ flex: 1 }} />
           <Outline label="全部消す" fg={pal.fg} onPress={() => { paths.current = []; setClearKey((x) => x + 1); }} style={{ flex: 1.1 }} />
-          <View style={{ flex: 1.3 }}><BigButton pal={pal} label="完成！" onPress={() => submit('pic', JSON.stringify(paths.current))} /></View>
+          <View style={{ flex: 1.3 }}><BigButton pal={pal} label={blank ? 'まだ何も描いてへんで' : '完成！'} onPress={() => { if (!paths.current.length) { setBlank(true); Vibration.vibrate(40); return; } submit('pic', JSON.stringify(paths.current)); }} /></View>
         </View>
       );
       break;

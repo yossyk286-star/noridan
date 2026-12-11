@@ -119,11 +119,15 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
   const losers = round.answer == null || dist.every((d) => d === maxD) ? [] : round.order.filter((_, j) => dist[j] === maxD);
   const times = exact.length ? 2 : 1;
 
+  // 案8 単位で決まる上限（全員の合計は人数分、2人の合計は2人分）
+  const cap = PT_CAP[round.u] ? PT_CAP[round.u] * (/^(この中の)?全員/.test(round.q) ? n : n === 2 && round.q.includes('{P}') ? 2 : 1) : Infinity;
+  const nextIn = (v: string) => (input === '0' ? v : input + v);
+  const over = (v: string) => /\d/.test(v) && +nextIn(v) > cap;
   const key = (v: string) => {
     play('tick');
     if (v === 'del') setInput(input.slice(0, -1));
     else if (v === 'clr') setInput('');
-    else if (input.length < MAX_DIGITS) setInput(input === '0' ? v : input + v);
+    else if (input.length < MAX_DIGITS && !over(v)) setInput(nextIn(v));
   };
   const nextRound = (skip = false) => {
     setRound(newRound(skip ? round.no : round.no + 1));
@@ -209,9 +213,10 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
   );
   const pad = (label: string, onOk: () => void) => (
     <View style={{ gap: 8 }}>
+      {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].some(over) && <Text style={[s.capNote, { color: pal.muted }]}>{`${num(cap)}${round.u}まで`}</Text>}
       <View style={s.pad}>
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clr', '0', 'del'].map((v) => (
-          <Tap key={v} onPress={() => key(v)} accessibilityLabel={v === 'del' ? '1文字消す' : v === 'clr' ? '全部消す' : v} style={[s.key, { backgroundColor: pal.chip }]}>
+          <Tap key={v} onPress={() => key(v)} disabled={over(v)} accessibilityLabel={v === 'del' ? '1文字消す' : v === 'clr' ? '全部消す' : v} style={[s.key, { backgroundColor: pal.chip, opacity: over(v) ? 0.3 : 1 }]}>
             <Text style={[v === 'del' || v === 'clr' ? s.keyFn : s.keyText, { color: pal.fg }]}>{v === 'del' ? '⌫' : v === 'clr' ? 'C' : v}</Text>
           </Tap>
         ))}
@@ -355,7 +360,10 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
   );
 }
 
+const PT_CAP: Record<string, number> = { '時間': 24, '%': 100, '歳': 120, 'cm': 250, '分': 1440, '県': 47, '点': 100 };
+
 const s = StyleSheet.create({
+  capNote: { textAlign: 'center', fontSize: 13, fontWeight: '800' },
   nfChip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', color: '#141210', fontSize: 15, fontWeight: '900' },
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
