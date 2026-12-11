@@ -34,8 +34,8 @@ export const ALLOW_SHINYA = true;
 export const CONTENT = { sober: false, noTouch: false, kokon: true, ver: 0 };
 /** 設定「古今東西」OFFで外すお題（nd_kokon） */
 export const KOKON_NG = /古今東西|山手線ゲーム/;
-export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
-export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ|大きさを当ててから、くらべ/;
+export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲みに|飲みっぷり|酒に|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
+export const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|耳打ち|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ|大きさを当ててから、くらべ/;
 export function setContent(sober: boolean, noTouch: boolean) {
   if (CONTENT.sober === sober && CONTENT.noTouch === noTouch) return;
   CONTENT.sober = sober;
@@ -53,7 +53,7 @@ export const okList = (list: string[]) => {
   const c = list.filter(contentOk);
   return c.length ? c : list;
 };
-const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces|doubt|aru|hiso|jiko|gs_)/; // 18 投票・ダウトもしぼる
+const CONTENT_KEY = /^(hm_|yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|date|vote|faces|doubt|aru|hiso|jiko|gs_)/; // 18 投票・ダウトもしぼる
 
 // ---------- 改善06 もう出たお題は後回し／07 この札はもう出さん／08 マイお題（Web版の script.js と同じ考え方） ----------
 /** 札の文を短い印（ハッシュ）にして端末に覚える。中身は外に送らへん */
@@ -518,7 +518,7 @@ export class Decks {
   /** ピッタリ予想のお題（{P}=答える人） */
   pittari(level: Level, n = 3): { t: string; u: string } {
     const all = (pittariJson as unknown as Record<string, { t: string; u: string }[]>)[level];
-    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t)) && !(n === 2 && PT_DUO_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
+    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t)) && !(n === 2 && (PT_DUO_NG.test(x.t) || ptDuo(x.t).includes('{P}')))); // お酒なしの時はお酒のお題を外す
     return this.obj('pit_' + level + (CONTENT.sober ? '_s' : '') + (n === 2 ? '_2' : ''), ok.length ? ok : all);
   }
   /** 市民全員の罰：全員で同じ罰を1つ（人で中身が変わるもの・「次の自分の番まで」系は外す） */

@@ -22,7 +22,7 @@ const keys = (src) => (src.match(/CONTENT_KEY = \/\^\(([^)]+)\)\//) || [])[1]?.s
 const wk = keys(web), ak = keys(app);
 const miss = ak.filter((k) => !wk.includes(k));
 miss.length ? ng(`CONTENT_KEY: アプリだけにある ${miss.join(',')}`) : ok(`CONTENT_KEY アプリ ${ak.length}こ ⊂ Web ${wk.length}こ`);
-for (const k of ['aru', 'hiso', 'jiko', 'date', 'vote', 'faces']) if (!wk.includes(k) || !ak.includes(k)) ng(`CONTENT_KEY に ${k} がない`);
+for (const k of ['aru', 'hiso', 'jiko', 'date', 'vote', 'faces', 'hm_']) if (!wk.includes(k) || !ak.includes(k)) ng(`CONTENT_KEY に ${k} がない`);
 
 // 3) データ：空の札・前後の空白・同じレベルの中のかぶり・{P}{X} 以外の差し込み
 const data = path.join(root, 'src/data');
@@ -50,6 +50,20 @@ for (const [f, n] of Object.entries(need)) {
 }
 const help = JSON.parse(fs.readFileSync(path.join(data, 'help.json'), 'utf8'));
 for (const m of ['aru', 'hiso', 'jiko']) if (!help[m]?.how?.length || !help[m]?.rules?.length) ng(`help.json に ${m} の説明がない`);
+
+// 5) 案7 お酒の話は「お酒なし」で必ず外れること（投票・ピッタリ・褒め殺しも）／2人のピッタリに {P} が残らんこと
+const SOBER = new RegExp(re(web, 'SOBER_NG').slice(1, -1));
+const ALC = /酒|飲み(?!物|会)|飲ん|酔/; // 「飲み会」の話は飲ませへんので残す
+for (const f of ['vote.json', 'pittari.json', 'homeru.json', 'odai.json', 'batsu.json']) {
+  const j = JSON.parse(fs.readFileSync(path.join(data, f), 'utf8')); let leak = 0;
+  walk(j, f, (t, w) => { if (ALC.test(t) && !SOBER.test(t) && !/乾杯|お酒なし|ソフドリ/.test(t)) { leak++; ng(`${w}: お酒なしをすり抜ける「${t.slice(0, 30)}」`); } });
+  if (!leak) ok(`${f} お酒なしのすり抜けなし`);
+}
+const PT_NG = new RegExp(re(web, 'PT_DUO_NG').slice(1, -1));
+const pit = JSON.parse(fs.readFileSync(path.join(data, 'pittari.json'), 'utf8'));
+const ptLeft = Object.entries(pit).filter(([k]) => !k.startsWith('_')).flatMap(([, l]) => l).filter((x) => !PT_NG.test(x.t) && x.t.replace(/^\{P\}(の|が)/, '2人$1').includes('{P}'));
+ok(`2人のピッタリで外すお題 ${ptLeft.length}こ（{P} が残るもの）`);
+if (!/ptDuo\(x\.t\)\.includes\(["']\{P\}["']\)/.test(web) || !/ptDuo\(x\.t\)\.includes\(["']\{P\}["']\)/.test(app)) ng('2人のピッタリで {P} が残るお題を外してない');
 
 console.log(fails ? `\n${fails} こ失敗` : '\nぜんぶ ok');
 process.exit(fails ? 1 : 0);

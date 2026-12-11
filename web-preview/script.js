@@ -165,10 +165,10 @@ S.a2hs = (() => {
 // 山札：同じお題が続かないように
 const decks = {};
 // お酒なし・体に触るのなし：お題・罰・指令・王様の命令から外す言葉（ワードウルフの言葉などは外さへん）
-const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
-const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ|大きさを当ててから、くらべ/;
+const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲みに|飲みっぷり|酒に|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
+const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|耳打ち|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ|大きさを当ててから、くらべ/;
 const KOKON_NG = /古今東西|山手線ゲーム/; // 設定「古今東西」OFFで外すお題
-const CONTENT_KEY = /^(yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date|vote|bpass|faces|doubt|aru|hiso|jiko|gs_)/; // 18 投票・爆弾パス・テンション伝言・ダウトもしぼる
+const CONTENT_KEY = /^(hm_|yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date|vote|bpass|faces|doubt|aru|hiso|jiko|gs_)/; // 18 投票・爆弾パス・テンション伝言・ダウトもしぼる
 function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
   return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s));
@@ -2267,7 +2267,7 @@ const ptDuo = (t) => t.replace(/^\{P\}(の|が)/, "2人$1");
 function ptRound() {
   const g = S.game, pt = g.pt, n = S.members.length;
   pt.round++;
-  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t)) && !(n === 2 && PT_DUO_NG.test(x.t))); // お酒なしの時はお酒のお題を外す
+  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t)) && !(n === 2 && (PT_DUO_NG.test(x.t) || ptDuo(x.t).includes("{P}")))); // お酒なしの時はお酒のお題を外す
   const q = deckPop("pit_" + S.level + (S.sober ? "_s" : "") + (n === 2 ? "_2" : ""), pOk.length ? pOk : pl);
   pt.duo = n === 2 && q.t.includes("{P}"); // 2人：名前入りのお題は「2人の合計」にして、2人とも予想
   pt.q = pt.duo ? ptDuo(q.t) : q.t; pt.u = q.u;
