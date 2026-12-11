@@ -122,17 +122,18 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
 
   const pal = STAGE[level];
   const fg = pal.cardFg;
-  const cols = n <= 2 ? 1 : n <= 8 ? 2 : 3;
-  const zones = (live: boolean) => (
-    <View style={s.zones}>
+  const baseCols = n <= 2 ? 1 : n <= 8 ? 2 : 3;
+  const many = n >= 6; // 案6 6人以上は始める前の席を4列・机の絵を小さく
+  const zones = (live: boolean, cols = baseCols, small = false) => (
+    <View style={[s.zones, small && { flex: 0 }]}>
       {Array.from({ length: Math.ceil(n / cols) }, (_, r) => (
-        <View key={r} style={s.zRow}>
+        <View key={r} style={[s.zRow, small && { flex: 0, minHeight: 60 }]}>
           {members.slice(r * cols, r * cols + cols).map((m, c) => {
             const i = r * cols + c;
             const out = locked.includes(i);
             return (
               <Pressable key={i} onPressIn={() => live && onBuzz(i)} disabled={!live || out} style={[s.zone, { borderColor: colorOf(i), backgroundColor: alpha(colorOf(i), 0.14), opacity: out ? 0.3 : 1 }]}>
-                <Text style={[s.zName, { color: fg }]} numberOfLines={1}>{m.name}</Text>
+                <Text style={[s.zName, small && { fontSize: 14 }, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{m.name}</Text>
                 <Text style={[s.zPt, { color: fg }]}>{`${score[i]}点${out ? '・×' : ''}`}</Text>
               </Pressable>
             );
@@ -158,9 +159,9 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal}>
           <Prog fg={fg}>{`第${round}回戦・全${N}問`}</Prog>
           <Text style={[s.q, { color: fg }]}>スマホを真ん中に置いて</Text>
-          <TableArt members={members} fg={fg} size={190} />
+          <TableArt members={members} fg={fg} size={many ? 120 : 190} />
           <Text style={[s.small, { color: fg, fontWeight: '900' }]}>{`自分に近い角に指を置いて待つ${level === 'jigoku' ? '（地獄は間違えたら-1点）' : ''}`}</Text>
-          {zones(false)}
+          {zones(false, many ? 4 : baseCols, many)}
         </ModeCard>
       );
       controls = <BigButton pal={pal} label="1問目" onPress={next} />;

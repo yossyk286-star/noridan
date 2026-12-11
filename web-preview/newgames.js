@@ -129,7 +129,7 @@ function vJiko() {
   if (jk.phase === "intro") return vIntroStage("jiko", { extra: lvBox("上げるほど踏み込んだお題になる", false), btn: "1人目から", act: "jkStart" });
   if (jk.phase === "batsu") return stageWrap(vCard(), roundEnd("jkAccept", true));
   switch (jk.phase) {
-    case "talk": { const v = jk.order[jk.k], prev = jk.k ? jk.order[jk.k - 1] : -1; return stageWrap(`<div class="odai mode-card center" id="card">
+    case "talk": { const v = jk.order[jk.k], prev = jk.k ? jk.order[jk.k - 1] : -1; return stageWrap(`<div class="odai mode-card center jk-card" id="card">
       <p class="prog">自己紹介 ${jk.k + 1} / ${n}</p>${bigWho(v, "の番")}
       <div class="ya-topic"><small>お題</small><b>${esc(jk.topic)}</b></div>${prev < 0 ? `<button class="ya-swap" data-act="jkSwap">${ICON.flip}お題を変える</button>` : ""}
       <p class="jk-time" id="jkTime" aria-live="off">${jk.left || "時間！"}</p>

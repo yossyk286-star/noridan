@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
 import { Haptics, Vibration } from '../lib/vibe';
 import { Tap } from '../components/Tap';
@@ -85,6 +85,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
   const losers = [...new Set(miss)];
 
   const pal = STAGE[level];
+  const short = useWindowDimensions().height < 720; // 案6 SE くらいの高さでは札の中身を詰める
   const fg = pal.cardFg;
   let card: React.ReactNode = null;
   let controls: React.ReactNode = null;
@@ -102,10 +103,10 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`自己紹介 ${k + 1} / ${n}`}</Prog>
-          <HandWho members={members} i={v} sub="の番" fg={fg} />
-          <View style={s.topic}>
+          <HandWho members={members} i={v} sub="の番" fg={fg} compact={short} />
+          <View style={[s.topic, short && { paddingVertical: 8, marginTop: 8 }]}>
             <Text style={s.topicSmall}>お題</Text>
-            <Text style={s.topicText} adjustsFontSizeToFit numberOfLines={3}>{topic}</Text>
+            <Text style={[s.topicText, short && { fontSize: 20 }]} adjustsFontSizeToFit numberOfLines={3}>{topic}</Text>
           </View>
           {prev < 0 && (
             <Tap onPress={() => { pickTopic(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f7f3ea', 0.3) }]}>
@@ -113,7 +114,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
               <Text style={[s.swapText, { color: fg }]}>お題を変える</Text>
             </Tap>
           )}
-          <Text style={[s.time, { color: left <= 5 ? T.dangerBright : fg }]}>{left > 0 ? left : '時間！'}</Text>
+          <Text style={[s.time, short && { fontSize: 36, marginTop: 6 }, { color: left <= 5 ? T.dangerBright : fg }]}>{left > 0 ? left : '時間！'}</Text>
           <Note fg={fg}>{prev >= 0 ? `まず「${members[prev].name}の次の、〇〇です」と、前の人の名前を呼んでから` : '名前とお題について、30秒で話して'}</Note>
         </ModeCard>
       );

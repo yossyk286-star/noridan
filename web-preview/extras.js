@@ -469,12 +469,14 @@ function presetNow() {
   if (S.level === "futsu" && !S.noTouch && !S.night) return "friends";
   return null;
 }
+// 案6 「・」の切れ目だけで折る（「ゆる／め」みたいに言葉の途中で割れへんように）
+const nwJoin = (t) => t.split("・").map((w) => `<span class="nw">${esc(w)}</span>`).join("・");
 function vPresets() {
   const on = presetNow();
   return `<p class="sheet-sec">今日はどんな集まり？<small>まとめて変わる。あとで1つずつ変えてもOK</small></p>
   <div class="preset-grid" role="group" aria-label="今日はどんな集まり">${PRESETS.map(([k, t, sub]) => {
     const dis = k === "date" && S.members.length !== 2;
-    return `<button data-act="preset" data-v="${k}" aria-pressed="${on === k}" ${dis ? "disabled" : ""}><b>${t}</b><small>${dis ? "2人の時だけ" : sub}</small></button>`;
+    return `<button data-act="preset" data-v="${k}" aria-pressed="${on === k}" ${dis ? "disabled" : ""}><b>${t}</b><small>${dis ? "2人の時だけ" : nwJoin(sub)}</small></button>`;
   }).join("")}</div>`;
 }
 function applyPreset(k) {

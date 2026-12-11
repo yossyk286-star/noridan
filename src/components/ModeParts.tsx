@@ -118,13 +118,14 @@ export function LevelBox({ pal, text, note }: { pal: Pal; text: string; note?: s
 }
 
 /** 大きい丸と名前（「〇〇だけ見て」など、スマホを渡す時の画面） */
-export function HandWho({ members, i, sub, fg }: { members: Member[]; i: number; sub?: string; fg: string }) {
+/** compact：小さい画面用に丸と名前を小さく（案6 自己紹介の札がSEで切れる） */
+export function HandWho({ members, i, sub, fg, compact }: { members: Member[]; i: number; sub?: string; fg: string; compact?: boolean }) {
   return (
-    <View style={{ alignItems: 'center', gap: 12 }}>
-      <View style={[s.handDot, { backgroundColor: colorOf(i) }]}>
-        <Text style={[s.handDotText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
+    <View style={{ alignItems: 'center', gap: compact ? 6 : 12 }}>
+      <View style={[s.handDot, { backgroundColor: colorOf(i) }, compact && { width: 40, height: 40, borderRadius: 20 }]}>
+        <Text style={[s.handDotText, iniFit(initialOf(members, i)), compact && { fontSize: 18 }]}>{initialOf(members, i)}</Text>
       </View>
-      <Text style={[s.handName, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
+      <Text style={[s.handName, { color: fg }, compact && { fontSize: 26, lineHeight: 32 }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
       {!!sub && <Text style={[s.handSub, { color: fg }]}>{sub}</Text>}
     </View>
   );

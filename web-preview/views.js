@@ -559,8 +559,8 @@ function vSheet() {
         <p class="h2">夜モード<span class="age">20歳以上</span></p>
         <p class="note">恋愛・下ネタ寄りのお題が混ざる。全員が20歳以上で、全員OKの時だけ。選んだら確認画面が出る。</p>
         ${S.screen === "home" ? `<div class="night-lv pick">
-          <button data-act="nightAskOpen" data-v="yoru">夜をオン<small>たまに下ネタ・しゃべるだけ</small></button>
-          <button data-act="nightAskOpen" data-v="shinya">深夜をオン<small>全部下ネタ・軽いタッチあり</small></button>
+          <button data-act="nightAskOpen" data-v="yoru">夜をオン<small><span class="nw">たまに下ネタ</span>・<span class="nw">しゃべるだけ</span></small></button>
+          <button data-act="nightAskOpen" data-v="shinya">深夜をオン<small><span class="nw">全部下ネタ</span>・<span class="nw">軽いタッチあり</span></small></button>
         </div>` : `<p class="note">ゲームが終わってから、最初の画面の設定でオンにできる</p>`}
       </div>` : ""}
       ${S.night ? `<div class="night-box">
@@ -1940,10 +1940,10 @@ function vQuiz() {
   if (qz.phase === "intro") return vIntroStage("quiz", { extra: lvBox(S.level === "jigoku" ? "難しい問題・間違えたら-1点" : S.level === "futsu" ? "ふつうの問題" : "かんたんな問題", false), btn: "スタート", act: "qzStart" });
   if (qz.phase === "batsu") return stageWrap(vCard(), roundEnd("qzAccept", true));
   const cols = n <= 2 ? 1 : n <= 8 ? 2 : 3;
-  const zones = (live) => `<div class="qz-zones" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${S.members.map((m, i) => `<div class="rf-zone qz-zone ${qz.locked?.includes(i) ? "out" : ""}" ${live && !qz.locked.includes(i) ? `data-qz="${i}"` : ""} style="--mc:${colorOf(i)}"><span><b>${esc(m.name)}</b><i class="rf-zv">${qz.score[i]}点${qz.locked?.includes(i) ? "・×" : ""}</i></span></div>`).join("")}</div>`;
+  const zones = (live, c = cols) => `<div class="qz-zones" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${S.members.map((m, i) => `<div class="rf-zone qz-zone ${qz.locked?.includes(i) ? "out" : ""}" ${live && !qz.locked.includes(i) ? `data-qz="${i}"` : ""} style="--mc:${colorOf(i)}"><span><b>${esc(m.name)}</b><i class="rf-zv">${qz.score[i]}点${qz.locked?.includes(i) ? "・×" : ""}</i></span></div>`).join("")}</div>`;
   let card, controls;
   if (qz.phase === "ready") {
-    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${qz.round}回戦・全${QZ_N}問</p><p class="ng-lead">スマホを真ん中に置いて</p>${tableArt(S.members.length)}<p class="hand-note"><b>自分に近い角に指を置いて待つ</b>${S.level === "jigoku" ? "（地獄は間違えたら-1点）" : ""}</p>${zones(false)}</div>`;
+    card = `<div class="odai mode-card center board-card qz-ready ${n >= 6 ? "many" : ""}" id="card"><p class="prog">第${qz.round}回戦・全${QZ_N}問</p><p class="ng-lead">スマホを真ん中に置いて</p>${tableArt(S.members.length)}<p class="hand-note"><b>自分に近い角に指を置いて待つ</b>${S.level === "jigoku" ? "（地獄は間違えたら-1点）" : ""}</p>${zones(false, n >= 6 ? 4 : cols)}</div>`;
     controls = `<button class="big" data-act="qzGo">1問目</button>`;
   } else if (qz.phase === "q") {
     card = `<div class="odai mode-card center qz-card" id="card"><p class="prog">第${qz.k}問 / ${QZ_N}</p><p class="qz-q">${esc(qz.q)}</p><p class="qz-tip">${qz.locked.length ? `${qz.locked.map(mName).join("・")}は×。<b>ほかの人、わかったら押して！</b>` : "<b>わかった人は自分の名前を押して！</b>"}</p>${zones(true)}</div>`;
