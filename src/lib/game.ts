@@ -31,7 +31,25 @@ export const ALLOW_SHINYA = true;
  * お酒なし・体に触るのなし（設定。App が設定を読んだ時・変えた時に入れる）。
  * お題・罰・指令・王様の命令から外す（ワードウルフの言葉などは外さへん）
  */
-export const CONTENT = { sober: false, noTouch: false, kokon: true, ver: 0 };
+export const CONTENT = { sober: false, noTouch: false, kokon: true, shy: false, ver: 0 };
+/** 案11 「初めましての人がおる」（3人以上の時だけ）：身内ネタ・キツい指名・元恋人の札を外す。script.js の SHY_NG と同じ */
+export const SHY_NG = /\{[XPAB]\}番?の(モノマネ|口ぐせ|LINEアイコン)|の口ぐせを(1つ|当て|マネ)|口ぐせを\{X\}|いつもありがとう|言えてなかった|第一印象と今|元恋人|元カレ|元カノ|経験人数|付き合った人数|この中で一番、?「?(信用|性格|おもんな|給料|ケチ|嘘つき|うざ|空気読めな|頭悪|ダサ|モテな|老け|ブス|ブサ|しょうもな|貧乏|メンヘラ|浮気)/;
+export function setShy(on: boolean) {
+  if (CONTENT.shy === on) return;
+  CONTENT.shy = on;
+  CONTENT.ver++;
+}
+/** スイッチの状態（設定の「初めまして」からも変える）。人数が3人以上の時だけ CONTENT.shy に効かせる */
+export const SHY = { on: false, n: 0, fns: new Set<(on: boolean) => void>() };
+export function setShyPref(on: boolean) {
+  SHY.on = on;
+  setShy(on && SHY.n >= 3);
+  SHY.fns.forEach((f) => f(on));
+}
+export function setShyCount(n: number) {
+  SHY.n = n;
+  setShy(SHY.on && n >= 3);
+}
 /** 設定「古今東西」OFFで外すお題（nd_kokon） */
 export const KOKON_NG = /古今東西|山手線ゲーム/;
 export const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲みに|飲みっぷり|酒に|飲め|飲ませ|飲んで|飲んだ|一気|お酒|酒豪|酒癖|酒で|酔|朝まで飲|ビール|ハイボール|日本酒|ワイン|焼酎|カクテル|チューハイ|サワー/;
@@ -47,7 +65,7 @@ export function setKokon(on: boolean) {
   CONTENT.kokon = on;
   CONTENT.ver++;
 }
-export const contentOk = (t: string) => !(CONTENT.sober && SOBER_NG.test(t)) && !(CONTENT.noTouch && TOUCH_NG.test(t)) && !(!CONTENT.kokon && KOKON_NG.test(t));
+export const contentOk = (t: string) => !(CONTENT.sober && SOBER_NG.test(t)) && !(CONTENT.noTouch && TOUCH_NG.test(t)) && !(!CONTENT.kokon && KOKON_NG.test(t)) && !(CONTENT.shy && SHY_NG.test(t));
 /** 外したら1個も残らん時はそのまま */
 export const okList = (list: string[]) => {
   const c = list.filter(contentOk);
@@ -518,8 +536,8 @@ export class Decks {
   /** ピッタリ予想のお題（{P}=答える人） */
   pittari(level: Level, n = 3): { t: string; u: string } {
     const all = (pittariJson as unknown as Record<string, { t: string; u: string }[]>)[level];
-    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t)) && !(n === 2 && (PT_DUO_NG.test(x.t) || ptDuo(x.t).includes('{P}')))); // お酒なしの時はお酒のお題を外す
-    return this.obj('pit_' + level + (CONTENT.sober ? '_s' : '') + (n === 2 ? '_2' : ''), ok.length ? ok : all);
+    const ok = all.filter((x) => !(CONTENT.sober && SOBER_NG.test(x.t)) && !(CONTENT.shy && SHY_NG.test(x.t)) && !(n === 2 && (PT_DUO_NG.test(x.t) || ptDuo(x.t).includes('{P}')))); // お酒なしの時はお酒のお題を外す
+    return this.obj('pit_' + level + (CONTENT.sober ? '_s' : '') + (CONTENT.shy ? '_h' : '') + (n === 2 ? '_2' : ''), ok.length ? ok : all);
   }
   /** 市民全員の罰：全員で同じ罰を1つ（人で中身が変わるもの・「次の自分の番まで」系は外す） */
   groupBatsu(members: Member[]): { segments: Segment[]; lucky: boolean } {

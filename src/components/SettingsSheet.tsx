@@ -5,7 +5,8 @@ import { Text } from './JaText';
 import { Icon } from './Icon';
 import { isCalm, Switch, SwipeSheet } from './Motion';
 import { Tap } from './Tap';
-import { ALLOW_SHINYA } from '../lib/game';
+import { ALLOW_SHINYA, SHY, setShyPref } from '../lib/game';
+import { save } from '../lib/storage';
 import { useSeen } from '../lib/coach';
 import { C, F, R } from '../theme';
 import type { Level, Night } from '../types';
@@ -56,7 +57,7 @@ type Props = {
 };
 
 const PRESETS = [
-  ['first', '初めまして', 'ゆるめ・触るのなし'],
+  ['first', '初めまして', 'ゆるめ・触るのなし・身内ネタなし'],
   ['friends', 'いつもの友だち', '普通・ぜんぶあり'],
   ['date', 'デート', '2人用・ゆるめ'],
   ['late', '深夜のノリ', '地獄・夜モード'],
@@ -113,8 +114,8 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
               const { level, date, n } = preset;
               const now: PresetKey | null = date && n === 2 && level === 'yurume' ? 'date' : level === 'jigoku' && night ? 'late' : level === 'yurume' && noTouch && !night ? 'first' : level === 'futsu' && !noTouch && !night ? 'friends' : null;
               const apply = (k: PresetKey) => {
-                if (k === 'first') { preset.onLevel('yurume'); if (!noTouch) onNoTouch(true); preset.onDate(false); if (night) onNight(false); }
-                else if (k === 'friends') { preset.onLevel('futsu'); if (noTouch) onNoTouch(false); preset.onDate(false); if (night) onNight(false); }
+                if (k === 'first') { preset.onLevel('yurume'); if (!noTouch) onNoTouch(true); preset.onDate(false); if (night) onNight(false); if (!SHY.on) { setShyPref(true); save('nd_shy', true); } }
+                else if (k === 'friends') { preset.onLevel('futsu'); if (noTouch) onNoTouch(false); preset.onDate(false); if (night) onNight(false); if (SHY.on) { setShyPref(false); save('nd_shy', false); } }
                 else if (k === 'date') { preset.onLevel('yurume'); preset.onDate(true); }
                 else { preset.onLevel('jigoku'); preset.onDate(false); if (!night && onNightAsk) onNightAsk('yoru'); } // 夜モードは確認画面をはさむ
               };

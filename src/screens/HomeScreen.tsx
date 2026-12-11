@@ -8,7 +8,7 @@ import { Text } from '../components/JaText';
 import { C, F, MOTION, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
 import { Icon } from '../components/Icon';
 import { Pop, Switch, expandFrom, isCalm, useBootOnce } from '../components/Motion';
-import { ALLOW_SHINYA } from '../lib/game';
+import { ALLOW_SHINYA, SHY, setShyCount, setShyPref } from '../lib/game';
 import { HELP } from '../lib/help';
 import { usePrefs } from '../lib/prefs';
 import type { Level, Member, Mode, Night } from '../types';
@@ -123,6 +123,15 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
   const [addMsg, setAddMsg] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const ok = members.length >= 2;
+  // 案11 「初めましての人がおる」スイッチ（3人以上の時だけ効く）
+  const [shy, setShyState] = useState(SHY.on);
+  useEffect(() => {
+    const f = (on: boolean) => setShyState(on);
+    SHY.fns.add(f);
+    load<unknown>('nd_shy', false).then((v) => setShyPref(v === true));
+    return () => { SHY.fns.delete(f); };
+  }, []);
+  useEffect(() => { setShyCount(members.length); }, [members.length]);
   const others = (groups ?? []).filter((g) => g.map((m) => m.name).join() !== members.map((m) => m.name).join());
   const last = restored && ok; // 前回のメンバーがそのまま残ってる
 
@@ -297,7 +306,17 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             ))}
           </View>
         )}
-        {ok && !isExample && <QuickPicks members={members} onStart={onStart} />}
+        {ok && members.length >= 3 && !isExample && (
+          <Tap onPress={() => { setShyPref(!shy); save('nd_shy', !shy); }} accessibilityRole="switch" accessibilityState={{ checked: shy }} accessibilityLabel="初めましての人がおる" style={s.dateSw}>
+            <View style={s.dateIc}><Icon name="users" color="#fff" size={20} /></View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={s.dateTitle}>初めましての人がおる</Text>
+              <Text style={s.dateSub}>{shy ? '身内ネタ・キツい指名・元恋人の札を外してる' : 'オンにすると、身内ネタ・キツい指名・元恋人の札を外す'}</Text>
+            </View>
+            <Switch on={shy} color={ROLE.turn} />
+          </Tap>
+        )}
+        {ok && !isExample && <QuickPicks members={members} onStart={onStart} shy={shy} />}
       </ScrollView>
       <View style={s.dock}>
         <Tap style={[s.big, !ok && disabledBox(C.paper)]} disabled={!ok} onPress={onNext}>
@@ -683,9 +702,9 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
 }
 
 /** 案12 人数に合うおすすめ3つ。押したらすぐ始まる */
-function QuickPicks({ members, onStart }: { members: Member[]; onStart: (m: Mode) => void }) {
+function QuickPicks({ members, onStart, shy }: { members: Member[]; onStart: (m: Mode) => void; shy?: boolean }) {
   const n = members.length;
-  const ids: Mode[] = n === 2 ? ['odai', 'ito', 'hilo'] : n >= 6 ? ['wolf', 'vote', 'odai'] : ['odai', 'king', 'wolf'];
+  const ids: Mode[] = n === 2 ? ['odai', 'ito', 'hilo'] : shy ? ['jiko', 'aru', 'ito'] : n >= 6 ? ['wolf', 'vote', 'odai'] : ['odai', 'king', 'wolf'];
   const rows = ids.map((m) => MODE_LIST.find((x) => x.m === m)).filter((x): x is (typeof MODE_LIST)[number] => !!x && !(x.min && n < x.min));
   return (
     <View style={{ gap: 8, marginTop: 8 }} accessibilityLabel={`この${n}人のおすすめ`}>

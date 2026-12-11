@@ -10,7 +10,7 @@ const ok = (msg) => console.log('ok  ' + msg);
 
 // 1) 同じ名前の正規表現は Web とアプリで1文字も違わへんこと
 const re = (src, name) => { const m = src.match(new RegExp(`(?:const|export const) ${name}\\s*=\\s*(/(?:\\\\/|[^/\\n])+/[a-z]*)`)); return m ? m[1] : null; };
-for (const name of ['SOBER_NG', 'TOUCH_NG', 'KOKON_NG', 'NO_2X', 'PT_DUO_NG', 'VT_DUO_NG']) {
+for (const name of ['SOBER_NG', 'TOUCH_NG', 'KOKON_NG', 'NO_2X', 'PT_DUO_NG', 'VT_DUO_NG', 'SHY_NG']) {
   const a = re(web, name), b = re(app, name);
   if (!a && !b) continue;
   if (!a || !b) ng(`${name} が片方にしかない（Web:${!!a} アプリ:${!!b}）`);

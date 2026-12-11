@@ -322,6 +322,7 @@ function vHome1() {
     <p class="h2">ほかのメンバー</p>
     ${groups.map((g, k) => `<button class="group" data-act="loadGroup" data-i="${k}">${ICON.users}<span>${g.map((m) => esc(m.name)).join("・")}</span></button>`).join("")}
   </section>` : ""}
+  ${ok && ms.length >= 3 && !S.isExample ? vShy() : ""}
   ${ok && !S.isExample ? vQuickPicks() : ""}
   <div class="dock">
     <button class="big" data-act="step2" ${ok ? "" : "disabled"}>${ok ? `この${ms.length}人で遊ぶ` : "2人以上入れてな"}</button>
@@ -329,8 +330,13 @@ function vHome1() {
 }
 
 // 案12 人数に合うおすすめ3つ。押したらすぐ始まる
+// 案11 「初めましての人がおる」スイッチ（デートモードと同じ形）
+function vShy() {
+  return `<button class="date-switch shy-switch" data-act="shyToggle" role="switch" aria-checked="${!!S.shy}"><i aria-hidden="true">${ICON.users}</i><span><b>初めましての人がおる</b><small>${S.shy ? `${nwJoin("身内ネタ・キツい指名・元恋人の札")}を外してる` : `オンにすると、${nwJoin("身内ネタ・キツい指名・元恋人の札")}を外す`}</small></span><em class="sw" aria-hidden="true"></em></button>`;
+}
 function quickPicks(n = S.members.length) {
   if (dateOn() || n === 2) return ["odai", "ito", "hilo"];
+  if (S.shy && n >= 3) return ["jiko", "aru", "ito"]; // 初めましてなら、自己紹介から
   if (n >= 6) return ["wolf", "vote", "odai"];
   return ["odai", "king", "wolf"];
 }
@@ -3862,6 +3868,7 @@ function onClick(e) {
     }
     case "myDel": { const kind = b.dataset.v, list = kind === "odai" ? S.myOdai : S.myBatsu; list.splice(+b.dataset.i, 1); store.set(kind === "odai" ? "nd_myodai" : "nd_mybatsu", list); resetDecks(); render(); break; }
     case "drinkPick": S.sober = b.dataset.v === "no"; store.set("nd_sober", S.sober); store.set("nd_drinkday", todayKey()); resetDecks(); render(); break;
+    case "shyToggle": S.shy = !S.shy; store.set("nd_shy", S.shy); resetDecks(); render(); break;
     case "sober": S.sober = !S.sober; store.set("nd_sober", S.sober); resetDecks(); render(); break;
     case "noTouch": S.noTouch = !S.noTouch; store.set("nd_notouch", S.noTouch); resetDecks(); render(); break;
     case "kokon": S.kokon = !S.kokon; store.set("nd_kokon", S.kokon); resetDecks(); render(); break;

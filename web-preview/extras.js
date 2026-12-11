@@ -457,7 +457,7 @@ function resumeGame() {
 
 // ---------- 案30 今日はどんな集まり？（まとめて変わる） ----------
 const PRESETS = [
-  ["first", "初めまして", "ゆるめ・触るのなし"],
+  ["first", "初めまして", "ゆるめ・触るのなし・身内ネタなし"],
   ["friends", "いつもの友だち", "普通・ぜんぶあり"],
   ["date", "デート", "2人用・ゆるめ"],
   ["late", "深夜のノリ", "地獄・夜モード"],
@@ -483,8 +483,8 @@ function applyPreset(k) {
   const lv = (v) => { S.level = v; store.set("nd_level", v); };
   const touch = (v) => { if (S.noTouch !== v) { S.noTouch = v; store.set("nd_notouch", v); resetDecks(); } };
   const date = (v) => { S.date = v; store.set("nd_date", v); if (!v && S.modeTab === "date") S.modeTab = null; };
-  if (k === "first") { lv("yurume"); touch(true); date(false); S.night = false; nightSave(false); }
-  else if (k === "friends") { lv("futsu"); touch(false); date(false); S.night = false; nightSave(false); }
+  if (k === "first") { lv("yurume"); touch(true); date(false); S.night = false; nightSave(false); if (!S.shy) { S.shy = true; store.set("nd_shy", true); resetDecks(); } }
+  else if (k === "friends") { lv("futsu"); touch(false); date(false); S.night = false; nightSave(false); if (S.shy) { S.shy = false; store.set("nd_shy", false); resetDecks(); } }
   else if (k === "date") { lv("yurume"); date(true); }
   else if (k === "late") {
     lv("jigoku"); date(false);

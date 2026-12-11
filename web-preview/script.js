@@ -55,6 +55,7 @@ const S = {
   handoff: store.get("nd_handoff", true) !== false, // お題の前に「つぎは○○」の交代画面をはさむ   // 向かい合わせ表示
   voice: store.get("nd_voice", false) === true, // お題の読み上げ
   sober: store.get("nd_sober", false) === true, // お酒なし：「飲む」罰・お題を出さへん
+  shy: store.get("nd_shy", false) === true, // 案11 初めましての人がおる
   noTouch: store.get("nd_notouch", false) === true, // 体に触るのなし：くすぐり・ハグ・肩もみ系を出さへん
   date: store.get("nd_date", true) !== false, // デートモード：2人の時だけ。2人用のお題と罰にする（最初からON、ホームで切り替え）
   gamble: store.get("nd_gamble", true) !== false, // 駆け引きあり：ハイ&ローで降りられる・ロシアンタップで1回パス
@@ -169,9 +170,12 @@ const SOBER_NG = /お酌|ひと口|ふた口|飲む|飲みに|飲みっぷり|�
 const TOUCH_NG = /肩を(10秒)?(揉|もむ|もん|組|トントン)|耳打ち|肩(組|もみ)|もんでもら|デコピン|お姫様|手を握|握手|ハイタッチ|耳元|手をつな|ハグ|くすぐ|こしょば|膝枕|キス(?!顔)|触る(?!の禁止)|触って|密着|おんぶ|抱き|グータッチ|手を取|指を絡|息をかけ|つつ[かくい]|くっつ|に手を置|膝に座|腕枕|腰に手|頬を|ほっぺ|なでる|撫で|に頭を乗せ|肩を寄せ|恋人つなぎ|腕を組|腕を回|肩に手を回|目隠し|手を両手で|もたれ|さわる|額を合わせ|手のひらに|手のひらを合わせ|おでこ(を|に)|手をと[っり]|手を(\d+秒)?にぎ|息を[^。、]{0,6}かけ|指を[^。、]{0,6}絡|をなで|肩を[^。、]{0,6}(も[めむん]|揉)|さわ[れっりら]|背中合わせ|ポッキーゲーム|指相撲|手押し相撲|壁ドン|あごクイ|顎クイ|大きさを当ててから、くらべ/;
 const KOKON_NG = /古今東西|山手線ゲーム/; // 設定「古今東西」OFFで外すお題
 const CONTENT_KEY = /^(hm_|yurume|futsu|jigoku|minna|yoru|shinya|ev|bomb|batsu|lucky|king|passb|date|vote|bpass|faces|doubt|aru|hiso|jiko|gs_)/; // 18 投票・爆弾パス・テンション伝言・ダウトもしぼる
+// 案11 「初めましての人がおる」スイッチ（3人以上の時だけ）：身内ネタ・キツい指名・元恋人の札を外す。game.ts の SHY_NG と同じ
+const SHY_NG = /\{[XPAB]\}番?の(モノマネ|口ぐせ|LINEアイコン)|の口ぐせを(1つ|当て|マネ)|口ぐせを\{X\}|いつもありがとう|言えてなかった|第一印象と今|元恋人|元カレ|元カノ|経験人数|付き合った人数|この中で一番、?「?(信用|性格|おもんな|給料|ケチ|嘘つき|うざ|空気読めな|頭悪|ダサ|モテな|老け|ブス|ブサ|しょうもな|貧乏|メンヘラ|浮気)/;
+const shyOn = () => S.shy && S.members.length >= 3;
 function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
-  return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s));
+  return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s)) && !(shyOn() && SHY_NG.test(s));
 }
 /** 設定が変わったら山札を作り直す */
 function resetDecks() { for (const k of Object.keys(decks)) delete decks[k]; }
@@ -1629,7 +1633,7 @@ function kgPick() {
   const two = pool.length >= 2;
   // 地獄度が「地獄」の時は、ちょっと恥ずかしい命令も混ざる（触らへん系だけ）
   const hot = kind === "normal" && S.level === "jigoku" && Math.random() < 0.45;
-  const list = DATA.king[hot ? "jigoku" : kind].filter((t) => two || !t.includes("{B}"));
+  const list = DATA.king[hot ? "jigoku" : kind].filter((t) => (two || !t.includes("{B}")) && !(shyOn() && SHY_NG.test(t)));
   const tpl = draw("king_" + (hot ? "jigoku" : kind) + (two ? "" : "1"), list);
   const a = pick(pool);
   const b = two ? (kind === "shinya" ? pick(sexPrefer(a, pool.filter((i) => i !== a))) : pick(pool.filter((i) => i !== a))) : -1;
@@ -2268,7 +2272,7 @@ const ptDuo = (t) => t.replace(/^\{P\}(の|が)/, "2人$1");
 function ptRound() {
   const g = S.game, pt = g.pt, n = S.members.length;
   pt.round++;
-  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t)) && !(n === 2 && (PT_DUO_NG.test(x.t) || ptDuo(x.t).includes("{P}")))); // お酒なしの時はお酒のお題を外す
+  const pl = DATA.pittari[S.level], pOk = pl.filter((x) => !(S.sober && SOBER_NG.test(x.t)) && !(shyOn() && SHY_NG.test(x.t)) && !(n === 2 && (PT_DUO_NG.test(x.t) || ptDuo(x.t).includes("{P}")))); // お酒なしの時はお酒のお題を外す
   const q = deckPop("pit_" + S.level + (S.sober ? "_s" : "") + (n === 2 ? "_2" : ""), pOk.length ? pOk : pl);
   pt.duo = n === 2 && q.t.includes("{P}"); // 2人：名前入りのお題は「2人の合計」にして、2人とも予想
   pt.q = pt.duo ? ptDuo(q.t) : q.t; pt.u = q.u;
