@@ -74,7 +74,7 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
     case 'intro':
       card = (
         <IntroCard pal={pal} mode="yama" tag={`${n}人`}>
-          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：地獄度でお題の難しさが変わる。手拍子は自分らで`} />
+          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：上げるほどお題が難しくなる。手拍子はみんなでやる`} />
         </IntroCard>
       );
       controls = <BigButton onBack={onQuit} pal={pal} label="スタート" onPress={() => newRound(1)} />;

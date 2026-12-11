@@ -15,7 +15,7 @@ function arRound() {
 }
 function vAru() {
   const g = S.game, ar = g.ar, duo = S.members.length === 2;
-  if (ar.phase === "intro") return vIntroStage("aru", { extra: lvBox("地獄度で質問の踏み込み方が変わる", false), btn: "1問目へ", act: "arStart" });
+  if (ar.phase === "intro") return vIntroStage("aru", { extra: lvBox("上げるほど踏み込んだ質問になる", false), btn: "1問目へ", act: "arStart" });
   if (ar.phase === "batsu") return stageWrap(vCard(), roundEnd("arAccept", true));
   const G = ar.guesser, qTxt = `<p class="txt" style="font-size:${fitSize(ar.q, false)}"><span>${esc(ar.q)}</span></p>`;
   const head = `<div class="head"><span class="who" style="--mc:${colorOf(G)}"><i></i><b>${mName(G)}</b><small>が当てる</small></span><span class="meta"><i class="tag">第${ar.round}問</i></span></div>`;
@@ -57,7 +57,7 @@ function hsRound(holder) {
 }
 function vHiso() {
   const g = S.game, hs = g.hs, H = hs.holder;
-  if (hs.phase === "intro") return vIntroStage("hiso", { extra: lvBox("地獄度で質問のドキドキ度が変わる。悪口になる質問は出えへん", false), btn: "はじめる", act: "hsStart" });
+  if (hs.phase === "intro") return vIntroStage("hiso", { extra: lvBox("上げるほどドキドキする質問になる。悪口になる質問は出えへん", false), btn: "はじめる", act: "hsStart" });
   if (hs.phase === "batsu") return stageWrap(vCard(), roundEnd("hsAccept", true));
   switch (hs.phase) {
     case "hand": return stageWrap(`<div class="odai mode-card center" id="card">
@@ -75,7 +75,7 @@ function vHiso() {
       <p class="prog">${mName(H)}が選んだのは…</p>${bigWho(Y, "")}
       <p class="ng-lead">${mName(Y)}、何の質問か知りたい？</p>
       <p class="hand-note">罰を受けたら見られる。見んかったら${mName(Y)}が次の番</p></div>`,
-      `<div class="row2"><button class="ghost" data-act="hsPass">見ない</button><button class="big has-pen" data-act="hsOpen">罰を受けて見る</button></div>`); }
+      `<div class="row2"><button class="ghost" data-act="hsPass">見ずに次へ</button><button class="big has-pen" data-act="hsOpen">罰を受けて見る</button></div>`); }
     case "open": { const Y = hs.named; return stageWrap(`<div class="odai mode-card batsu" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(Y)}"><i></i><b>${mName(Y)}</b><small>が見た</small></span><span class="meta"><i class="tag">質問はこれ</i></span></div>
       <p class="txt" style="font-size:${fitSize(hs.q, false)}"><span>${esc(hs.q)}</span></p>
@@ -126,7 +126,7 @@ function jkCheckNext() {
 }
 function vJiko() {
   const g = S.game, jk = g.jk, n = S.members.length;
-  if (jk.phase === "intro") return vIntroStage("jiko", { extra: lvBox("地獄度でお題の踏み込み方が変わる", false), btn: "1人目から", act: "jkStart" });
+  if (jk.phase === "intro") return vIntroStage("jiko", { extra: lvBox("上げるほど踏み込んだお題になる", false), btn: "1人目から", act: "jkStart" });
   if (jk.phase === "batsu") return stageWrap(vCard(), roundEnd("jkAccept", true));
   switch (jk.phase) {
     case "talk": { const v = jk.order[jk.k], prev = jk.k ? jk.order[jk.k - 1] : -1; return stageWrap(`<div class="odai mode-card center" id="card">

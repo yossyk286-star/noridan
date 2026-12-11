@@ -1685,7 +1685,7 @@ function vRtap() {
 // 山手線ゲーム
 function vYama() {
   const g = S.game, ya = g.ya;
-  if (ya.phase === "intro") return vIntroStage("yama", { extra: lvBox("地獄度でお題の難しさが変わる。手拍子は自分らで", false), btn: "スタート", act: "yaStart" });
+  if (ya.phase === "intro") return vIntroStage("yama", { extra: lvBox("上げるほどお題が難しくなる。手拍子はみんなでやる", false), btn: "スタート", act: "yaStart" });
   if (ya.phase === "batsu") return stageWrap(vCard(), roundEnd("yaAccept", true));
   const topic = `<div class="ya-topic"><small>お題</small><b>${esc(ya.topic)}</b></div>`;
   if (ya.phase === "ready") {

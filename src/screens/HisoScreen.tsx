@@ -52,7 +52,7 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
     case 'intro':
       card = (
         <IntroCard pal={pal} mode="hiso" tag={`${n}人`}>
-          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：地獄度で質問のドキドキ度が変わる。悪口になる質問は出えへん`} />
+          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：上げるほどドキドキする質問になる。悪口になる質問は出えへん`} />
         </IntroCard>
       );
       controls = <BigButton onBack={onQuit} pal={pal} label="はじめる" onPress={() => newRound(1, 0)} />;
@@ -93,7 +93,7 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Outline fg={pal.fg} label="見ない" style={{ flex: 1 }} onPress={() => newRound(round + 1, named)} />
+          <Outline fg={pal.fg} label="見ずに次へ" style={{ flex: 1 }} onPress={() => newRound(round + 1, named)} />
           <View style={{ flex: 2 }}><BigButton pal={pal} danger label="罰を受けて見る" onPress={() => { setPhase('open'); play('flip'); }} /></View>
         </View>
       );

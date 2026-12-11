@@ -92,7 +92,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
     case 'intro':
       card = (
         <IntroCard pal={pal} mode="jiko" tag={`${n}人`}>
-          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：地獄度でお題の踏み込み方が変わる`} />
+          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：上げるほど踏み込んだお題になる`} />
         </IntroCard>
       );
       controls = <BigButton onBack={onQuit} pal={pal} label="1人目から" onPress={() => newRound(1)} />;

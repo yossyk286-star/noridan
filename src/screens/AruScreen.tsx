@@ -69,7 +69,7 @@ export default function AruScreen({ members, level, night, onQuit, onSettings, o
     case 'intro':
       card = (
         <IntroCard pal={pal} mode="aru" tag={`${n}人`}>
-          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：地獄度で質問の踏み込み方が変わる`} />
+          <LevelBox pal={pal} text={`地獄度は「${LEVEL_LABEL[level]}」：上げるほど踏み込んだ質問になる`} />
         </IntroCard>
       );
       controls = <BigButton onBack={onQuit} pal={pal} label="1問目へ" onPress={() => newRound(1)} />;
