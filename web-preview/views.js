@@ -668,7 +668,7 @@ function vControls() {
       const subs = [
         g.mode !== "odai" && g.card.solo && !g.card.passed && isSituational(g.card.tpl) ? `<button data-act="notme">当てはまらん（誰かに回す）</button>` : "",
         g.card.yoru ? `<button data-act="pass">無理！罰なしでパス</button>` : "",
-        g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">${ICON.rev}<span>リベンジ権を使う</span></button>` : "",
+        g.card.solo && g.rev[g.doer] ? `<button class="revenge" data-act="revenge">${ICON.rev}<span>リベンジ権を使う<small>このお題を1回だけ誰かに回せる</small></span></button>` : "",
       ].join("");
       // 1人用のお題は「やった／できへんかった」の2択（札のスワイプでもOK）。他の人に罰をつけたい時だけ一覧を開く
       if (g.card.solo && !needsPick(g.card.tpl) && g.penOpen !== g.card) {
@@ -1066,7 +1066,6 @@ function coachKey() {
     if (c.solo && !needsPick(c.tpl) && g.penOpen !== c) keys.push("swipe");
     if (c.solo && !c.passed && isSituational(c.tpl)) keys.push("notme");
     if (c.yoru) keys.push("pass");
-    if (c.solo && g.rev[g.doer]) keys.push("revenge");
   }
   return keys.find((k) => !S.seen[k]) || null;
 }

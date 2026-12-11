@@ -1087,12 +1087,12 @@ body.stage.neon .vd.ok { background: transparent; color: #fff; border: 2px solid
 /* ===== ルール違反 ===== */
 .rule span { flex: 1; min-width: 0; }
 .rule .rule-txt { display: flex; flex-direction: column; gap: 2px; line-break: strict; }
-.rule .rule-txt > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rule .rule-txt > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rule .rule-txt em { font-style: normal; margin-left: 8px; opacity: .7; }
 /* 小さい画面：ルールの枠は1行に詰めて、札が潰れんようにする（全文は「違反者に罰」を押すと出る） */
 @media (max-height: 740px) {
   .rule { padding: 4px 12px; }
-  .rule .rule-txt > span { -webkit-line-clamp: 1; }
+  .rule .rule-txt > span { -webkit-line-clamp: 3; } /* 案18 ルールは最後まで読めるように（3行まで出す） */
   .rule .rule-out { padding: 8px 8px; font-size: var(--fs-cap); }
 }
 .rule + .rule { margin-top: -8px; }
@@ -1207,6 +1207,8 @@ body.stage[data-level="jigoku"] { --acc: var(--blood); --card-edge: var(--blood)
 /* ボタン：枠だけ（2番目に大事） */
 .sub-acts button, .sub-acts .revenge { background: transparent; border: 1.5px solid rgba(247,243,234,.35); border-radius: var(--r-md); font-size: var(--fs-sm); }
 .sub-acts .revenge { border-color: var(--acc, var(--fg)); }
+.revenge > span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.revenge small { font-size: var(--fs-cap); font-weight: 700; opacity: .75; }
 .choice { background: transparent; border: 1.5px solid rgba(247,243,234,.35); }
 .choice.hot { background: var(--fg); color: var(--bg); border-color: transparent; }
 .ghost { border-width: 1.5px; }

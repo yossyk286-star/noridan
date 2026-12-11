@@ -977,7 +977,7 @@ export function Controls({
               )}
               {st.card.solo && st.rev[st.doer] && (
                 <Tap onPress={flow.startRevenge} style={[styles.subBtn, styles.revenge, { borderColor: pal.cardEdge }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="rev" size={18} color={pal.fg} /><Text style={[styles.subText, { color: pal.fg }]}>リベンジ権を使う</Text></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="rev" size={18} color={pal.fg} /><View><Text style={[styles.subText, { color: pal.fg }]}>リベンジ権を使う</Text><Text style={{ color: pal.fg, fontSize: 12, fontWeight: '700', opacity: 0.75 }}>このお題を1回だけ誰かに回せる</Text></View></View>
                 </Tap>
               )}
             </View>
@@ -1174,7 +1174,6 @@ export function Coach({ flow }: { flow: TurnFlow }) {
     if (canVerdict(flow)) keys.push('swipe');
     if (c.solo && !c.passed && isSituational(c.tpl)) keys.push('notme');
     if (c.yoru) keys.push('pass');
-    if (c.solo && st.rev[st.doer]) keys.push('revenge');
   }
   const k = keys.find((x) => !seen[x]);
   if (!k) return null;
