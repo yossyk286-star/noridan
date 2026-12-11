@@ -70,7 +70,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   });
   const [tip] = useState(() => resultTip(night ?? false));
   const { voice } = usePrefs();
-  const line = mode === 'ngword' ? `NGワード・${LEVEL_LABEL[level]}・アウト${turns}回` : `${MODE_LABEL[mode]}・${LEVEL_LABEL[level]}・${turns}${mode === 'vote' || mode === 'ito' || mode === 'pittari' || mode === 'aru' || mode === 'hiso' ? '問' : mode === 'wolf' ? '回戦' : mode === 'tilt' ? '回挑戦' : ['shake', 'stop', 'rtap', 'yama', 'nyok', 'bpass', 'hilo', 'reflex', 'voice', 'blind', 'pocky', 'tickle', 'hug', 'quiz', 'face', 'deko', 'doubt', 'draw', 'whack', 'jiko'].includes(mode) ? '回戦' : mode === 'king' ? '回' : mode === 'memory' ? 'ペア' : mode === 'gesture' ? '問正解' : mode === 'homeru' ? '回' : 'ターン'}`;
+  const line = (mode === 'ngword' ? `NGワード・${LEVEL_LABEL[level]}・アウト${turns}回` : `${MODE_LABEL[mode]}・${LEVEL_LABEL[level]}・${turns}${mode === 'vote' || mode === 'ito' || mode === 'pittari' || mode === 'aru' || mode === 'hiso' ? '問' : mode === 'wolf' ? '回戦' : mode === 'tilt' ? '回挑戦' : ['shake', 'stop', 'rtap', 'yama', 'nyok', 'bpass', 'hilo', 'reflex', 'voice', 'blind', 'pocky', 'tickle', 'hug', 'quiz', 'face', 'deko', 'doubt', 'draw', 'whack', 'jiko'].includes(mode) ? '回戦' : mode === 'king' ? '回' : mode === 'memory' ? 'ペア' : mode === 'gesture' ? '問正解' : mode === 'homeru' ? '回' : 'ターン'}`).replace(/・0[^・\d]*$/, ''); // 案20 まだ1問も終わってへん時は書かへん
   // 戦犯の名前がスロットみたいに回って、止まったら揺れて紙吹雪（それまで下の称号やランキングは隠す）
   const slot = top > 0 && members.length > 2; // 2人やとスロットで回しても意味ないので、すぐ出す
   const SLOT_MS = 2400;
@@ -152,7 +152,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
       <View style={s.hero}>
         <Rays />
         <Text style={s.sub}>{line}</Text>
-        <View style={s.ribbon}><Text style={s.ribbonText}>{even ? '引き分け' : '本日の戦犯'}</Text></View>
+        <View style={[s.ribbon, top === 0 && { backgroundColor: C.yuru }]}><Text style={[s.ribbonText, top === 0 && { color: C.ink }]}>{top === 0 ? '本日は平和' : even ? '引き分け' : '本日の戦犯'}</Text></View>
         {top === 0 ? (
           <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
             <Angel />
@@ -261,7 +261,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           </View>
         )}
         <Text style={s.h2}>罰ランキング</Text>
-        {rows.map((r, i) => {
+        {(top === 0 ? [] : rows.filter((r) => r.n > 0)).map((r, i) => {
           const rk = rankOf(rows, r.n);
           return (
             <View key={i} style={s.rank}>
@@ -276,6 +276,13 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
             </View>
           );
         })}
+        {/* 案20 罰0の人は順位をつけず1行にまとめる（全員0なら1行だけ） */}
+        {rows.some((r) => r.n === 0) && (
+          <View style={[s.rank, { flexWrap: 'wrap' }]}>
+            <Text style={{ color: C.yuru, fontWeight: '900', fontSize: 15 }}>{top === 0 ? '罰0' : 'セーフ'}</Text>
+            <Text style={[s.name, { flex: 1 }]}>{rows.filter((r) => r.n === 0).map((r) => r.m.name).join('・')}</Text>
+          </View>
+        )}
       </View>
       </View>
       </View>

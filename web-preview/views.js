@@ -2849,7 +2849,7 @@ function vResult() {
   <section class="res-hero">
     <div class="rays" aria-hidden="true"></div>
     <p class="res-sub">${esc(modeLine(g))}</p>
-    <h1 class="res-head"><span>${even ? "引き分け" : "本日の戦犯"}</span></h1>
+    <h1 class="res-head ${top.n === 0 ? "peace" : ""}"><span>${top.n === 0 ? "本日は平和" : even ? "引き分け" : "本日の戦犯"}</span></h1>
     ${hero}
   </section>
   ${aw ? `<ul class="awards" aria-label="全員の賞">${aw.list.map((a, k) => `<li style="--mc:${colorOf(a.i)};--d:${(0.1 + k * 0.08).toFixed(2)}s"><small>${esc(a.title)}</small><b>${esc(S.members[a.i].name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul>` : ""}
@@ -2866,7 +2866,7 @@ function vResult() {
   ${g.mode === "memory" && g.mm ? `<h2 class="res-h2">神経衰弱の点数</h2><ul class="ng-list res">${S.members.map((m, j) => ({ m, j })).sort((a, b) => g.mm.score[b.j] - g.mm.score[a.j]).map(({ m, j }) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${g.mm.score[j]}点</b></li>`).join("")}</ul>` : ""}
   ${g.mode === "ngword" && g.ng?.words.length ? `<h2 class="res-h2">みんなのNGワード</h2><ul class="ng-list res">${S.members.map((m, j) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${esc(g.ng.words[j])}</b></li>`).join("")}</ul>` : ""}
   <h2 class="res-h2">罰ランキング</h2>
-  <ol class="rank">${rows.map((r, k) => `<li style="--mc:${colorOf(r.i)};--w:${(r.n / maxN) * 100}%;--d:${(0.2 + k * 0.06).toFixed(2)}s"><span class="no ${rankOf(r.n) === 1 && r.n > 0 ? "top" : ""}">${rankOf(r.n)}</span><span class="r-av">${ini(r.i)}</span><span class="nm">${esc(r.m.name)}${whyText(r.i) ? `<small>${esc(whyText(r.i))}</small>` : ""}</span><span class="r-bar"><i></i></span><span class="ct">${r.n}</span></li>`).join("")}</ol>
+  <ol class="rank">${(top.n === 0 ? [] : rows.filter((r) => r.n > 0)).map((r, k) => `<li style="--mc:${colorOf(r.i)};--w:${(r.n / maxN) * 100}%;--d:${(0.2 + k * 0.06).toFixed(2)}s"><span class="no ${rankOf(r.n) === 1 && r.n > 0 ? "top" : ""}">${rankOf(r.n)}</span><span class="r-av">${ini(r.i)}</span><span class="nm">${esc(r.m.name)}${whyText(r.i) ? `<small>${esc(whyText(r.i))}</small>` : ""}</span><span class="r-bar"><i></i></span><span class="ct">${r.n}</span></li>`).join("")}${(() => { const safe = rows.filter((r) => r.n === 0); return safe.length ? `<li class="rank-safe"><span class="no">${top.n === 0 ? "罰0" : "セーフ"}</span><span class="nm">${safe.map((r) => esc(r.m.name)).join("・")}</span></li>` : ""; })()}</ol>
   ${vPhotos()}
   ${vMeterResult()}
   ${vLeftResult()}

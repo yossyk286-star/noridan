@@ -2777,6 +2777,12 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .bar .bar-undo { width: 58px; }
 .bar-undo:disabled { opacity: .3; cursor: default; }
 .av.more { font-size: var(--fs-cap); letter-spacing: 0; }
+/* 案20 全員セーフの時：帯は黄色の「本日は平和」、ランキングは1行 */
+.res-head.peace span { background: var(--yuru); color: var(--ink); }
+.rank .rank-safe { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; border-radius: var(--r-md); background: rgba(247,243,234,.06); }
+.rank .rank-safe .no { font-weight: 900; color: var(--yuru); }
+.rank .rank-safe .nm { font-weight: 900; }
+.rank .rank-safe small { flex-basis: 100%; font-size: var(--fs-cap); opacity: .6; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
@@ -3123,7 +3129,8 @@ function drawEvent(p) {
 const MODE_NAME = { odai: "アホお題", sugoroku: "すごろく", memory: "神経衰弱", ito: "価値観ナンバー", gesture: "早押しジェスチャー", homeru: "褒め殺し", ngword: "NGワード", vote: "ぶっちゃけ投票", wolf: "ワードウルフ", pittari: "ピッタリ予想", tilt: "傾けたらアウト", shake: "全力シェイク", stop: "ピタッとストップ", rtap: "ロシアンタップ", yama: "山手線ゲーム", nyok: "たけのこニョッキ", bpass: "爆弾パス", hilo: "ハイ&ロー", reflex: "反射神経バトル", voice: "声デカ選手権", blind: "目隠し当て", pocky: "ポッキーゲーム", tickle: "こしょばし我慢", hug: "ハグタイム当て", quiz: "早押し雑学クイズ", face: "テンション伝言", deko: "おでこ当て", doubt: "ダウト", king: "王様ゲーム", draw: "お絵かき伝言", whack: "ワニワニタップ", aru: "したことある？", hiso: "ひそひそ指名", jiko: "自己紹介ルーレット" };
 const isStage = (sc) => sc in MODE_NAME;
 // 結果画面などの「アホお題・普通・12ターン」。NGワードは地獄度を使わへん
-const modeLine = (g) => S.medley ? `おまかせメドレー・${S.medley.list.length}ゲーム・${LV[S.level]}` : g.mode === "ngword" ? `NGワード・${LV[S.level]}・アウト${g.pen.reduce((a, b) => a + b, 0)}回` : `${MODE_NAME[g.mode]}・${LV[S.level]}・${g.turn || "-"}${g.mode === "vote" || g.mode === "ito" || g.mode === "pittari" || g.mode === "aru" || g.mode === "hiso" ? "問" : g.mode === "wolf" ? "回戦" : g.mode === "tilt" ? "回挑戦" : ["shake", "stop", "rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "blind", "pocky", "tickle", "hug", "quiz", "face", "deko", "doubt", "draw", "whack", "jiko"].includes(g.mode) ? "回戦" : g.mode === "king" ? "回" : g.mode === "memory" ? "ペア" : g.mode === "gesture" ? "問正解" : g.mode === "homeru" ? "回" : "ターン"}`;
+const modeLine = (g) => modeLine0(g).replace(/・-[^・]*$/, ""); // 案20 まだ1問も終わってへん時は「・-問」を書かへん
+const modeLine0 = (g) => S.medley ? `おまかせメドレー・${S.medley.list.length}ゲーム・${LV[S.level]}` : g.mode === "ngword" ? `NGワード・${LV[S.level]}・アウト${g.pen.reduce((a, b) => a + b, 0)}回` : `${MODE_NAME[g.mode]}・${LV[S.level]}・${g.turn || "-"}${g.mode === "vote" || g.mode === "ito" || g.mode === "pittari" || g.mode === "aru" || g.mode === "hiso" ? "問" : g.mode === "wolf" ? "回戦" : g.mode === "tilt" ? "回挑戦" : ["shake", "stop", "rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "blind", "pocky", "tickle", "hug", "quiz", "face", "deko", "doubt", "draw", "whack", "jiko"].includes(g.mode) ? "回戦" : g.mode === "king" ? "回" : g.mode === "memory" ? "ペア" : g.mode === "gesture" ? "問正解" : g.mode === "homeru" ? "回" : "ターン"}`;
 function newGame(mode, again = false) {
   if (!S.carryPen) resumeClear(); // 新しく始めたら「さっきの続きから」は消す（続きからの時は消さへん）
   if (S._med) S._med = false; else S.medley = null; // メドレーから呼ばれた時だけメドレーを続ける
@@ -9485,7 +9492,7 @@ function vResult() {
   <section class="res-hero">
     <div class="rays" aria-hidden="true"></div>
     <p class="res-sub">${esc(modeLine(g))}</p>
-    <h1 class="res-head"><span>${even ? "引き分け" : "本日の戦犯"}</span></h1>
+    <h1 class="res-head ${top.n === 0 ? "peace" : ""}"><span>${top.n === 0 ? "本日は平和" : even ? "引き分け" : "本日の戦犯"}</span></h1>
     ${hero}
   </section>
   ${aw ? `<ul class="awards" aria-label="全員の賞">${aw.list.map((a, k) => `<li style="--mc:${colorOf(a.i)};--d:${(0.1 + k * 0.08).toFixed(2)}s"><small>${esc(a.title)}</small><b>${esc(S.members[a.i].name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul>` : ""}
@@ -9502,7 +9509,7 @@ function vResult() {
   ${g.mode === "memory" && g.mm ? `<h2 class="res-h2">神経衰弱の点数</h2><ul class="ng-list res">${S.members.map((m, j) => ({ m, j })).sort((a, b) => g.mm.score[b.j] - g.mm.score[a.j]).map(({ m, j }) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${g.mm.score[j]}点</b></li>`).join("")}</ul>` : ""}
   ${g.mode === "ngword" && g.ng?.words.length ? `<h2 class="res-h2">みんなのNGワード</h2><ul class="ng-list res">${S.members.map((m, j) => `<li style="--mc:${colorOf(j)}"><span class="nm"><i></i>${esc(m.name)}</span><b>${esc(g.ng.words[j])}</b></li>`).join("")}</ul>` : ""}
   <h2 class="res-h2">罰ランキング</h2>
-  <ol class="rank">${rows.map((r, k) => `<li style="--mc:${colorOf(r.i)};--w:${(r.n / maxN) * 100}%;--d:${(0.2 + k * 0.06).toFixed(2)}s"><span class="no ${rankOf(r.n) === 1 && r.n > 0 ? "top" : ""}">${rankOf(r.n)}</span><span class="r-av">${ini(r.i)}</span><span class="nm">${esc(r.m.name)}${whyText(r.i) ? `<small>${esc(whyText(r.i))}</small>` : ""}</span><span class="r-bar"><i></i></span><span class="ct">${r.n}</span></li>`).join("")}</ol>
+  <ol class="rank">${(top.n === 0 ? [] : rows.filter((r) => r.n > 0)).map((r, k) => `<li style="--mc:${colorOf(r.i)};--w:${(r.n / maxN) * 100}%;--d:${(0.2 + k * 0.06).toFixed(2)}s"><span class="no ${rankOf(r.n) === 1 && r.n > 0 ? "top" : ""}">${rankOf(r.n)}</span><span class="r-av">${ini(r.i)}</span><span class="nm">${esc(r.m.name)}${whyText(r.i) ? `<small>${esc(whyText(r.i))}</small>` : ""}</span><span class="r-bar"><i></i></span><span class="ct">${r.n}</span></li>`).join("")}${(() => { const safe = rows.filter((r) => r.n === 0); return safe.length ? `<li class="rank-safe"><span class="no">${top.n === 0 ? "罰0" : "セーフ"}</span><span class="nm">${safe.map((r) => esc(r.m.name)).join("・")}</span></li>` : ""; })()}</ol>
   ${vPhotos()}
   ${vMeterResult()}
   ${vLeftResult()}

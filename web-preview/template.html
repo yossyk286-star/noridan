@@ -2777,6 +2777,12 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .bar .bar-undo { width: 58px; }
 .bar-undo:disabled { opacity: .3; cursor: default; }
 .av.more { font-size: var(--fs-cap); letter-spacing: 0; }
+/* 案20 全員セーフの時：帯は黄色の「本日は平和」、ランキングは1行 */
+.res-head.peace span { background: var(--yuru); color: var(--ink); }
+.rank .rank-safe { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; border-radius: var(--r-md); background: rgba(247,243,234,.06); }
+.rank .rank-safe .no { font-weight: 900; color: var(--yuru); }
+.rank .rank-safe .nm { font-weight: 900; }
+.rank .rank-safe small { flex-basis: 100%; font-size: var(--fs-cap); opacity: .6; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
