@@ -350,8 +350,9 @@ function newGame(mode, again = false) {
     rolled: false, rolling: false, die: 0, done: false,
     bomb: null, bombJust: false, cards: 0,
     passUsed: Array(n).fill(false), // パス券を使った人
+    hstk: Array(n).fill(0), helpUsed: Array(n).fill(false), // 案14 お助け：続けて罰の回数・お助けを使った人
     // 称号用の記録
-    st: { dry: Array(n).fill(0), hot: Array(n).fill(false), lucky: Array(n).fill(0), pass: Array(n).fill(0), rev: Array(n).fill(0), hit: Array(n).fill(0), dbl: Array(n).fill(0), dwin: Array(n).fill(0), notme: Array(n).fill(0), solo: Array(n).fill(0), votes: Array(n).fill(0), exact: Array(n).fill(0), wolf: Array(n).fill(0), why: Array.from({ length: n }, () => ({})) },
+    st: { dry: Array(n).fill(0), hot: Array(n).fill(false), lucky: Array(n).fill(0), pass: Array(n).fill(0), rev: Array(n).fill(0), hit: Array(n).fill(0), dbl: Array(n).fill(0), dwin: Array(n).fill(0), notme: Array(n).fill(0), solo: Array(n).fill(0), votes: Array(n).fill(0), exact: Array(n).fill(0), wolf: Array(n).fill(0), helper: Array(n).fill(0), why: Array.from({ length: n }, () => ({})) },
   };
   S.ruleSheet = null;
   applyCarry(); // メンバーの出入りでやり直した時は、罰を引き継ぐ
@@ -759,6 +760,7 @@ function titles() {
   if (g.mode === "wolf") { const w = top(st.wolf, 1); if (w) add("名演技", w, `ウルフで逃げ切り ${st.wolf[w[0]]}回`); }
   if (g.mode === "vote" && st.votes) { const v = top(st.votes, 2); if (v) add("みんなの的", v, `合計 ${st.votes[v[0]]}票`); }
   const d = top(st.dbl, 1); if (d) add("ギャンブラー", d, `ダブルチャンス ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
+  const hp = st.helper && top(st.helper, 1); if (hp) add("助っ人", hp, `代わりに罰 ${st.helper[hp[0]]}回`);
   const p = top(st.pass, 2); if (p) add("パス魔", p, `パス ${st.pass[p[0]]}回`);
   const nm2 = top(st.notme, 2); if (nm2) add("当てはまらん人生", nm2, `当てはまらん ${st.notme[nm2[0]]}回`);
   // 準戦犯：罰が2番目に多い（戦犯とは別の人）

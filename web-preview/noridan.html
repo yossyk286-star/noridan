@@ -2759,6 +2759,15 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 }
 .jk-time.last10 { color: var(--danger-bright); }
 .jk-321 { font-family: var(--display); font-size: clamp(24px, 8vw, 34px); margin: 8px 0; color: inherit; }
+/* 案14 お助け */
+.help-box { display: grid; gap: 8px; margin-top: 10px; padding: 14px; border-radius: var(--r-md); background: var(--paper); color: var(--ink); text-align: center; }
+.help-box > b { font-size: 20px; }
+.help-box small { font-size: var(--fs-cap); font-weight: 700; opacity: .7; }
+.help-box button { min-height: 44px; border-radius: var(--r-md); font-weight: 900; font-size: var(--fs-sm); padding: 8px 12px; }
+.help-main { background: var(--yuru); color: var(--ink); }
+.help-alt, .help-no { background: rgba(20,18,16,.08); color: var(--ink); }
+.help-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.help-who button { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--mc) 22%, transparent); color: var(--ink); }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
@@ -3122,8 +3131,9 @@ function newGame(mode, again = false) {
     rolled: false, rolling: false, die: 0, done: false,
     bomb: null, bombJust: false, cards: 0,
     passUsed: Array(n).fill(false), // パス券を使った人
+    hstk: Array(n).fill(0), helpUsed: Array(n).fill(false), // 案14 お助け：続けて罰の回数・お助けを使った人
     // 称号用の記録
-    st: { dry: Array(n).fill(0), hot: Array(n).fill(false), lucky: Array(n).fill(0), pass: Array(n).fill(0), rev: Array(n).fill(0), hit: Array(n).fill(0), dbl: Array(n).fill(0), dwin: Array(n).fill(0), notme: Array(n).fill(0), solo: Array(n).fill(0), votes: Array(n).fill(0), exact: Array(n).fill(0), wolf: Array(n).fill(0), why: Array.from({ length: n }, () => ({})) },
+    st: { dry: Array(n).fill(0), hot: Array(n).fill(false), lucky: Array(n).fill(0), pass: Array(n).fill(0), rev: Array(n).fill(0), hit: Array(n).fill(0), dbl: Array(n).fill(0), dwin: Array(n).fill(0), notme: Array(n).fill(0), solo: Array(n).fill(0), votes: Array(n).fill(0), exact: Array(n).fill(0), wolf: Array(n).fill(0), helper: Array(n).fill(0), why: Array.from({ length: n }, () => ({})) },
   };
   S.ruleSheet = null;
   applyCarry(); // メンバーの出入りでやり直した時は、罰を引き継ぐ
@@ -3531,6 +3541,7 @@ function titles() {
   if (g.mode === "wolf") { const w = top(st.wolf, 1); if (w) add("名演技", w, `ウルフで逃げ切り ${st.wolf[w[0]]}回`); }
   if (g.mode === "vote" && st.votes) { const v = top(st.votes, 2); if (v) add("みんなの的", v, `合計 ${st.votes[v[0]]}票`); }
   const d = top(st.dbl, 1); if (d) add("ギャンブラー", d, `ダブルチャンス ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
+  const hp = st.helper && top(st.helper, 1); if (hp) add("助っ人", hp, `代わりに罰 ${st.helper[hp[0]]}回`);
   const p = top(st.pass, 2); if (p) add("パス魔", p, `パス ${st.pass[p[0]]}回`);
   const nm2 = top(st.notme, 2); if (nm2) add("当てはまらん人生", nm2, `当てはまらん ${st.notme[nm2[0]]}回`);
   // 準戦犯：罰が2番目に多い（戦犯とは別の人）
@@ -7377,10 +7388,10 @@ function vCard() {
       <div class="head"><span>罰ガチャ</span></div>
       ${S.dual ? `<div class="mirror-list">${g.gacha.map((x) => `<p><b>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : "の罰"}</b>${x.lucky ? x.html : doubledPlain(x.html, x.n)}</p>`).join("")}</div><hr class="dual-line">` : ""}
       ${(() => { const dbl = !allLucky && g.gacha.some((x) => x.n > 1 && !x.lucky); return `<div class="skull-wrap ${dbl ? "x2" : ""}">${allLucky ? `${ANGEL}<b>ラッキー！セーフ</b><small class="quip">${esc(luckyQuip(g.gacha))}</small>` : dbl ? `<div class="x2-skulls">${SKULL}${SKULL}${X2_BURST}</div><b>罰ゲーム2倍！</b>` : `${SKULL}<b>罰ゲーム確定</b>`}</div>`; })()}
-      <div class="gacha">${g.gacha.map((x, k) => `
+      ${(helpCheck(g), "")}<div class="gacha">${g.gacha.map((x, k) => `
         <div class="gacha-item ${x.night ? "night " + x.night : ""}" style="--d:calc(var(--gt, 0s) + ${(k * 0.35).toFixed(2)}s);--mc:${colorOf(x.i)}">
           <div class="capsule"><i class="top"></i><i class="bot"></i><i class="res ${x.lucky ? "ok" : ""}">${x.lucky ? "天" : "罰"}</i></div>
-          <div class="gacha-txt"><b>${mixed ? `<span class="mark ${x.lucky ? "ok" : "ng"}">${x.lucky ? "天使" : "ドクロ"}</span>` : ""}<span class="who-chip"><i>${ini(x.i)}</i>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : x.night === "shinya" ? "の深夜の罰" : x.night ? "の夜の罰" : "の罰"}</span> ${x.n > 1 && !x.lucky ? `<span class="x2-badge">×${x.n}</span>` : ""}</b><p>${x.lucky ? x.html : doubleHtml(x.html, x.n)}</p>${!x.lucky && x.n > 1 ? x2Meter(x.html, x.n) : ""}${canPass(x) ? `<button class="pass-btn" data-act="pass" data-k="${k}">パス券を使う<small>あと1枚・ゆるい罰に替わる</small></button>` : x.passed ? `<span class="pass-done">パス券を使った</span>` : ""}${S.camera && !x.lucky ? `<button class="cam-btn ${x.photo ? "done" : ""}" data-act="camShot" data-i="${k}">${ICON.cam}${x.photo ? "撮った！もう1回" : "罰の瞬間を撮る"}</button>` : ""}</div>
+          <div class="gacha-txt"><b>${mixed ? `<span class="mark ${x.lucky ? "ok" : "ng"}">${x.lucky ? "天使" : "ドクロ"}</span>` : ""}<span class="who-chip"><i>${ini(x.i)}</i>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : x.night === "shinya" ? "の深夜の罰" : x.night ? "の夜の罰" : "の罰"}</span> ${x.n > 1 && !x.lucky ? `<span class="x2-badge">×${x.n}</span>` : ""}</b><p>${x.lucky ? x.html : doubleHtml(x.html, x.n)}</p>${!x.lucky && x.n > 1 ? x2Meter(x.html, x.n) : ""}${x.help ? vHelp(x, k) : ""}${x.sub != null ? `<span class="pass-done">${esc(S.members[x.sub].name)}が代わりにやる（助っ人）</span>` : ""}${canPass(x) && !x.help ? `<button class="pass-btn" data-act="pass" data-k="${k}">パス券を使う<small>あと1枚・ゆるい罰に替わる</small></button>` : x.passed ? `<span class="pass-done">パス券を使った</span>` : ""}${S.camera && !x.lucky ? `<button class="cam-btn ${x.photo ? "done" : ""}" data-act="camShot" data-i="${k}">${ICON.cam}${x.photo ? "撮った！もう1回" : "罰の瞬間を撮る"}</button>` : ""}</div>
         </div>`).join("")}</div>
     </div>`;
   }
@@ -10201,6 +10212,44 @@ function rememberGroup() {
   store.set("nd_groups", gs.slice(0, 3));
 }
 
+// ---------- 案14 お助け ----------
+// 同じ人が3回続けて罰（か、みんなの平均より3つ多い）になったら、1ゲームに1回だけ「お助け」を出す。
+// パス券をもう1枚／誰かが代わりにやる（手を挙げた人）／いらん、やる。いつもの友だち＋地獄（初めましてオフ）の時は出さへん
+const helpSeen = new WeakSet();
+function helpCheck(g) {
+  const gs = g.gacha;
+  if (!gs || !gs.length || helpSeen.has(gs) || !g.hstk) return;
+  helpSeen.add(gs);
+  const losers = gs.filter((x) => !x.lucky).map((x) => x.i);
+  g.hstk = S.members.map((_, i) => (losers.includes(i) ? (g.hstk[i] || 0) + 1 : 0));
+  if (S.level === "jigoku" && !S.shy) return;
+  const avg = g.pen.reduce((a, b) => a + b, 0) / Math.max(1, g.pen.length);
+  for (const x of gs) if (!x.lucky && !g.helpUsed[x.i] && S.members.length >= 2 && (g.hstk[x.i] >= 3 || g.pen[x.i] - avg >= 3)) x.help = true;
+}
+function vHelp(x, k) {
+  const g = S.game, nm = esc(S.members[x.i].name);
+  if (x.subPick) return `<div class="help-box" role="group" aria-label="代わりにやる人"><b>代わりにやる人は？</b><small>手を挙げた人を押してな</small><div class="help-who">${S.members.map((m, j) => (j === x.i ? "" : `<button data-act="helpSub" data-k="${k}" data-j="${j}" style="--mc:${colorOf(j)}">${dot(j)}${esc(m.name)}</button>`)).join("")}</div><button class="help-no" data-act="helpBack" data-k="${k}">やめる</button></div>`;
+  return `<div class="help-box" role="group" aria-label="お助け"><small>${nm} ${g.hstk[x.i] >= 3 ? `${g.hstk[x.i]}回連続で罰` : "罰が多め"}</small><b>${nm}にお助けが来た</b>
+    ${S.passOn && g.passUsed[x.i] ? `<button class="help-main" data-act="helpPass" data-k="${k}">パス券をもう1枚もらう</button>` : ""}
+    <button class="help-alt" data-act="helpPick" data-k="${k}">誰かが代わりにやる（手を挙げた人）</button>
+    <button class="help-alt" data-act="helpNo" data-k="${k}">いらん、やる</button>
+    <small class="help-note">1人に罰が集まりすぎた時だけ出る</small></div>`;
+}
+function useHelp(act, k, j) {
+  const g = S.game, x = g?.gacha?.[k];
+  if (!x || !x.help) return;
+  if (act === "helpPick") { x.subPick = true; return; }
+  if (act === "helpBack") { x.subPick = false; return; }
+  g.helpUsed[x.i] = true; x.help = false; x.subPick = false;
+  if (act === "helpPass") { g.passUsed[x.i] = false; play("pop"); }
+  else if (act === "helpSub" && j != null) {
+    x.sub = j;
+    if (x.tpl) x.html = fill(x.tpl, j, x.fo || {});
+    if (g.st.helper) g.st.helper[j]++;
+    play("kira");
+  }
+}
+
 // ---------- パス券 ----------
 // 1人1回、罰ガチャの罰をゆるい罰（batsu.pass）に替える。罰の数はそのまま
 const canPass = (x) => S.passOn && !x.lucky && !x.passed && S.game?.passUsed && !S.game.passUsed[x.i];
@@ -10491,6 +10540,7 @@ function onClick(e) {
     case "dblOn": S.dblOn = !S.dblOn; store.set("nd_double", S.dblOn); render(); break;
     case "passOn": S.passOn = !S.passOn; store.set("nd_pass", S.passOn); render(); break;
     case "pass": usePass(+b.dataset.k); render(); break;
+    case "helpPass": case "helpPick": case "helpBack": case "helpNo": case "helpSub": useHelp(act, +b.dataset.k, b.dataset.j != null ? +b.dataset.j : null); render(); break;
     case "vBegin": startVoteRound(); render(true); break;
 
     // 神経衰弱

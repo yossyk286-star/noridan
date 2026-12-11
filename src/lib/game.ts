@@ -156,6 +156,28 @@ export const DOUBLE = { on: true };
 
 /** パス券：1人1回、罰ガチャの罰をゆるい罰に替える（ゲームを始めるたびに App が空にする） */
 export const PASS = { on: true, used: new Set<number>() };
+/**
+ * 案14 お助け：同じ人が3回続けて罰（か、みんなの平均より3つ多い）になったら、1ゲームに1回だけ出す。
+ * いつもの友だち＋地獄（初めましてオフ）の時は出さへん。ゲームを始めるたびに App が helpReset() する
+ */
+export const HELPST = { stk: {} as Record<number, number>, cnt: {} as Record<number, number>, used: new Set<number>(), helper: {} as Record<number, number>, level: 'futsu' as Level, seen: new WeakSet<object>() };
+export function helpReset() {
+  HELPST.stk = {}; HELPST.cnt = {}; HELPST.used = new Set(); HELPST.helper = {}; HELPST.seen = new WeakSet();
+}
+/** そのガチャで「お助け」を出す人（同じガチャは1回だけ数える） */
+export function helpCheck(items: GachaItem[], n: number): Set<number> {
+  const out = new Set<number>();
+  if (HELPST.seen.has(items)) return out;
+  HELPST.seen.add(items);
+  const losers = items.filter((g) => !g.lucky).map((g) => g.i);
+  const next: Record<number, number> = {};
+  losers.forEach((i) => { next[i] = (HELPST.stk[i] ?? 0) + 1; HELPST.cnt[i] = (HELPST.cnt[i] ?? 0) + 1; });
+  HELPST.stk = next;
+  if (HELPST.level === 'jigoku' && !CONTENT.shy) return out;
+  const avg = Object.values(HELPST.cnt).reduce((a, b) => a + b, 0) / Math.max(1, n);
+  for (const i of losers) if (!HELPST.used.has(i) && ((HELPST.stk[i] ?? 0) >= 3 || (HELPST.cnt[i] ?? 0) - 1 - avg >= 3)) out.add(i);
+  return out;
+}
 export function passItem(members: Member[], i: number): GachaItem {
   const list = okList((batsu as unknown as { pass: string[] }).pass);
   const tpl = list.filter((t) => usable(t, members.length));

@@ -1,3 +1,4 @@
+import { HELPST } from './game';
 import whyJson from '../data/why.json';
 /** 称号用の記録（1ゲーム分） */
 export type Stats = {
@@ -141,6 +142,8 @@ export function titles(pen: number[], st: Stats | undefined): Title[] {
   }
   const d = top(st.dbl, 1);
   if (d) add('ギャンブラー', d, `ダブルチャンス ${st.dbl[d[0]]}回（成功${st.dwin[d[0]]}）`);
+  const hp = top(pen.map((_, i) => HELPST.helper[i] ?? 0), 1);
+  if (hp) add('助っ人', hp, `代わりに罰 ${HELPST.helper[hp[0]]}回`);
   const p = top(st.pass, 2);
   if (p) add('パス魔', p, `パス ${st.pass[p[0]]}回`);
   const nm = top(st.notme, 2);

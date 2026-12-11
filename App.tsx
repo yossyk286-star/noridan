@@ -55,7 +55,7 @@ import FxLayer from './src/components/FxLayer';
 import { Entrance, MeterGraph, MeterHost, Polaroids } from './src/components/Live';
 import { liveNow, loadLive, setLiveLevel, useLive } from './src/lib/live';
 import { PrefsContext } from './src/lib/prefs';
-import { CARDS, DATE, DATE_RELS, DOUBLE, Decks, PASS, loadCards, setContent, setKokon, type DateRel } from './src/lib/game';
+import { CARDS, DATE, DATE_RELS, DOUBLE, Decks, HELPST, PASS, helpReset, loadCards, setContent, setKokon, type DateRel } from './src/lib/game';
 import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
 import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
@@ -277,6 +277,7 @@ export default function App() {
     setContent(sober, on);
     save('nd_notouch', on);
   };
+  HELPST.level = level; // 案14 お助け：地獄の時は出さへん判定用
   const updateKokon = (on: boolean) => {
     setKokonOn(on);
     setKokon(on);
@@ -439,6 +440,7 @@ export default function App() {
     if (!again) countPlay(mode); // 「よく遊ぶ」タブ用
     cancelFx();
     PASS.used.clear(); // パス券はゲームごとに1人1枚
+    helpReset(); // 案14 お助けもゲームごとに1回
     setScreen({ name: mode, key: Date.now(), again });
     // 選手入場は、その日そのメンバーでの最初のゲームだけ（2ゲーム目から・メドレー中は出さへん）
     const entKey = new Date().toDateString() + '|' + members.map((m) => m.name).join(',');

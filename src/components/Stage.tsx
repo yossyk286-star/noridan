@@ -8,7 +8,7 @@ import { play } from '../lib/sound';
 import type React from 'react';
 import { Alert, Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './JaText';
-import { PASS, clearText, doubleSegments, iniFit, initialOf, isDuel, isSituational, mustPick, needsPick, othersOf, passItem, penHead } from '../lib/game';
+import { HELPST, PASS, clearText, helpCheck, doubleSegments, iniFit, initialOf, isDuel, isSituational, mustPick, needsPick, othersOf, passItem, penHead } from '../lib/game';
 import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
 import { TEAM } from '../lib/extras';
@@ -558,6 +558,23 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
   // パス券：罰の数はそのまま、中身だけゆるい罰に替える（結果の記録にも残るように、その罰そのものを書き換える）
   const [, setPassTick] = useState(0);
   const items = raw;
+  // 案14 お助け：3回続けて罰の人に、1ゲーム1回だけ（パス券もう1枚／誰かが代わる／いらん）
+  const helpFor = useMemo(() => helpCheck(raw, members.length), [raw]);
+  const [helpState, setHelpState] = useState<Record<number, 'open' | 'pick' | 'done'>>({});
+  const helpDo = (k: number, act: 'pass' | 'pick' | 'back' | 'no' | number) => {
+    const g = raw[k];
+    if (act === 'pick') return setHelpState((h) => ({ ...h, [g.i]: 'pick' }));
+    if (act === 'back') return setHelpState((h) => ({ ...h, [g.i]: 'open' }));
+    HELPST.used.add(g.i);
+    if (act === 'pass') { PASS.used.delete(g.i); play('pop'); }
+    else if (typeof act === 'number') {
+      const j = act;
+      Object.assign(g, { segments: g.segments.map((x) => (x.who === g.i ? { ...x, text: members[j].name, who: j } : x)), sub: j });
+      HELPST.helper[j] = (HELPST.helper[j] ?? 0) + 1;
+      play('kira');
+    }
+    setHelpState((h) => ({ ...h, [g.i]: 'done' }));
+  };
   const usePass = (k: number) => {
     const g = raw[k];
     PASS.used.add(g.i);
@@ -653,7 +670,33 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
         {items.map((g, k) => (
           <View key={g.i} style={{ gap: 8 }}>
             <GachaRow name={members[g.i].name} initial={initialOf(members, g.i)} color={colorOf(g.i)} item={g} fg={look.fg} mark={mixed} delay={400 + k * 350} one={one} />
-            {PASS.on && !g.lucky && !g.passed && !PASS.used.has(g.i) && (
+            {helpFor.has(g.i) && !g.lucky && helpState[g.i] !== 'done' && (
+              <View style={styles.helpBox} accessibilityLabel="お助け">
+                {helpState[g.i] === 'pick' ? (
+                  <>
+                    <Text style={styles.helpTitle}>代わりにやる人は？</Text>
+                    <Text style={styles.helpNote}>手を挙げた人を押してな</Text>
+                    <View style={styles.helpWho}>
+                      {members.map((m, j) => (j === g.i ? null : (
+                        <Tap key={j} onPress={() => helpDo(k, j)} style={[styles.helpAlt, { backgroundColor: alpha(colorOf(j), 0.25) }]}><Text style={styles.helpAltText}>{m.name}</Text></Tap>
+                      )))}
+                    </View>
+                    <Tap onPress={() => helpDo(k, 'back')} style={styles.helpAlt}><Text style={styles.helpAltText}>やめる</Text></Tap>
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.helpNote}>{`${members[g.i].name} ${(HELPST.stk[g.i] ?? 0) >= 3 ? `${HELPST.stk[g.i]}回連続で罰` : '罰が多め'}`}</Text>
+                    <Text style={styles.helpTitle}>{`${members[g.i].name}にお助けが来た`}</Text>
+                    {PASS.on && PASS.used.has(g.i) && <Tap onPress={() => helpDo(k, 'pass')} style={styles.helpMain}><Text style={styles.helpAltText}>パス券をもう1枚もらう</Text></Tap>}
+                    <Tap onPress={() => helpDo(k, 'pick')} style={styles.helpAlt}><Text style={styles.helpAltText}>誰かが代わりにやる（手を挙げた人）</Text></Tap>
+                    <Tap onPress={() => helpDo(k, 'no')} style={styles.helpAlt}><Text style={styles.helpAltText}>いらん、やる</Text></Tap>
+                    <Text style={styles.helpNote}>1人に罰が集まりすぎた時だけ出る</Text>
+                  </>
+                )}
+              </View>
+            )}
+            {(g as GachaItem & { sub?: number }).sub != null && <Text style={[styles.passSub, { color: look.fg, marginLeft: 62 }]}>{`${members[(g as GachaItem & { sub?: number }).sub!].name}が代わりにやる（助っ人）`}</Text>}
+            {PASS.on && !g.lucky && !g.passed && !PASS.used.has(g.i) && !(helpFor.has(g.i) && helpState[g.i] !== 'done') && (
               <Tap onPress={() => usePass(k)} accessibilityLabel={`${members[g.i].name}がパス券を使う`} style={[styles.passBtn, { borderColor: look.fg }, one && { alignSelf: 'center', marginLeft: 0 }]}>
                 <Text style={[styles.passText, { color: look.fg }]}>パス券を使う</Text>
                 <Text style={[styles.passSub, { color: look.fg }]}>あと1枚・ゆるい罰に替わる</Text>
@@ -1441,6 +1484,13 @@ const styles = StyleSheet.create({
   dualLine: { borderTopWidth: 2, borderStyle: 'dashed', opacity: 0.22 },
   /** お題文は読みやすい太ゴシック（名前・見出しは看板文字のまま） */
   cardText: { fontWeight: '900', fontSize: 30, lineHeight: 48 },
+  helpBox: { backgroundColor: '#f7f3ea', borderRadius: R.md, padding: 14, gap: 8, alignItems: 'stretch' },
+  helpTitle: { color: '#141210', fontSize: 20, fontWeight: '900', textAlign: 'center' },
+  helpNote: { color: 'rgba(20,18,16,0.7)', fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  helpWho: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
+  helpMain: { backgroundColor: '#ffd23f', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  helpAlt: { backgroundColor: 'rgba(20,18,16,0.08)', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  helpAltText: { color: '#141210', fontSize: 15, fontWeight: '900', textAlign: 'center' },
   passBtn: { marginLeft: 62, alignSelf: 'flex-start', borderWidth: 1.5, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 12, opacity: 0.9 },
   passText: { fontSize: 15, fontWeight: '900' },
   passSub: { fontSize: 13, fontWeight: '700', opacity: 0.7 },
