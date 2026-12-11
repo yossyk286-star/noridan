@@ -39,8 +39,30 @@ export function CountCard({ pal, n, fg, prog, note, bg, edge }: { pal: Pal; n: n
     </ModeCard>
   );
 }
-export function CountHint({ pal, children }: { pal: Pal; children: React.ReactNode }) {
-  return <Text lineBreakStrategyIOS="standard" style={[s.countHint, { color: pal.muted }]}>{children}</Text>;
+/** 案22 「待ってる時」の下の段は全部この形：点線の箱（押すボタンと同じ高さ）＋左に点3つ（ゆっくり点滅） */
+export function CountHint({ pal, children, sub }: { pal: Pal; children: React.ReactNode; sub?: string }) {
+  const calm = useCalmFlag();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (calm) return;
+    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1200, easing: Easing.linear, useNativeDriver: true }));
+    a.start();
+    return () => a.stop();
+  }, [calm]);
+  const dot = (k: number) => (calm ? 0.6 : v.interpolate({ inputRange: [0, 0.15 + k * 0.17, 0.4 + k * 0.17, 1], outputRange: [0.25, 0.25, 1, 0.25], extrapolate: 'clamp' }));
+  const fg = typeof children === 'string' ? children.replace(/…$/, '') : children;
+  return (
+    <View accessibilityRole="text" accessibilityLiveRegion="polite" style={[s.waitBar, { borderColor: alpha(pal.fg.slice(0, 7), 0.28) }]}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>{[0, 1, 2].map((k) => <Animated.View key={k} style={[s.waitDot, { backgroundColor: pal.fg, opacity: dot(k) }]} />)}</View>
+      <Text lineBreakStrategyIOS="standard" style={[s.waitText, { color: pal.fg }]}>{fg}</Text>
+      {sub ? <Text style={[s.countHint, { color: pal.muted }]}>{sub}</Text> : null}
+    </View>
+  );
+}
+function useCalmFlag() {
+  const [calm, setCalm] = useState(false);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setCalm).catch(() => {}); }, []);
+  return calm;
 }
 export function Lead({ fg, children }: { fg: string; children: React.ReactNode }) {
   return <Text lineBreakStrategyIOS="standard" style={[s.lead, { color: fg }]}>{children}</Text>;
@@ -404,6 +426,9 @@ const s = StyleSheet.create({
   lead: { fontFamily: F.display, fontSize: 24, lineHeight: 36, textAlign: 'center' },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   countHint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  waitBar: { minHeight: 58, borderWidth: 2, borderStyle: 'dashed', borderRadius: R.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, flexWrap: 'wrap' },
+  waitDot: { width: 6, height: 6, borderRadius: 3 },
+  waitText: { fontSize: 15, fontWeight: '900', textAlign: 'center', opacity: 0.85 },
   handDot: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   handDotText: { fontFamily: F.display, fontSize: 30, color: '#141210' },
   handName: { fontFamily: F.display, fontSize: 40, maxWidth: '100%' },

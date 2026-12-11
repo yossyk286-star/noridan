@@ -2783,6 +2783,15 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .rank .rank-safe .no { font-weight: 900; color: var(--yuru); }
 .rank .rank-safe .nm { font-weight: 900; }
 .rank .rank-safe small { flex-basis: 100%; font-size: var(--fs-cap); opacity: .6; }
+/* 案22 待ってる時の下の段 */
+.wait-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 8px 16px; border: 2px dashed rgba(247,243,234,.28); border-radius: var(--r-lg); color: color-mix(in srgb, var(--fg, #f7f3ea) 80%, transparent); font-weight: 900; font-size: var(--fs-sm); text-align: center; width: 100%; }
+.wait-bar small { font-size: var(--fs-cap); font-weight: 700; opacity: .6; }
+.wd { display: inline-flex; gap: 4px; flex: none; }
+.wd b { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .35; animation: wd 1.2s infinite; }
+.wd b:nth-child(2) { animation-delay: .2s; } .wd b:nth-child(3) { animation-delay: .4s; }
+@keyframes wd { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wd b { animation: none; opacity: .6; } }
+.big.wait-btn:disabled { background: transparent; border: 2px dashed rgba(247,243,234,.28); color: color-mix(in srgb, var(--fg, #f7f3ea) 80%, transparent); box-shadow: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

@@ -158,7 +158,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
           <Lead fg={fg}>{picked != null ? `${members[picked].name}から褒める！` : 'ルーレット中…'}</Lead>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={picked != null ? `${members[picked].name}から始める` : 'ルーレット中…'} disabled={picked == null} onPress={() => setup(picked ?? 0)} />;
+      controls = picked == null ? <CountHint pal={pal}>ルーレット中</CountHint> : <BigButton pal={pal} label={`${members[picked].name}から始める`} onPress={() => setup(picked ?? 0)} />;
       break;
     case 'ready':
     case 'go':

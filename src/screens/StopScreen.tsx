@@ -5,7 +5,7 @@ import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, penWho, RoundEnd, Frame, GachaCard, RulesSheet, ScoreBar, DeckStack } from '../components/Stage';
-import { HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
+import { CountHint, HandWho, IntroCard, LevelBox, ModeCard, Note, Prog } from '../components/ModeParts';
 import { Tap } from '../components/Tap';
 import { HELP } from '../lib/help';
 import { RevealItem, useHold, useReveal } from '../components/Reveal';
@@ -356,11 +356,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
           <Note fg={fg}>{`${goal}で止める${rate !== 1 ? `・速さは×${rate}` : ''}\n下のボタンに指を置いて待って`}</Note>
         </ModeCard>
       );
-      controls = (
-        <View style={[s.stopBtn, { opacity: 0.45 }]} accessibilityLabel="まだ押されへん">
-          <Text style={s.stopText}>ストップ！</Text>
-        </View>
-      );
+      controls = <CountHint pal={pal}>まだやで</CountHint>; // 案22 押せへん間は「まだやで」。押せる時だけ白い「ストップ！」
       break;
     case 'play':
       card = (

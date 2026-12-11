@@ -2783,6 +2783,15 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .rank .rank-safe .no { font-weight: 900; color: var(--yuru); }
 .rank .rank-safe .nm { font-weight: 900; }
 .rank .rank-safe small { flex-basis: 100%; font-size: var(--fs-cap); opacity: .6; }
+/* 案22 待ってる時の下の段 */
+.wait-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 8px 16px; border: 2px dashed rgba(247,243,234,.28); border-radius: var(--r-lg); color: color-mix(in srgb, var(--fg, #f7f3ea) 80%, transparent); font-weight: 900; font-size: var(--fs-sm); text-align: center; width: 100%; }
+.wait-bar small { font-size: var(--fs-cap); font-weight: 700; opacity: .6; }
+.wd { display: inline-flex; gap: 4px; flex: none; }
+.wd b { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .35; animation: wd 1.2s infinite; }
+.wd b:nth-child(2) { animation-delay: .2s; } .wd b:nth-child(3) { animation-delay: .4s; }
+@keyframes wd { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wd b { animation: none; opacity: .6; } }
+.big.wait-btn:disabled { background: transparent; border: 2px dashed rgba(247,243,234,.28); color: color-mix(in srgb, var(--fg, #f7f3ea) 80%, transparent); box-shadow: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
@@ -7377,8 +7386,8 @@ function vAccept(act, next, lucky) {
   if (S.anim && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const ms = GACHA_T * 1000 + Math.max(0, (g.gacha?.length || 1) - 1) * 350 + 500;
     clearTimeout(S.accT);
-    S.accT = setTimeout(() => document.querySelectorAll("[data-wait]").forEach((b) => { b.disabled = false; b.removeAttribute("data-wait"); b.innerHTML = b.dataset.label; b.classList.add("ready-pop"); jaWrap(b); }), ms);
-    return `<button class="big" data-act="${act}" disabled data-wait data-label="${esc(label)}">罰が出るまで待って…</button>`;
+    S.accT = setTimeout(() => document.querySelectorAll("[data-wait]").forEach((b) => { b.disabled = false; b.removeAttribute("data-wait"); b.classList.remove("wait-btn"); b.innerHTML = b.dataset.label; b.classList.add("ready-pop"); jaWrap(b); }), ms);
+    return `<button class="big wait-btn" data-act="${act}" disabled data-wait data-label="${esc(label)}">${WAIT_DOTS}罰が出るまで待ってな</button>`;
   }
   return `<button class="big" data-act="${act}">${label}</button>`;
 }
@@ -7980,7 +7989,7 @@ function vVoteControls() {
     case "hand": return `<button class="big" data-act="vHand">${mName(vt.order[vt.k])}です。投票する</button>`;
     case "vote": return `<p class="hint">押したらすぐ次の人へ。誰に入れたかは出えへん</p>`;
     case "done": return `<button class="big" data-act="vReveal">結果発表</button>`;
-    case "count": return `<p class="hint">1票ずつ開けてる…</p>`;
+    case "count": return waitBar("1票ずつ開けてる");
     case "reveal": if (!vt.top.length) return `<button class="big" data-act="vSafe">次の質問</button>`;
       if (vt.tie) return `<button class="big" data-act="vRunoff">決選投票へ</button>`;
       return `<button class="big has-pen" data-act="vGacha">${penWho(vt.top, "罰ガチャ")}</button>`;
@@ -8179,8 +8188,8 @@ function roundEnd(nextAct, batsu = false) {
   const label = `${batsu ? `<small>${lucky ? "ラッキー！" : "受け入れて"}</small>` : ""}もう1${unit}`;
   // 案43 罰ガチャの中身が出るまでは押せへん
   const wait = batsu && S.anim && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (wait) { clearTimeout(S.accT); S.accT = setTimeout(() => document.querySelectorAll("[data-wait]").forEach((b) => { b.disabled = false; b.removeAttribute("data-wait"); b.innerHTML = b.dataset.label; b.classList.add("ready-pop"); }), GACHA_T * 1000 + Math.max(0, (g.gacha?.length || 1) - 1) * 350 + 500); }
-  return `<div class="row2 round-end"><button class="ghost" data-act="end">${ICON.flag}<span>結果発表へ</span></button><button class="big" data-act="${nextAct}" ${wait ? `disabled data-wait data-label="${esc(label)}"` : ""}>${wait ? "<small>罰が出るまで</small>待って…" : label}</button></div>`;
+  if (wait) { clearTimeout(S.accT); S.accT = setTimeout(() => document.querySelectorAll("[data-wait]").forEach((b) => { b.disabled = false; b.removeAttribute("data-wait"); b.classList.remove("wait-btn"); b.innerHTML = b.dataset.label; b.classList.add("ready-pop"); }), GACHA_T * 1000 + Math.max(0, (g.gacha?.length || 1) - 1) * 350 + 500); }
+  return `<div class="row2 round-end"><button class="ghost" data-act="end">${ICON.flag}<span>結果発表へ</span></button><button class="big ${wait ? "wait-btn" : ""}" data-act="${nextAct}" ${wait ? `disabled data-wait data-label="${esc(label)}"` : ""}>${wait ? `${WAIT_DOTS}罰が出るまで待ってな` : label}</button></div>`;
 }
 
 // ---------- ため：結果の前にドラムロール（タップで飛ばせる） ----------
@@ -8269,7 +8278,7 @@ function vStopControls() {
   const g = S.game, sp = g.sp;
   switch (sp.phase) {
     case "hand": return `<button class="big" data-act="spReady">スタート</button>`;
-    case "count": return `<button class="big sp-stop wait" disabled aria-label="まだ押されへん">ストップ！</button>`;
+    case "count": return waitBar("まだやで");
     case "play": return `<button class="big sp-stop" data-tap="stop">ストップ！</button>`;
     case "check": return `<button class="big" data-act="spReveal">結果を見る</button>`;
     case "done": return `<button class="big" data-act="spNext">次は${mName(spWho({ k: sp.k + 1, round: sp.round }))}</button>`;
@@ -8306,7 +8315,10 @@ function startGacha(losers, n, reason, st, winner = -1) {
 const stageWrap = (card, controls) => `<div id="stage" class="${S.flip ? "flipped" : ""}">${vBar()}<div class="deck">${card}</div>${controls}</div>`;
 // 3・2・1のカウント中の画面（count3 とセット。どのモードも同じ見た目）
 const countCard = (n, prog, note = "", cls = "") => `<div class="odai mode-card center ${cls}" id="card"><p class="prog">${prog}</p><p class="tl-count">${n}</p>${note ? `<p class="hand-note">${note}</p>` : ""}</div>`;
-const countStage = (n, prog, note, hint = "まだやで…", cls = "") => stageWrap(countCard(n, prog, note, cls), `<p class="hint">${hint}</p>`);
+// 案22 「待ってる時」の下の段は全部この形：点線の箱＋左に点3つ（押せるボタンと見分けがつく）
+const WAIT_DOTS = `<i class="wd" aria-hidden="true"><b></b><b></b><b></b></i>`;
+const waitBar = (t, sub = "") => `<div class="wait-bar" role="status">${WAIT_DOTS}<span>${esc(t)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+const countStage = (n, prog, note, hint = "まだやで…", cls = "") => stageWrap(countCard(n, prog, note, cls), waitBar(hint.replace(/…$/, "")));
 // 順位表（反射神経・声デカ）：rows = [{i, v(表示), bad, sub}]
 function rankList(rows, hi = -1, rv = false) {
   return `<ol class="sk-board sp-board">${rows.map((r, k) => `<li class="${rv ? "rv-item" : ""} ${r.bad ? "lose" : ""} ${r.i === hi ? "me" : ""} ${r.wait ? "wait" : ""}" style="--mc:${colorOf(r.i)}${rv ? `;--d:${rvD(k)}s` : ""}"><span class="sk-rk">${r.wait ? "-" : r.rk ?? k + 1}</span><span class="sk-nm">${esc(S.members[r.i].name)}</span><span class="sp-v">${r.sub || ""}</span><b>${r.v}</b></li>`).join("")}</ol>`;
@@ -8433,10 +8445,10 @@ function vBlind() {
     controls = `<button class="big" data-act="blTouch">3・2・1で触り始める（${BL_SEC}秒）</button>`;
   } else if (bl.phase === "count") {
     card = countCard(bl.n, `${mName(bl.toucher)}、そーっと構えて…`, `0になったら${BL_SEC}秒間「${esc(bl.touch)}」`, "deep");
-    controls = `<p class="hint">シーッ…</p>`;
+    controls = waitBar("シーッ…");
   } else if (bl.phase === "touch") {
     card = `<div class="odai mode-card center deep" id="card"><p class="prog">${mName(bl.toucher)}が「${esc(bl.touch)}」</p><p class="tl-count" id="modeTimer">${timerSec(BL_SEC)}</p><p class="hand-note">${mName(bl.who)}はまだ目をつぶったまま。<br>ブザーが鳴ったら目を開けて</p></div>`;
-    controls = `<p class="hint">シーッ…</p>`;
+    controls = waitBar("シーッ…");
   } else if (bl.phase === "guess") {
     const c = nightPool().filter((i) => i !== bl.who);
     card = `<div class="odai mode-card center board-card deep" id="card"><p class="prog">${mName(bl.who)}、目を開けて</p><p class="ng-lead">誰に触られた？</p><div class="pen-grid bl-grid">${c.map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="blGuess" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span></button>`).join("")}</div></div>`;
@@ -8575,7 +8587,7 @@ function vDoubt() {
     card = done
       ? `<div class="odai mode-card center" id="card"><p class="prog">「${esc(du.topic)}」</p><p class="ng-lead">全員判定した！</p><p class="hand-note">スマホをみんなが見える所に置いて</p></div>`
       : `<div class="odai mode-card center du-judge" id="card" style="--mc:${colorOf(cur)}"><p class="prog">「${esc(du.topic)}」</p><p class="du-dots" aria-label="${voters.indexOf(cur) + 1}人目 / ${voters.length}人">${voters.map((i) => `<i class="${du.votes[i] ? "done" : i === cur ? "now" : ""}"></i>`).join("")}</p><span class="du-av">${ini(cur)}</span><p class="du-who">${mName(cur)} は？</p><p class="hand-note">${mName(du.who)}の話は本当？嘘？</p><div class="du-btns"><button class="du-t" data-act="duPick" data-i="${cur}" data-v="T"><i aria-hidden="true">○</i>本当</button><button class="du-l" data-act="duPick" data-i="${cur}" data-v="L"><i aria-hidden="true">×</i>嘘</button></div></div>`;
-    controls = `<button class="big" data-act="duOpen" ${done ? "" : "disabled"}>${done ? "開票" : `あと${voters.filter((i) => !du.votes[i]).length}人`}</button>`;
+    controls = done ? `<button class="big" data-act="duOpen">開票</button>` : waitBar(`あと${voters.filter((i) => !du.votes[i]).length}人`, "投票待ち");
   } else {
     card = `<div class="odai mode-card center ${du.caught ? "batsu" : "lucky"}" id="card"><p class="prog">「${esc(du.topic)}」は…</p><p class="tl-big sp-verdict ${du.lie ? "q-ng" : "q-ok"}">${du.lie ? "嘘！" : "本当！"}</p><p class="ng-lead">${du.caught ? "見破られた！" : "騙された！"}</p><p class="hand-note">${du.caught ? `見破られた${mName(du.who)}${du.wrong.length ? `と、外した${du.wrong.map(mName).join("・")}` : ""}が罰` : `外した${du.losers.map(mName).join("・")}が罰`}</p></div>`;
     controls = `<button class="big has-pen" data-act="duGacha">${penWho(du.losers, "罰ガチャ")}</button>`;
@@ -8625,7 +8637,7 @@ function vFace() {
     controls = `<button class="big" data-act="fcAct">覚えた、3・2・1で演じる（${FC_SEC}秒）</button>`;
   } else if (fc.phase === "count") {
     card = countCard(fc.n, `${mName(fc.who)}、顔をつくって…`, `0になったら${FC_SEC}秒、顔だけで演じる`);
-    controls = `<p class="hint">まだやで…</p>`;
+    controls = waitBar("まだやで");
   } else if (fc.phase === "act") {
     card = `<div class="odai mode-card center" id="card"><p class="prog">${mName(fc.who)}が演じてる</p><p class="tl-count" id="modeTimer">${timerSec(FC_SEC)}</p><p class="ng-lead">顔だけで！</p><p class="hand-note">声・手・身ぶりはナシ。<br>スマホは周りの人が持って見てて</p></div>`;
     controls = `<button class="ghost" data-act="fcStop">もうわかった、答える</button>`;
@@ -8677,7 +8689,7 @@ function vTickle() {
     controls = `<div class="intro-acts"><button class="intro-back tk-pass" data-act="tkPass" aria-label="パス（罰なし）">${ICON.next}<span>パス</span></button><button class="big" data-act="tkGo">3・2・1でスタート（${TK_SEC}秒）</button></div>`;
   } else if (tk.phase === "count") {
     card = countCard(tk.n, `${byNames}、構えて…`, `${mName(tk.who)}、覚悟して`, "deep");
-    controls = `<p class="hint">まだくすぐったらアカン</p>`;
+    controls = waitBar("まだくすぐったらアカン");
   } else if (tk.phase === "play") {
     card = `<div class="odai mode-card center deep" id="card"><p class="prog">${byNames} → ${mName(tk.who)}の${esc(tk.part)}</p><p class="tl-count" id="modeTimer">${timerSec(TK_SEC)}</p><p class="ng-lead">笑うな…！</p></div>`;
     controls = `<button class="big has-pen" data-act="tkLaugh">笑った！アウト</button>`;
@@ -8702,7 +8714,7 @@ function vPocky() {
     controls = `<button class="big" data-act="pkGo">3・2・1でスタート</button>`;
   } else if (pk.phase === "count") {
     card = countCard(pk.n, "くわえて…", "", "deep");
-    controls = `<p class="hint">まだ食べたらアカン</p>`;
+    controls = waitBar("まだ食べたらアカン");
   } else if (pk.phase === "play") {
     card = `<div class="odai mode-card center deep pk-play" id="card"><p class="tl-big pk-go">食べ進めろ！</p>${duo}<p class="hand-note">どうなった？（周りの人が押して）</p></div>`;
     controls = `<div class="pk-res"><button class="big has-pen" data-act="pkEnd" data-v="who">${mName(pk.who)}が離した</button><button class="big has-pen" data-act="pkEnd" data-v="mate">${mName(pk.mate)}が離した</button><button class="ghost" data-act="pkEnd" data-v="broke">折れた</button><button class="big pk-full" data-act="pkEnd" data-v="full">最後まで！</button></div>`;
@@ -8855,7 +8867,7 @@ function vShakeControls() {
   const g = S.game, sk = g.sk, n = S.members.length;
   switch (sk.phase) {
     case "hand": return `<button class="big" data-act="skReady">ガッチリ握った、カウントダウン</button>`;
-    case "count": return `<p class="hint">まだ振らんといて</p>`;
+    case "count": return waitBar("まだ振らんといて");
     case "play": return `<p class="hint">${sk.manual ? "画面を連打！" : "振れ振れ振れ！（手は離さへん）"}</p>`;
     case "done": return `<button class="big" data-act="skNext">次は${mName(skWho({ k: sk.k + 1, round: sk.round }))}</button>`;
     case "rank": return sk.losers.length >= n ? `<button class="big" data-act="skRetry">罰なしで、もう1回戦</button>` : `<button class="big has-pen" data-act="skGacha">${penWho(sk.losers, "罰ガチャ")}</button>`;
@@ -8938,7 +8950,7 @@ function vTiltControls() {
   const nextName = mName(pool[(tl.k + 1) % n]) + (tl.pair ? "の組" : "");
   switch (tl.phase) {
     case "hand": return `<button class="big" data-act="tiltReady">準備OK、カウントダウン</button>${g.turn === 0 && typeof window.DeviceOrientationEvent !== "undefined" ? `<button class="ghost" data-act="tiltPractice">0°合わせの練習（罰なし・5秒）</button>` : ""}`;
-    case "count": return `<p class="hint">スマホを動かさんといて</p>`;
+    case "count": return waitBar("スマホを動かさんといて");
     case "play": return tl.manual ? `<button class="big has-pen" data-act="tiltManualOut">傾いた！アウト</button>` : `<p class="hint">${lim0()}</p>`;
     case "out": return `<button class="big has-pen" data-act="tiltGacha">${tiltNames(tl)}に罰ガチャ</button>`;
     case "safe": return last ? (!tl.missed && !tl.manual ? (tl.pass === 0 ? `<button class="big" data-act="tiltNext">全員セーフ、2回目いくで（${nextName}から）</button>` : `<button class="big" data-act="tiltTotal">2回の平均を見る</button>`) : roundEnd("tiltNext")) : `<button class="big" data-act="tiltNext">次は${nextName}</button>`;
@@ -9270,9 +9282,9 @@ function vGsCard() {
 function vGsControls() {
   const g = S.game, gs = g.gs;
   switch (gs.phase) {
-    case "roul": return gs.picked != null ? `<button class="big" data-act="gsBegin">${mName(gs.picked)}から始める</button>` : `<button class="big" disabled>ルーレット中…</button>`;
+    case "roul": return gs.picked != null ? `<button class="big" data-act="gsBegin">${mName(gs.picked)}から始める</button>` : waitBar("ルーレット中");
     case "hand": return `<button class="big" data-act="gsGo">3・2・1でスタート（${gs.sec}秒）</button>`;
-    case "count": return `<p class="hint">まだお題は出えへんで</p>`;
+    case "count": return waitBar("まだお題は出えへんで");
     case "act": return `<div class="pen-grid-wrap"><p class="pen-q">当てたのは？<span>タップで1点</span></p>
       <div class="pen-grid ${S.members.length > 7 ? "many" : ""}">${others(gs.actor).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="gsHit" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span><span class="meta"><em>${gs.score[i]}点</em></span></button>`).join("")}</div></div>
       <button class="ghost" data-act="gsPass">パス（次のお題）</button>`;
@@ -9318,9 +9330,9 @@ function vHmCard() {
 function vHmControls() {
   const g = S.game, hm = g.hm;
   switch (hm.phase) {
-    case "roul": return hm.picked != null ? `<button class="big" data-act="hmBegin">${mName(hm.picked)}から始める</button>` : `<button class="big" disabled>ルーレット中…</button>`;
+    case "roul": return hm.picked != null ? `<button class="big" data-act="hmBegin">${mName(hm.picked)}から始める</button>` : waitBar("ルーレット中");
     case "ready": return `<div class="sub-acts two"><button data-act="hmShuffle">相手を変える</button><button data-act="hmTheme">テーマを変える</button></div><button class="big" data-act="hmGo">3・2・1でスタート（${hm.sec}秒）</button>`;
-    case "count": return `<p class="hint">まだやで…</p>`;
+    case "count": return waitBar("まだやで");
     case "go": return `<div class="verdict">
       <button class="vd ng" data-act="hmLaugh"><b>笑った・照れた</b><small>${mName(hm.target)}に罰</small></button>
       <button class="vd ok" data-act="hmGiveUp"><b>もう褒められへん</b><small>${mName(hm.praiser)}に罰</small></button>

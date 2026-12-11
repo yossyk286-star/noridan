@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { useKeepAwake } from 'expo-keep-awake';
 import { BigButton, penWho, DeckStack, GachaCard, RoundEnd, AcceptButton } from '../components/Stage';
-import { HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
+import { CountHint, HandWho, IntroCard, Lead, LevelBox, ModeCard, Note, Peek, Prog } from '../components/ModeParts';
 import { Decks, initialOf } from '../lib/game';
 import { StageShell, usePenalty } from '../components/StageShell';
 import { useHold } from '../components/Reveal';
@@ -150,7 +150,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           </View>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={done ? '開票' : `あと${voters.filter((i) => !votes[i]).length}人`} disabled={!done} onPress={open} />;
+      controls = done ? <BigButton pal={pal} label="開票" onPress={open} /> : <CountHint pal={pal} sub="投票待ち">{`あと${voters.filter((i) => !votes[i]).length}人`}</CountHint>;
       break;
     }
     case 'reveal':

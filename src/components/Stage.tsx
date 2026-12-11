@@ -8,6 +8,7 @@ import { play } from '../lib/sound';
 import type React from 'react';
 import { Alert, Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './JaText';
+import { CountHint } from './ModeParts'; // 案22 待ってる時の形（ModeParts も Stage を使うけど、描く時に読むので大丈夫）
 import { HELPST, PASS, clearText, helpCheck, doubleSegments, iniFit, initialOf, isDuel, isSituational, mustPick, needsPick, othersOf, passItem, penHead } from '../lib/game';
 import type { TurnFlow } from '../lib/useTurnFlow';
 import { usePrefs } from '../lib/prefs';
@@ -1108,7 +1109,7 @@ export function AcceptButton({ pal, next, lucky, n, onPress }: { pal: Pal; next:
     const t = setTimeout(() => setReady(true), GACHA_MS + Math.max(0, n - 1) * 350 + 500);
     return () => clearTimeout(t);
   }, []);
-  if (!ready) return <BigButton pal={pal} label="罰が出るまで待って…" disabled onPress={() => {}} />;
+  if (!ready) return <CountHint pal={pal}>罰が出るまで待ってな</CountHint>;
   return <BigButton pal={pal} label={lucky ? `ラッキー！${next}` : `受け入れた・${next}`} onPress={onPress} />;
 }
 

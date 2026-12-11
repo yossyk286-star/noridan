@@ -156,7 +156,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
           <Lead fg={fg}>{picked != null ? `${members[picked].name}から演じる！` : 'ルーレット中…'}</Lead>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label={picked != null ? `${members[picked].name}から始める` : 'ルーレット中…'} disabled={picked == null} onPress={() => setPhase('hand')} />;
+      controls = picked == null ? <CountHint pal={pal}>ルーレット中</CountHint> : <BigButton pal={pal} label={`${members[picked].name}から始める`} onPress={() => setPhase('hand')} />;
       break;
     case 'hand':
       card = (
