@@ -576,13 +576,17 @@ export const MODE_LIST: { m: Mode; ic: IconName; cat: Cat; t: string; min?: numb
   { m: 'aru', ic: 'check', cat: 'talk', t: '1回 2分' },
   { m: 'hiso', ic: 'eye', cat: 'talk', t: '1回 1分', min: 3 },
   { m: 'jiko', ic: 'users', cat: 'talk', t: '1人 30秒' },
+  { m: 'ogiri', ic: 'smile', cat: 'talk', t: '1問 1分', min: 3 },
+  { m: 'icchi', ic: 'ppl', cat: 'brain', t: '1問 30秒' },
+  { m: 'door', ic: 'question', cat: 'brain', t: '1問 5分' },
+  { m: 'kata', ic: 'bang', cat: 'brain', t: '1人 60秒' },
   { m: 'blind', ic: 'blind', cat: 'deep', t: '1回 1分', ok: 3 },
   { m: 'pocky', ic: 'pocky', cat: 'deep', t: '1回 1分', ok: 2 },
   { m: 'tickle', ic: 'tickle', cat: 'deep', t: '1回 30秒', ok: 2 },
   { m: 'hug', ic: 'hug', cat: 'deep', t: '1回 30秒', ok: 2 },
 ];
 /** デートモードの「デート向け」タブに並べるゲーム（この順） */
-const DATE_MODES: Mode[] = ['odai', 'ito', 'homeru', 'quiz', 'hilo', 'stop', 'deko', 'rtap', 'reflex', 'bpass', 'aru'];
+const DATE_MODES: Mode[] = ['odai', 'ito', 'homeru', 'quiz', 'hilo', 'stop', 'deko', 'rtap', 'reflex', 'bpass', 'aru', 'icchi', 'door', 'kata'];
 const TABS: [string, string][] = [['fav', '★ よく遊ぶ'], ['all', 'すべて'], ['basic', '定番'], ['phone', 'スマホで勝負'], ['talk', '話す・ノリ'], ['brain', '頭を使う'], ['deep', '深夜']];
 
 /** 遊んだ回数を数える（「よく遊ぶ」タブ用）。App がゲームを始める時に呼ぶ */

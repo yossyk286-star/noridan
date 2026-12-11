@@ -2798,6 +2798,25 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .big.glow-soft { animation: glowSoft 3s ease-in-out infinite; }
 @keyframes glowSoft { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(255,210,63,0); } 85% { box-shadow: 0 0 0 4px rgba(255,210,63,.55), 0 0 22px rgba(255,210,63,.45); } }
 @media (prefers-reduced-motion: reduce) { .big.glow-soft { animation: none; } }
+/* 案31〜34 新しい4つ */
+.ic-life { color: var(--danger, #e8202a); font-size: 16px; letter-spacing: 2px; }
+.ic-life i { font-style: normal; opacity: .35; }
+.dr-lbl { display: block; font-size: var(--fs-cap); font-weight: 900; opacity: .7; }
+.dr-word b { font-size: clamp(32px, 11vw, 52px); }
+.dr-left b { font-size: clamp(44px, 14vw, 64px); margin: 0 4px; }
+.dr-left.last b { color: #e8202a; }
+.dr-log { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow: auto; }
+.dr-log li { font-size: var(--fs-cap); font-weight: 900; padding: 4px 8px; border-radius: 999px; background: rgba(20,18,16,.08); }
+.dr-log small { opacity: .55; margin-right: 4px; }
+.dr-ans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
+.dr-ans button { min-height: 56px; border-radius: var(--r-md); font-weight: 900; font-size: var(--fs-md); color: var(--ink); }
+.dr-ans .y { background: #c9f2c4; } .dr-ans .n { background: #ffd0e2; } .dr-ans .m { background: #efe6d6; }
+.kt-rule { color: #e8202a; font-weight: 900; margin: 4px 0; }
+.kt-log, .kt-rank { list-style: none; padding: 0; margin: 8px 0; text-align: left; width: 100%; max-width: 320px; }
+.kt-log li { font-weight: 900; padding: 2px 0; }
+.kt-log li.ng { opacity: .75; } .kt-log em { color: #e8202a; font-style: normal; font-size: var(--fs-cap); }
+.kt-rank li { display: flex; justify-content: space-between; padding: 8px 12px; border-left: 4px solid var(--mc); margin-bottom: 4px; background: rgba(20,18,16,.06); border-radius: 8px; }
+.og-time { font-size: 28px !important; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
