@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { DATE_REL, DATE_RELS, iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
-import { Animated, Easing, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, ScrollView, Share, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
 import { C, F, MOTION, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
 import { Icon } from '../components/Icon';
+import icchiJson from '../data/icchi.json';
+import qrJson from '../data/qr.json';
 import { Pop, Switch, expandFrom, isCalm, useBootOnce } from '../components/Motion';
 import { ALLOW_SHINYA, SHY, setShyCount, setShyPref } from '../lib/game';
 import { HELP } from '../lib/help';
@@ -14,6 +16,7 @@ import { usePrefs } from '../lib/prefs';
 import type { Level, Member, Mode, Night } from '../types';
 import type { IconName } from '../components/Icon';
 import { load, save } from '../lib/storage';
+import { play } from '../lib/sound';
 import { MODE_TITLE } from '../components/ModeParts';
 
 type Props = {
@@ -317,6 +320,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
           </Tap>
         )}
         {ok && !isExample && <QuickPicks members={members} onStart={onStart} shy={shy} />}
+        <Daily n={Math.max(2, members.length)} />
       </ScrollView>
       <View style={s.dock}>
         <Tap style={[s.big, !ok && disabledBox(C.paper)]} disabled={!ok} onPress={onNext}>
@@ -706,6 +710,43 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
 }
 
 /** 案12 人数に合うおすすめ3つ。押したらすぐ始まる */
+/** 案28 今日の1問：全国みんな同じお題（日本の日付で決まる。Web版と同じ式）。せーので答えて、そろったかをシェア */
+const dailyDay = () => Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
+const DAILY_LIST = (icchiJson as unknown as { futsu: string[] }).futsu;
+function Daily({ n }: { n: number }) {
+  const day = dailyDay();
+  const q = DAILY_LIST[(day * 7919) % DAILY_LIST.length];
+  const [r, setR] = useState<string | null>(null);
+  useEffect(() => { load<{ day: number; r: string } | null>('nd_daily', null).then((v) => setR(v && v.day === day ? v.r : null)); }, [day]);
+  const answer = (v: string) => { setR(v); save('nd_daily', { day, r: v }); play(v === 'ok' ? 'fanfare' : 'buzzer'); };
+  const sq = (r === 'ok' ? '🟩' : '🟨').repeat(n);
+  const share = () => {
+    const d = new Date(day * 86400e3);
+    Share.share({ message: `ノリダン 今日の1問 ${d.getUTCMonth() + 1}/${d.getUTCDate()}\n${q}\n${sq} ${r === 'ok' ? `${n}人で全員一致！` : `${n}人でずれた…`}\n${qrJson.url}` }).catch(() => {});
+  };
+  return (
+    <View style={s.daily} accessibilityLabel="今日の1問">
+      <Text style={s.dailyH}>今日の1問</Text>
+      <Text style={s.dailySub}>全国みんな同じお題。日付が変わると新しくなる</Text>
+      <Text style={s.dailyQ}>{q}</Text>
+      {r ? (
+        <>
+          <Text style={s.dailyR}>{`${sq} ${r === 'ok' ? '全員一致！' : 'ずれた…'}`}</Text>
+          <Tap onPress={share} style={s.dailyBtn} accessibilityLabel="結果をシェア"><Icon name="share" color={C.paper} size={18} /><Text style={s.dailyBtnT}>結果をシェア</Text></Tap>
+        </>
+      ) : (
+        <>
+          <Text style={s.dailySub}>せーので答えを言うて、そろったか押してな</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+            <Tap onPress={() => answer('ng')} style={[s.dailyBtn, { flex: 1 }]}><Text style={s.dailyBtnT}>ずれた</Text></Tap>
+            <Tap onPress={() => answer('ok')} style={[s.dailyBtn, { flex: 1, borderColor: C.yuru }]}><Text style={[s.dailyBtnT, { color: C.yuru }]}>全員そろった！</Text></Tap>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
 function QuickPicks({ members, onStart, shy }: { members: Member[]; onStart: (m: Mode) => void; shy?: boolean }) {
   const n = members.length;
   const ids: Mode[] = n === 2 ? ['odai', 'ito', 'hilo'] : shy ? ['jiko', 'aru', 'ito'] : n >= 6 ? ['wolf', 'vote', 'odai'] : ['odai', 'king', 'wolf'];
@@ -796,6 +837,13 @@ function RowStart({ children, style }: { children: (ref: React.RefObject<View | 
 }
 
 const s = StyleSheet.create({
+  daily: { marginTop: 14, padding: 14, borderRadius: R.lg, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(247,243,234,.35)', alignItems: 'center' },
+  dailyH: { fontFamily: F.display, fontSize: 18, color: C.yuru },
+  dailySub: { color: 'rgba(247,243,234,.7)', fontSize: 12, fontWeight: '700', marginTop: 2, textAlign: 'center' },
+  dailyQ: { fontFamily: F.display, fontSize: 22, lineHeight: 30, color: C.paper, marginVertical: 10, textAlign: 'center' },
+  dailyR: { fontSize: 20, fontWeight: '900', color: C.paper, marginBottom: 8 },
+  dailyBtn: { minHeight: 48, borderRadius: R.md, borderWidth: 2, borderColor: 'rgba(247,243,234,.4)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 16 },
+  dailyBtnT: { color: C.paper, fontWeight: '900', fontSize: 15 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   tileHalf: { width: '48.5%' },
   tileFull: { width: '100%' },

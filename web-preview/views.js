@@ -324,12 +324,35 @@ function vHome1() {
   </section>` : ""}
   ${ok && ms.length >= 3 && !S.isExample ? vShy() : ""}
   ${ok && !S.isExample ? vQuickPicks() : ""}
+  ${vDaily()}
   <div class="dock">
     <button class="big" data-act="step2" ${ok ? "" : "disabled"}>${ok ? `この${ms.length}人で遊ぶ` : "2人以上入れてな"}</button>
   </div>`;
 }
 
 // 案12 人数に合うおすすめ3つ。押したらすぐ始まる
+// 案28 今日の1問：全国みんな同じお題（日本の日付で決まる）。せーので答えて、そろったかをシェア
+function dailyDay() { return Math.floor((Date.now() + 9 * 3600e3) / 86400e3); }
+function dailyQ() { const list = DATA.icchi.futsu; return list[(dailyDay() * 7919) % list.length]; }
+function dailyShare(r, n) {
+  const d = new Date(dailyDay() * 86400e3);
+  const sq = r === "ok" ? "🟩".repeat(n) : "🟨".repeat(n);
+  return `ノリダン 今日の1問 ${d.getUTCMonth() + 1}/${d.getUTCDate()}\n${dailyQ()}\n${sq} ${r === "ok" ? `${n}人で全員一致！` : `${n}人でずれた…`}\nhttps://noridan.vercel.app`;
+}
+function vDaily() {
+  const st = store.get("nd_daily", null), n = Math.max(2, S.members.length);
+  const done = st && st.day === dailyDay() ? st.r : null;
+  return `<section class="daily" aria-label="今日の1問">
+    <p class="daily-h"><b>今日の1問</b><small>全国みんな同じお題。日付が変わると新しくなる</small></p>
+    <p class="daily-q">${esc(dailyQ())}</p>
+    ${done ? `<p class="daily-r">${done === "ok" ? "🟩".repeat(n) + " 全員一致！" : "🟨".repeat(n) + " ずれた…"}</p>
+      <button class="ghost share-ghost" data-act="dailyShare">${ICON.share}<span>結果をシェア</span></button>`
+    : `<p class="daily-how">せーので答えを言うて、そろったか押してな</p>
+      <div class="row2"><button class="ghost" data-act="daily" data-v="ng">ずれた</button><button class="ghost daily-ok" data-act="daily" data-v="ok">全員そろった！</button></div>`}
+    ${S.dailyMsg ? `<p class="note" role="status">${esc(S.dailyMsg)}</p>` : ""}
+  </section>`;
+}
+
 // 案11 「初めましての人がおる」スイッチ（デートモードと同じ形）
 function vShy() {
   return `<button class="date-switch shy-switch" data-act="shyToggle" role="switch" aria-checked="${!!S.shy}"><i aria-hidden="true">${ICON.users}</i><span><b>初めましての人がおる</b><small>${S.shy ? `${nwJoin("身内ネタ・キツい指名・元恋人の札")}を外してる` : `オンにすると、${nwJoin("身内ネタ・キツい指名・元恋人の札")}を外す`}</small></span><em class="sw" aria-hidden="true"></em></button>`;

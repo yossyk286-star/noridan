@@ -2832,6 +2832,15 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .ec-foot { display: flex; justify-content: space-between; align-items: end; font-weight: 900; font-size: 14px; margin-top: 12px; padding-top: 8px; border-top: 2px dashed rgba(20,18,16,.3); }
 .ec-foot span { font-family: var(--display); font-size: 12px; }
 @keyframes ecIn { from { opacity: 0; transform: translateY(14px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+/* 案28 今日の1問 */
+.daily { margin: 14px 0 4px; padding: 14px; border-radius: var(--r-lg, 16px); border: 2px dashed rgba(247,243,234,.35); text-align: center; }
+.daily-h b { font-family: var(--display); font-size: 18px; color: var(--yuru, #ffd23f); }
+.daily-h small { display: block; font-size: var(--fs-cap); opacity: .7; margin-top: 2px; }
+.daily-q { font-family: var(--display); font-size: clamp(20px, 6vw, 26px); line-height: 1.3; margin: 10px 0 6px; }
+.daily-how { font-size: var(--fs-cap); opacity: .75; margin-bottom: 8px; }
+.daily .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.daily .ghost svg { width: 18px; height: 18px; flex: none; }
+.daily-r { font-size: 20px; font-weight: 900; margin-bottom: 8px; letter-spacing: 1px; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

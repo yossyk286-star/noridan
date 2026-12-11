@@ -190,6 +190,14 @@ function vKata() {
 
 function newClick2(act, b, g, i) {
   switch (act) {
+    // 今日の1問
+    case "daily": store.set("nd_daily", { day: dailyDay(), r: b.dataset.v }); play(b.dataset.v === "ok" ? "fanfare" : "buzzer"); render(); return true;
+    case "dailyShare": {
+      const st = store.get("nd_daily", null), t = dailyShare(st?.r || "ok", Math.max(2, S.members.length));
+      if (navigator.share) navigator.share({ text: t }).catch(() => {});
+      else navigator.clipboard?.writeText(t).then(() => { S.dailyMsg = "コピーした。LINEとかに貼ってな"; render(); }).catch(() => {});
+      return true;
+    }
     // 全員一致
     case "icStart": icRound(); render(true); return true;
     case "icSwap": g.ic.q = draw("icchi_" + (dateOn() ? "date" : S.level), DATA.icchi[dateOn() ? "date" : S.level]); play("flip"); render(); return true;
