@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import type { Stats } from '../lib/titles';
-import { BombBanner, CardFoot, Coach, Controls, markOut, nowText, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
+import { BombBanner, CardFoot, TALK_RE, Coach, Controls, markOut, nowText, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
 import GameMenu from '../components/GameMenu';
 import { DealIn, IntroCard, LevelBox } from '../components/ModeParts';
 import { FaceDeal } from '../components/Live';
@@ -178,7 +178,7 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
                     who={who}
                     edge={st.phase === 'play' ? colorOf(st.doer) : undefined}
                     now={playing && nowLine ? nowText(st.card, members[st.doer].name) : null}
-                    foot={playing ? <CardFoot cardKey={st.card} sec={think ?? 0} fg={pal.cardFg} edge={colorOf(st.doer)} onNotMe={st.card.solo && !st.card.passed && isSituational(st.card.tpl) ? flow.notMe : undefined} /> : null}
+                    foot={playing ? <CardFoot cardKey={st.card} sec={think ?? 0} talk={TALK_RE.test(st.card.tpl ?? '')} fg={pal.cardFg} edge={colorOf(st.doer)} onNotMe={st.card.solo && !st.card.passed && isSituational(st.card.tpl) ? flow.notMe : undefined} /> : null}
                   />
                 ))}
               </SwipeCard>

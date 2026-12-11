@@ -484,8 +484,32 @@ export function nowText(card: Card, name: string) {
     : `${name}がやる・みんなで判定`;
 }
 
+/** 案24 「話してな」「発表しろ」みたいな話す系のお題（勝負ものは今のまま急かす）。script.js の TALK_RE と同じ */
+export const TALK_RE = /話(して|せ|そう)|発表|語(れ|って)|言え|言うて|答え(ろ|て)|白状|教えて|暴露|告白|説明|エピソード|思い出/;
+/** 案24 話す系で時間が来たら、次へのボタンだけゆっくり光らせる（札が変わったら消す） */
+const TALK = { on: false, fns: new Set<(on: boolean) => void>() };
+function setTalkGlow(on: boolean) {
+  if (TALK.on === on) return;
+  TALK.on = on;
+  TALK.fns.forEach((f) => f(on));
+}
+function useTalkGlow() {
+  const [on, setOn] = useState(TALK.on);
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    TALK.fns.add(setOn);
+    return () => { TALK.fns.delete(setOn); };
+  }, []);
+  useEffect(() => {
+    if (!on || isCalm()) { v.setValue(0); return; }
+    const a = Animated.loop(Animated.sequence([Animated.delay(2000), Animated.timing(v, { toValue: 1, duration: 500, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 500, useNativeDriver: true })]));
+    a.start();
+    return () => a.stop();
+  }, [on]);
+  return on ? v : null;
+}
 /** 案8・25 札の下：考える時間のバー（時間切れでも罰にはせず合図だけ）と「当てはまらん」 */
-export function CardFoot({ cardKey, sec, fg, edge, onNotMe }: { cardKey: unknown; sec: number; fg: string; edge: string; onNotMe?: () => void }) {
+export function CardFoot({ cardKey, sec, fg, edge, onNotMe, talk }: { cardKey: unknown; sec: number; fg: string; edge: string; onNotMe?: () => void; /** 案24 話す系のお題：時間が来ても急かさへん */ talk?: boolean }) {
   const [past, setPast] = useState(0);
   const w = useRef(new Animated.Value(1)).current;
   useEffect(() => {
@@ -498,20 +522,25 @@ export function CardFoot({ cardKey, sec, fg, edge, onNotMe }: { cardKey: unknown
       p = Math.min(sec, p + 0.25);
       setPast(p);
       Animated.timing(w, { toValue: 1 - p / sec, duration: 250, easing: Easing.linear, useNativeDriver: false }).start();
-      if (p >= sec && !done) { done = true; play('tik'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)?.catch?.(() => {}); }
+      if (p >= sec && !done) {
+        done = true;
+        if (talk) { setTalkGlow(true); clearInterval(id); return; } // 時計を止めて、ボタンが光るだけ（音も振動もなし）
+        play('tik'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)?.catch?.(() => {});
+      }
     }, 250);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); setTalkGlow(false); };
   }, [cardKey, sec]);
   if (!sec && !onNotMe) return null;
   const left = Math.ceil(sec - past);
-  const over = sec > 0 && past >= sec;
+  const over = sec > 0 && past >= sec && !talk;
+  const calmOver = sec > 0 && past >= sec && !!talk;
   return (
     <View style={styles.cardFoot}>
       {sec ? (
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>考える時間</Text>
-            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : `残り${left}秒`}</Text>
+            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : calmOver ? '盛り上がってるから、時計は止めとくで' : `残り${left}秒`}</Text>
           </View>
           <View style={[styles.thinkTrack, { backgroundColor: alpha(fg.slice(0, 7), 0.12) }]}>
             <Animated.View style={[styles.thinkFill, { backgroundColor: edge, width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
@@ -1317,6 +1346,7 @@ export function BigButton({
       </View>
     );
   }
+  const glow = useTalkGlow();
   const jigoku = !!pal.jigoku;
   const bg = danger ? (jigoku ? pal.cardEdge : PEN_RED) : DIM.on && pal.fg === STAGE.futsu.fg ? DIM_BTN : pal.fg;
   const fg = danger ? (jigoku ? '#000' : '#fff') : pal.bg;
@@ -1339,6 +1369,7 @@ export function BigButton({
         disabled && disabledBox(pal.fg),
       ]}
     >
+      {glow && !disabled && !danger && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: R.lg, borderWidth: 4, borderColor: '#ffd23f', opacity: glow, margin: -4 }]} />}
       {icon ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <Icon name={icon} size={26} color={disabled ? disabledText(pal.fg) : tube ? '#fff' : fg} />

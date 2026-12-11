@@ -2792,6 +2792,12 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 @keyframes wd { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .wd b { animation: none; opacity: .6; } }
 .big.wait-btn:disabled { background: transparent; border: 2px dashed rgba(247,243,234,.28); color: color-mix(in srgb, var(--fg, #f7f3ea) 80%, transparent); box-shadow: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+/* 案24 話す系のお題は急かさへん：赤くせず、次へのボタンが3秒に1回ふわっと光る */
+.think.talk i b { animation-play-state: paused; }
+.think.talk em { color: inherit; opacity: .8; }
+.big.glow-soft { animation: glowSoft 3s ease-in-out infinite; }
+@keyframes glowSoft { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(255,210,63,0); } 85% { box-shadow: 0 0 0 4px rgba(255,210,63,.55), 0 0 22px rgba(255,210,63,.45); } }
+@media (prefers-reduced-motion: reduce) { .big.glow-soft { animation: none; } }
 </style>
 
 <div class="frame" aria-hidden="true"></div>

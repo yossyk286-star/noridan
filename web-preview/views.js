@@ -788,7 +788,7 @@ function vCard() {
     ${dual ? `<p class="txt mirror" aria-hidden="true" style="font-size:${fitSize(c.html, g.mode === "sugoroku", 0.74)}"><span>${c.html}</span></p><hr class="dual-line">` : ""}
     <p class="txt" style="font-size:${fitSize(c.html, g.mode === "sugoroku", dual ? 0.74 : 1)}"><span>${c.html}</span></p>
     ${playing && (S.think || (c.solo && !c.passed && isSituational(c.tpl))) ? `<div class="card-foot">
-      ${S.think ? `<div class="think ${thinkLeft <= 0 ? "done" : ""}" id="think" style="--think:${S.think}s;--past:${(S.think - thinkLeft).toFixed(2)}s"><span>考える時間</span><em id="thinkLeft">${thinkLeft > 0 ? `残り${Math.ceil(thinkLeft)}秒` : "時間やで！"}</em><i><b></b></i></div>` : "<span></span>"}
+      ${S.think ? `<div class="think ${thinkLeft <= 0 ? (isTalk(c.tpl || c.text) ? "talk" : "done") : ""}" id="think" style="--think:${S.think}s;--past:${(S.think - thinkLeft).toFixed(2)}s"><span>考える時間</span><em id="thinkLeft">${thinkLeft > 0 ? `残り${Math.ceil(thinkLeft)}秒` : isTalk(c.tpl || c.text) ? "盛り上がってるから、時計は止めとくで" : "時間やで！"}</em><i><b></b></i></div>` : "<span></span>"}
       ${c.solo && !c.passed && isSituational(c.tpl) ? `<button class="card-notme" data-act="notme">当てはまらん・回す</button>` : ""}
     </div>` : ""}
   </div>`;
@@ -806,6 +806,9 @@ function nowLine(c) {
     : `${who}がやる${arr}みんなで判定`;
   return `<p class="now-line"><small>今やること</small><span>${body}</span></p>`;
 }
+// 案24 「話してな」「発表しろ」みたいな話す系のお題（勝負ものは今のまま急かす）
+const TALK_RE = /話(して|せ|そう)|発表|語(れ|って)|言え|言うて|答え(ろ|て)|白状|教えて|暴露|告白|説明|エピソード|思い出/;
+const isTalk = (t) => typeof t === "string" && TALK_RE.test(t);
 // 案25 考える時間：のこり秒を書きかえて、0になったら合図だけ（罰にはせえへん）
 setInterval(() => {
   const el = document.getElementById("thinkLeft"), c = S.game?.card;
@@ -815,6 +818,12 @@ setInterval(() => {
   const box = document.getElementById("think");
   if (box) box.style.setProperty("--past", Math.min(S.think, S.think - left).toFixed(2) + "s");
   if (left > 0) { el.textContent = `残り${Math.ceil(left)}秒`; return; }
+  // 案24 話す系のお題は急かさへん：時計を止めて、次へのボタンがゆっくり光るだけ（音も振動もなし）
+  if (isTalk(c.tpl || c.text)) {
+    el.textContent = "盛り上がってるから、時計は止めとくで";
+    if (!c.thinkDone) { c.thinkDone = true; box?.classList.add("talk"); document.querySelector(".dock .big:not(:disabled), .controls .big:not(:disabled)")?.classList.add("glow-soft"); }
+    return;
+  }
   el.textContent = "時間やで！";
   if (!c.thinkDone) { c.thinkDone = true; box?.classList.add("done"); play("tik"); vib([20, 40, 20]); }
 }, 250);
