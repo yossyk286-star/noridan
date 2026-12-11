@@ -19,7 +19,7 @@ import { usePhotos } from '../lib/live';
 import { StoryPolas } from '../components/Live';
 import { C, F, LEVEL_LABEL, ROLE, colorOf, R, SH } from '../theme';
 import type { Level, Member, Mode, Night } from '../types';
-import { iniFit, initialOf, shuffle } from '../lib/game';
+import { dateOn, iniFit, initialOf, shuffle } from '../lib/game';
 import { MED_POOL, MODE_CAT, MODE_MIN } from '../lib/medley';
 import { CAT_COLOR, MODE_LIST } from './HomeScreen';
 import { MODE_TITLE } from '../components/ModeParts';
@@ -58,7 +58,8 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   const allTs = titles(pen, stats);
   // 2人で同点＝引き分け（戦犯2人・王冠1人にせえへん）
   const even = members.length === 2 && top > 0 && rows.every((r) => r.n === top);
-  const aw = top > 0 && members.length > 1 && !even ? awards(pen, allTs) : null;
+  const duoCard = dateOn(members);
+  const aw = members.length > 1 && !duoCard ? awards(pen, allTs) : null; // 案30 罰0の時も1人1枚
   const ts = allTs.filter((_, k) => !aw?.used.has(k));
   // 次はこれどう？：今の人数に合う短めのゲームを、今と違う種類から2つ
   const [nextP] = useState<Mode[]>(() => {
@@ -171,15 +172,24 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
           </>
         )}
       </View>
-      {aw && (
-        <View style={[s.awards, !landed && { opacity: 0 }]} accessibilityLabel="全員の賞">
-          {aw.list.map((a) => (
-            <View key={a.i} style={[s.award, { borderColor: colorOf(a.i), backgroundColor: colorOf(a.i) + '1f' }]}>
-              <Text style={[s.awardT, { color: colorOf(a.i) }]}>{a.title}</Text>
-              <Text style={s.awardN}>{members[a.i].name}</Text>
-              <Text style={s.awardD}>{a.desc}</Text>
+      {(aw || duoCard) && (
+        <View style={!landed && { opacity: 0 }}>
+          <Text style={s.ecH}>遊び終わりのカード</Text>
+          {!duoCard && <Text style={s.ecSub}>1人1枚。スクショして持って帰ってな</Text>}
+          {duoCard ? (
+            <View style={{ alignItems: 'center' }}>
+              <EndCard top="今日のふたり" c1={colorOf(0)} c2={colorOf(1)} name={`${members[0].name} & ${members[1].name}`}
+                title={pen[0] === pen[1] ? (pen[0] ? '引き分け。息ぴったり' : '2人ともセーフ。平和') : `${pen[0] < pen[1] ? members[0].name : members[1].name}の勝ち`}
+                desc={`${MODE_TITLE[mode]}・罰 ${members[0].name} ${pen[0]} / ${members[1].name} ${pen[1]}`} foot={DUO_LINE[(pen[0] * 7 + pen[1] * 3 + turns) % DUO_LINE.length]} />
             </View>
-          ))}
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={232} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingVertical: 6 }} accessibilityLabel="全員のカード">
+              {aw!.list.map((a) => (
+                <EndCard key={a.i} top={MODE_TITLE[mode]} c1={colorOf(a.i)} name={members[a.i].name} title={a.title} desc={a.desc}
+                  foot={pen[a.i] ? `罰 ${pen[a.i]}回・${1 + pen.filter((v) => v > pen[a.i]).length}位` : '罰なし'} />
+              ))}
+            </ScrollView>
+          )}
         </View>
       )}
       <View style={[{ gap: 12 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
@@ -535,7 +545,37 @@ function resultTip(_night: Night) {
   return '豆知識：' + TIPS[Math.floor(Math.random() * TIPS.length)];
 }
 
+const DUO_LINE = ['また遊ぼな', '次は決着つけよ', '今日もおもろかった', 'ええ夜やった'];
+const endDate = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+/** 案30 遊び終わりのカード（1人1枚。デートは2人で1枚） */
+function EndCard({ top, c1, c2, name, title, desc, foot }: { top: string; c1: string; c2?: string; name: string; title: string; desc: string; foot: string }) {
+  return (
+    <View style={s.ec}>
+      <View style={[s.ecBand, { backgroundColor: c1 }]} />
+      {c2 && <View style={[s.ecBand2, { backgroundColor: c2 }]} />}
+      <View style={s.ecTop}><Text style={s.ecTopT}>{top}</Text><Text style={s.ecTopT}>{endDate()}</Text></View>
+      <Text style={s.ecName} numberOfLines={2} adjustsFontSizeToFit>{name}</Text>
+      <View style={{ flex: 1 }} />
+      <Text style={s.ecTitle}>{title}</Text>
+      <Text style={s.ecDesc}>{desc}</Text>
+      <View style={s.ecFoot}><Text style={s.ecFootT}>{foot}</Text><Text style={[s.ecFootT, { fontFamily: F.display, fontSize: 11 }]}>ノリダン</Text></View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  ecH: { color: C.paper, fontWeight: '900', fontSize: 15, marginTop: 8 },
+  ecSub: { color: 'rgba(247,243,234,.6)', fontSize: 12, fontWeight: '700', marginBottom: 4 },
+  ec: { width: 220, height: 300, borderRadius: 22, borderWidth: 3, borderColor: C.ink, backgroundColor: '#fff7e0', padding: 14, overflow: 'hidden', ...SH.press },
+  ecBand: { position: 'absolute', left: -40, right: -40, top: -60, height: 200, transform: [{ rotate: '-12deg' }] },
+  ecBand2: { position: 'absolute', left: -40, right: -40, top: 70, height: 60, transform: [{ rotate: '-12deg' }] },
+  ecTop: { flexDirection: 'row', justifyContent: 'space-between' },
+  ecTopT: { color: C.ink, fontWeight: '900', fontSize: 11 },
+  ecName: { fontFamily: F.display, fontSize: 32, color: '#fff', marginTop: 14, textShadowColor: C.ink, textShadowRadius: 2, textShadowOffset: { width: 1, height: 1 } },
+  ecTitle: { fontFamily: F.display, fontSize: 22, color: C.ink },
+  ecDesc: { fontWeight: '700', fontSize: 12, color: C.ink, marginTop: 4 },
+  ecFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10, paddingTop: 6, borderTopWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(20,18,16,.3)' },
+  ecFootT: { color: C.ink, fontWeight: '900', fontSize: 13 },
   why: { color: C.muted, fontSize: 13, fontWeight: '700' },
   back: { position: 'absolute', top: 14, left: 16, zIndex: 5, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(247,243,234,0.1)' },
   link: { color: C.muted, fontSize: 13, fontWeight: '900', textDecorationLine: 'underline' },

@@ -2858,7 +2858,7 @@ function vResult() {
     ? `<div class="res-safe">${ANGEL}<b>全員セーフ</b><span>平和すぎる。もう1回いっとく？</span></div>`
     : `<div class="podium n${podN}">${order.map(pod).join("")}</div>
        <div class="mvp" ${slot ? "data-slot" : ""}><small>${even ? "決着つかず" : "MVP（悪い意味で）"}</small><b data-final="${esc(who)}">${slot ? "？？？" : esc(who)}</b><span>罰 ${top.n}回${even ? "ずつ。決着つけるならもう1回" : ""}${tie.length === 1 && whyText(top.i) ? `（${esc(whyText(top.i))}）` : ""}</span></div>`;
-  const aw = top.n > 0 && S.members.length > 1 && !even ? awards(titles()) : null;
+  const aw = S.members.length > 1 && !dateOn() ? awards(titles()) : null; // 案30 罰0の時も1人1枚
   const MEDAL = (k) => `<i class="medal" style="--m:${["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#b48cff"][k % 6]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="15" r="7" fill="var(--m)" stroke="#141210" stroke-width="1.6"/><path d="m12 11 1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff"/></svg></i>`;
   return `<div class="result ${slot ? "wait" : ""}">
   <button class="icon-btn res-back" data-act="home" aria-label="遊び方の選択に戻る">${ICON.back}</button>
@@ -2868,7 +2868,7 @@ function vResult() {
     <h1 class="res-head ${top.n === 0 ? "peace" : ""}"><span>${top.n === 0 ? "本日は平和" : even ? "引き分け" : "本日の戦犯"}</span></h1>
     ${hero}
   </section>
-  ${aw ? `<ul class="awards" aria-label="全員の賞">${aw.list.map((a, k) => `<li style="--mc:${colorOf(a.i)};--d:${(0.1 + k * 0.08).toFixed(2)}s"><small>${esc(a.title)}</small><b>${esc(S.members[a.i].name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul>` : ""}
+  ${vEndCards(aw)}
   ${vNextPick()}
   <div class="res-actions">
     <button class="big again-btn" data-act="again">もう1回<small>同じメンバー・同じ遊び方</small></button>
@@ -2890,6 +2890,30 @@ function vResult() {
   <p class="tip">${MOON}<span>${esc(resultTip())}</span></p>
   <button class="res-link" data-act="members">メンバーを変える</button>
   </div>`;
+}
+
+// 案30 遊び終わりのカード：1人1枚（スクショして持って帰れる大きさ）。デートは2人で1枚「今日のふたり」
+function endDate() { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
+const DUO_LINE = ["また遊ぼな", "次は決着つけよ", "今日もおもろかった", "ええ夜やった"];
+function vEndCards(aw) {
+  const g = S.game;
+  if (dateOn()) {
+    const [a, b] = g.pen, n0 = S.members[0].name, n1 = S.members[1].name;
+    const line = a === b ? (a ? "引き分け。息ぴったり" : "2人ともセーフ。平和") : `${a < b ? n0 : n1}の勝ち`;
+    return `<h2 class="res-h2">遊び終わりのカード</h2><div class="end-cards one"><article class="end-card duo" style="--mc:${colorOf(0)};--mc2:${colorOf(1)}">
+      <small class="ec-top">今日のふたり<span>${endDate()}</span></small>
+      <b class="ec-name">${esc(n0)}<i>&amp;</i>${esc(n1)}</b>
+      <p class="ec-title">${esc(line)}</p>
+      <p class="ec-desc">${esc(MODE_NAME[g.mode] || "")}・罰 ${esc(n0)} ${a} / ${esc(n1)} ${b}</p>
+      <p class="ec-foot">${esc(DUO_LINE[(a * 7 + b * 3 + g.turn) % DUO_LINE.length])}<span>ノリダン</span></p></article></div>`;
+  }
+  if (!aw) return "";
+  return `<h2 class="res-h2">遊び終わりのカード<small>1人1枚。スクショして持って帰ってな</small></h2>
+  <div class="end-cards" aria-label="全員のカード">${aw.list.map((x, k) => `<article class="end-card" style="--mc:${colorOf(x.i)};--d:${(0.1 + k * 0.08).toFixed(2)}s">
+    <small class="ec-top">${esc(MODE_NAME[g.mode] || "")}<span>${endDate()}</span></small>
+    <b class="ec-name">${esc(S.members[x.i].name)}</b>
+    <p class="ec-title">${esc(x.title)}</p><p class="ec-desc">${esc(x.desc)}</p>
+    <p class="ec-foot">${g.pen[x.i] ? `罰 ${g.pen[x.i]}回・${1 + g.pen.filter((v) => v > g.pen[x.i]).length}位` : "罰なし"}<span>ノリダン</span></p></article>`).join("")}</div>`;
 }
 
 // 結果画面のひとこと（豆知識）

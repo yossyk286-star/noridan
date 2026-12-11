@@ -74,16 +74,16 @@ function vDoor() {
       <p class="hand-note">スマホを${mName(H)}に渡して。<br>ほかの人は画面を見たらアカン</p></div>`,
       `<button class="big" data-act="drSee2">${mName(H)}です。お題を見る</button>`);
     case "word": return stageWrap(`<div class="odai mode-card center" id="card">
-      <p class="prog">${mName(H)}だけ見て</p><small class="dr-lbl">お題</small>
-      <p class="ar-big dr-word"><b>${esc(d.word)}</b></p>
+      <p class="prog">${mName(H)}だけ見て</p><small class="dd-lbl">お題</small>
+      <p class="ar-big dd-word"><b>${esc(d.word)}</b></p>
       <p class="hand-note">ほかの人は「はい・いいえ」で答えられる質問をして当てる。${mName(H)}は答えるだけ</p>
       <button class="ya-swap" data-act="drSwap2">${ICON.flip}お題を変える</button></div>`,
       `<button class="big" data-act="drGo2">覚えた、みんなに見せる</button>`);
     case "ask": return stageWrap(`<div class="odai mode-card" id="card">
       <p class="prog">${mName(H)}に質問できるのは</p>
-      <p class="ar-big dr-left ${left <= 5 ? "last" : ""}">あと<b>${left}</b>回</p>
-      <ol class="dr-log">${d.log.map((a, k) => `<li><small>${k + 1}</small>${a === "y" ? "はい" : a === "n" ? "いいえ" : "びみょう"}</li>`).join("")}</ol>
-      <div class="dr-ans"><button class="y" data-act="drAns2" data-v="y">はい</button><button class="n" data-act="drAns2" data-v="n">いいえ</button><button class="m" data-act="drAns2" data-v="m">びみょう</button></div></div>`,
+      <p class="ar-big dd-left ${left <= 5 ? "last" : ""}">あと<b>${left}</b>回</p>
+      <ol class="dd-log">${d.log.map((a, k) => `<li><small>${k + 1}</small>${a === "y" ? "はい" : a === "n" ? "いいえ" : "びみょう"}</li>`).join("")}</ol>
+      <div class="dd-ans"><button class="y" data-act="drAns2" data-v="y">はい</button><button class="n" data-act="drAns2" data-v="n">いいえ</button><button class="m" data-act="drAns2" data-v="m">びみょう</button></div></div>`,
       `<button class="big" data-act="drHit2">当てた！</button>`);
     case "hitWho": return stageWrap(`<div class="odai mode-card center" id="card">
       <p class="prog">答えは「${esc(d.word)}」</p><p class="ng-lead">当てたのは誰？</p>
@@ -168,8 +168,8 @@ function vKata() {
       <p class="hand-note">${mName(W)}だけ画面を見て、ほかの人は当てる。<br>60秒で何問当ててもらえるか</p></div>`,
       `<button class="big" data-act="ktGo">${mName(W)}です。スタート</button>`);
     case "play": return stageWrap(`<div class="odai mode-card center" id="card">
-      <p class="prog">説明する人：${mName(W)}（ほかの人は当てる）</p><small class="dr-lbl">お題</small>
-      <p class="ar-big dr-word"><b>${esc(kt.word)}</b></p>
+      <p class="prog">説明する人：${mName(W)}（ほかの人は当てる）</p><small class="dd-lbl">お題</small>
+      <p class="ar-big dd-word"><b>${esc(kt.word)}</b></p>
       <p class="kt-rule">カタカナを言うたらアウト</p>
       <p class="jk-time" id="ktTime" aria-live="off">${clockTxt(kt.left || 0)}</p>
       <p class="hand-note">当たったら「当たった」。カタカナを言うたら、聞いてた人が「言うた！」を押す<br>いま ${hits}問</p></div>`,

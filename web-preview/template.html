@@ -2801,22 +2801,37 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 /* 案31〜34 新しい4つ */
 .ic-life { color: var(--danger, #e8202a); font-size: 16px; letter-spacing: 2px; }
 .ic-life i { font-style: normal; opacity: .35; }
-.dr-lbl { display: block; font-size: var(--fs-cap); font-weight: 900; opacity: .7; }
-.dr-word b { font-size: clamp(32px, 11vw, 52px); }
-.dr-left b { font-size: clamp(44px, 14vw, 64px); margin: 0 4px; }
-.dr-left.last b { color: #e8202a; }
-.dr-log { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow: auto; }
-.dr-log li { font-size: var(--fs-cap); font-weight: 900; padding: 4px 8px; border-radius: 999px; background: rgba(20,18,16,.08); }
-.dr-log small { opacity: .55; margin-right: 4px; }
-.dr-ans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
-.dr-ans button { min-height: 56px; border-radius: var(--r-md); font-weight: 900; font-size: var(--fs-md); color: var(--ink); }
-.dr-ans .y { background: #c9f2c4; } .dr-ans .n { background: #ffd0e2; } .dr-ans .m { background: #efe6d6; }
+.dd-lbl { display: block; font-size: var(--fs-cap); font-weight: 900; opacity: .7; }
+.dd-word b { font-size: clamp(32px, 11vw, 52px); }
+.dd-left b { font-size: clamp(44px, 14vw, 64px); margin: 0 4px; }
+.dd-left.last b { color: #e8202a; }
+.dd-log { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow: auto; }
+.dd-log li { font-size: var(--fs-cap); font-weight: 900; padding: 4px 8px; border-radius: 999px; background: rgba(20,18,16,.08); }
+.dd-log small { opacity: .55; margin-right: 4px; }
+.dd-ans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
+.dd-ans button { min-height: 56px; border-radius: var(--r-md); font-weight: 900; font-size: var(--fs-md); color: var(--ink); }
+.dd-ans .y { background: #c9f2c4; } .dd-ans .n { background: #ffd0e2; } .dd-ans .m { background: #efe6d6; }
 .kt-rule { color: #e8202a; font-weight: 900; margin: 4px 0; }
 .kt-log, .kt-rank { list-style: none; padding: 0; margin: 8px 0; text-align: left; width: 100%; max-width: 320px; }
 .kt-log li { font-weight: 900; padding: 2px 0; }
 .kt-log li.ng { opacity: .75; } .kt-log em { color: #e8202a; font-style: normal; font-size: var(--fs-cap); }
 .kt-rank li { display: flex; justify-content: space-between; padding: 8px 12px; border-left: 4px solid var(--mc); margin-bottom: 4px; background: rgba(20,18,16,.06); border-radius: 8px; }
 .og-time { font-size: 28px !important; }
+/* 案30 遊び終わりのカード */
+.res-h2 small { display: block; font-size: var(--fs-cap); opacity: .7; font-weight: 700; margin-top: 2px; }
+.end-cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 12px; margin: 0 -16px; }
+.end-cards.one { justify-content: center; }
+.end-card { flex: 0 0 72%; max-width: 280px; aspect-ratio: 3 / 4; scroll-snap-align: center; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; color: #141210;
+  background: linear-gradient(160deg, var(--mc) 0%, var(--mc) 45%, #fff7e0 45.2%); border: 3px solid #141210; box-shadow: 0 6px 0 #141210; animation: ecIn .4s var(--d, 0s) both; }
+.end-card.duo { background: linear-gradient(160deg, var(--mc) 0%, var(--mc) 20%, var(--mc2) 20.2%, var(--mc2) 38%, #fff7e0 38.2%); }
+.ec-top { display: flex; justify-content: space-between; font-weight: 900; font-size: 12px; }
+.ec-name { font-family: var(--display); font-size: clamp(28px, 9vw, 40px); line-height: 1.1; margin-top: 18px; word-break: break-all; color: #fff; -webkit-text-stroke: 1.5px #141210; paint-order: stroke fill; }
+.ec-name i { font-style: normal; font-size: .6em; margin: 0 4px; }
+.ec-title { margin-top: auto; font-family: var(--display); font-size: 24px; line-height: 1.2; }
+.ec-desc { font-weight: 700; font-size: 13px; margin-top: 4px; }
+.ec-foot { display: flex; justify-content: space-between; align-items: end; font-weight: 900; font-size: 14px; margin-top: 12px; padding-top: 8px; border-top: 2px dashed rgba(20,18,16,.3); }
+.ec-foot span { font-family: var(--display); font-size: 12px; }
+@keyframes ecIn { from { opacity: 0; transform: translateY(14px) rotate(-2deg); } to { opacity: 1; transform: none; } }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
