@@ -2,7 +2,7 @@ import { CountUp } from '../components/Motion';
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { Tap } from '../components/Tap';
-import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
 import { load, save } from '../lib/storage';
 import { Haptics } from '../lib/vibe';
@@ -476,11 +476,15 @@ function StoryCard({ members, rows, top, who, line, ts, why, anon = false }: { m
       <View style={{ flex: 1 }} />
       <View style={st.foot}>
         <Text style={st.footLogo}>ノリダン</Text>
-        <Text style={st.footText}>ノリで断れない飲み会ゲーム</Text>
+        <Text style={[st.footText, { flex: 1 }]}>ノリで盛り上がる、集まりのゲーム</Text>
+        {/* 案26 すみに罰ガチャのカプセル（ノリダンの看板・アイコンと同じ絵） */}
+        <Image source={CAPSULE} style={{ width: 40, height: 40, borderRadius: 10, alignSelf: 'center' }} />
       </View>
     </View>
   );
 }
+
+const CAPSULE = require('../../assets/icon.png');
 
 const st = StyleSheet.create({
   card: { width: 360, height: 640, backgroundColor: '#141210', paddingHorizontal: 32, paddingTop: 40, paddingBottom: 32, overflow: 'hidden' },

@@ -1,5 +1,5 @@
 // お試し版HTMLを組み立てる: src/data の JSON と script.js を template.html に埋め込む
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,44 @@ const page = read('template.html').replace('/*SCRIPT*/', () => script);
 writeFileSync(join(here, 'noridan.html'), page);
 console.log('built web-preview/noridan.html');
 
+// 案5 Web版のフォントを自分のサイトに置く。Google Fonts の CSS と字のファイルを、組み立てる時（Vercel のビルド）に
+// dist/fonts/ に落として、CSS の中の場所を自分のサイトに書き換える。遊んでる人のスマホは Google に取りにいかへん
+// （電波が弱くてもロゴが普通の字にならへん・プラポリの「外に送らへん」とも合う）。
+// web-preview/fonts/ に前もって落としたもの（node web-preview/build.mjs --fetch-fonts）があればそれを使う。
+// どっちも無理やったら、スマホの字のまま出す（Google には取りにいかへん）
+const GOOGLE_FONTS = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/;
+const FONT_CSS = read('template.html').match(GOOGLE_FONTS)?.[1];
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'; // woff2 を返してもらう
+async function fetchFonts(dir) {
+  mkdirSync(dir, { recursive: true });
+  let css = await (await fetch(FONT_CSS, { headers: { 'User-Agent': UA } })).text();
+  const urls = [...new Set(css.match(/https:\/\/fonts\.gstatic\.com\/[^)\s]+/g) || [])];
+  if (!urls.length) throw new Error('字のファイルが見つからへん');
+  let k = 0;
+  for (let i = 0; i < urls.length; i += 16) {
+    await Promise.all(urls.slice(i, i + 16).map(async (u) => {
+      const name = createHash('sha1').update(u).digest('hex').slice(0, 12) + '.woff2';
+      const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`);
+      writeFileSync(join(dir, name), Buffer.from(await r.arrayBuffer()));
+      css = css.split(u).join('/fonts/' + name); k++;
+    }));
+  }
+  writeFileSync(join(dir, 'fonts.css'), css);
+  console.log(`fonts: ${k} ファイルを ${dir} に置いた`);
+  return css;
+}
+async function selfFonts(out) {
+  const dir = join(out, 'fonts'), pre = join(here, 'fonts');
+  try {
+    if (existsSync(join(pre, 'fonts.css'))) { mkdirSync(dir, { recursive: true }); for (const f of readdirSync(pre)) copyFileSync(join(pre, f), join(dir, f)); return `<style>${read('fonts/fonts.css')}</style>`; }
+    return `<style>${await fetchFonts(dir)}</style>`;
+  } catch (e) {
+    console.warn('fonts: 取ってこれへんかった（スマホの字で出す）:', e.message);
+    return '';
+  }
+}
+if (process.argv.includes('--fetch-fonts')) await fetchFonts(join(here, 'fonts'));
+
 // Web公開用（Vercel）：ちゃんとしたHTMLの頭をつけて dist/ に出す。アイコン類は web-preview/public から
 if (process.argv.includes('--site')) {
   const out = join(here, '..', 'dist');
@@ -25,9 +63,9 @@ if (process.argv.includes('--site')) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141210">
-<meta name="description" content="ノリで断れない、身内ノリの飲み会ゲーム。アホお題・王様ゲーム・ワードウルフ・罰ガチャなど30ゲーム">
+<meta name="description" content="ノリで盛り上がる、みんなで遊べるパーティーゲーム。アホお題・王様ゲーム・ワードウルフ・罰ガチャなど30ゲーム">
 <meta property="og:title" content="ノリダン">
-<meta property="og:description" content="ノリで断れない、身内ノリの飲み会ゲーム">
+<meta property="og:description" content="ノリで盛り上がる、みんなで遊べるパーティーゲーム">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://noridan.vercel.app/">
 <meta property="og:image" content="https://noridan.vercel.app/og.png">
@@ -44,7 +82,8 @@ if (process.argv.includes('--site')) {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 `;
-  writeFileSync(join(out, 'index.html'), head + page.replace('<div class="frame"', '</head>\n<body>\n<div class="frame"') + '\n</body>\n</html>\n');
+  const sitePage = page.replace(GOOGLE_FONTS, await selfFonts(out));
+  writeFileSync(join(out, 'index.html'), head + sitePage.replace('<div class="frame"', '</head>\n<body>\n<div class="frame"') + '\n</body>\n</html>\n');
   const pub = join(here, 'public');
   for (const f of readdirSync(pub)) copyFileSync(join(pub, f), join(out, f));
   // 改善12 電波なしでも開けるように：1回開いたらページとアイコンを端末に覚える（service worker）。

@@ -173,7 +173,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
                 <Text style={[s.logo, { color: logoColor }]} numberOfLines={1} adjustsFontSizeToFit>ノリダン</Text>
               )}
             </Pop>
-            <Text style={[s.catch, night && { color: logoColor, textShadowColor: logoColor, textShadowRadius: 8 }]}>{night === 'shinya' ? '深夜モード 発動中' : night ? '夜モード 発動中' : tod ? tod.line : 'ノリで断れない飲み会ゲーム'}</Text>
+            <Text style={[s.catch, night && { color: logoColor, textShadowColor: logoColor, textShadowRadius: 8 }]}>{night === 'shinya' ? '深夜モード 発動中' : night ? '夜モード 発動中' : tod ? tod.line : 'ノリで盛り上がる、集まりのゲーム'}</Text>
           </View>
           <Gear onPress={onSettings} />
         </View>

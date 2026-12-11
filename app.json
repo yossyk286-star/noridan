@@ -12,10 +12,25 @@
       "infoPlist": {
         "NSMotionUsageDescription": "「傾けたらアウト」「伏せて出す」「振ってガチャ」でスマホの傾きや揺れを測るのに使います",
         "NSMicrophoneUsageDescription": "「声デカ選手権」と「盛り上がりメーター」で声の大きさを測るのに使います。測るために一瞬だけ音を取り、すぐ消します（外には送りません）",
-        "NSCameraUsageDescription": "「罰の瞬間カメラ」で罰をしている人の写真を撮るのに使います（写真はこのスマホの中だけで、次のゲームを始めたら消えます）"
+        "NSCameraUsageDescription": "「罰の瞬間カメラ」で罰をしている人の写真を撮るのに使います（写真はこのスマホの中だけで、次のゲームを始めたら消えます）",
+        "CFBundleDevelopmentRegion": "ja",
+        "CFBundleLocalizations": [
+          "ja"
+        ],
+        "CFBundleAllowMixedLocalizations": true
       },
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
@@ -23,7 +38,11 @@
       "permissions": [
         "RECORD_AUDIO",
         "CAMERA"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#141210"
+      }
     },
     "web": {
       "bundler": "metro",
@@ -48,6 +67,18 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#111111"
+    },
+    "locales": {
+      "ja": "./locales/ja.json"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

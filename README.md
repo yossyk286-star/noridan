@@ -1,6 +1,6 @@
 # ノリダン
 
-ノリで断れない、身内ノリの飲み会ゲーム。Expo（React Native）製で、iPhone / Android / Web を同じコードで出せる。
+ノリで盛り上がる、みんなで遊べるパーティーゲーム。Expo（React Native）製で、iPhone / Android / Web を同じコードで出せる。
 
 ## 第1弾の中身
 

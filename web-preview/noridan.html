@@ -6895,7 +6895,7 @@ function vHome() {
 function logoBlock() {
   const night = S.night === "shinya" ? "is-night is-deep" : S.night ? "is-night" : "";
   const tod = S.night ? null : todNow();
-  const sub = S.night === "shinya" ? "深夜モード 発動中" : S.night ? "夜モード 発動中" : tod ? tod.line : "ノリで断れない飲み会ゲーム";
+  const sub = S.night === "shinya" ? "深夜モード 発動中" : S.night ? "夜モード 発動中" : tod ? tod.line : "ノリで盛り上がる、集まりのゲーム";
   return `<div class="logo-wrap">${tod ? `<div class="tod-deco tod-${tod.k}" aria-hidden="true">${"<i></i>".repeat(14)}</div><small class="tod-sub">${esc(tod.sub)}</small>` : ""}<h1 class="logo ${night}" id="logo">ノリダン</h1><p class="catch">${esc(sub)}</p></div>`;
 }
 function vHome1() {
@@ -9592,8 +9592,19 @@ function resultImageDraw() {
   // 下：アプリ名（ストーリーの下の帯の上に収まる位置）
   x.fillStyle = "rgba(247,243,234,.18)"; x.fillRect(90, H - 210, W - 180, 3);
   x.fillStyle = "#f7f3ea"; x.font = `52px ${disp}`; x.fillText("ノリダン", 90, H - 128);
-  x.fillStyle = "#8d857a"; x.font = `900 32px ${body}`; x.fillText("ノリで断れない飲み会ゲーム", 360, H - 140);
+  x.fillStyle = "#8d857a"; x.font = `900 32px ${body}`; x.fillText("ノリで盛り上がる、集まりのゲーム", 360, H - 140);
+  drawCapsule(x, W - 140, H - 150, 46); // 案26 すみに罰ガチャのカプセル（ノリダンの看板）
   return new Promise((res) => cv.toBlob(res, "image/png"));
+}
+// 案26 罰ガチャのカプセル（アイコンと同じ絵）：上が黄色、下がピンクに「罰」、斜めの継ぎ目
+function drawCapsule(x, cx, cy, r) {
+  x.save(); x.translate(cx, cy); x.rotate(-22 * Math.PI / 180);
+  x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fillStyle = "#ff4f8b"; x.fill();
+  x.beginPath(); x.arc(0, 0, r, Math.PI, Math.PI * 2); x.fillStyle = "#ffd23f"; x.fill();
+  x.lineWidth = r * 0.08; x.strokeStyle = "#141210"; x.beginPath(); x.moveTo(-r, 0); x.lineTo(r, 0); x.stroke();
+  x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = "#141210"; x.font = `900 ${Math.round(r * 0.8)}px sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("罰", 0, r * 0.48);
+  x.restore();
 }
 function roundRect(x, l, t, w, h, r) {
   x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath();
