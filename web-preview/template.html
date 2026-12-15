@@ -1521,6 +1521,7 @@ body.stage .vote-grid .pen-tile .nm { font-size: clamp(19px, 5.6vw, 26px); }
 .mode-card.mid .mid-body > :first-child { margin-top: auto; }
 .mode-card.mid .mid-body > :last-child { margin-bottom: auto; }
 .mode-card.mid .mid-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(10px, 2vh, 24px); overflow-y: auto; }
+.mode-card.mid .mid-body > * { flex-shrink: 0; } /* next: 低い画面で練習スイッチや選ぶボタンが押しつぶされて字がはみ出してた。縮めずにスクロールさせる */
 .mode-card.mid .how { font-size: clamp(14px, 2.3vh, 22px); gap: clamp(6px, 1.4vh, 16px); }
 .mode-card.mid .how-note { font-size: clamp(12px, 1.6vh, 14px); }
 .mode-card.mid .ng-min-wrap { margin-top: 0; }
@@ -2598,6 +2599,7 @@ body.dim .vd.ok, body.dim .big:not(.has-pen):not([disabled]), body.dim .choice:n
 .pen-tile .bar { display: none; }
 .pen-tile .nm { max-width: 100%; font-size: var(--fs-sm); font-weight: 900; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pen-tile .meta { display: flex; flex-wrap: wrap; gap: 0 4px; width: 100%; font-size: var(--fs-cap); font-weight: 900; opacity: .75; }
+.pen-tile.qz-opt .nm { font-size: clamp(16px, 4.6vw, 20px); white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; } /* next: テンション伝言・クイズの答えが「…」で切れてた（上の .pen-tile .nm の1行指定が勝ってた） */
 .pen-tile .meta em { font-style: normal; margin-left: auto; font-variant-numeric: tabular-nums; }
 .pen-tile .doer-lbl, .pen-tile .meta em { white-space: nowrap; }
 .pen-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #141210; }
@@ -2716,6 +2718,13 @@ body.stage .vote-grid .pen-tile { align-items: center; }
   body.stage .pen-tile .doer-lbl { display: none; }
   body.stage .pen-grid:not(.vote-grid) .pen-tile { flex-direction: row; align-items: center; gap: 6px; }
   body.stage .pen-grid:not(.vote-grid) .pen-tile .meta { width: auto; margin-left: auto; }
+  /* next: 7人以上（4列）で横並びにすると名前が1文字＋…になってた。縦のまま小さく */
+  body.stage .pen-grid.many:not(.vote-grid) .pen-tile { flex-direction: column; align-items: flex-start; gap: 0; padding-inline: 8px; }
+  body.stage .pen-grid.many:not(.vote-grid) .pen-tile .meta { width: 100%; margin-left: 0; }
+  body.stage .pen-grid.many .pen-tile .nm { font-size: var(--fs-cap); line-height: 1.25; }
+  body.stage .pen-grid.many:not(.vote-grid) .pen-tile { min-height: 40px; padding-block: 3px; }
+  body.stage .pen-grid.many:not(.vote-grid) .pen-tile .meta { line-height: 1.2; }
+  body.stage .pen-grid.many:not(.vote-grid) .pen-tile .meta em { font-size: var(--fs-cap); }
 }
 /* 08 説明カードが入りきらん時（fitIntro が tight を付ける） */
 .mode-card.mid.tight .mid-body { gap: 8px; }
