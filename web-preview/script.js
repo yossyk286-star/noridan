@@ -372,7 +372,11 @@ function newGame(mode, again = false) {
     pos: Array(n).fill(0), vpos: Array(n).fill(0), skip: Array(n).fill(false), hopping: false,
     rolled: false, rolling: false, die: 0, done: false,
     bomb: null, bombJust: false, cards: 0,
-    practice: mode === "odai" && first && S.practiceOn && n >= 2 ? n : 0, // 案06 練習の残り（人数ぶん＝1周）
+    // 案06 練習：初めて遊ぶゲームで設定がオンなら、始める前のスイッチが最初からオン。
+    // 順番に1人ずつ回るゲーム（アホお題・すごろく）は1周（人数ぶん）、ほかは最初の1回戦の罰ガチャだけ罰なし
+    pracOffer: first && S.practiceOn && n >= 2 && !PRACTICE_SKIP.has(mode),
+    practice: first && S.practiceOn && n >= 2 && PRACTICE_TURN.has(mode) ? n : 0, // 練習の残り（アホお題・すごろく）
+    prac1: first && S.practiceOn && n >= 2 && !PRACTICE_SKIP.has(mode) && !PRACTICE_TURN.has(mode), // 最初の1回戦は罰なし（ほかのゲーム）
     passUsed: Array(n).fill(false), // パス券を使った人
     hstk: Array(n).fill(0), helpUsed: Array(n).fill(false), // 案14 お助け：続けて罰の回数・お助けを使った人
     // 称号用の記録
@@ -543,7 +547,19 @@ function luckNote(i, lucky) {
   st.hot[i] = lucky;
   st.dry[i] = lucky ? 0 : st.dry[i] + 1;
 }
+// 案06 練習1周。王様ゲーム（罰ガチャなし）と、触れ合う深夜のゲームは練習なし。game.ts の PRACTICE_SKIP と同じ
+const PRACTICE_TURN = new Set(["odai", "sugoroku"]);
+const PRACTICE_SKIP = new Set(["king", "pocky", "tickle", "hug"]);
+const PRAC_TEXT = "練習やから罰なし！本番ならここで罰ガチャ";
+// 練習の罰ガチャ：同じ回の人（同じ時に引く人）はみんな練習。引き終わったら練習はおしまい
+function pracTake() {
+  const g = S.game;
+  if (!g?.prac1) return false;
+  if (!g._pe) { g._pe = true; setTimeout(() => { g.prac1 = false; g._pe = false; }, 0); }
+  return true;
+}
 function drawBatsu(i, n = 1, noLucky = false) {
+  if (pracTake()) return { lucky: true, practice: true, html: PRAC_TEXT };
   if (!noLucky) {
     const lk = Math.random() < luckChance(i);
     luckNote(i, lk);
@@ -599,7 +615,7 @@ function choosePick(k) {
 function applyAdds() {
   const g = S.game;
   const saved = new Set((g.gacha || []).filter((x) => x.lucky).map((x) => x.i)); // ラッキーの人は罰なし
-  saved.forEach((i) => { if (g.st) g.st.lucky[i]++; });
+  (g.gacha || []).forEach((x) => { if (x.lucky && !x.practice && g.st) g.st.lucky[x.i]++; }); // 練習は天使に数えへん
   // 罰の理由（結果発表の内訳用）
   const why = g.addReason || (g.card?.bomb ? "bomb" : "out");
   // 「次の自分の番まで語尾が〜」の罰は、その人の次の番まで上に出す
@@ -931,7 +947,7 @@ function ngOut(i) {
   const g = S.game, ng = g.ng;
   ng.out = i;
   ng.res = drawBatsu(i);
-  if (ng.res.lucky) g.st.lucky[i]++;
+  if (ng.res.lucky && !ng.res.practice) g.st.lucky[i]++;
   else { g.pen[i]++; g.st.why[i].ng = (g.st.why[i].ng || 0) + 1; }
   g.turn++;
   ng.phase = "out";
@@ -1118,6 +1134,7 @@ const wolfNames = () => S.game.wf.wolves.map((i) => esc(S.members[i].name)).join
 
 // 市民全員の罰：全員で同じ罰を1つ（人によって中身が変わるもの・「次の自分の番まで」系は外す）
 function wfGroupBatsu() {
+  if (pracTake()) return { lucky: true, practice: true, html: PRAC_TEXT };
   if (Math.random() < CHANCE.lucky) return { lucky: true, html: esc(draw("lucky_group", DATA.batsu.lucky.filter((t) => !/\{[PXY]\}/.test(t))) || "セーフ！") };
   const pool = DATA.batsu.bad.filter((t) => !/\{[PXY]\}/.test(t) && !PERSONAL.test(t));
   return { lucky: false, html: esc(draw("batsu_group", pool) || "全員で変顔して写真を撮る") };

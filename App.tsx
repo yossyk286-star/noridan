@@ -62,7 +62,7 @@ import FxLayer from './src/components/FxLayer';
 import { Entrance, MeterGraph, MeterHost, Polaroids } from './src/components/Live';
 import { liveNow, loadLive, setLiveLevel, useLive } from './src/lib/live';
 import { PrefsContext } from './src/lib/prefs';
-import { CARDS, DATE, DATE_RELS, DOUBLE, PLAYOPT, Decks, HELPST, PASS, helpReset, loadCards, setContent, setKokon, setSoberMembers, type DateRel } from './src/lib/game';
+import { CARDS, DATE, DATE_RELS, DOUBLE, PLAYOPT, PRACTICE, PRACTICE_SKIP, PRACTICE_TURN, Decks, HELPST, PASS, helpReset, loadCards, setContent, setKokon, setSoberMembers, type DateRel } from './src/lib/game';
 import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
 import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
@@ -126,6 +126,7 @@ export default function App() {
   const [sober, setSober] = useState(false); // お酒なし
   const [noTouch, setNoTouch] = useState(false); // 体に触るのなし
   const [dblOn, setDblOn] = useState(true); // ダブルチャンス
+  const plays = useRef<Record<string, number>>({}); // 案06 遊んだ回数（初めてのゲームか見る）
   const [practiceOn, setPracticeOn] = useState(true); // 案06 初めてのゲームは練習1周
   const [oshiOn, setOshiOn] = useState(false); // 案02 もうひと押し（いつもの友だちでも）
   const [kokonOn, setKokonOn] = useState(true); // 古今東西のお題を出す
@@ -208,6 +209,8 @@ export default function App() {
       const db = (await load<unknown>('nd_double', true)) !== false;
       setDblOn(db);
       DOUBLE.on = db;
+      const pl = await load<Record<string, number>>('nd_plays', {});
+      plays.current = pl && typeof pl === 'object' ? { ...pl, ...plays.current } : plays.current;
       const pr = (await load<unknown>('nd_practice', true)) !== false;
       setPracticeOn(pr);
       PLAYOPT.practice = pr;
@@ -467,7 +470,13 @@ export default function App() {
     save('nd_resume', null); // 新しく始めたら「さっきの続きから」は消す（続きからの時は doResume がすぐ入れ直す）
     setLeft([]);
     resetStreak(); // 連続罰はゲームごとに数え直し
-    if (!again) countPlay(mode); // 「よく遊ぶ」タブ用
+    // 案06 練習1周：このゲームを遊ぶのが初めてで、設定がオンなら、始める前の説明にスイッチ（最初からオン）
+    const first = !again && !((plays.current[mode] ?? 0) > 0);
+    const offer = first && PLAYOPT.practice && members.length >= 2 && !PRACTICE_SKIP.has(mode);
+    PRACTICE.offer = offer ? mode : '';
+    PRACTICE.turn = offer && PRACTICE_TURN.has(mode);
+    PRACTICE.left = offer && !PRACTICE_TURN.has(mode) ? 1 : 0;
+    if (!again) { plays.current[mode] = (plays.current[mode] ?? 0) + 1; countPlay(mode); } // 「よく遊ぶ」タブ用
     cancelFx();
     PASS.used.clear(); // パス券はゲームごとに1人1枚
     helpReset(); // 案14 お助けもゲームごとに1回

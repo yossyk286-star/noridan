@@ -11,11 +11,7 @@ import { liveNow } from '../lib/live';
 import { usePrefs } from '../lib/prefs';
 import { HELP } from '../lib/help';
 import { Flash } from '../components/Fx';
-import { CHANCE, Decks, PLAYOPT, initialOf, isSituational, oshiOn, oshiQs } from '../lib/game';
-import { load } from '../lib/storage';
-import { Tap } from '../components/Tap';
-import { Text } from '../components/JaText';
-import { Switch } from '../components/Motion';
+import { CHANCE, Decks, PRACTICE, initialOf, isSituational, oshiOn, oshiQs } from '../lib/game';
 import { useTurnFlow } from '../lib/useTurnFlow';
 import { useStageCues } from '../lib/useStageCues';
 import { LEVEL_LABEL, STAGE, colorOf, C, NEON_BG, neonPal } from '../theme';
@@ -58,12 +54,6 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
   const prevCard = useRef<React.ReactNode>(null);
   /** 伏せて出す：伏せる → 起こす → お題 */
   const [face, setFace] = useState<'down' | 'up' | null>(null);
-  /** 案06 最初の1周は練習（初めて遊ぶ時だけ最初からオン。遊んだ回数はゲームを始めた時に1足されてるので1以下＝初めて） */
-  const [practice, setPractice] = useState(false);
-  useEffect(() => {
-    if (skipIntro || !PLAYOPT.practice || members.length < 2) return;
-    load<Record<string, number>>('nd_plays', {}).then((v) => setPractice(!((v && typeof v === 'object' ? v.odai ?? 0 : 0) > 1)));
-  }, []);
   /** ルール違反のシート（誰を選ぶか → 罰ガチャの結果） */
   const [ruleSheet, setRuleSheet] = useState<'pick' | GachaItem | null>(null);
 
@@ -113,7 +103,8 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
 
   useEffect(() => {
     if (!intro) {
-      flow.st.practice = practice ? members.length : 0;
+      flow.st.practice = PRACTICE.offer === 'odai' && PRACTICE.turn ? members.length : 0; // 案06 練習1周
+      PRACTICE.turn = false;
       startTurn(0, 1);
     }
   }, [intro]);
@@ -143,18 +134,6 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
           <View style={{ flex: 1 }}>
             <IntroCard pal={basePal} mode="odai" tag={`${members.length}人`}>
               <LevelBox pal={basePal} text={`地獄度は「${LEVEL_LABEL[level]}」`} note={night ? `${night === 'shinya' ? '深夜' : '夜'}モードのお題も出る` : undefined} />
-              {members.length >= 2 && (
-                <>
-                  <Tap onPress={() => setPractice((p) => !p)} accessibilityRole="switch" accessibilityState={{ checked: practice }} style={[s.prac, !practice && s.pracOff]}>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[s.pracH, { color: basePal.cardFg }]}>最初の1周は練習</Text>
-                      <Text style={[s.pracS, { color: basePal.cardFg }]}>罰なしで1周回して、やり方を覚える</Text>
-                    </View>
-                    <Switch on={practice} color="#3fbf2f" />
-                  </Tap>
-                  <Text style={[s.pracNote, { color: basePal.cardFg }]}>初めて遊ぶゲームの時だけ、最初からオン</Text>
-                </>
-              )}
             </IntroCard>
           </View>
           <BigButton onBack={onQuit} pal={basePal} label={`${members[0].name}からスタート`} onPress={() => setIntro(false)} />
@@ -239,9 +218,4 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, paddingBottom: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   flipped: { transform: [{ rotate: '180deg' }] },
-  prac: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, padding: 14, borderRadius: 16, borderWidth: 2, borderColor: 'rgba(63,191,47,0.55)', backgroundColor: 'rgba(124,240,107,0.18)' },
-  pracOff: { borderColor: 'rgba(20,18,16,0.16)', backgroundColor: 'transparent' },
-  pracH: { fontSize: 16, fontWeight: '900' },
-  pracS: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
-  pracNote: { fontSize: 12, opacity: 0.7, textAlign: 'center', marginTop: 6 },
 });

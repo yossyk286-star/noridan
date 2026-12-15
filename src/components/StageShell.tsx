@@ -3,9 +3,9 @@ import type React from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Frame, PickCard, RulesSheet, ScoreBar } from './Stage';
+import { Frame, PickCard, PracticeBar, RulesSheet, ScoreBar } from './Stage';
 import GameMenu from './GameMenu';
-import { Decks, type BatsuPick } from '../lib/game';
+import { Decks, PRACTICE, type BatsuPick } from '../lib/game';
 import { newStats, type Stats, type Why } from '../lib/titles';
 import type { Pal } from '../theme';
 import type { GachaItem, Level, Member, Night } from '../types';
@@ -43,7 +43,7 @@ export function usePenalty(members: Member[], level: Level, night: Night, why: W
   const apply = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         stats.why[x.i][why] = (stats.why[x.i][why] ?? 0) + x.n;
@@ -84,6 +84,7 @@ export function StageShell({
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: pal.bg }}>
       <View style={[s.wrap, flipped && { transform: [{ rotate: '180deg' }] }]}>
         <ScoreBar onEnd={onEnd} pal={pal} members={members} pen={pen} rev={Array(members.length).fill(false)} doer={doer} onMenu={() => setMenu(true)} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+        {PRACTICE.left > 0 && <PracticeBar left={0} first />}
         <View style={{ flex: 1 }}>{card}</View>
         {controls}
       </View>

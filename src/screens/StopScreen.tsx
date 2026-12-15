@@ -236,7 +236,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
   const applyGacha = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         stats.why[x.i].stop = (stats.why[x.i].stop ?? 0) + x.n;

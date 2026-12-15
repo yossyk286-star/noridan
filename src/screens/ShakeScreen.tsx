@@ -242,7 +242,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
   const applyGacha = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         stats.why[x.i].shake = (stats.why[x.i].shake ?? 0) + x.n;

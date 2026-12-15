@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { iniFit, initialOf } from '../lib/game';
+import { PRACTICE, PRACTICE_TURN, iniFit, initialOf } from '../lib/game';
+import { Switch } from './Motion';
 import React from 'react';
 import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
@@ -75,6 +76,29 @@ export const MODE_TITLE: Record<Mode, string> = { odai: 'アホお題', sugoroku
 const KOMA = ['#f7f3ea', '#f7f3ea', '#f7f3ea'];
 
 /** 始める前の説明（どのモードも同じ形）。children に地獄度の説明や時間の選択を入れる */
+/** 案06 始める前の「練習」スイッチ（初めて遊ぶゲームの時だけ出て、最初からオン） */
+function PracticeSw({ fg, turn }: { fg: string; turn: boolean }) {
+  const [on, setOn] = useState(turn ? PRACTICE.turn : PRACTICE.left > 0);
+  const flip = () => {
+    const v = !on;
+    setOn(v);
+    if (turn) PRACTICE.turn = v;
+    else PRACTICE.left = v ? 1 : 0;
+    play('tick');
+  };
+  return (
+    <View style={{ gap: 6 }}>
+      <Tap onPress={flip} accessibilityRole="switch" accessibilityState={{ checked: on }} style={[s.prac, !on && s.pracOff]}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[s.pracH, { color: fg }]}>{turn ? '最初の1周は練習' : '最初の1回戦は練習'}</Text>
+          <Text style={[s.pracS, { color: fg }]}>{turn ? '罰なしで1周回して、やり方を覚える' : '最初の罰ガチャだけ罰なし。やり方を覚える'}</Text>
+        </View>
+        <Switch on={on} color="#3fbf2f" />
+      </Tap>
+      <Text style={[s.pracNote, { color: fg }]}>初めて遊ぶゲームの時だけ、最初からオン</Text>
+    </View>
+  );
+}
 export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; tag?: string; children?: React.ReactNode }) {
   const fg = pal.cardFg;
   const [rules, setRules] = useState(false);
@@ -100,6 +124,7 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
           </View>
         ))}
         {children}
+        {PRACTICE.offer === mode && <PracticeSw fg={fg} turn={PRACTICE_TURN.has(mode)} />}
         {medley && (
           <View style={{ gap: 8, marginTop: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -418,6 +443,11 @@ export const ms = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
+  prac: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 2, borderColor: 'rgba(63,191,47,0.55)', backgroundColor: 'rgba(124,240,107,0.18)' },
+  pracOff: { borderColor: 'rgba(136,136,136,0.3)', backgroundColor: 'transparent' },
+  pracH: { fontSize: 16, fontWeight: '900' },
+  pracS: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
+  pracNote: { fontSize: 12, opacity: 0.7, textAlign: 'center' },
   card: { flex: 1, borderRadius: R.xl, borderWidth: 2, padding: 20, gap: 12, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
   last10: { borderColor: '#e8202a', borderWidth: 4, shadowColor: '#e8202a', shadowOpacity: 0.7, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },

@@ -275,7 +275,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
   const applyGacha = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += 1;
         stats.why[x.i].tilt = (stats.why[x.i].tilt ?? 0) + 1;

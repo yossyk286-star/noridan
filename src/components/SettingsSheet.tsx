@@ -168,7 +168,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
               <Toggle label="古今東西" sub="お題に「古今東西」「山手線ゲーム」の札を出す" on={kokon} onPress={() => onKokon(!kokon)} />
               <Toggle label="駆け引きあり" sub="ハイ&ローで降りられる・ロシアンタップで1回パス" on={gamble} onPress={() => onGamble(!gamble)} />
               <Toggle label="体に触るのなし" sub="くすぐり・ハグ・肩もみ系の罰と命令を出さへん" on={noTouch} onPress={() => onNoTouch(!noTouch)} />
-              <Toggle label="初めてのゲームは練習1周" sub="初めて遊ぶアホお題は、最初の1周を罰なしの練習にする" on={practice} onPress={() => onPractice(!practice)} />
+              <Toggle label="初めてのゲームは練習1周" sub="初めて遊ぶゲームは、最初の1周（1回戦）を罰なしの練習にする" on={practice} onPress={() => onPractice(!practice)} />
               <Toggle label="もうひと押しの質問" sub="話すお題の下に聞き手の質問を3つ出す。初めまして・デートの時はいつも出る" on={oshi} onPress={() => onOshi(!oshi)} />
               <Toggle label="パス券" sub="1人1回、罰をゆるい罰に替えられる" on={passOn} onPress={() => onPass(!passOn)} />
               <GoHome time={goHome} onChange={onGoHome} />

@@ -536,11 +536,11 @@ export function OshiBox({ qs, fg, bg, edge, doer }: { qs: string[]; fg: string; 
   );
 }
 /** 案06 練習中の帯（札の上） */
-export function PracticeBar({ left }: { left: number }) {
-  if (left <= 0) return null;
+export function PracticeBar({ left, first }: { left: number; /** 最初の1回戦だけ練習のゲーム */ first?: boolean }) {
+  if (left <= 0 && !first) return null;
   return (
     <View style={styles.pracBar}>
-      <Text style={styles.pracT}>練習中 罰なし・あと{left}人で本番</Text>
+      <Text style={styles.pracT}>{first ? '練習中 最初の1回戦は罰なし' : `練習中 罰なし・あと${left}人で本番`}</Text>
     </View>
   );
 }
@@ -727,8 +727,8 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
       )}
       <View style={[{ alignItems: 'center', gap: 4 }, one && { transform: [{ scale: 0.62 }], marginVertical: -24 }]}>
         {allLucky ? <Angel /> : items.some((g) => g.n > 1 && !g.lucky) ? <TwinSkulls /> : <Skull />}
-        <Text style={[styles.batsuHead, allLucky && { color: '#d99a00' }, !allLucky && items.some((g) => g.n > 1 && !g.lucky) && { fontSize: 24, color: '#ff2a2a' }]}>{allLucky ? 'ラッキー！セーフ' : items.some((g) => g.n > 1 && !g.lucky) ? '罰ゲーム2倍！' : '罰ゲーム確定'}</Text>
-        {allLucky && <Text style={styles.quip}>{quip}</Text>}
+        <Text style={[styles.batsuHead, allLucky && { color: '#d99a00' }, !allLucky && items.some((g) => g.n > 1 && !g.lucky) && { fontSize: 24, color: '#ff2a2a' }]}>{allLucky ? (items.some((g) => g.practice) ? '練習やからセーフ' : 'ラッキー！セーフ') : items.some((g) => g.n > 1 && !g.lucky) ? '罰ゲーム2倍！' : '罰ゲーム確定'}</Text>
+        {allLucky && <Text style={styles.quip}>{items.some((g) => g.practice) ? '今のは練習。次から本番やで' : quip}</Text>}
       </View>
       <View style={[styles.cardBody, { gap: 16 }]}>
         {items.map((g, k) => (
@@ -815,13 +815,13 @@ function GachaRow({ name, initial, color, item, delay, fg, mark, one }: { name: 
         <View style={[styles.gachaWhoRow, one && { justifyContent: 'center' }]}>
           {mark && (
             <View style={[styles.mark, { backgroundColor: item.lucky ? ROLE.info : '#e8202a' }]}>
-              <Text style={[styles.markText, { color: item.lucky ? '#141210' : '#fff' }]}>{item.lucky ? '天使' : 'ドクロ'}</Text>
+              <Text style={[styles.markText, { color: item.lucky ? '#141210' : '#fff' }]}>{item.practice ? '練習' : item.lucky ? '天使' : 'ドクロ'}</Text>
             </View>
           )}
           {/* 案21 名前は本人の色の札 */}
           <View style={[styles.whoChip, { backgroundColor: color }, item.night && { borderWidth: 2, borderColor: item.night === 'shinya' ? '#c58bff' : '#b69cff' }]}>
             <View style={styles.whoIni}><Text style={[styles.whoIniT, { color }]}>{initial}</Text></View>
-            <Text style={styles.whoChipT}>{name}{item.lucky ? 'はセーフ' : item.night === 'shinya' ? 'の深夜の罰' : item.night ? 'の夜の罰' : 'の罰'}</Text>
+            <Text style={styles.whoChipT}>{name}{item.lucky ? (item.practice ? 'は練習' : 'はセーフ') : item.night === 'shinya' ? 'の深夜の罰' : item.night ? 'の夜の罰' : 'の罰'}</Text>
           </View>
           {item.n > 1 && !item.lucky && !item.passed && (
             <View style={styles.x2Badge}><Text style={styles.x2BadgeText}>×{item.n}</Text></View>

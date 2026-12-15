@@ -101,7 +101,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
   const accept = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         const w = x.i === target ? 'hmlaugh' : 'hmfail';
@@ -115,7 +115,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
   };
   const rulePenalty = (i: number): GachaItem => {
     const item: GachaItem = { i, n: 1, ...decks.batsu(members, i) };
-    if (item.lucky) stats.lucky[i]++;
+    if (item.lucky) { if (!item.practice) stats.lucky[i]++; }
     else {
       setPen((p) => p.map((v, j) => (j === i ? v + 1 : v)));
       stats.why[i].rule = (stats.why[i].rule ?? 0) + 1;

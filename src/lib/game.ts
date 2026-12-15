@@ -170,6 +170,22 @@ export function datePool(lv: Level | null): string[] {
 export const DOUBLE = { on: true };
 /** 案06 初めて遊ぶゲームは最初の1周を練習（nd_practice）／案02 もうひと押しをいつもの友だちでも出す（nd_oshi）。App が設定を読んだ時・変えた時に入れる */
 export const PLAYOPT = { practice: true, oshi: false };
+/**
+ * 案06 練習1周。初めて遊ぶゲームで設定がオンなら、始める前の説明にスイッチが出て最初からオン（App がゲームを始める時に入れる）。
+ * 順番に1人ずつ回るゲーム（アホお題・すごろく）は1周（人数ぶん）＝ turn、ほかは最初の1回戦の罰ガチャだけ罰なし＝ left。
+ * 王様ゲーム（罰ガチャなし）と、触れ合う深夜のゲームは練習なし。script.js の PRACTICE_SKIP と同じ
+ */
+export const PRACTICE_TURN = new Set(['odai', 'sugoroku']);
+export const PRACTICE_SKIP = new Set(['king', 'pocky', 'tickle', 'hug']);
+export const PRACTICE = { offer: '' as string, turn: false, left: 0 };
+export const PRAC_TEXT = '練習やから罰なし！本番ならここで罰ガチャ';
+let pracEnding = false;
+/** 練習の罰ガチャ：同じ時に引く人はみんな練習。引き終わったら練習はおしまい */
+export function pracTake(): boolean {
+  if (PRACTICE.left <= 0) return false;
+  if (!pracEnding) { pracEnding = true; setTimeout(() => { PRACTICE.left = 0; pracEnding = false; }, 0); }
+  return true;
+}
 /** 案02 答えたあとの「もうひと押し」：話す系のお題だけ、聞き手が押せる質問を3つ（答えるかは自由・罰なし）。script.js の oshiQs と同じ */
 const OSHI = oshiJson.groups.map((x) => ({ ...x, re: new RegExp(x.re) }));
 const TALK_T = /話(して|せ|そう)|発表|語(れ|って)|言え|言うて|答え(ろ|て)|白状|教えて|暴露|告白|説明|エピソード|思い出/;
@@ -610,7 +626,8 @@ export class Decks {
     return this.obj('pit_' + level + (CONTENT.sober ? '_s' : '') + (CONTENT.shy ? '_h' : '') + (n === 2 ? '_2' : ''), ok.length ? ok : all);
   }
   /** 市民全員の罰：全員で同じ罰を1つ（人で中身が変わるもの・「次の自分の番まで」系は外す） */
-  groupBatsu(members: Member[]): { segments: Segment[]; lucky: boolean } {
+  groupBatsu(members: Member[]): { segments: Segment[]; lucky: boolean; practice?: boolean } {
+    if (pracTake()) return { segments: [{ text: PRAC_TEXT }], lucky: true, practice: true };
     if (Math.random() < CHANCE.lucky) {
       const t = this.obj('lucky_group' + CONTENT.ver + soKey(), soList(okList(batsu.lucky.filter((x) => !/\{[PXY]\}/.test(x))))) ?? 'セーフ！';
       return { segments: [{ text: t }], lucky: true };
@@ -627,7 +644,8 @@ export class Decks {
 
   /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタ・タッチNGの人には普通の罰） */
   /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタ・タッチNGの人には普通の罰）。n が2以上（罰2倍）の時は、2倍にしても意味が通る罰だけ */
-  batsu(members: Member[], p: number, n = 1, noLucky = false): { segments: Segment[]; lucky: boolean; night?: 'yoru' | 'shinya'; tpl?: string; fo?: { noNg?: boolean; shinya?: boolean } } {
+  batsu(members: Member[], p: number, n = 1, noLucky = false): { segments: Segment[]; lucky: boolean; practice?: boolean; night?: 'yoru' | 'shinya'; tpl?: string; fo?: { noNg?: boolean; shinya?: boolean } } {
+    if (pracTake()) return { segments: [{ text: PRAC_TEXT }], lucky: true, practice: true };
     const pickFrom = (key: string, list: string[]) => {
       if (n < 2) return this.str(key, list, members.length, p);
       const pool = list.filter(canDouble);
@@ -656,7 +674,7 @@ export class Decks {
    */
   gachaOrPick(members: Member[], losers: number[], cnt: (i: number) => number, winner = -1): { items: GachaItem[] } | { pick: BatsuPick } {
     const items = () => ({ items: losers.map((i) => ({ i, n: cnt(i), ...this.batsu(members, i, cnt(i)) })) });
-    if (members.length <= 2 || winner < 0 || !losers.length || losers.includes(winner) || Math.random() < CHANCE.lucky) return items();
+    if (PRACTICE.left > 0 || members.length <= 2 || winner < 0 || !losers.length || losers.includes(winner) || Math.random() < CHANCE.lucky) return items();
     // 下ネタ・タッチNGの人が混ざってたら、その人に合わせて引く（夜の罰がその人に行かんように）
     const ref = losers.find((i) => members[i].ng) ?? losers[0];
     const n = cnt(ref);

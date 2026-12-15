@@ -181,7 +181,7 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
   const accept = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         stats.why[x.i].pit = (stats.why[x.i].pit || 0) + x.n;

@@ -153,7 +153,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
     const lucky = gacha.every((x) => x.lucky);
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         stats.why[x.i][why] = (stats.why[x.i][why] ?? 0) + x.n;
@@ -174,7 +174,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
   const finish = () => onFinish(pen, done, stats, undefined, score);
   const rulePenalty = (i: number): GachaItem => {
     const item: GachaItem = { i, n: 1, ...decks.batsu(members, i) };
-    if (item.lucky) stats.lucky[i]++;
+    if (item.lucky) { if (!item.practice) stats.lucky[i]++; }
     else {
       setPen((p) => p.map((v, j) => (j === i ? v + 1 : v)));
       stats.why[i].rule = (stats.why[i].rule ?? 0) + 1;

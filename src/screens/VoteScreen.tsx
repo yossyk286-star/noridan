@@ -151,7 +151,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   const accept = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         stats.why[x.i].vote = (stats.why[x.i].vote || 0) + x.n;

@@ -138,7 +138,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
   const doOut = () => {
     const b = decks.batsu(members, out);
     setRes({ lucky: b.lucky, text: plain(b.segments) });
-    if (b.lucky) stats.lucky[out]++;
+    if (b.lucky) { if (!b.practice) stats.lucky[out]++; }
     else {
       setPen((p) => p.map((v, i) => (i === out ? v + 1 : v)));
       stats.why[out].ng = (stats.why[out].ng || 0) + 1;
@@ -166,7 +166,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
   const guessEnd = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += 1;
         stats.why[x.i].ng = (stats.why[x.i].ng || 0) + 1;

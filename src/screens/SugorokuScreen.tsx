@@ -4,13 +4,13 @@ import { Text } from '../components/JaText';
 import { Haptics } from '../lib/vibe';
 import { useKeepAwake } from 'expo-keep-awake';
 import type { Stats } from '../lib/titles';
-import { BombBanner, Coach, Who, Controls, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
+import { BombBanner, PracticeBar, Coach, Who, Controls, RuleSheet, RulesSheet, SwipeCard, canVerdict, DeckStack, Frame, GachaCard, OdaiCard, RuleBanner, ScoreBar, BigButton } from '../components/Stage';
 import GameMenu from '../components/GameMenu';
 import { IntroCard, LevelBox } from '../components/ModeParts';
 import { HELP } from '../lib/help';
 import { Board, Die, Ranks, fitCols, type Callout } from '../components/Board';
 import { Flash } from '../components/Fx';
-import { BOARD, Decks, GOAL, fill, makeCard, nameSeg, othersOf, pick, usable } from '../lib/game';
+import { BOARD, Decks, GOAL, PRACTICE, fill, makeCard, nameSeg, othersOf, pick, usable } from '../lib/game';
 import { useTurnFlow } from '../lib/useTurnFlow';
 import { useStageCues } from '../lib/useStageCues';
 import { play } from '../lib/sound';
@@ -78,6 +78,12 @@ export default function SugorokuScreen({ members, level, night, onQuit, onSettin
   useEffect(() => {
     flow.show({ kind: 'すごろく', segments: nameSeg(members[0].name, 'からスタート。サイコロ振れ！', 0) }, 0);
   }, []);
+  // 案06 練習1周：説明を閉じた時にスイッチがオンなら、最初の1周（人数ぶん）は罰なし
+  useEffect(() => {
+    if (intro) return;
+    flow.st.practice = PRACTICE.offer === 'sugoroku' && PRACTICE.turn ? members.length : 0;
+    PRACTICE.turn = false;
+  }, [intro]);
 
   /** 止まったマスの処理 */
   const resolve = (me: number, positions: number[], pre = '', depth = 0): number[] => {
@@ -297,6 +303,7 @@ export default function SugorokuScreen({ members, level, night, onQuit, onSettin
             ]}
           >
             <ScrollView contentContainerStyle={{ gap: 12, flexGrow: 1 }}>
+              {st.phase === 'play' && <PracticeBar left={st.practice} />}
               <DeckStack pal={pal} minHeight={Math.max(230, Math.round(winH * 0.38))}>
                 {st.phase === 'batsu' ? (
                   <GachaCard pal={pal} members={members} items={st.gacha} />

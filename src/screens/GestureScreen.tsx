@@ -114,7 +114,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
   const accept = () => {
     const np = pen.slice();
     gacha.forEach((x) => {
-      if (x.lucky) stats.lucky[x.i]++;
+      if (x.lucky) { if (!x.practice) stats.lucky[x.i]++; }
       else {
         np[x.i] += x.n;
         const w = x.i === actor && got < quota ? 'gquota' : 'glow';

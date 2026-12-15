@@ -577,7 +577,7 @@ function vSheet() {
       <button class="toggle" data-act="kokon" role="switch" aria-checked="${S.kokon}"><span>古今東西<small>お題に「古今東西」「山手線ゲーム」の札を出す</small></span><b>${S.kokon ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="gamble" role="switch" aria-checked="${S.gamble}"><span>駆け引きあり<small>ハイ&ローで降りられる・ロシアンタップで1回パス</small></span><b>${S.gamble ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="noTouch" role="switch" aria-checked="${S.noTouch}"><span>体に触るのなし<small>くすぐり・ハグ・肩もみ系の罰と命令を出さへん</small></span><b>${S.noTouch ? "ON" : "OFF"}</b></button>
-      <button class="toggle" data-act="practiceSet" role="switch" aria-checked="${S.practiceOn}"><span>初めてのゲームは練習1周<small>初めて遊ぶアホお題は、最初の1周を罰なしの練習にする</small></span><b>${S.practiceOn ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="practiceSet" role="switch" aria-checked="${S.practiceOn}"><span>初めてのゲームは練習1周<small>初めて遊ぶゲームは、最初の1周（1回戦）を罰なしの練習にする</small></span><b>${S.practiceOn ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="oshiSet" role="switch" aria-checked="${S.oshi}"><span>もうひと押しの質問<small>話すお題の下に聞き手の質問を3つ出す。初めまして・デートの時はいつも出る</small></span><b>${S.oshi ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
@@ -759,7 +759,8 @@ function isVerdictView() {
 function vAccept(act, next, lucky) {
   const g = S.game;
   if (lucky === undefined) lucky = !!g.gacha?.length && g.gacha.every((x) => x.lucky);
-  const label = lucky ? `ラッキー！${next}` : `受け入れた・${next}`;
+  const prac = !!g.gacha?.length && g.gacha.some((x) => x.practice); // 案06 練習の罰ガチャ
+  const label = prac ? `練習おわり・${next}` : lucky ? `ラッキー！${next}` : `受け入れた・${next}`;
   // 画面が切り替わった時だけ待つ（ガラガラ→カプセルが1つずつ開くまで）。メニュー開閉の描き直しでは待たへん
   if (S.anim && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const ms = GACHA_T * 1000 + Math.max(0, (g.gacha?.length || 1) - 1) * 350 + 500;
@@ -789,12 +790,12 @@ function vCard() {
     return `<div class="odai ${allLucky ? "lucky" : "batsu"} ${g.gacha.length === 1 && !S.dual ? "one" : ""} ${drum ? "drum" : anim}" id="card">
       ${drum ? gachaMachine(allLucky, capOf(g.gacha), g.gacha.map((x) => x.i)) : ""}
       <div class="head"><span>罰ガチャ</span></div>
-      ${S.dual ? `<div class="mirror-list">${g.gacha.map((x) => `<p><b>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : "の罰"}</b>${x.lucky ? x.html : doubledPlain(x.html, x.n)}</p>`).join("")}</div><hr class="dual-line">` : ""}
-      ${(() => { const dbl = !allLucky && g.gacha.some((x) => x.n > 1 && !x.lucky); return `<div class="skull-wrap ${dbl ? "x2" : ""}">${allLucky ? `${ANGEL}<b>ラッキー！セーフ</b><small class="quip">${esc(luckyQuip(g.gacha))}</small>` : dbl ? `<div class="x2-skulls">${SKULL}${SKULL}${X2_BURST}</div><b>罰ゲーム2倍！</b>` : `${SKULL}<b>罰ゲーム確定</b>`}</div>`; })()}
+      ${S.dual ? `<div class="mirror-list">${g.gacha.map((x) => `<p><b>${esc(S.members[x.i].name)}${x.lucky ? (x.practice ? "は練習" : "はセーフ") : "の罰"}</b>${x.lucky ? x.html : doubledPlain(x.html, x.n)}</p>`).join("")}</div><hr class="dual-line">` : ""}
+      ${(() => { const dbl = !allLucky && g.gacha.some((x) => x.n > 1 && !x.lucky); return `<div class="skull-wrap ${dbl ? "x2" : ""}">${allLucky ? `${ANGEL}<b>${g.gacha.some((x) => x.practice) ? "練習やからセーフ" : "ラッキー！セーフ"}</b><small class="quip">${esc(g.gacha.some((x) => x.practice) ? "次から本番やで" : luckyQuip(g.gacha))}</small>` : dbl ? `<div class="x2-skulls">${SKULL}${SKULL}${X2_BURST}</div><b>罰ゲーム2倍！</b>` : `${SKULL}<b>罰ゲーム確定</b>`}</div>`; })()}
       ${(helpCheck(g), "")}<div class="gacha">${g.gacha.map((x, k) => `
         <div class="gacha-item ${x.night ? "night " + x.night : ""}" style="--d:calc(var(--gt, 0s) + ${(k * 0.35).toFixed(2)}s);--mc:${colorOf(x.i)}">
-          <div class="capsule"><i class="top"></i><i class="bot"></i><i class="res ${x.lucky ? "ok" : ""}">${x.lucky ? "天" : "罰"}</i></div>
-          <div class="gacha-txt"><b>${mixed ? `<span class="mark ${x.lucky ? "ok" : "ng"}">${x.lucky ? "天使" : "ドクロ"}</span>` : ""}<span class="who-chip"><i>${ini(x.i)}</i>${esc(S.members[x.i].name)}${x.lucky ? "はセーフ" : x.night === "shinya" ? "の深夜の罰" : x.night ? "の夜の罰" : "の罰"}</span> ${x.n > 1 && !x.lucky ? `<span class="x2-badge">×${x.n}</span>` : ""}</b><p>${x.lucky ? x.html : doubleHtml(x.html, x.n)}</p>${!x.lucky && x.n > 1 ? x2Meter(x.html, x.n) : ""}${x.help ? vHelp(x, k) : ""}${x.sub != null ? `<span class="pass-done">${esc(S.members[x.sub].name)}が代わりにやる（助っ人）</span>` : ""}${canPass(x) && !x.help ? `<button class="pass-btn" data-act="pass" data-k="${k}">パス券を使う<small>あと1枚・ゆるい罰に替わる</small></button>` : x.passed ? `<span class="pass-done">パス券を使った</span>` : ""}${S.camera && !x.lucky ? `<button class="cam-btn ${x.photo ? "done" : ""}" data-act="camShot" data-i="${k}">${ICON.cam}${x.photo ? "撮った！もう1回" : "罰の瞬間を撮る"}</button>` : ""}</div>
+          <div class="capsule"><i class="top"></i><i class="bot"></i><i class="res ${x.lucky ? "ok" : ""}">${x.practice ? "練" : x.lucky ? "天" : "罰"}</i></div>
+          <div class="gacha-txt"><b>${mixed ? `<span class="mark ${x.lucky ? "ok" : "ng"}">${x.practice ? "練習" : x.lucky ? "天使" : "ドクロ"}</span>` : ""}<span class="who-chip"><i>${ini(x.i)}</i>${esc(S.members[x.i].name)}${x.lucky ? (x.practice ? "は練習" : "はセーフ") : x.night === "shinya" ? "の深夜の罰" : x.night ? "の夜の罰" : "の罰"}</span> ${x.n > 1 && !x.lucky ? `<span class="x2-badge">×${x.n}</span>` : ""}</b><p>${x.lucky ? x.html : doubleHtml(x.html, x.n)}</p>${!x.lucky && x.n > 1 ? x2Meter(x.html, x.n) : ""}${x.help ? vHelp(x, k) : ""}${x.sub != null ? `<span class="pass-done">${esc(S.members[x.sub].name)}が代わりにやる（助っ人）</span>` : ""}${canPass(x) && !x.help ? `<button class="pass-btn" data-act="pass" data-k="${k}">パス券を使う<small>あと1枚・ゆるい罰に替わる</small></button>` : x.passed ? `<span class="pass-done">パス券を使った</span>` : ""}${S.camera && !x.lucky ? `<button class="cam-btn ${x.photo ? "done" : ""}" data-act="camShot" data-i="${k}">${ICON.cam}${x.photo ? "撮った！もう1回" : "罰の瞬間を撮る"}</button>` : ""}</div>
         </div>`).join("")}</div>
     </div>`;
   }
@@ -816,7 +817,7 @@ function vCard() {
     ${c.solo && !needsPick(c.tpl) && g.phase === "play" && !g.double ? `<i class="sw-stamp ok">${MARK.ok}セーフ</i><i class="sw-stamp ng">${MARK.ng}アウト</i>` : ""}
     ${art}
     ${dual ? `<p class="txt mirror" aria-hidden="true" style="font-size:${fitSize(c.html, g.mode === "sugoroku", 0.74)}"><span>${c.html}</span></p><hr class="dual-line">` : ""}
-    ${g.practice > 0 && g.mode === "odai" && g.phase === "play" ? `<p class="practice-bar">練習中 罰なし・あと${g.practice}人で本番</p>` : ""}
+    ${g.practice > 0 && PRACTICE_TURN.has(g.mode) && g.phase === "play" ? `<p class="practice-bar">練習中 罰なし・あと${g.practice}人で本番</p>` : ""}
     <p class="txt" style="font-size:${fitSize(c.html, g.mode === "sugoroku", dual ? 0.74 : 1)}"><span>${c.html}</span></p>
     ${playing && !dual && oshiOn() && oshiQs(c) ? vOshi(c) : ""}
     ${playing && (S.think || (c.solo && !c.passed && isSituational(c.tpl))) ? `<div class="card-foot">
@@ -833,8 +834,8 @@ function vOshi(c) {
 }
 // 案06 初めて遊ぶゲームは「練習1周」：始める前のスイッチ（設定の「初めてのゲームは練習1周」がオンで、初めての時だけ最初からオン）
 function vPracticeSw() {
-  const g = S.game, on = g.practice > 0;
-  return `<button class="date-switch practice-sw" data-act="practiceSw" role="switch" aria-checked="${on}"><span><b>最初の1周は練習</b><small>罰なしで1周回して、やり方を覚える</small></span><em class="sw" aria-hidden="true"></em></button>
+  const g = S.game, turn = PRACTICE_TURN.has(g.mode), on = turn ? g.practice > 0 : !!g.prac1;
+  return `<button class="date-switch practice-sw" data-act="practiceSw" role="switch" aria-checked="${on}"><span><b>${turn ? "最初の1周は練習" : "最初の1回戦は練習"}</b><small>${turn ? "罰なしで1周回して、やり方を覚える" : "最初の罰ガチャだけ罰なし。やり方を覚える"}</small></span><em class="sw" aria-hidden="true"></em></button>
   <p class="practice-note">初めて遊ぶゲームの時だけ、最初からオン</p>`;
 }
 // 案24 今やること：だれが何をして、だれが決めるか（お題を読む前に流れが分かる）
@@ -1185,7 +1186,7 @@ function vNextUp() {
 
 function vOdai() {
   const g = S.game;
-  if (g.intro) return vIntroStage("odai", { extra: lvBox("", false) + vPracticeSw(), btn: `${mName(0)}からスタート`, act: "introGo" });
+  if (g.intro) return vIntroStage("odai", { extra: lvBox("", false), btn: `${mName(0)}からスタート`, act: "introGo" });
   if (g.handoff) return vHandoff(g.cur, `${MODE_NAME.odai}・${LV[S.level]}`, `${g.turn}枚目`, "タップでお題を見る");
   if (g.face) return vFaceDeal();
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
@@ -1247,7 +1248,7 @@ function vNgCard() {
     case "out": return `<div class="odai ${ng.res.lucky ? "lucky" : "batsu"} mode-card center ${S.anim ? "shake" : ""}" id="card">
       <p class="prog">${mName(ng.out)} アウト！</p>
       <p class="ng-reveal"><small>NGワードは</small><b style="${wordSize("「" + ng.words[ng.out] + "」")}">「${esc(ng.words[ng.out])}」</b></p>
-      <div class="skull-wrap sm">${ng.res.lucky ? `${ANGEL}<b>天使！罰なし</b>` : `${SKULL}<b>罰ゲーム</b>`}</div>
+      <div class="skull-wrap sm">${ng.res.lucky ? `${ANGEL}<b>${ng.res.practice ? "練習！罰なし" : "天使！罰なし"}</b>` : `${SKULL}<b>罰ゲーム</b>`}</div>
       <p class="rule-pen">${ng.res.html}</p>
     </div>`;
     case "eyes": return `<div class="odai mode-card center" id="card">
@@ -1535,7 +1536,7 @@ function vWfCard() {
     case "group": { const r = wf.res; if (S.anim) S.gIntro = true; return `<div class="odai ${r.lucky ? "lucky" : "batsu"} mode-card center ${S.anim ? "drum" : ""}" id="card">
       ${S.anim ? gachaMachine(r.lucky) : ""}
       <p class="prog">市民全員の罰</p>
-      <div class="skull-wrap sm">${r.lucky ? `${ANGEL}<b>天使！全員セーフ</b>` : `${SKULL}<b>罰ゲーム</b>`}</div>
+      <div class="skull-wrap sm">${r.lucky ? `${ANGEL}<b>${r.practice ? "練習！全員セーフ" : "天使！全員セーフ"}</b>` : `${SKULL}<b>罰ゲーム</b>`}</div>
       <p class="rule-pen">${r.html}</p>
       <p class="hand-note">${wfLosers().map(mName).join("・")}</p>
     </div>`; }
@@ -2621,6 +2622,7 @@ function vIntroStage(mode, { tag = "", extra = "", btn, act, disabled = false })
       <div class="mid-body">
         <ol class="koma">${h.how.map(([ic, big, sub], i) => `<li class="k${i + 1}"><span class="k-ic">${ICON[ic] || ""}<b>${i + 1}</b></span><span class="k-tx"><b>${duoText(big)}</b>${sub ? `<small>${duoText(sub)}</small>` : ""}</span></li>`).join("")}</ol>
         ${extra}
+        ${S.game?.pracOffer ? vPracticeSw() : ""}
         ${vMedIntro()}
         <button class="koma-more" data-act="rules" data-m="${mode}">細かいルール${ICON.next}</button>
       </div>
@@ -3844,8 +3846,8 @@ function onClick(e) {
     case "ruleOpen": S.ruleK = +b.dataset.k; S.ruleSheet = "pick"; render(); break;
     case "ruleClose": S.ruleSheet = null; render(); break;
     case "ruleTo": {
-      const { lucky, html } = drawBatsu(i);
-      if (lucky) g.st.lucky[i]++;
+      const { lucky, html, practice } = drawBatsu(i);
+      if (lucky) { if (!practice) g.st.lucky[i]++; }
       else { g.pen[i]++; g.rev[i] = true; g.st.why[i].rule = (g.st.why[i].rule || 0) + 1; }
       S.ruleSheet = { i, lucky, html };
       if (!lucky && PERSONAL.test(html)) addRule({ html: `${nm(i)}の罰：${html}`, left: untilNext(i), who: i });
@@ -3988,7 +3990,7 @@ function onClick(e) {
     case "drinkPick": S.sober = b.dataset.v === "no"; store.set("nd_sober", S.sober); store.set("nd_drinkday", todayKey()); resetDecks(); render(); break;
     case "oshi": { const c = S.game?.card; if (c) { c.oshiOpen = +b.dataset.k; play("tick"); render(); } break; }
     case "oshiClose": { const c = S.game?.card; if (c) { c.oshiOpen = null; render(); } break; }
-    case "practiceSw": { const g = S.game; g.practice = g.practice > 0 ? 0 : S.members.length; play("tick"); render(); break; }
+    case "practiceSw": { const g = S.game; if (PRACTICE_TURN.has(g.mode)) g.practice = g.practice > 0 ? 0 : S.members.length; else g.prac1 = !g.prac1; play("tick"); render(); break; }
     case "oshiSet": S.oshi = !S.oshi; store.set("nd_oshi", S.oshi); render(); break;
     case "practiceSet": S.practiceOn = !S.practiceOn; store.set("nd_practice", S.practiceOn); render(); break;
     case "shyToggle": S.shy = !S.shy; store.set("nd_shy", S.shy); resetDecks(); render(); break;
