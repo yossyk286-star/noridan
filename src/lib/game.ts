@@ -12,6 +12,7 @@ import homeruJson from '../data/homeru.json';
 import wolfJson from '../data/wolf.json';
 import pittariJson from '../data/pittari.json';
 import duoJson from '../data/duo.json';
+import oshiJson from '../data/oshi.json';
 import { LEVEL_LABEL } from '../theme';
 import { load, save } from './storage';
 import type { Card, Cell, GameEvent, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
@@ -64,6 +65,20 @@ export function setKokon(on: boolean) {
   if (CONTENT.kokon === on) return;
   CONTENT.kokon = on;
   CONTENT.ver++;
+}
+/**
+ * 案09 人ごとのお酒なし（Member.so）：その人の番・その人の罰・巻き込まれる札から「飲む」札を外す。
+ * 全員お酒なし（CONTENT.sober）は山札を作る時点で外れてるので、ここは一部の人だけの時。script.js の soberPred と同じ。
+ * App がメンバーを変えた時に setSoberMembers で入れる
+ */
+export const SO_INVOLVE = /\{[XY]\}|全員|みんな|周り|隣|右の人|左の人|向かいの人|一緒に/;
+export const SOBER_P = { members: [] as Member[] };
+export function setSoberMembers(members: Member[]) { SOBER_P.members = members; }
+/** who=その札をやる人（番号）。わからん時（-1）は、お酒なしの人が1人でもおったら飲む札は全部外す */
+export function soberPred(who = -1, members: Member[] = SOBER_P.members): ((t: string) => boolean) | undefined {
+  if (CONTENT.sober || !members.some((m) => m.so)) return undefined;
+  const me = who >= 0 && !!members[who]?.so;
+  return (t) => !SOBER_NG.test(t) || (who >= 0 && !me && !SO_INVOLVE.test(t));
 }
 export const contentOk = (t: string) => !(CONTENT.sober && SOBER_NG.test(t)) && !(CONTENT.noTouch && TOUCH_NG.test(t)) && !(!CONTENT.kokon && KOKON_NG.test(t)) && !(CONTENT.shy && SHY_NG.test(t));
 /** 外したら1個も残らん時はそのまま */
@@ -153,6 +168,23 @@ export function datePool(lv: Level | null): string[] {
 
 /** ダブルチャンス：お題の前にたまに「ダブルチャンスに挑戦するか？」を出す（設定 nd_double） */
 export const DOUBLE = { on: true };
+/** 案06 初めて遊ぶゲームは最初の1周を練習（nd_practice）／案02 もうひと押しをいつもの友だちでも出す（nd_oshi）。App が設定を読んだ時・変えた時に入れる */
+export const PLAYOPT = { practice: true, oshi: false };
+/** 案02 答えたあとの「もうひと押し」：話す系のお題だけ、聞き手が押せる質問を3つ（答えるかは自由・罰なし）。script.js の oshiQs と同じ */
+const OSHI = oshiJson.groups.map((x) => ({ ...x, re: new RegExp(x.re) }));
+const TALK_T = /話(して|せ|そう)|発表|語(れ|って)|言え|言うて|答え(ろ|て)|白状|教えて|暴露|告白|説明|エピソード|思い出/;
+export const oshiOn = (members: { length: number }) => PLAYOPT.oshi || CONTENT.shy || dateOn(members);
+export function oshiQs(c: Pick<Card, 'solo' | 'yoru' | 'alert' | 'bomb' | 'tpl'>): string[] | null {
+  if (!c || !c.solo || c.yoru || c.alert || c.bomb || !c.tpl || !TALK_T.test(c.tpl) || mustPick(c.tpl) || /罰/.test(c.tpl)) return null;
+  const t = c.tpl.replace(/\{[PXY]\}/g, '');
+  const gr = OSHI.find((x) => x.re.test(t));
+  const pool = gr ? gr.q : oshiJson.any;
+  // 札ごとに決まった3つ（同じ札なら同じ質問。「ほかの人は」系は最後に）
+  let h = 0;
+  for (const ch of c.tpl) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const idx = pool.map((_, k) => k).sort((a, b) => ((a * 7 + h) % 11) - ((b * 7 + h) % 11)).slice(0, 3).sort((a, b) => a - b);
+  return idx.map((k) => pool[k]);
+}
 
 /** パス券：1人1回、罰ガチャの罰をゆるい罰に替える（ゲームを始めるたびに App が空にする） */
 export const PASS = { on: true, used: new Set<number>() };
@@ -375,6 +407,10 @@ export function usable(t: string, n: number) {
   return true;
 }
 
+/** 全員でやる札：お酒なしの人がおったら飲む札を外す（外したら1個も残らん時はそのまま） */
+const soList = (list: string[]) => { const f = soberPred(-1); if (!f) return list; const c = list.filter(f); return c.length ? c : list; };
+const soKey = () => (soberPred(-1) ? '_so' : '');
+
 /** 同じお題が続かないための山札 */
 export class Decks {
   private decks: Record<string, unknown[]> = {};
@@ -394,7 +430,7 @@ export class Decks {
   }
 
   /** 人数的に使えるお題が無ければ undefined */
-  private draw<T>(key: string, list: T[], text: (t: T) => string, n: number): T | undefined {
+  private draw<T>(key: string, list: T[], text: (t: T) => string, n: number, who = -1): T | undefined {
     if (this.ver !== CONTENT.ver || this.cver !== CARDS.ver) {
       this.decks = {};
       this.ver = CONTENT.ver;
@@ -414,7 +450,18 @@ export class Decks {
       const fs = new Set(fresh);
       d = this.decks[key] = [...shuffle(all.filter((t) => !fs.has(t))), ...shuffle(fresh)];
     }
-    const t = d.pop();
+    // 人ごとのお酒なし：しぼる札の山だけ。山の上から順にその人がやってええ札を探す（飛ばした札は山に残る）
+    const pred = CONTENT_KEY.test(key) ? soberPred(who) : undefined;
+    let t: T | undefined;
+    if (pred) {
+      let k = d.length - 1;
+      while (k >= 0 && !pred(text(d[k]))) k--;
+      if (k >= 0) t = d.splice(k, 1)[0];
+      else {
+        const alt = mixMine(key, list, n).filter((x) => usable(text(x), n) && contentOk(text(x)) && pred(text(x)));
+        t = alt.length ? pick(alt) : d.pop();
+      }
+    } else t = d.pop();
     if (t !== undefined) {
       markUsed(key, id(t));
       if (CUR_ODAI.test(key)) CARDS.current = { t: text(t), batsu: false };
@@ -426,8 +473,8 @@ export class Decks {
   take<T>(key: string, list: T[], text: (t: T) => string = (t) => String(t)): T {
     return this.draw(key, list, text, 99)!;
   }
-  private str(key: string, list: string[], n: number): string | undefined {
-    return this.draw(key, list, (t) => t, n);
+  private str(key: string, list: string[], n: number, who = -1): string | undefined {
+    return this.draw(key, list, (t) => t, n, who);
   }
 
   odai(level: Level, members: Member[], p: number, night: Night = false): Card {
@@ -439,17 +486,17 @@ export class Decks {
       for (let k = 0; k < 4; k++) {
         // 深夜×地獄は全部下ネタ（深夜お題だけ）。それ以外の深夜は6割が深夜お題、4割が夜お題
         const deep = shinya && (level === 'jigoku' || Math.random() < 0.6);
-        const tpl = deep ? this.str('shinya', odai.shinya, n) : this.str('yoru', odai.yoru, n);
+        const tpl = deep ? this.str('shinya', odai.shinya, n, p) : this.str('yoru', odai.yoru, n, p);
         if (tpl && canYoru(tpl, members, p)) return makeCard(deep ? '深夜お題' : '夜お題', tpl, members, p, { noNg: true, yoru: true, shinya });
       }
     }
     // デートモード：2人用のお題（全員参加はなし）
-    if (dateOn(members)) return makeCard(`${(DATE_REL[DATE.rel] ?? DATE_REL.first).label}・${LEVEL_LABEL[level]}`, this.str(`date_${DATE.rel}_${level}`, datePool(level), n)!, members, p);
+    if (dateOn(members)) return makeCard(`${(DATE_REL[DATE.rel] ?? DATE_REL.first).label}・${LEVEL_LABEL[level]}`, this.str(`date_${DATE.rel}_${level}`, datePool(level), n, p)!, members, p);
     if (!(CARDS.myMix === 'only' && CARDS.myOdai.length) && Math.random() < CHANCE.minna) { // マイだけの時は全員参加の札も出さへん
-      const t = this.str('minna', odai.minna, n);
+      const t = this.str('minna', odai.minna, n, p);
       if (t) return makeCard('全員参加', t, members, p, { solo: false });
     }
-    return makeCard(`アホお題・${LEVEL_LABEL[level]}`, this.str(level, odai[level], n)!, members, p);
+    return makeCard(`アホお題・${LEVEL_LABEL[level]}`, this.str(level, odai[level], n, p)!, members, p);
   }
 
   /** 緊急指令・時限爆弾を出していいか（デートモードでは出さへん） */
@@ -486,6 +533,7 @@ export class Decks {
   memoryPairs(level: Level, night: Night, members: Member[], count = 7): { tpl: string; ch: string; yoru: boolean; deep: boolean }[] {
     const n = members.length;
     const anyNg = members.some((m) => m.ng);
+    const soP = soberPred(-1, members); // 誰がめくるかわからんので、お酒なしの人がおったら飲む札は外す
     const pools: { list: string[]; yoru: boolean; deep: boolean }[] = [{ list: odai[level], yoru: false, deep: false }];
     if (night && !anyNg) pools.push({ list: odai.yoru, yoru: true, deep: false });
     if (night === 'shinya' && ALLOW_SHINYA && !anyNg) pools.push({ list: odai.shinya, yoru: true, deep: true }, { list: odai.shinya, yoru: true, deep: true });
@@ -495,7 +543,7 @@ export class Decks {
     for (let k = 0; k < 400 && out.length < count; k++) {
       const p = pick(pools);
       const t = pick(p.list);
-      if (!/^\{P\}、/.test(t) || !usable(t, n) || !contentOk(t) || bl.has(cardId(t))) continue; // 01 ほかと同じしぼり込み
+      if (!/^\{P\}、/.test(t) || !usable(t, n) || !contentOk(t) || (soP && !soP(t)) || bl.has(cardId(t))) continue; // 01 ほかと同じしぼり込み
       const ch = markOf(t);
       if (!ch || used.has(ch)) continue;
       used.add(ch);
@@ -564,11 +612,11 @@ export class Decks {
   /** 市民全員の罰：全員で同じ罰を1つ（人で中身が変わるもの・「次の自分の番まで」系は外す） */
   groupBatsu(members: Member[]): { segments: Segment[]; lucky: boolean } {
     if (Math.random() < CHANCE.lucky) {
-      const t = this.obj('lucky_group' + CONTENT.ver, okList(batsu.lucky.filter((x) => !/\{[PXY]\}/.test(x)))) ?? 'セーフ！';
+      const t = this.obj('lucky_group' + CONTENT.ver + soKey(), soList(okList(batsu.lucky.filter((x) => !/\{[PXY]\}/.test(x))))) ?? 'セーフ！';
       return { segments: [{ text: t }], lucky: true };
     }
     const pool = okList(batsu.bad.filter((t) => !/\{[PXY]\}/.test(t) && !PERSONAL.test(t)));
-    return { segments: [{ text: this.obj('batsu_group' + CONTENT.ver, pool) ?? '全員で変顔して写真を撮る' }], lucky: false };
+    return { segments: [{ text: this.obj('batsu_group' + CONTENT.ver + soKey(), soList(pool)) ?? '全員で変顔して写真を撮る' }], lucky: false };
   }
 
   /** 罰ガチャ。たまにラッキー（天使）で帳消し */
@@ -581,11 +629,11 @@ export class Decks {
   /** 罰ガチャの中身。夜・深夜は罰も過激に（下ネタ・タッチNGの人には普通の罰）。n が2以上（罰2倍）の時は、2倍にしても意味が通る罰だけ */
   batsu(members: Member[], p: number, n = 1, noLucky = false): { segments: Segment[]; lucky: boolean; night?: 'yoru' | 'shinya'; tpl?: string; fo?: { noNg?: boolean; shinya?: boolean } } {
     const pickFrom = (key: string, list: string[]) => {
-      if (n < 2) return this.str(key, list, members.length);
+      if (n < 2) return this.str(key, list, members.length, p);
       const pool = list.filter(canDouble);
-      return pool.length ? this.str(key + '_x2', pool, members.length) : this.str(key, list, members.length);
+      return pool.length ? this.str(key + '_x2', pool, members.length, p) : this.str(key, list, members.length, p);
     };
-    if (!noLucky && this.luck(p)) return { segments: fill(this.str('lucky', batsu.lucky, members.length)!, members, p), lucky: true };
+    if (!noLucky && this.luck(p)) return { segments: fill(this.str('lucky', batsu.lucky, members.length, p)!, members, p), lucky: true };
     let list: 'bad' | 'yoru' | 'shinya' = 'bad';
     if (this.night && !members[p].ng) {
       const r = Math.random();

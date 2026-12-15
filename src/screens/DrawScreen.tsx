@@ -13,7 +13,7 @@ import { HELP } from '../lib/help';
 import { useCountdown } from '../lib/useCountdown';
 import { play } from '../lib/sound';
 import type { Stats } from '../lib/titles';
-import { C, F, LEVEL_LABEL, STAGE, colorOf, R } from '../theme';
+import { C, F, LEVEL_LABEL, STAGE, bodyFont, colorOf, R } from '../theme';
 import type { Level, Member, Night } from '../types';
 import dekoJson from '../data/deko.json';
 
@@ -211,7 +211,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
       // 37 答えの欄は「決定」のすぐ上（キーボードの上に出る）。改行キーでも決定
       controls = (
         <View style={{ gap: 8 }}>
-          <TextInput value={guess} onChangeText={setGuess} maxLength={20} placeholder="1語で書いて" placeholderTextColor="#8d857a" returnKeyType="done" onSubmitEditing={() => { if (guess.trim()) submit('guess', guess.trim()); }} style={[s.input, { color: C.paper, borderColor: C.paper }]} />
+          <TextInput value={guess} onChangeText={setGuess} maxLength={20} placeholder="1語で書いて" placeholderTextColor="#8d857a" returnKeyType="done" onSubmitEditing={() => { if (guess.trim()) submit('guess', guess.trim()); }} style={[s.input, { color: C.paper, borderColor: C.paper }, bodyFont(900)]} />
           <BigButton pal={pal} label="決定" disabled={!guess.trim()} onPress={() => submit('guess', guess.trim())} />
         </View>
       );

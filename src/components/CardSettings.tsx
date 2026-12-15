@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Text } from './JaText';
 import { Tap } from './Tap';
-import { C, R } from '../theme';
+import { C, R, bodyFont } from '../theme';
 import { CARDS, clearUsed, setMine, setMyMix, unblockCard, usedCount, type MyMix } from '../lib/game';
 
 /** 改善06・07・08 設定の「お題と罰の札」：マイお題・マイ罰・混ぜ方・もう出さん札・出たお題の記録（Web版の vCardSettings と同じ中身） */
@@ -34,7 +34,7 @@ function MyList({ kind, onChange }: { kind: 'odai' | 'batsu'; onChange: () => vo
         <Text style={s.note}>{kind === 'odai' ? '例：部長のモノマネで乾杯の音頭' : '例：次の乾杯の音頭をとる'}</Text>
       )}
       <View style={s.addRow}>
-        <TextInput value={text} onChangeText={setText} maxLength={120} placeholder={kind === 'odai' ? 'お題を書く' : '罰を書く'} placeholderTextColor={C.muted} style={s.input} onSubmitEditing={add} returnKeyType="done" />
+        <TextInput value={text} onChangeText={setText} maxLength={120} placeholder={kind === 'odai' ? 'お題を書く' : '罰を書く'} placeholderTextColor={C.muted} style={[s.input, bodyFont()]} onSubmitEditing={add} returnKeyType="done" />
         <Tap style={s.addBtn} onPress={add}><Text style={s.addText}>足す</Text></Tap>
       </View>
       <Tap style={s.xBtn} onPress={() => setText((t) => (t + '{X}').slice(0, 120))}>

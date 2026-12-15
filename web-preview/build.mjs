@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), 'utf8');
 const data = (f) => JSON.parse(read(`../src/data/${f}`));
-const DATA = { odai: data('odai.json'), events: data('events.json'), board: data('board.json'), batsu: data('batsu.json'), bombs: data('bombs.json'), ngwords: data('ngwords.json'), vote: data('vote.json'), ito: data('ito.json'), marks: data('marks.json').marks, gesture: data('gesture.json'), homeru: data('homeru.json'), help: data('help.json'), wolf: data('wolf.json'), pittari: data('pittari.json'), why: data('why.json'), bpass: data('bpass.json'), quiz: data('quiz.json'), faces: data('faces.json').list, deko: data('deko.json').cats, doubt: data('doubt.json').list, king: data('king.json'), yama: data('yama.json'), qr: data('qr.json'), live: data('live.json'), date: data('date.json'), aru: data('aru.json'), hiso: data('hiso.json'), jiko: data('jiko.json'), duo: data('duo.json').map, icchi: data('icchi.json'), ogiri: data('ogiri.json'), katakana: data('katakana.json').list };
+const DATA = { odai: data('odai.json'), events: data('events.json'), board: data('board.json'), batsu: data('batsu.json'), bombs: data('bombs.json'), ngwords: data('ngwords.json'), vote: data('vote.json'), ito: data('ito.json'), marks: data('marks.json').marks, gesture: data('gesture.json'), homeru: data('homeru.json'), help: data('help.json'), wolf: data('wolf.json'), pittari: data('pittari.json'), why: data('why.json'), bpass: data('bpass.json'), quiz: data('quiz.json'), faces: data('faces.json').list, deko: data('deko.json').cats, doubt: data('doubt.json').list, king: data('king.json'), yama: data('yama.json'), qr: data('qr.json'), live: data('live.json'), date: data('date.json'), aru: data('aru.json'), hiso: data('hiso.json'), jiko: data('jiko.json'), duo: data('duo.json').map, icchi: data('icchi.json'), ogiri: data('ogiri.json'), katakana: data('katakana.json').list, oshi: data('oshi.json') };
 
 // BudouX：日本語を文節の切れ目でだけ折り返すための部品（Safari でも効くように自前で入れる）
 const script = (read('vendor/budoux-ja.js') + '\n' + read('script.js') + '\n' + read('extras.js') + '\n' + read('newgames.js') + '\n' + read('newgames2.js') + '\n' + read('motion.js') + '\n' + read('live.js') + '\n' + read('views.js')).replace('/*DATA*/null', JSON.stringify(DATA));
@@ -18,7 +18,7 @@ console.log('built web-preview/noridan.html');
 // 案5 Web版のフォントを自分のサイトに置く。Google Fonts の CSS と字のファイルを、組み立てる時（Vercel のビルド）に
 // dist/fonts/ に落として、CSS の中の場所を自分のサイトに書き換える。遊んでる人のスマホは Google に取りにいかへん
 // （電波が弱くてもロゴが普通の字にならへん・プラポリの「外に送らへん」とも合う）。
-// web-preview/fonts/ に前もって落としたもの（node web-preview/build.mjs --fetch-fonts）があればそれを使う。
+// 案07 いまは web-preview/fonts/ に @fontsource の字を同梱してる（docs/FONTS.md）。無い時だけ組み立てる時に Google から落とす。
 // どっちも無理やったら、スマホの字のまま出す（Google には取りにいかへん）
 const GOOGLE_FONTS = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/;
 const FONT_CSS = read('template.html').match(GOOGLE_FONTS)?.[1];

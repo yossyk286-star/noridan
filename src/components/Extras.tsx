@@ -6,7 +6,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Switch, isCalm } from './Motion';
 import { Tap } from './Tap';
 import { Icon } from './Icon';
-import { C, F, colorOf, R } from '../theme';
+import { C, F, bodyFont, colorOf, R } from '../theme';
 import { TEAM, minsLeft, shiftTime, teamScore, type Tally } from '../lib/extras';
 import { play } from '../lib/sound';
 import { Haptics } from '../lib/vibe';
@@ -151,7 +151,7 @@ export function InoutSheet({ visible, members, pen, left, onJoin, onLeave, onClo
     <Sheet visible={visible} title="メンバーの出入り" onClose={onClose}>
       <Text style={s.note}>{`罰の数はそのまま引き継ぐ。今来た人は、今おる人の平均（${avg}）から`}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextInput value={name} onChangeText={setName} onSubmitEditing={add} placeholder="今来た人の名前" placeholderTextColor={C.muted} maxLength={10} returnKeyType="done" style={s.input} />
+        <TextInput value={name} onChangeText={setName} onSubmitEditing={add} placeholder="今来た人の名前" placeholderTextColor={C.muted} maxLength={10} returnKeyType="done" style={[s.input, bodyFont()]} />
         <Tap style={s.addBtn} onPress={add} accessibilityLabel="追加">
           <Icon name="plus" color={C.ink} />
         </Tap>
@@ -347,7 +347,7 @@ export function KanjiSheet({ visible, members, onClose }: { visible: boolean; me
         </View>
         {!voted && next.length < NEXT_MAX && (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput value={nextIn} onChangeText={setNextIn} onSubmitEditing={addNext} placeholder="ほかの行き先を書く（例：ダーツ）" placeholderTextColor={C.muted} maxLength={12} returnKeyType="done" style={s.input} />
+            <TextInput value={nextIn} onChangeText={setNextIn} onSubmitEditing={addNext} placeholder="ほかの行き先を書く（例：ダーツ）" placeholderTextColor={C.muted} maxLength={12} returnKeyType="done" style={[s.input, bodyFont()]} />
             <Tap style={[s.voteBtn, { width: 'auto', paddingHorizontal: 16, justifyContent: 'center' }]} onPress={addNext}>
               <Text style={s.ghostText}>足す</Text>
             </Tap>

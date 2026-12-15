@@ -508,6 +508,42 @@ function useTalkGlow() {
   }, [on]);
   return on ? v : null;
 }
+/** 案02 もうひと押し：答えたあとに聞き手が押せる質問3つ。押したら札の上に大きく出る（答えるかは自由・罰なし） */
+export function OshiBox({ qs, fg, bg, edge, doer }: { qs: string[]; fg: string; bg: string; edge: string; doer: string }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const f = fg.slice(0, 7);
+  return (
+    <View style={[styles.oshi, { backgroundColor: alpha(f, 0.07) }]}>
+      <Text style={[styles.oshiH, { color: alpha(f, 0.7) }]}>もうひと押し（聞いてもええし、流してもええ）</Text>
+      {qs.map((q, k) => (
+        <Tap key={q} onPress={() => { play('tick'); setOpen(k); }} accessibilityState={{ selected: open === k }} style={[styles.oshiQ, { backgroundColor: open === k ? alpha(edge.slice(0, 7), 0.25) : bg, borderColor: alpha(f, 0.14) }]}>
+          <Text style={[styles.oshiQT, { color: fg }]}>{q}</Text>
+        </Tap>
+      ))}
+      <Modal visible={open !== null} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+        <View style={styles.oshiWrap}>
+          <View style={[styles.oshiBig, { backgroundColor: bg, borderColor: edge }]} accessibilityViewIsModal>
+            <Text style={[styles.oshiH, { color: alpha(f, 0.7) }]}>みんなから {doer}へ</Text>
+            <Text style={[styles.oshiBigT, { color: fg }]}>{open !== null ? qs[open] : ''}</Text>
+            <Text style={[styles.oshiNote, { color: alpha(f, 0.75) }]}>{'答えても、答えへんでもOK。罰はなし\n話が続いたら、そのまま話してな'}</Text>
+            <Tap onPress={() => setOpen(null)} style={[styles.oshiBack, { borderColor: alpha(f, 0.3) }]}>
+              <Text style={[styles.oshiQT, { color: fg }]}>もどる</Text>
+            </Tap>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+/** 案06 練習中の帯（札の上） */
+export function PracticeBar({ left }: { left: number }) {
+  if (left <= 0) return null;
+  return (
+    <View style={styles.pracBar}>
+      <Text style={styles.pracT}>練習中 罰なし・あと{left}人で本番</Text>
+    </View>
+  );
+}
 /** 案8・25 札の下：考える時間のバー（時間切れでも罰にはせず合図だけ）と「当てはまらん」 */
 export function CardFoot({ cardKey, sec, fg, edge, onNotMe, talk }: { cardKey: unknown; sec: number; fg: string; edge: string; onNotMe?: () => void; /** 案24 話す系のお題：時間が来ても急かさへん */ talk?: boolean }) {
   const [past, setPast] = useState(0);
@@ -1014,7 +1050,7 @@ export function Controls({
             <>
               {/* 1人用のお題は「やった／できへんかった」の2択（札のスワイプでもOK） */}
               <View style={styles.choices}>
-                <Verdict pal={pal} ng title="アウト" sub={`${members[st.doer].name}が罰ガチャ`} onPress={() => { markOut(members[st.doer].name); flow.fail(); }} />
+                <Verdict pal={pal} ng title="アウト" sub={st.practice > 0 ? '練習やから罰なし' : `${members[st.doer].name}が罰ガチャ`} onPress={() => { markOut(members[st.doer].name); flow.fail(); }} />
                 <Verdict pal={pal} title="セーフ！" sub={nextLabel} onPress={flow.clear} />
               </View>
               {/* 案15 払う案内は真ん中に1行（最初の3枚だけ）。案16 「1手戻す」は親指が届く左下 */}
@@ -1428,6 +1464,17 @@ const styles = StyleSheet.create({
   nowLine: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.md, backgroundColor: '#141210', marginTop: -4 },
   nowHead: { color: '#ffd23f', fontSize: 13, fontWeight: '900' },
   nowText: { color: '#f7f3ea', fontSize: 14, fontWeight: '900', flex: 1 },
+  oshi: { gap: 6, padding: 10, borderRadius: R.md, marginBottom: 8 },
+  oshiH: { fontSize: 12, fontWeight: '700' },
+  oshiQ: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  oshiQT: { fontSize: 15, fontWeight: '900' },
+  oshiWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 },
+  oshiBig: { borderRadius: R.xl, borderWidth: 3, padding: 24, gap: 14, alignItems: 'center', minHeight: 360, justifyContent: 'center' },
+  oshiBigT: { fontFamily: F.display, fontSize: 30, lineHeight: 42, textAlign: 'center' },
+  oshiNote: { fontSize: 13, lineHeight: 22, textAlign: 'center' },
+  oshiBack: { marginTop: 8, minWidth: 140, minHeight: 44, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  pracBar: { alignSelf: 'flex-start', backgroundColor: '#7cf06b', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  pracT: { color: '#0f2a0a', fontSize: 13, fontWeight: '900' },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 'auto' },
   thinkT: { fontSize: 13, fontWeight: '900' },
   thinkTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },

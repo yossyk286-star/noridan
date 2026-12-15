@@ -2,6 +2,7 @@ import { useReducer, useRef } from 'react';
 import { Haptics } from './vibe';
 import { CHANCE, DOUBLE, Decks, PASS, PERSONAL, makeCard, nameSeg, othersOf, pick } from './game';
 import { play } from './sound';
+import { toastFx } from './fx';
 import { newStats, type Why } from './titles';
 import type { Bomb, Card, GachaItem, Member, Phase, Rule, Segment } from '../types';
 
@@ -46,6 +47,8 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
     cur: 0,
     /** 発動中のルール（緊急指令・「次の自分の番まで〜」の罰やお題） */
     rules: [] as Rule[],
+    /** 案06 練習の残り（人数ぶん＝1周）。0=本番 */
+    practice: 0,
   }).current;
 
   /** 1手戻す用の記録（最大20手） */
@@ -132,7 +135,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
         rerender();
         return;
       }
-    } else if (!st.bombJust && !st.noPlant && decks.allowExtras(members) && st.cards >= 2 && Math.random() < CHANCE.bomb) {
+    } else if (!st.bombJust && !st.noPlant && st.practice <= 0 && decks.allowExtras(members) && st.cards >= 2 && Math.random() < CHANCE.bomb) {
       const owner = Math.floor(Math.random() * n);
       st.bomb = { cond: decks.bomb(n), owner, left: 3 + Math.floor(Math.random() * 3) };
       st.bombJust = true;
@@ -150,6 +153,13 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
 
   /** 罰が出たら罰ガチャ、なければ次へ */
   const finishCard = () => {
+    // 案06 練習中は罰なし（「できへんかった」も数えへん・結果発表にも入れへん）
+    if (st.practice > 0) {
+      const out = st.add.size > 0;
+      st.add = new Map();
+      st.practice--;
+      toastFx(st.practice ? (out ? '練習やからセーフ！本番ならここで罰ガチャ' : '練習中。この調子') : '練習はここまで。ここから本番、罰ありやで！');
+    }
     if (st.card.solo) st.stats.solo[st.doer]++;
     // 「次の自分の番まで〜」のお題をやり切った（セーフ）なら、その人の次の番までルールとして上に出す
     const c = st.card;
@@ -190,7 +200,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
     present(card: Card, doer: number, allowDouble: boolean) {
       st.doer = doer;
       st.double = false;
-      if (allowDouble && DOUBLE.on && card.solo && Math.random() < CHANCE.double) {
+      if (allowDouble && DOUBLE.on && st.practice <= 0 && card.solo && Math.random() < CHANCE.double) {
         st.pending = card;
         st.phase = 'offer';
         st.card = OFFER_CARD(members, doer);

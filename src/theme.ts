@@ -93,6 +93,19 @@ export const colorOf = (i: number) => MEMBER_COLORS[i % MEMBER_COLORS.length];
 export const F = {
   display: 'DelaGothicOne_400Regular',
 };
+/**
+ * 案07 ふつうの字も同梱のフォント（Zen Kaku Gothic New、Web版と同じ）。端末の字（ヒラギノ／Noto）に頼らず、iPhone と Android で同じ見た目に。
+ * 太さごとに別のフォントなので、fontWeight を見て選ぶ（Web版が 500/700/900 だけ読むのと同じ寄せ方：600→700、800→900）。
+ * App がフォントを読み終えたら FONTS.ready = true（読めへんかった時は端末の字のまま）
+ */
+export const FONTS = { ready: false };
+export const BODY = { medium: 'ZenKakuGothicNew_500Medium', bold: 'ZenKakuGothicNew_700Bold', black: 'ZenKakuGothicNew_900Black' } as const;
+export function bodyFamily(weight?: string | number): string {
+  const w = weight === 'bold' ? 700 : weight == null || weight === 'normal' ? 500 : +weight || 500;
+  return w >= 800 ? BODY.black : w >= 600 ? BODY.bold : BODY.medium;
+}
+/** 入力欄など JaText を通らん所に足す（読めてへん時は何もせん） */
+export const bodyFont = (weight?: string | number) => (FONTS.ready ? { fontFamily: bodyFamily(weight), fontWeight: 'normal' as const } : null);
 
 /** C 使えないボタン：薄くするだけやと理由が読めへん → 点線の枠・影なし・字は読める濃さ（Web版 .big:disabled と同じ） */
 export const disabledBox = (fg: string) => ({ backgroundColor: 'transparent', borderWidth: 2, borderStyle: 'dashed' as const, borderColor: alpha(fg.slice(0, 7), 0.35), shadowOpacity: 0, elevation: 0 });

@@ -5,12 +5,12 @@ import { DATE_REL, DATE_RELS, iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
 import { Animated, Easing, ScrollView, Share, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
-import { C, F, MOTION, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
+import { C, F, bodyFont, MOTION, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
 import { Icon } from '../components/Icon';
 import icchiJson from '../data/icchi.json';
 import qrJson from '../data/qr.json';
 import { Pop, Switch, expandFrom, isCalm, useBootOnce } from '../components/Motion';
-import { ALLOW_SHINYA, SHY, setShyCount, setShyPref } from '../lib/game';
+import { ALLOW_SHINYA, CONTENT, SHY, setShyCount, setShyPref } from '../lib/game';
 import { HELP } from '../lib/help';
 import { usePrefs } from '../lib/prefs';
 import type { Level, Member, Mode, Night } from '../types';
@@ -159,6 +159,9 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
     onMembers(members.map((m, k) => (k === i ? { ...m, name: n } : m)));
   };
   const toggleNg = (i: number) => onMembers(members.map((m, j) => (j === i ? { ...m, ng: !m.ng } : m)));
+  // 案09 人ごとのお酒なし（全員なら設定の「お酒なし」と同じ）
+  const toggleSo = (i: number) => onMembers(members.map((m, j) => { if (j !== i) return m; const { so, ...rest } = m; return so ? rest : { ...rest, so: true }; }));
+  const allSober = CONTENT.sober;
   // 性別：押したらその性別、もう1回押したら未設定に戻る
   const setSex = (i: number, v: 'm' | 'f') =>
     onMembers(members.map((m, j) => {
@@ -222,7 +225,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
         <View style={s.row}>
           <TextInput
             ref={input}
-            style={[s.input, { flex: 1 }]}
+            style={[s.input, { flex: 1 }, bodyFont()]}
             value={name}
             onChangeText={(t) => { setName(t); if (addMsg) setAddMsg(""); }}
             maxLength={10}
@@ -253,10 +256,11 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
         <View style={s.chips}>
           {members.map((m, i) => (
             <View key={`${m.name}-${i}`} style={[s.chip, sel === i && { borderColor: colorOf(i) }]}>
-              <Tap onPress={() => setOpen(sel === i ? null : i)} accessibilityLabel={`${m.name}の男女を選ぶ`} accessibilityState={{ expanded: sel === i }} style={s.chipName}>
+              <Tap onPress={() => setOpen(sel === i ? null : i)} accessibilityLabel={`${m.name}の男女・お酒なしを選ぶ`} accessibilityState={{ expanded: sel === i }} style={s.chipName}>
                 <Dot i={i} name={initialOf(members, i)} size={30} />
                 <Text style={s.chipText} numberOfLines={1}>{m.name}</Text>
                 {!!m.sex && <Text style={s.chipSub}>{m.sex === 'm' ? '男' : '女'}</Text>}
+                {(m.so || allSober) && <View accessibilityLabel="お酒なし"><Icon name="cup" color={ROLE.info} size={15} /></View>}
                 {night && m.ng && <Text style={[s.chipSub, { color: C.night }]}>NG</Text>}
               </Tap>
               <Tap onPress={() => { setOpen(null); onMembers(members.filter((_, j) => j !== i)); }} accessibilityLabel={`${m.name}を外す`} style={s.x}>
@@ -270,7 +274,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             {/* 案10 名前を変える（人数だけで始めた「1番さん」をあとから名前に） */}
             <TextInput
               key={`rn-${sel}-${members[sel].name}`}
-              style={[s.input, s.rename]}
+              style={[s.input, s.rename, bodyFont()]}
               defaultValue={members[sel].name}
               maxLength={10}
               returnKeyType="done"
@@ -289,6 +293,10 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
                 );
               })}
             </View>
+            <Tap onPress={() => toggleSo(sel)} disabled={allSober} accessibilityState={{ selected: !!(members[sel].so || allSober), disabled: allSober }} style={[s.ng, s.so, (members[sel].so || allSober) && s.soOn]}>
+              <Icon name="cup" color={members[sel].so || allSober ? C.ink : C.muted} size={15} />
+              <Text style={[s.ngText, (members[sel].so || allSober) && { color: C.ink }]}>{allSober ? '全員お酒なし（設定）' : members[sel].so ? 'お酒なし' : 'お酒を飲む'}</Text>
+            </Tap>
             {night && (
               <Tap onPress={() => toggleNg(sel)} accessibilityState={{ selected: !!members[sel].ng }} style={[s.ng, members[sel].ng && s.ngOn]}>
                 <Text style={[s.ngText, members[sel].ng && { color: C.ink }]}>{members[sel].ng ? '下ネタ・タッチNG' : '下ネタ・タッチOK'}</Text>
@@ -296,7 +304,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             )}
           </View>
         )}
-        {night ? <Text style={s.note}>名前を押すと 男/女・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</Text> : null}
+        {members.length > 0 && !isExample ? <Text style={s.note}>{night ? '名前を押すと 男/女・お酒なし・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）' : '名前を押すと、その人だけ「お酒なし」にできる（飲む罰が出えへん）'}</Text> : null}
 
         {others.length > 0 && (
           <View style={{ gap: 8, marginTop: 6 }}>
@@ -972,6 +980,8 @@ const s = StyleSheet.create({
   sexSep: { borderLeftWidth: 1, borderLeftColor: 'rgba(247,243,234,0.16)' },
   sexText: { color: C.muted, fontSize: 13, fontWeight: '900' },
   ngOn: { backgroundColor: C.night, borderColor: C.night },
+  so: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  soOn: { backgroundColor: ROLE.info, borderColor: ROLE.info },
   ngText: { color: C.muted, fontSize: 13, fontWeight: '900' },
   row: { flexDirection: 'row', gap: 8 },
   input: {

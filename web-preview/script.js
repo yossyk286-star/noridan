@@ -20,7 +20,7 @@ const cleanMembers = (v) => {
   for (const m of v) {
     const name = String(m?.name ?? "").trim().slice(0, 10);
     if (!name || seen.has(name)) continue;
-    seen.add(name); out.push({ name, ...(m.ng ? { ng: true } : {}), ...(m.sex === "m" || m.sex === "f" ? { sex: m.sex } : {}) }); // sex：性別（男女で組むゲーム用。未設定でもOK）
+    seen.add(name); out.push({ name, ...(m.ng ? { ng: true } : {}), ...(m.so ? { so: true } : {}), ...(m.sex === "m" || m.sex === "f" ? { sex: m.sex } : {}) }); // sex：性別（男女で組むゲーム用。未設定でもOK）
     if (out.length >= 12) break;
   }
   return out.length ? out : null;
@@ -56,6 +56,8 @@ const S = {
   voice: store.get("nd_voice", false) === true, // お題の読み上げ
   sober: store.get("nd_sober", false) === true, // お酒なし：「飲む」罰・お題を出さへん
   shy: store.get("nd_shy", false) === true, // 案11 初めましての人がおる
+  oshi: store.get("nd_oshi", false) === true, // 案02 もうひと押し：いつもの友だちの時も出す（初めまして・デートは自動で出る）
+  practiceOn: store.get("nd_practice", true) !== false, // 案06 初めて遊ぶゲームは最初の1周を練習（罰なし）
   noTouch: store.get("nd_notouch", false) === true, // 体に触るのなし：くすぐり・ハグ・肩もみ系を出さへん
   date: store.get("nd_date", true) !== false, // デートモード：2人の時だけ。2人用のお題と罰にする（最初からON、ホームで切り替え）
   gamble: store.get("nd_gamble", true) !== false, // 駆け引きあり：ハイ&ローで降りられる・ロシアンタップで1回パス
@@ -177,6 +179,16 @@ function contentOk(t) {
   const s = typeof t === "string" ? t : t?.text || "";
   return !(S.sober && SOBER_NG.test(s)) && !(S.noTouch && TOUCH_NG.test(s)) && !(!S.kokon && KOKON_NG.test(s)) && !(shyOn() && SHY_NG.test(s));
 }
+// 案09 人ごとのお酒なし（メンバーの so）：その人の番・その人の罰・巻き込まれる札から「飲む」札を外す。
+// 全員お酒なし（設定 S.sober）は山札を作る時点で外れてるので、ここは一部の人だけの時。game.ts の soberPred と同じ
+const SO_INVOLVE = /\{[XY]\}|全員|みんな|周り|隣|右の人|左の人|向かいの人|一緒に/;
+const isSo = (i) => !!(S.sober || S.members[i]?.so);
+// who=その札をやる人（番号）。わからん時（-1）は、お酒なしの人が1人でもおったら飲む札は全部外す
+function soberPred(who = -1) {
+  if (S.sober || !S.members.some((m) => m.so)) return null;
+  const me = who >= 0 && !!S.members[who]?.so;
+  return (t) => { const s = textOf(t) || ""; return !SOBER_NG.test(s) || (who >= 0 && !me && !SO_INVOLVE.test(s)); };
+}
 /** 設定が変わったら山札を作り直す */
 function resetDecks() { for (const k of Object.keys(decks)) delete decks[k]; }
 
@@ -218,7 +230,9 @@ function mixMine(key, l) {
   if (S.myMix === "more") { const reps = Math.max(1, Math.min(20, Math.round((l.length * 0.45) / ok.length))); return [...l, ...Array.from({ length: reps }, () => ok).flat()]; } // 3枚に1枚くらい
   return [...l, ...ok];
 }
-function draw(key, list) {
+function draw(key, list, who) {
+  // 人ごとのお酒なし：しぼる札の山（CONTENT_KEY・クイズ）だけ。番の人がわかってたら who に入れる
+  const pred = CONTENT_KEY.test(key) || /^quiz_/.test(key) ? soberPred(who ?? -1) : null;
   if (!decks[key] || !decks[key].length) {
     const bl = blockedIds();
     const l = mixMine(key, list).filter((x) => usable(x) && !bl.has(cardId(x)));
@@ -230,7 +244,14 @@ function draw(key, list) {
     if (!fresh.length) { USED[key] = []; fresh = all; }
     decks[key] = [...shuffle(all.filter((x) => !fresh.includes(x))), ...shuffle(fresh)];
   }
-  const t = decks[key].pop(); // 人数的に使えるお題が無ければ undefined
+  let t;
+  if (pred) {
+    // 山の上から順に、その人がやってええ札を探す（飛ばした札は山に残る）。山に無かったら元の札から1枚
+    const d = decks[key], ok = (x) => pred(x) && !(/^quiz_/.test(key) && x?.d);
+    let k = d.length - 1; while (k >= 0 && !ok(d[k])) k--;
+    if (k >= 0) t = d.splice(k, 1)[0];
+    else { const alt = mixMine(key, list).filter((x) => usable(x) && ok(x) && (!CONTENT_KEY.test(key) || contentOk(x))); t = alt.length ? alt[Math.floor(Math.random() * alt.length)] : d.pop(); }
+  } else t = decks[key].pop(); // 人数的に使えるお題が無ければ undefined
   markUsed(key, t);
   return t;
 }
@@ -302,13 +323,13 @@ function drawOdai(p) {
     for (let k = 0; k < 4; k++) {
       // 深夜×地獄は全部下ネタ（深夜お題だけ）。それ以外の深夜は6割が深夜お題、4割が夜お題
       const deep = S.night === "shinya" && (S.level === "jigoku" || Math.random() < 0.6);
-      const tpl = deep ? draw("shinya", DATA.odai.shinya) : draw("yoru", DATA.odai.yoru);
+      const tpl = deep ? draw("shinya", DATA.odai.shinya, p) : draw("yoru", DATA.odai.yoru, p);
       if (tpl && canYoru(tpl, p)) return makeCard(deep ? "深夜お題" : "夜お題", tpl, p, { noNg: true }, { yoru: true });
     }
   }
-  if (dateOn()) return makeCard(`${DATE_REL[S.dateRel].label}・${LV[S.level]}`, draw(`date_${S.dateRel}_${S.level}`, datePool(S.level)), p);
-  if (!(S.myMix === "only" && S.myOdai.length) && Math.random() < CHANCE.minna) { const t = draw("minna", DATA.odai.minna); if (t) return makeCard("全員参加", t, p, {}, { solo: false }); }
-  return makeCard(`アホお題・${LV[S.level]}`, draw(S.level, DATA.odai[S.level]), p);
+  if (dateOn()) return makeCard(`${DATE_REL[S.dateRel].label}・${LV[S.level]}`, draw(`date_${S.dateRel}_${S.level}`, datePool(S.level), p), p);
+  if (!(S.myMix === "only" && S.myOdai.length) && Math.random() < CHANCE.minna) { const t = draw("minna", DATA.odai.minna, p); if (t) return makeCard("全員参加", t, p, {}, { solo: false }); }
+  return makeCard(`アホお題・${LV[S.level]}`, draw(S.level, DATA.odai[S.level], p), p);
 }
 // 「次の自分の番まで語尾が〜」みたいな、しばらく続く罰・お題
 const PERSONAL = /次の(自分の)?番まで/;
@@ -339,7 +360,8 @@ function newGame(mode, again = false) {
   if (!S.carryPen) resumeClear(); // 新しく始めたら「さっきの続きから」は消す（続きからの時は消さへん）
   if (S._med) S._med = false; else S.medley = null; // メドレーから呼ばれた時だけメドレーを続ける
   // よく遊ぶモードを数える（もう1回は数えへん）
-  if (!again) { const pl = (() => { const v = store.get("nd_plays", {}); return v && typeof v === "object" ? v : {}; })(); pl[mode] = (pl[mode] || 0) + 1; store.set("nd_plays", pl); }
+  let first = false; // 案06 このゲームを遊ぶのが初めて（練習1周の目安）
+  if (!again) { const pl = (() => { const v = store.get("nd_plays", {}); return v && typeof v === "object" ? v : {}; })(); first = !(pl[mode] > 0); pl[mode] = (pl[mode] || 0) + 1; store.set("nd_plays", pl); }
   S.scores = false; S.bombLook = 0; S.hist = []; S.ask = null; S.prevPen = null; S.prevKings = null;
   const n = S.members.length;
   S.game = {
@@ -350,6 +372,7 @@ function newGame(mode, again = false) {
     pos: Array(n).fill(0), vpos: Array(n).fill(0), skip: Array(n).fill(false), hopping: false,
     rolled: false, rolling: false, die: 0, done: false,
     bomb: null, bombJust: false, cards: 0,
+    practice: mode === "odai" && first && S.practiceOn && n >= 2 ? n : 0, // 案06 練習の残り（人数ぶん＝1周）
     passUsed: Array(n).fill(false), // パス券を使った人
     hstk: Array(n).fill(0), helpUsed: Array(n).fill(false), // 案14 お助け：続けて罰の回数・お助けを使った人
     // 称号用の記録
@@ -401,10 +424,25 @@ function newGame(mode, again = false) {
 }
 
 // 引いたカードを出す。たまにダブルアップチャンスを挟む
+// 案02 答えたあとの「もうひと押し」：話す系のお題だけ、聞き手が押せる質問を3つ（答えるかは自由・罰なし）
+const OSHI = DATA.oshi.groups.map((x) => ({ ...x, re: new RegExp(x.re) }));
+const oshiOn = () => S.oshi || shyOn() || dateOn();
+function oshiQs(c) {
+  if (!c || !c.solo || c.yoru || c.alert || c.bomb || !c.tpl || !isTalkT(c.tpl) || mustPick(c.tpl) || /罰/.test(c.tpl)) return null;
+  const t = c.tpl.replace(/\{[PXY]\}/g, "");
+  const gr = OSHI.find((x) => x.re.test(t));
+  const pool = gr ? gr.q : DATA.oshi.any;
+  // 札ごとに決まった3つ（同じ札なら同じ質問。「ほかの人は」系は最後に）
+  let h = 0; for (const ch of c.tpl) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const idx = pool.map((_, k) => k).sort((a, b) => ((a * 7 + h) % 11) - ((b * 7 + h) % 11)).slice(0, 3).sort((a, b) => a - b);
+  return idx.map((k) => pool[k]);
+}
+// views.js の TALK_RE と同じ（話す系のお題）
+const isTalkT = (t) => /話(して|せ|そう)|発表|語(れ|って)|言え|言うて|答え(ろ|て)|白状|教えて|暴露|告白|説明|エピソード|思い出/.test(t);
 function present(card) {
   const g = S.game;
   g.double = false;
-  if (S.dblOn && card.solo && g.turn > 1 && Math.random() < CHANCE.double) {
+  if (S.dblOn && !g.practice && card.solo && g.turn > 1 && Math.random() < CHANCE.double) {
     g.pending = card;
     g.phase = "offer";
     g.card = { kind: "ダブルチャンス", html: `${nm(g.doer)}、お題を見る前にダブルチャンスに挑戦するか？` };
@@ -423,7 +461,7 @@ function startOdaiTurn() {
   g.deal = S.handoff && S.members.length >= 2;
   g.dealFly = g.deal && g.turn > 1;
   g.face = S.faceDeal ? "down" : null; // 伏せて出す（起こしたらお題）
-  if (!dateOn() && g.turn > 2 && Math.random() < CHANCE.event) {
+  if (!dateOn() && !g.practice && g.turn > 2 && Math.random() < CHANCE.event) {
     const e = drawEvent(g.cur);
     if (e.rule) addRule(e.rule);
     g.double = false; g.phase = "play"; g.card = e.card;
@@ -441,6 +479,12 @@ function addPen(i, n = 1) { const g = S.game; g.add.set(i, (g.add.get(i) || 0) +
 // 罰が出たら罰ガチャを挟む。なければそのまま次へ
 function finishCard() {
   const g = S.game;
+  // 案06 練習中は罰なし（「できへんかった」も数えへん・結果発表にも入れへん）
+  if (g.practice > 0) {
+    const out = g.add.size > 0;
+    g.add = new Map(); g.practice--;
+    toast(g.practice ? (out ? "練習やからセーフ！本番ならここで罰ガチャ" : "練習中。この調子") : "練習はここまで。ここから本番、罰ありやで！");
+  }
   if (g.card?.solo && g.st) g.st.solo[g.doer]++;
   // 「次の自分の番まで〜」のお題をやり切った（セーフ）なら、その人の次の番までルールとして上に出す
   const c = g.card;
@@ -481,10 +525,10 @@ function doubleWith(html, n, fmt) {
 }
 const doubleHtml = (html, n) => doubleWith(html, n, (d) => `<s class="x2-old">${d.from}</s><ins class="x2-new">${d.to}</ins>`);
 const doubledPlain = (html, n) => doubleWith(html, n, (d) => d.to);
-function drawBatsuFrom(key, list, n) {
-  if (n < 2) return draw(key, list);
+function drawBatsuFrom(key, list, n, who) {
+  if (n < 2) return draw(key, list, who);
   const pool = list.filter(canDouble);
-  return pool.length ? draw(key + "_x2", pool) : draw(key, list);
+  return pool.length ? draw(key + "_x2", pool, who) : draw(key, list, who);
 }
 // ラッキー（天使）の出やすさ：基本15%の運。出てへん人が続いたら少し上げて、出た直後は下げる（なだめ）
 function luckChance(i) {
@@ -503,7 +547,7 @@ function drawBatsu(i, n = 1, noLucky = false) {
   if (!noLucky) {
     const lk = Math.random() < luckChance(i);
     luckNote(i, lk);
-    if (lk) return { lucky: true, html: fill(draw("lucky", DATA.batsu.lucky), i) };
+    if (lk) return { lucky: true, html: fill(draw("lucky", DATA.batsu.lucky, i), i) };
   }
   let list = "bad";
   if (S.night && !S.members[i].ng) {
@@ -511,11 +555,11 @@ function drawBatsu(i, n = 1, noLucky = false) {
     list = S.night === "shinya" ? (S.level === "jigoku" || r < 0.65 ? "shinya" : r < 0.85 ? "yoru" : "bad") : r < 0.4 ? "yoru" : "bad";
   }
   if (list !== "bad") {
-    const tpl = drawBatsuFrom("batsu_" + list, DATA.batsu[list], n);
+    const tpl = drawBatsuFrom("batsu_" + list, DATA.batsu[list], n, i);
     // 巻き込む相手（{X}）も下ネタ・タッチNGやない人だけ。おらへんかったら普通の罰
     if (tpl && (!tpl.includes("{X}") || others(i).some(okForYoru))) return { lucky: false, night: list, tpl, fo: { noNg: true }, html: fill(tpl, i, { noNg: true }) };
   }
-  const tpl = dateOn() ? drawBatsuFrom("batsu_date_" + S.dateRel, datePool(null), n) : drawBatsuFrom("batsu", DATA.batsu.bad, n);
+  const tpl = dateOn() ? drawBatsuFrom("batsu_date_" + S.dateRel, datePool(null), n, i) : drawBatsuFrom("batsu", DATA.batsu.bad, n, i);
   return { lucky: false, tpl, fo: {}, html: fill(tpl, i) };
 }
 // 1位の特権：3人以上で、1位が1人に決まってる時は、罰を2つ見せて「最下位にやらせる方」を1位が選ぶ（天使が出たらいつも通りセーフ）
@@ -583,7 +627,7 @@ function advance() {
         html: `仕掛け人${nm(b.owner)}が発表！爆弾が仕掛けられてから<mark>${esc(b.cond)}</mark>奴は全員罰。自首するか告発しろ` };
       render(true); return;
     }
-  } else if (!dateOn() && !g.bombJust && !g.done && g.cards >= 2 && Math.random() < CHANCE.bomb) {
+  } else if (!dateOn() && !g.practice && !g.bombJust && !g.done && g.cards >= 2 && Math.random() < CHANCE.bomb) {
     const owner = rnd(S.members.length);
     g.bomb = { cond: draw("bomb", DATA.bombs), owner, left: 3 + rnd(3) };
     g.bombJust = true; g.doer = owner; g.double = false; g.phase = "bombSet";

@@ -310,14 +310,15 @@ function vHome1() {
   ${!ms.length ? `<div class="hc-row" role="group" aria-label="名前なしで人数だけ選ぶ"><span>名前を打つのがめんどいなら、人数だけ選んで始める（あとで名前を押して変えられる）</span>${[2, 3, 4, 5, 6, 7, 8].map((n) => `<button data-act="headCount" data-n="${n}" aria-label="${n}人で始める">${n}</button>`).join("")}</div>` : ""}
   ${S.isExample ? `<p class="note">↓は例。自分らの名前に入れ替えてな</p>` : ""}
   <section class="mem-chips" aria-label="メンバー">
-    ${ms.map((m, i) => `<span class="mem-chip ${open === i ? "open" : ""}" style="--mc:${colorOf(i)}"><button class="mc-name" data-act="memOpen" data-i="${i}" aria-expanded="${open === i}">${dot(i)}<b>${esc(m.name)}</b>${m.sex ? `<em>${m.sex === "m" ? "男" : "女"}</em>` : ""}${S.night && m.ng ? `<em class="ngm">NG</em>` : ""}</button><button class="x" data-act="del" data-i="${i}" aria-label="${esc(m.name)}を外す">${ICON.close}</button></span>`).join("")}
+    ${ms.map((m, i) => `<span class="mem-chip ${open === i ? "open" : ""}" style="--mc:${colorOf(i)}"><button class="mc-name" data-act="memOpen" data-i="${i}" aria-expanded="${open === i}">${dot(i)}<b>${esc(m.name)}</b>${m.sex ? `<em>${m.sex === "m" ? "男" : "女"}</em>` : ""}${m.so || S.sober ? `<em class="som" aria-label="お酒なし">${ICON.cup}</em>` : ""}${S.night && m.ng ? `<em class="ngm">NG</em>` : ""}</button><button class="x" data-act="del" data-i="${i}" aria-label="${esc(m.name)}を外す">${ICON.close}</button></span>`).join("")}
   </section>
   ${open !== null ? `<div class="mem-detail" style="--mc:${colorOf(open)}">
     <form class="mem-rename" id="renameForm" data-i="${open}"><label for="renameIn" class="sr">名前を変える</label><input id="renameIn" maxlength="10" value="${esc(ms[open].name)}" autocomplete="off" enterkeyhint="done"><button type="submit">名前を変える</button></form>
     <div class="sex" role="group" aria-label="${esc(ms[open].name)}の性別">${[["m", "男"], ["f", "女"]].map(([v, t]) => `<button data-act="sex" data-i="${open}" data-v="${v}" aria-pressed="${ms[open].sex === v}" class="${v}">${t}</button>`).join("")}</div>
+    <button class="ng so" data-act="so" data-i="${open}" aria-pressed="${!!(ms[open].so || S.sober)}" ${S.sober ? "disabled" : ""}>${ICON.cup}${S.sober ? "全員お酒なし（設定）" : ms[open].so ? "お酒なし" : "お酒を飲む"}</button>
     ${S.night ? `<button class="ng" data-act="ng" data-i="${open}" aria-pressed="${!!ms[open].ng}">${ms[open].ng ? "下ネタ・タッチNG" : "下ネタ・タッチOK"}</button>` : ""}
   </div>` : ""}
-  ${S.night ? `<p class="note">名前を押すと 男/女・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）</p>` : ""}
+  ${ms.length && !S.isExample ? `<p class="note">${S.night ? "名前を押すと 男/女・お酒なし・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）" : "名前を押すと、その人だけ「お酒なし」にできる（飲む罰が出えへん）"}</p>` : ""}
   ${groups.length ? `<section class="groups">
     <p class="h2">ほかのメンバー</p>
     ${groups.map((g, k) => `<button class="group" data-act="loadGroup" data-i="${k}">${ICON.users}<span>${g.map((m) => esc(m.name)).join("・")}</span></button>`).join("")}
@@ -568,14 +569,16 @@ function vSheet() {
       <button class="toggle" data-act="sound" role="switch" aria-checked="${S.sound}"><span>効果音<small>めくる音・ガチャ・爆発</small></span><b>${S.sound ? "ON" : "OFF"}</b></button>
       ${S.sound ? `<div class="vol-row" role="group" aria-label="音量"><span>音量</span>${[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => `<button data-act="vol" data-v="${v}" aria-pressed="${S.vol === v}">${t}</button>`).join("")}</div>` : ""}
       ${navigator.vibrate ? `<button class="toggle" data-act="vibe" role="switch" aria-checked="${S.vibe}"><span>振動<small>アウト・セーフ・罰が決まった時にブルッ</small></span><b>${S.vibe ? "ON" : "OFF"}</b></button>` : ""}
-      <button class="toggle" data-act="sober" role="switch" aria-checked="${S.sober}"><span>お酒なし<small>「飲む」罰やお題を出さへん</small></span><b>${S.sober ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="sober" role="switch" aria-checked="${S.sober}"><span>お酒なし（全員）<small>「飲む」罰やお題を出さへん。1人だけならメンバーの名前を押す</small></span><b>${S.sober ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="voice" role="switch" aria-checked="${S.voice}"><span>お題の読み上げ<small>札が出たら声で読む（爆弾の中身は読まへん）</small></span><b>${S.voice ? "ON" : "OFF"}</b></button>
       <p class="sheet-sec">まとまりごと</p>
-      ${sgGroup("rule", "遊びのルール", 7, "ダブルチャンス・古今東西・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム", `
+      ${sgGroup("rule", "遊びのルール", 9, "ダブルチャンス・練習1周・もうひと押し・古今東西・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム", `
       <button class="toggle" data-act="dblOn" role="switch" aria-checked="${S.dblOn}"><span>ダブルチャンス<small>お題の前にたまに「ダブルチャンスに挑戦するか？」が出る</small></span><b>${S.dblOn ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="kokon" role="switch" aria-checked="${S.kokon}"><span>古今東西<small>お題に「古今東西」「山手線ゲーム」の札を出す</small></span><b>${S.kokon ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="gamble" role="switch" aria-checked="${S.gamble}"><span>駆け引きあり<small>ハイ&ローで降りられる・ロシアンタップで1回パス</small></span><b>${S.gamble ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="noTouch" role="switch" aria-checked="${S.noTouch}"><span>体に触るのなし<small>くすぐり・ハグ・肩もみ系の罰と命令を出さへん</small></span><b>${S.noTouch ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="practiceSet" role="switch" aria-checked="${S.practiceOn}"><span>初めてのゲームは練習1周<small>初めて遊ぶアホお題は、最初の1周を罰なしの練習にする</small></span><b>${S.practiceOn ? "ON" : "OFF"}</b></button>
+      <button class="toggle" data-act="oshiSet" role="switch" aria-checked="${S.oshi}"><span>もうひと押しの質問<small>話すお題の下に聞き手の質問を3つ出す。初めまして・デートの時はいつも出る</small></span><b>${S.oshi ? "ON" : "OFF"}</b></button>
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
@@ -702,7 +705,7 @@ function vControls() {
         return `
         ${subs ? `<div class="sub-acts">${subs}</div>` : ""}
         <div class="verdict">
-          <button class="vd ng" data-act="fail"><b>${MARK.ng}アウト</b><small>${esc(S.members[g.doer].name)}が罰ガチャ</small></button>
+          <button class="vd ng" data-act="fail"><b>${MARK.ng}アウト</b><small>${g.practice > 0 ? "練習やから罰なし" : `${esc(S.members[g.doer].name)}が罰ガチャ`}</small></button>
           <button class="vd ok" data-act="clear"><b>${MARK.ok}セーフ！</b><small>${nextLabel}</small></button>
         </div>
         ${earlyTurns() ? `<p class="swipe-hint"><span>左へ払うとアウト</span><span>右へ払うとセーフ</span></p>` : ""}
@@ -813,12 +816,26 @@ function vCard() {
     ${c.solo && !needsPick(c.tpl) && g.phase === "play" && !g.double ? `<i class="sw-stamp ok">${MARK.ok}セーフ</i><i class="sw-stamp ng">${MARK.ng}アウト</i>` : ""}
     ${art}
     ${dual ? `<p class="txt mirror" aria-hidden="true" style="font-size:${fitSize(c.html, g.mode === "sugoroku", 0.74)}"><span>${c.html}</span></p><hr class="dual-line">` : ""}
+    ${g.practice > 0 && g.mode === "odai" && g.phase === "play" ? `<p class="practice-bar">練習中 罰なし・あと${g.practice}人で本番</p>` : ""}
     <p class="txt" style="font-size:${fitSize(c.html, g.mode === "sugoroku", dual ? 0.74 : 1)}"><span>${c.html}</span></p>
+    ${playing && !dual && oshiOn() && oshiQs(c) ? vOshi(c) : ""}
     ${playing && (S.think || (c.solo && !c.passed && isSituational(c.tpl))) ? `<div class="card-foot">
       ${S.think ? `<div class="think ${thinkLeft <= 0 ? (isTalk(c.tpl || c.text) ? "talk" : "done") : ""}" id="think" style="--think:${S.think}s;--past:${(S.think - thinkLeft).toFixed(2)}s"><span>考える時間</span><em id="thinkLeft">${thinkLeft > 0 ? `残り${Math.ceil(thinkLeft)}秒` : isTalk(c.tpl || c.text) ? "盛り上がってるから、時計は止めとくで" : "時間やで！"}</em><i><b></b></i></div>` : "<span></span>"}
       ${c.solo && !c.passed && isSituational(c.tpl) ? `<button class="card-notme" data-act="notme">当てはまらん・回す</button>` : ""}
     </div>` : ""}
   </div>`;
+}
+// 案02 もうひと押し：答えたあとに聞き手が押せる質問3つ。押したら札の上に大きく出る
+function vOshi(c) {
+  const qs = oshiQs(c), g = S.game, k = c.oshiOpen;
+  return `<div class="oshi"><small>もうひと押し（聞いてもええし、流してもええ）</small>${qs.map((q, j) => `<button data-act="oshi" data-k="${j}" aria-pressed="${k === j}">${esc(q)}</button>`).join("")}</div>
+  ${k != null && qs[k] ? `<div class="oshi-big" role="dialog" aria-label="もうひと押し"><small>みんなから ${mName(g.doer)}へ</small><b>${esc(qs[k])}</b><p>答えても、答えへんでもOK。罰はなし<br>話が続いたら、そのまま話してな</p><button class="ghost" data-act="oshiClose">もどる</button></div>` : ""}`;
+}
+// 案06 初めて遊ぶゲームは「練習1周」：始める前のスイッチ（設定の「初めてのゲームは練習1周」がオンで、初めての時だけ最初からオン）
+function vPracticeSw() {
+  const g = S.game, on = g.practice > 0;
+  return `<button class="date-switch practice-sw" data-act="practiceSw" role="switch" aria-checked="${on}"><span><b>最初の1周は練習</b><small>罰なしで1周回して、やり方を覚える</small></span><em class="sw" aria-hidden="true"></em></button>
+  <p class="practice-note">初めて遊ぶゲームの時だけ、最初からオン</p>`;
 }
 // 案24 今やること：だれが何をして、だれが決めるか（お題を読む前に流れが分かる）
 function nowLine(c) {
@@ -1168,7 +1185,7 @@ function vNextUp() {
 
 function vOdai() {
   const g = S.game;
-  if (g.intro) return vIntroStage("odai", { extra: lvBox("", false), btn: `${mName(0)}からスタート`, act: "introGo" });
+  if (g.intro) return vIntroStage("odai", { extra: lvBox("", false) + vPracticeSw(), btn: `${mName(0)}からスタート`, act: "introGo" });
   if (g.handoff) return vHandoff(g.cur, `${MODE_NAME.odai}・${LV[S.level]}`, `${g.turn}枚目`, "タップでお題を見る");
   if (g.face) return vFaceDeal();
   return `<div id="stage" class="${S.flip ? "flipped" : ""}">
@@ -3795,7 +3812,7 @@ function onClick(e) {
     case "clearAll": S.members = []; saveMembers(); render(); document.getElementById("inName")?.focus(); break;
     case "loadGroup": {
       const gs = loadGroups().filter((x) => x.map((m) => m.name).join() !== S.members.map((m) => m.name).join());
-      if (gs[i]) { S.members = gs[i].map((m) => ({ name: m.name, ...(m.ng ? { ng: true } : {}), ...(m.sex ? { sex: m.sex } : {}) })); saveMembers(); render(); }
+      if (gs[i]) { S.members = gs[i].map((m) => ({ name: m.name, ...(m.ng ? { ng: true } : {}), ...(m.so ? { so: true } : {}), ...(m.sex ? { sex: m.sex } : {}) })); saveMembers(); render(); }
       break;
     }
 
@@ -3969,6 +3986,11 @@ function onClick(e) {
     }
     case "myDel": { const kind = b.dataset.v, list = kind === "odai" ? S.myOdai : S.myBatsu; list.splice(+b.dataset.i, 1); store.set(kind === "odai" ? "nd_myodai" : "nd_mybatsu", list); resetDecks(); render(); break; }
     case "drinkPick": S.sober = b.dataset.v === "no"; store.set("nd_sober", S.sober); store.set("nd_drinkday", todayKey()); resetDecks(); render(); break;
+    case "oshi": { const c = S.game?.card; if (c) { c.oshiOpen = +b.dataset.k; play("tick"); render(); } break; }
+    case "oshiClose": { const c = S.game?.card; if (c) { c.oshiOpen = null; render(); } break; }
+    case "practiceSw": { const g = S.game; g.practice = g.practice > 0 ? 0 : S.members.length; play("tick"); render(); break; }
+    case "oshiSet": S.oshi = !S.oshi; store.set("nd_oshi", S.oshi); render(); break;
+    case "practiceSet": S.practiceOn = !S.practiceOn; store.set("nd_practice", S.practiceOn); render(); break;
     case "shyToggle": S.shy = !S.shy; store.set("nd_shy", S.shy); resetDecks(); render(); break;
     case "sober": S.sober = !S.sober; store.set("nd_sober", S.sober); resetDecks(); render(); break;
     case "noTouch": S.noTouch = !S.noTouch; store.set("nd_notouch", S.noTouch); resetDecks(); render(); break;
@@ -4278,6 +4300,8 @@ function onClick(e) {
     case "nightOff": S.night = false; S.nightAsk = false; S.sheet = false; nightSave(false); render(); break;
     case "nightCancel": S.nightAsk = false; render(); break;
     case "ng": S.members[i].ng = !S.members[i].ng; saveMembers(); render(); break;
+    // 案09 人ごとのお酒なし（全員なら設定の「お酒なし」と同じ）
+    case "so": if (S.members[i].so) delete S.members[i].so; else S.members[i].so = true; saveMembers(); render(); break;
     // 性別：押したらその性別、もう1回押したら未設定に戻る
     case "sex": { const m = S.members[i]; if (m.sex === b.dataset.v) delete m.sex; else m.sex = b.dataset.v; saveMembers(); render(); break; }
     case "pass": g.st.pass[g.doer]++; g.add = new Map(); advance(); break;

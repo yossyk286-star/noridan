@@ -10,6 +10,9 @@ import { Tap } from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, DelaGothicOne_400Regular } from '@expo-google-fonts/dela-gothic-one';
+import ZenKakuGothicNew_500Medium from '@expo-google-fonts/zen-kaku-gothic-new/500Medium/ZenKakuGothicNew_500Medium.ttf';
+import ZenKakuGothicNew_700Bold from '@expo-google-fonts/zen-kaku-gothic-new/700Bold/ZenKakuGothicNew_700Bold.ttf';
+import ZenKakuGothicNew_900Black from '@expo-google-fonts/zen-kaku-gothic-new/900Black/ZenKakuGothicNew_900Black.ttf';
 
 import HomeScreen, { countPlay } from './src/screens/HomeScreen';
 import OdaiScreen from './src/screens/OdaiScreen';
@@ -59,7 +62,7 @@ import FxLayer from './src/components/FxLayer';
 import { Entrance, MeterGraph, MeterHost, Polaroids } from './src/components/Live';
 import { liveNow, loadLive, setLiveLevel, useLive } from './src/lib/live';
 import { PrefsContext } from './src/lib/prefs';
-import { CARDS, DATE, DATE_RELS, DOUBLE, Decks, HELPST, PASS, helpReset, loadCards, setContent, setKokon, type DateRel } from './src/lib/game';
+import { CARDS, DATE, DATE_RELS, DOUBLE, PLAYOPT, Decks, HELPST, PASS, helpReset, loadCards, setContent, setKokon, setSoberMembers, type DateRel } from './src/lib/game';
 import { markFirstOpen, maybeAskReview } from './src/lib/review';
 import { getTally, makeTeams, minsLeft, recordTally, setToastHandler, toast, type Tally } from './src/lib/extras';
 import { InoutSheet, KanjiSheet, LeftResult, QrSheet, TallyResult, TeamCols, TeamResult, Toast, tallyText } from './src/components/Extras';
@@ -67,7 +70,7 @@ import { MODE_TITLE } from './src/components/ModeParts';
 import { setVoiceOn, speak, stopSpeak } from './src/lib/speech';
 import type { Stats } from './src/lib/titles';
 import SettingsSheet from './src/components/SettingsSheet';
-import { C, NEON_BG, STAGE, setDim } from './src/theme';
+import { C, FONTS, NEON_BG, STAGE, setDim } from './src/theme';
 import type { Level, Member, Mode, Night } from './src/types';
 import { MED_POOL, MODE_CAT, MODE_MIN } from './src/lib/medley';
 
@@ -101,10 +104,15 @@ function nightStale(meta: { at: number; mem: string[] }, now: string[]): boolean
 }
 
 export default function App() {
-  useFonts({ DelaGothicOne_400Regular }); // 読み込み前はシステムフォントで表示
+  // 案07 字はアプリに同梱（ロゴの字＋ふつうの字 500/700/900）。端末の字に頼らず iPhone・Android で同じ見た目にする。
+  // スマホの中から読むだけなので一瞬。読み終わるまで（最長1.5秒）は背景だけ出して、字が途中で入れ替わらんようにする
+  const [fontsOk, fontErr] = useFonts({ DelaGothicOne_400Regular, ZenKakuGothicNew_500Medium, ZenKakuGothicNew_700Bold, ZenKakuGothicNew_900Black });
+  FONTS.ready = fontsOk;
+  const [fontWait, setFontWait] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setFontWait(false), 1500); return () => clearTimeout(t); }, []);
   const nightMeta = useRef<{ at: number; mem: string[] }>({ at: 0, mem: [] });
   const [members, setMembers] = useState<Member[]>([]); // 最初は空。例の3人は「例で試す」を押した時だけ
-  useEffect(() => { setWrapNames(members.map((m) => m.name)); setDuo(members.length === 2); }, [members]); // 折り返しで名前を割らんように
+  useEffect(() => { setWrapNames(members.map((m) => m.name)); setDuo(members.length === 2); setSoberMembers(members); }, [members]); // 折り返しで名前を割らんように
   useEffect(() => pauseWhileAway(() => toastFx('離れてる間は時計を止めてた。続きから')), []); // 案14 他のアプリに行ったら時計を止める
   const [isExample, setIsExample] = useState(false);
   const [level, setLevel] = useState<Level>('futsu');
@@ -118,6 +126,8 @@ export default function App() {
   const [sober, setSober] = useState(false); // お酒なし
   const [noTouch, setNoTouch] = useState(false); // 体に触るのなし
   const [dblOn, setDblOn] = useState(true); // ダブルチャンス
+  const [practiceOn, setPracticeOn] = useState(true); // 案06 初めてのゲームは練習1周
+  const [oshiOn, setOshiOn] = useState(false); // 案02 もうひと押し（いつもの友だちでも）
   const [kokonOn, setKokonOn] = useState(true); // 古今東西のお題を出す
   const [passOn, setPassOn] = useState(true); // パス券（1人1回）
   const [date, setDate] = useState(true); // デートモード（2人の時だけ）
@@ -198,6 +208,12 @@ export default function App() {
       const db = (await load<unknown>('nd_double', true)) !== false;
       setDblOn(db);
       DOUBLE.on = db;
+      const pr = (await load<unknown>('nd_practice', true)) !== false;
+      setPracticeOn(pr);
+      PLAYOPT.practice = pr;
+      const os = (await load<unknown>('nd_oshi', false)) === true;
+      setOshiOn(os);
+      PLAYOPT.oshi = os;
       const dt = (await load<unknown>('nd_date', true)) !== false;
       setDate(dt);
       DATE.on = dt;
@@ -286,6 +302,16 @@ export default function App() {
     setKokonOn(on);
     setKokon(on);
     save('nd_kokon', on);
+  };
+  const updatePractice = (on: boolean) => {
+    setPracticeOn(on);
+    PLAYOPT.practice = on;
+    save('nd_practice', on);
+  };
+  const updateOshi = (on: boolean) => {
+    setOshiOn(on);
+    PLAYOPT.oshi = on;
+    save('nd_oshi', on);
   };
   const updateDbl = (on: boolean) => {
     setDblOn(on);
@@ -565,6 +591,8 @@ export default function App() {
     if (!onStage) setStageBg(null);
   }, [onStage]);
 
+  if (!fontsOk && !fontErr && fontWait) return <View style={[s.root, { backgroundColor: C.ink }]} />; // 字を読んでる一瞬だけ
+
   return (
     <PrefsContext.Provider value={{ date, setDate: updateDate, dateRel, setDateRel: updateDateRel, gamble, itCoop, setItCoop: updateItCoop, nowLine, think, medley: medley ? { idx: medley.idx, total: medley.list.length, rest: medley.list.slice(medley.idx + 1).map((m) => MODE_TITLE[m]) } : undefined, onMedNext: medNext, dual, voice, handoff, noTouch, setDual: updateDual, teams: teamOn ? teams : undefined, carry: carry ? carryArr : undefined, livePen, onInout: () => setTimeout(() => setInout(true), 400) }}>
     <SafeAreaProvider>
@@ -653,6 +681,10 @@ export default function App() {
           noTouch={noTouch}
           onNoTouch={updateNoTouch}
           dblOn={dblOn}
+          practice={practiceOn}
+          onPractice={updatePractice}
+          oshi={oshiOn}
+          onOshi={updateOshi}
           onDbl={updateDbl}
           kokon={kokonOn}
           onKokon={updateKokon}
