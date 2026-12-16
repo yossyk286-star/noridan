@@ -11,6 +11,7 @@ import { Angel, Confetti, Crown, Skull } from '../components/Fx';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import { Icon } from '../components/Icon';
+import { Empty } from '../components/Empty';
 import { play } from '../lib/sound';
 import { usePrefs } from '../lib/prefs';
 import { speak } from '../lib/speech';
@@ -183,7 +184,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
                 desc={`${MODE_TITLE[mode]}・罰 ${members[0].name} ${pen[0]} / ${members[1].name} ${pen[1]}`} foot={DUO_LINE[(pen[0] * 7 + pen[1] * 3 + turns) % DUO_LINE.length]} />
             </View>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={232} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingVertical: 6 }} accessibilityLabel="全員のカード">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={232} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingVertical: 8 }} accessibilityLabel="全員のカード">
               {aw!.list.map((a) => (
                 <EndCard key={a.i} top={MODE_TITLE[mode]} c1={colorOf(a.i)} name={members[a.i].name} title={a.title} desc={a.desc}
                   foot={pen[a.i] ? `罰 ${pen[a.i]}回・${1 + pen.filter((v) => v > pen[a.i]).length}位` : '罰なし'} />
@@ -289,7 +290,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
         {/* 案20 罰0の人は順位をつけず1行にまとめる（全員0なら1行だけ） */}
         {rows.some((r) => r.n === 0) && (
           <View style={[s.rank, { flexWrap: 'wrap' }]}>
-            <Text style={{ color: C.yuru, fontWeight: '900', fontSize: 15 }}>{top === 0 ? '罰0' : 'セーフ'}</Text>
+            <Text style={{ color: C.yuru, fontWeight: '900', fontSize: 14 }}>{top === 0 ? '罰0' : 'セーフ'}</Text>
             <Text style={[s.name, { flex: 1 }]}>{rows.filter((r) => r.n === 0).map((r) => r.m.name).join('・')}</Text>
           </View>
         )}
@@ -335,7 +336,9 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
             <Text style={s.shBigText}>画像にして保存・送る</Text>
           </Tap>
           <Text style={s.shNote}>出てくる画面で「画像を保存」や LINE などを選べる</Text>
-          {!!msg && <Text style={s.shNote}>{msg}</Text>}
+          {!!msg && (/できへんかった/.test(msg)
+            ? <Empty kind="err" title="画像にできへんかった" body={msg.replace(/^[^。]*。/, '')}><Tap style={[s.ghost, { flex: 0 }]} onPress={share}><Text style={s.ghostText}>もう1回</Text></Tap></Empty>
+            : <Text style={s.shNote}>{msg}</Text>)}
           <Tap style={[s.ghost, { flex: 0 }]} onPress={() => setShareOpen(false)}>
             <Text style={s.ghostText}>閉じる</Text>
           </Tap>
@@ -508,35 +511,35 @@ const st = StyleSheet.create({
   glow: { position: 'absolute', left: -60, top: 60, width: 480, height: 420, borderRadius: 240, backgroundColor: 'rgba(232,32,42,0.28)' },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   logo: { fontFamily: F.display, fontSize: 24, color: C.yuru },
-  date: { color: C.muted, fontSize: 13, fontWeight: '900' },
-  line: { color: C.muted, fontSize: 13, fontWeight: '900', marginTop: 2 },
-  title: { fontFamily: F.display, fontSize: 56, lineHeight: 60, color: '#e8202a', marginTop: 14, transform: [{ rotate: '-2deg' }], textShadowColor: C.yuru, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } },
-  mvpWrap: { marginTop: 22, transform: [{ rotate: '-1.5deg' }] },
+  date: { color: C.muted, fontSize: 12, fontWeight: '900' },
+  line: { color: C.muted, fontSize: 12, fontWeight: '900', marginTop: 2 },
+  title: { fontFamily: F.display, fontSize: 56, lineHeight: 60, color: '#e8202a', marginTop: 12, transform: [{ rotate: '-2deg' }], textShadowColor: C.yuru, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } },
+  mvpWrap: { marginTop: 20, transform: [{ rotate: '-1.5deg' }] },
   mvpShadow: { position: 'absolute', left: 4, top: 8, right: -4, bottom: -8, borderRadius: R.lg, backgroundColor: 'rgba(0,0,0,0.5)' },
   mvp: { backgroundColor: C.paper, borderRadius: R.lg, borderWidth: 2, borderColor: '#111214', paddingVertical: 16, paddingHorizontal: 20, gap: 2 },
-  mvpLabel: { color: '#111214', fontSize: 13, fontWeight: '900' },
+  mvpLabel: { color: '#111214', fontSize: 12, fontWeight: '900' },
   mvpName: { fontFamily: F.display, fontSize: 40, lineHeight: 50, color: '#111214', marginRight: 70 },
-  mvpCount: { color: '#111214', fontSize: 15, fontWeight: '900' },
-  mvpWhy: { color: 'rgba(17,18,20,0.6)', fontSize: 13, fontWeight: '900' },
+  mvpCount: { color: '#111214', fontSize: 14, fontWeight: '900' },
+  mvpWhy: { color: 'rgba(17,18,20,0.6)', fontSize: 12, fontWeight: '900' },
   skull: { position: 'absolute', right: -14, top: -26, transform: [{ rotate: '10deg' }] },
-  h2: { color: C.muted, fontSize: 13, fontWeight: '900', marginTop: 26, marginBottom: 4 },
+  h2: { color: C.muted, fontSize: 12, fontWeight: '900', marginTop: 24, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 22 },
   no: { width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(244,244,245,0.12)', alignItems: 'center', justifyContent: 'center' },
-  noText: { fontFamily: F.display, fontSize: 13, color: C.paper },
+  noText: { fontFamily: F.display, fontSize: 12, color: C.paper },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  name: { width: 100, color: C.paper, fontWeight: '900', fontSize: 15 },
+  name: { width: 100, color: C.paper, fontWeight: '900', fontSize: 14 },
   track: { flex: 1, height: 9, borderRadius: 5, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
-  ct: { width: 26, textAlign: 'right', fontFamily: F.display, fontSize: 17, color: C.paper },
-  more: { color: C.muted, fontSize: 13, fontWeight: '900', marginLeft: 44 },
-  tsHead: { fontFamily: F.display, fontSize: 17, color: ROLE.info, marginTop: 14, marginBottom: 6 },
+  ct: { width: 26, textAlign: 'right', fontFamily: F.display, fontSize: 16, color: C.paper },
+  more: { color: C.muted, fontSize: 12, fontWeight: '900', marginLeft: 40 },
+  tsHead: { fontFamily: F.display, fontSize: 16, color: ROLE.info, marginTop: 12, marginBottom: 8 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   badge: { width: '48%', borderRadius: R.sm, borderWidth: 1, borderColor: 'rgba(255,210,63,0.45)', backgroundColor: 'rgba(244,244,245,0.08)', paddingVertical: 8, paddingHorizontal: 8 },
-  badgeTitle: { color: ROLE.info, fontSize: 13, fontWeight: '900' },
-  badgeWho: { color: C.paper, fontSize: 15, fontWeight: '900' },
-  foot: { flexDirection: 'row', alignItems: 'baseline', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(244,244,245,0.18)', paddingTop: 12, marginBottom: 30 },
-  footLogo: { fontFamily: F.display, fontSize: 17, color: C.paper },
-  footText: { color: C.muted, fontSize: 13, fontWeight: '900' },
+  badgeTitle: { color: ROLE.info, fontSize: 12, fontWeight: '900' },
+  badgeWho: { color: C.paper, fontSize: 14, fontWeight: '900' },
+  foot: { flexDirection: 'row', alignItems: 'baseline', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(244,244,245,0.18)', paddingTop: 12, marginBottom: 32 },
+  footLogo: { fontFamily: F.display, fontSize: 16, color: C.paper },
+  footText: { color: C.muted, fontSize: 12, fontWeight: '900' },
 });
 
 /** 結果画面のひとこと（豆知識） */
@@ -558,61 +561,61 @@ function EndCard({ top, c1, c2, name, title, desc, foot }: { top: string; c1: st
       <View style={{ flex: 1 }} />
       <Text style={s.ecTitle}>{title}</Text>
       <Text style={s.ecDesc}>{desc}</Text>
-      <View style={s.ecFoot}><Text style={s.ecFootT}>{foot}</Text><Text style={[s.ecFootT, { fontFamily: F.display, fontSize: 11 }]}>ノリダン</Text></View>
+      <View style={s.ecFoot}><Text style={s.ecFootT}>{foot}</Text><Text style={[s.ecFootT, { fontFamily: F.display, fontSize: 12 }]}>ノリダン</Text></View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  ecH: { color: C.paper, fontWeight: '900', fontSize: 15, marginTop: 8 },
+  ecH: { color: C.paper, fontWeight: '900', fontSize: 14, marginTop: 8 },
   ecSub: { color: 'rgba(244,244,245,.6)', fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  ec: { width: 220, height: 300, borderRadius: 22, borderWidth: 3, borderColor: C.ink, backgroundColor: '#fff7e0', padding: 14, overflow: 'hidden', ...SH.press },
+  ec: { width: 220, height: 300, borderRadius: 22, borderWidth: 3, borderColor: C.ink, backgroundColor: '#fff7e0', padding: 12, overflow: 'hidden', ...SH.press },
   ecBand: { position: 'absolute', left: -40, right: -40, top: -60, height: 200, transform: [{ rotate: '-12deg' }] },
   ecBand2: { position: 'absolute', left: -40, right: -40, top: 70, height: 60, transform: [{ rotate: '-12deg' }] },
   ecTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  ecTopT: { color: C.ink, fontWeight: '900', fontSize: 11 },
-  ecName: { fontFamily: F.display, fontSize: 32, color: '#fff', marginTop: 14, textShadowColor: C.ink, textShadowRadius: 2, textShadowOffset: { width: 1, height: 1 } },
-  ecTitle: { fontFamily: F.display, fontSize: 22, color: C.ink },
+  ecTopT: { color: C.ink, fontWeight: '900', fontSize: 12 },
+  ecName: { fontFamily: F.display, fontSize: 32, color: '#fff', marginTop: 12, textShadowColor: C.ink, textShadowRadius: 2, textShadowOffset: { width: 1, height: 1 } },
+  ecTitle: { fontFamily: F.display, fontSize: 20, color: C.ink },
   ecDesc: { fontWeight: '700', fontSize: 12, color: C.ink, marginTop: 4 },
-  ecFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10, paddingTop: 6, borderTopWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(17,18,20,.3)' },
-  ecFootT: { color: C.ink, fontWeight: '900', fontSize: 13 },
-  why: { color: C.muted, fontSize: 13, fontWeight: '700' },
+  ecFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 8, paddingTop: 8, borderTopWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(17,18,20,.3)' },
+  ecFootT: { color: C.ink, fontWeight: '900', fontSize: 12 },
+  why: { color: C.muted, fontSize: 12, fontWeight: '700' },
   back: { position: 'absolute', top: 14, left: 16, zIndex: 5, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,244,245,0.1)' },
-  link: { color: C.muted, fontSize: 13, fontWeight: '900', textDecorationLine: 'underline' },
+  link: { color: C.muted, fontSize: 12, fontWeight: '900', textDecorationLine: 'underline' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tip: { flex: 1, color: C.muted, fontSize: 13, fontWeight: '700' },
+  tip: { flex: 1, color: C.muted, fontSize: 12, fontWeight: '700' },
   wrap: { padding: 16, paddingBottom: 40, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   shot: { gap: 20, backgroundColor: C.ink, padding: 4 },
   hero: { alignItems: 'center', gap: 12, paddingTop: 12, overflow: 'hidden', marginHorizontal: -20, paddingHorizontal: 20 },
   raysWrap: { position: 'absolute', top: -120, alignSelf: 'center' },
   ribbon: { backgroundColor: C.blood, paddingHorizontal: 24, paddingTop: 4, paddingBottom: 8, transform: [{ rotate: '-3deg' }], ...SH.press },
   ribbonText: { fontFamily: F.display, fontSize: 40, lineHeight: 50, color: '#fff' },
-  safe: { fontFamily: F.display, fontSize: 30, color: ROLE.info },
+  safe: { fontFamily: F.display, fontSize: 32, color: ROLE.info },
   podium: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, alignSelf: 'stretch', marginTop: 4 },
   pod: { alignItems: 'center', gap: 8, minWidth: 0 },
   podAv: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 3 },
   podAvText: { color: C.ink, fontWeight: '900', fontSize: 20 },
-  podName: { fontFamily: F.display, fontSize: 17, color: C.paper, maxWidth: '100%' },
+  podName: { fontFamily: F.display, fontSize: 16, color: C.paper, maxWidth: '100%' },
   podBlock: { alignSelf: 'stretch', borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, alignItems: 'center', paddingTop: 8, overflow: 'hidden', ...SH.press },
-  podRank: { fontFamily: F.display, fontSize: 30, lineHeight: 34, color: C.ink },
-  podPen: { fontSize: 13, fontWeight: '900', color: 'rgba(17,18,20,0.75)' },
+  podRank: { fontFamily: F.display, fontSize: 32, lineHeight: 34, color: C.ink },
+  podPen: { fontSize: 12, fontWeight: '900', color: 'rgba(17,18,20,0.75)' },
   av: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  avText: { color: C.ink, fontWeight: '900', fontSize: 15 },
-  noText: { color: C.paper, fontWeight: '900', fontSize: 13 },
+  avText: { color: C.ink, fontWeight: '900', fontSize: 14 },
+  noText: { color: C.paper, fontWeight: '900', fontSize: 12 },
   track: { width: '28%', height: 12, borderRadius: 6, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: R.sm },
   shBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  shSheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  shSheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   shTitle: { color: C.paper, fontFamily: F.display, fontSize: 24 },
   shPrev: { width: 180, height: 320, alignSelf: 'center', borderRadius: R.md, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)' },
   shOpt: { flex: 1, paddingVertical: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', alignItems: 'center' },
-  shOptT: { color: C.paper, fontWeight: '900', fontSize: 17 },
-  shOptS: { color: C.muted, fontWeight: '700', fontSize: 13, marginTop: 2 },
+  shOptT: { color: C.paper, fontWeight: '900', fontSize: 16 },
+  shOptS: { color: C.muted, fontWeight: '700', fontSize: 12, marginTop: 2 },
   shBig: { backgroundColor: C.paper, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
   shBigText: { fontFamily: F.display, fontSize: 20, color: C.ink },
-  shNote: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  shNote: { color: C.muted, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   offscreen: { position: 'absolute', left: -2000, top: 0, width: 360, height: 640 },
-  brand: { fontFamily: F.display, fontSize: 30, color: C.yuru },
+  brand: { fontFamily: F.display, fontSize: 32, color: C.yuru },
   share: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 16, borderRadius: R.lg, backgroundColor: '#ff6f6f',
     ...SH.press,
@@ -625,7 +628,7 @@ const s = StyleSheet.create({
   },
   pc: { width: 12, height: 12, borderRadius: 6 },
   mvpIn: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(17,18,20,0.5)' },
-  mvpLabel: { color: C.ink, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
+  mvpLabel: { color: C.ink, fontSize: 12, fontWeight: '900', letterSpacing: 3 },
   mvpName: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: C.ink },
   mvpCount: { color: C.ink, fontWeight: '700' },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(244,244,245,0.16)' },
@@ -634,26 +637,26 @@ const s = StyleSheet.create({
   ct: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 20, color: C.paper },
   row: { flexDirection: 'row', gap: 12 },
   ngRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6, backgroundColor: 'rgba(244,244,245,0.06)' },
-  ngName: { color: C.paper, fontWeight: '900', fontSize: 15, flexShrink: 1 },
+  ngName: { color: C.paper, fontWeight: '900', fontSize: 14, flexShrink: 1 },
   ngWord: { color: C.paper, fontFamily: F.display, fontSize: 24 },
-  h2: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
+  h2: { color: C.muted, fontSize: 12, fontWeight: '900', letterSpacing: 3 },
   titles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   awards: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  award: { width: '48.5%', flexGrow: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', gap: 1 },
+  award: { width: '48.5%', flexGrow: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', gap: 1 },
   awardT: { fontSize: 12, fontWeight: '800' },
-  awardN: { color: C.paper, fontSize: 17, fontWeight: '900', textAlign: 'center' },
-  awardD: { color: 'rgba(244,244,245,.6)', fontSize: 11 },
+  awardN: { color: C.paper, fontSize: 16, fontWeight: '900', textAlign: 'center' },
+  awardD: { color: 'rgba(244,244,245,.6)', fontSize: 12 },
   title: { flexBasis: '48%', flexGrow: 1, padding: 12, borderRadius: R.lg, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', gap: 2 },
-  titleName: { color: ROLE.info, fontWeight: '900', fontSize: 13 },
+  titleName: { color: ROLE.info, fontWeight: '900', fontSize: 12 },
   titleWho: { fontFamily: F.display, color: C.paper, fontSize: 20, lineHeight: 26 },
-  titleDesc: { color: C.muted, fontSize: 13, fontWeight: '700' },
+  titleDesc: { color: C.muted, fontSize: 12, fontWeight: '700' },
   ghost: { flex: 1, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', padding: 16, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
-  nextH: { color: C.muted, fontSize: 15, fontWeight: '900' },
+  nextH: { color: C.muted, fontSize: 14, fontWeight: '900' },
   nextTile: { flex: 1, minHeight: 64, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', gap: 3 },
-  nextName: { color: C.paper, fontSize: 17, fontWeight: '900' },
-  nextMeta: { color: 'rgba(244,244,245,0.75)', fontSize: 13, fontWeight: '700' },
+  nextName: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  nextMeta: { color: 'rgba(244,244,245,0.75)', fontSize: 12, fontWeight: '700' },
   againBig: { borderRadius: R.lg, backgroundColor: C.yuru, paddingVertical: 16, alignItems: 'center', shadowColor: '#b8901a', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  againSub: { color: C.ink, fontSize: 13, fontWeight: '900', opacity: 0.75, marginTop: 2 },
+  againSub: { color: C.ink, fontSize: 12, fontWeight: '900', opacity: 0.75, marginTop: 2 },
   againText: { fontFamily: F.display, fontSize: 20, color: C.ink },
 });

@@ -194,7 +194,7 @@ const s = StyleSheet.create({
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   lead: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 40, lineHeight: 44 },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: R.lg, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
   optT: { fontSize: 24, fontWeight: '900' },

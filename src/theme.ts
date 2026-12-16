@@ -34,10 +34,10 @@ export const T = {
 export const R = { sm: 10, md: 14, lg: 20, xl: 28, full: 999 } as const; // next: 今どきのアプリに合わせて少し丸く
 /** 案5 動きの決まり（Web版の --ease-* / --t-* と同じ）。長さは ms、カーブは Easing.bezier に渡す4つの数 */
 export const MOTION = {
-  press: 120, in: 200, move: 300, show: 500,
+  press: 140, in: 200, move: 300, show: 300, // next: 押した反応0.14秒、ふだんの動きは0.3秒以内
   easeOut: [0.23, 1, 0.32, 1] as [number, number, number, number],
   easeInOut: [0.77, 0, 0.175, 1] as [number, number, number, number],
-  easePop: [0.3, 1.6, 0.5, 1] as [number, number, number, number],
+  easePop: [0.23, 1, 0.32, 1] as /* next: 弾むのは主役だけ */ [number, number, number, number],
 } as const;
 /** E 影は3段だけ（ノリダンの沈むボタンの影）。光る演出は別 */
 export const SH = {

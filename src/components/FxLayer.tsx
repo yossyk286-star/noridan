@@ -215,11 +215,11 @@ function DeepGlow() {
 
 const s = StyleSheet.create({
   toast: { position: 'absolute', left: 16, right: 16, bottom: 40, alignItems: 'center' },
-  fly: { position: 'absolute', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: '#e8202a' },
+  fly: { position: 'absolute', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#e8202a' },
   flyT: { color: '#fff', fontFamily: F.display, fontSize: 20 },
   stamp: { width: 150, height: 150, borderRadius: 75, borderWidth: 8, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', marginTop: -80 },
   stampT: { color: '#fff', fontFamily: F.display, fontSize: 84, lineHeight: 100 },
-  toastT: { backgroundColor: C.paper, color: C.ink, fontWeight: '900', fontSize: 13, paddingHorizontal: 16, paddingVertical: 12, borderRadius: R.full, overflow: 'hidden' },
+  toastT: { backgroundColor: C.paper, color: C.ink, fontWeight: '900', fontSize: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: R.full, overflow: 'hidden' },
   red: { borderWidth: 6, borderColor: '#ff2a2a', backgroundColor: 'rgba(255,30,30,0.18)' },
   center: { alignItems: 'center', justifyContent: 'center' },
   dim: { position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(2,3,5,0.72)' },

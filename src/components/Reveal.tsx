@@ -160,8 +160,8 @@ export function RevealItem({ k, rv, lose, children }: { k: number; rv: ReturnTyp
 }
 
 const s = StyleSheet.create({
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   holdT: { fontFamily: F.display, fontSize: 56, lineHeight: 62, textAlign: 'center' },
-  holdSub: { fontSize: 22, fontWeight: '900', opacity: 0.75, textAlign: 'center', marginTop: 10 },
-  bar: { width: 220, height: 6, borderRadius: 3, overflow: 'hidden', marginVertical: 14 },
+  holdSub: { fontSize: 20, fontWeight: '900', opacity: 0.75, textAlign: 'center', marginTop: 8 },
+  bar: { width: 220, height: 6, borderRadius: 3, overflow: 'hidden', marginVertical: 12 },
 });

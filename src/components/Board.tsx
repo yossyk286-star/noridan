@@ -214,7 +214,7 @@ export function Ranks({ pal, members, vpos, skip, cur }: { pal: Pal; members: Me
     <View style={two ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 } : { gap: 4 }}>
       {order.map((o) => (
         <View key={o.i} style={[s.rank, two && { width: '47%' }]}>
-          <Text style={[s.rankName, { color: pal.fg }, o.i === cur && { fontSize: 13 }]} numberOfLines={1}>
+          <Text style={[s.rankName, { color: pal.fg }, o.i === cur && { fontSize: 12 }]} numberOfLines={1}>
             {o.m.name}
             {skip[o.i] ? '（休）' : ''}
           </Text>
@@ -274,9 +274,9 @@ const s = StyleSheet.create({
     flex: 1, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2,
     ...SH.pressSm,
   },
-  no: { position: 'absolute', left: 5, top: 3, fontSize: 13, fontWeight: '900', opacity: 0.5 },
-  label: { fontFamily: F.display, fontSize: 17, textAlign: 'center' },
-  labelSmall: { fontSize: 13, fontWeight: '900', textAlign: 'center' },
+  no: { position: 'absolute', left: 5, top: 3, fontSize: 12, fontWeight: '900', opacity: 0.5 },
+  label: { fontFamily: F.display, fontSize: 16, textAlign: 'center' },
+  labelSmall: { fontSize: 12, fontWeight: '900', textAlign: 'center' },
   bubble: {
     position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 16, borderRadius: R.lg, borderWidth: 3, borderColor: '#111214',
     ...SH.press,
@@ -285,10 +285,10 @@ const s = StyleSheet.create({
   token: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: '#111214' },
   tokText: { color: '#111214', fontWeight: '900' },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rankName: { width: 72, fontSize: 13, fontWeight: '900' },
+  rankName: { width: 72, fontSize: 12, fontWeight: '900' },
   rankBar: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
   rankFill: { height: '100%', borderRadius: 4 },
-  rankPos: { width: 40, textAlign: 'right', fontSize: 13, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  rankPos: { width: 40, textAlign: 'right', fontSize: 12, fontWeight: '900', fontVariant: ['tabular-nums'] },
   die: {
     width: 84, height: 84, borderRadius: R.lg, backgroundColor: '#fff', padding: 12, alignItems: 'center', justifyContent: 'center',
     ...SH.press,

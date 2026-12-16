@@ -3,7 +3,7 @@ import type React from 'react';
 import { LayoutAnimation, Modal, Platform, Pressable, ScrollView, StyleSheet, UIManager, View } from 'react-native';
 import { Text } from './JaText';
 import { Icon } from './Icon';
-import { isCalm, Switch, SwipeSheet } from './Motion';
+import { DrawCheck, isCalm, Switch, SwipeSheet } from './Motion';
 import { Tap } from './Tap';
 import { ALLOW_SHINYA, SHY, setShyPref } from '../lib/game';
 import { save } from '../lib/storage';
@@ -137,6 +137,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
                       const on = now === k;
                       return (
                         <Tap key={k} onPress={() => apply(k)} disabled={dis} accessibilityState={{ selected: on, disabled: dis }} style={[s.preset, on && s.presetOn, dis && { opacity: 0.45 }]}>
+                          {on && <View style={{ position: 'absolute', top: 12, right: 12 }} pointerEvents="none"><DrawCheck color={C.yuru} /></View>}
                           <Text style={s.toggleText}>{t}</Text>
                           <Text style={s.toggleSub}>{dis ? '2人の時だけ' : sub}</Text>
                         </Tap>
@@ -322,36 +323,36 @@ function Toggle({ label, sub, on, onPress }: { label: string; sub: string; on: b
 const s = StyleSheet.create({
   grp: { borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.05)' },
   grpHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
-  grpCount: { color: C.muted, fontSize: 13, fontWeight: '800' },
-  sec: { color: C.paper, opacity: 0.6, fontSize: 13, fontWeight: '900', letterSpacing: 1, marginTop: 4 },
+  grpCount: { color: C.muted, fontSize: 12, fontWeight: '800' },
+  sec: { color: C.paper, opacity: 0.6, fontSize: 12, fontWeight: '900', letterSpacing: 1, marginTop: 4 },
   volRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  volLabel: { color: C.muted, fontSize: 13, fontWeight: '800', paddingHorizontal: 4 },
+  volLabel: { color: C.muted, fontSize: 12, fontWeight: '800', paddingHorizontal: 4 },
   volBtn: { flex: 1, paddingVertical: 8, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', alignItems: 'center' },
   volOn: { backgroundColor: C.cream, borderColor: 'transparent' },
-  volText: { color: C.paper, fontSize: 15, fontWeight: '900' },
+  volText: { color: C.paper, fontSize: 14, fontWeight: '900' },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 32, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center' },
   grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(244,244,245,0.25)', alignSelf: 'center' },
   title: { fontFamily: F.display, fontSize: 24, color: C.paper },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)' },
-  toggleText: { color: C.paper, fontWeight: '900', fontSize: 15 },
-  toggleSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
-  state: { color: C.paper, fontWeight: '900', fontSize: 13, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden' },
+  toggleText: { color: C.paper, fontWeight: '900', fontSize: 14 },
+  toggleSub: { color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 2 },
+  state: { color: C.paper, fontWeight: '900', fontSize: 12, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden' },
   stateOn: { backgroundColor: C.yuru, color: C.ink },
   nightBox: { borderWidth: 1, borderColor: C.night, borderRadius: R.md, padding: 16, gap: 12 },
-  nightHead: { color: C.night, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
+  nightHead: { color: C.night, fontSize: 12, fontWeight: '900', letterSpacing: 3 },
   nightHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  age: { color: C.ink, backgroundColor: C.night, fontSize: 13, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
-  foot: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center', textDecorationLine: 'underline' },
+  age: { color: C.ink, backgroundColor: C.night, fontSize: 12, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
+  foot: { color: C.muted, fontSize: 12, fontWeight: '700', textAlign: 'center', textDecorationLine: 'underline' },
   row: { flexDirection: 'row', gap: 8 },
   lv: { flex: 1, borderWidth: 1, borderRadius: R.md, paddingVertical: 12, alignItems: 'center' },
-  lvText: { color: C.paper, fontWeight: '900', fontSize: 17 },
-  lvSub: { color: C.paper, fontSize: 13, fontWeight: '700' },
-  note: { color: C.muted, fontSize: 13, lineHeight: 20 },
+  lvText: { color: C.paper, fontWeight: '900', fontSize: 16 },
+  lvSub: { color: C.paper, fontSize: 12, fontWeight: '700' },
+  note: { color: C.muted, fontSize: 12, lineHeight: 20 },
   ghost: { borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
-  ghostSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
+  ghostSub: { color: C.muted, fontSize: 12, fontWeight: '700', marginTop: 2 },
   presetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  preset: { width: '48.5%', flexGrow: 1, flexBasis: '45%', minHeight: 60, gap: 2, paddingVertical: 12, paddingHorizontal: 14, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(244,244,245,0.2)' },
+  preset: { width: '48.5%', flexGrow: 1, flexBasis: '45%', minHeight: 60, gap: 2, paddingVertical: 12, paddingHorizontal: 12, borderRadius: R.lg, borderWidth: 1.5, borderColor: 'rgba(244,244,245,0.2)' },
   presetOn: { borderColor: C.yuru, backgroundColor: 'rgba(255,210,63,0.14)' },
 });

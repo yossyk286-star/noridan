@@ -346,7 +346,7 @@ function vDaily() {
   return `<section class="daily" aria-label="今日の1問">
     <p class="daily-h"><b>今日の1問</b><small>全国みんな同じお題。日付が変わると新しくなる</small></p>
     <p class="daily-q">${esc(dailyQ())}</p>
-    ${done ? `<p class="daily-r">${done === "ok" ? "🟩".repeat(n) + " 全員一致！" : "🟨".repeat(n) + " ずれた…"}</p>
+    ${done ? `${vEmpty("done", "今日の1問はおしまい。また明日", "日付が変わったら新しいお題が出るで")}<p class="daily-r">${done === "ok" ? "🟩".repeat(n) + " 全員一致！" : "🟨".repeat(n) + " ずれた…"}</p>
       <button class="ghost share-ghost" data-act="dailyShare">${ICON.share}<span>結果をシェア</span></button>`
     : `<p class="daily-how">せーので答えを言うて、そろったか押してな</p>
       <div class="row2"><button class="ghost" data-act="daily" data-v="ng">ずれた</button><button class="ghost daily-ok" data-act="daily" data-v="ok">全員そろった！</button></div>`}
@@ -441,7 +441,7 @@ function vModeTabs() {
   };
   const count = (k) => (k === "date" ? dl.length : k === "fav" ? favs.length : k === "all" ? list.length : list.filter((x) => x.cat === k).length);
   return `<div class="mode-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${k === "deep" ? "deep" : k === "date" ? "date" : ""}" data-act="modeTab" data-v="${k}" aria-selected="${k === tab}">${k === "fav" ? "★ " : ""}${CAT_DOT.includes(k) ? `<i class="tab-dot cat-${k}" aria-hidden="true"></i>` : ""}${t}<em>${count(k)}</em></button>`).join("")}</div>
-    <div class="mode-list ${tabFx ? "tiles-in" : ""}">${shown.map(card).join("")}</div>`;
+    <div class="mode-list ${tabFx ? "tiles-in" : ""}">${shown.map(card).join("")}</div>${shown.length && shown.every((x) => (x.min && S.members.length < x.min) || (x.ok && okN < x.ok)) ? vEmpty("none", "この人数で遊べるのがない", `あと${Math.min(...shown.map((x) => Math.max((x.min || 2) - S.members.length, x.ok ? x.ok - okN : 0)))}人入れるか、ほかのタブを見てな`, `<button class="ghost" data-act="modeTab" data-v="all">すべてを見る</button>`) : ""}`;
 }
 
 // 改善09 その日最初にゲームを選ぶ時だけ「今日は飲む？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる）
@@ -528,13 +528,18 @@ function menuBlockTarget() {
   if (g.phase === "batsu") { const x = (g.gacha || []).find((y) => y.tpl && !y.lucky); return x ? { t: x.tpl, batsu: true } : null; }
   return g.card && g.card.tpl && !g.card.ev ? { t: g.card.tpl, batsu: false } : null;
 }
+// next: 空の画面は4種類（first はじめて／done やり終えた／none 0件／err エラー）を専用の見せ方で
+const EMPTY_IC = { first: '<path d="M12 5v14M5 12h14"/>', done: '<path class="ck-d" d="M5 12.5l4.5 4.5L19 7.5"/>', none: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', err: '<path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/>' };
+function vEmpty(kind, title, body, act = "") {
+  return `<div class="empty empty-${kind}" role="${kind === "err" ? "alert" : "status"}"><svg viewBox="0 0 24 24" aria-hidden="true">${EMPTY_IC[kind]}</svg><b>${title}</b>${body ? `<p>${body}</p>` : ""}${act}</div>`;
+}
 // 改善06・07・08 設定の「お題と罰の札」
 const myShow = (t) => esc(t).replace(/\{P\}/g, "〈番の人〉").replace(/\{[XY]\}/g, "〈誰か〉");
 function vMyList(kind) {
   const list = kind === "odai" ? S.myOdai : S.myBatsu;
   return `<div class="my-box">
     <p class="my-h">${kind === "odai" ? "マイお題" : "マイ罰"}<em>${list.length}枚</em></p>
-    ${list.length ? `<ul class="my-list">${list.map((t, k) => `<li><span>${myShow(t)}</span><button class="my-del" data-act="myDel" data-v="${kind}" data-i="${k}" aria-label="消す">${ICON.x || "×"}</button></li>`).join("")}</ul>` : `<p class="note">${kind === "odai" ? "例：部長のモノマネで乾杯の音頭" : "例：次の乾杯の音頭をとる"}</p>`}
+    ${list.length ? `<ul class="my-list">${list.map((t, k) => `<li><span>${myShow(t)}</span><button class="my-del" data-act="myDel" data-v="${kind}" data-i="${k}" aria-label="消す">${ICON.x || "×"}</button></li>`).join("")}</ul>` : vEmpty("first", kind === "odai" ? "まだ0枚。身内ネタを1つ書いてみよ" : "まだ0枚。オリジナルの罰を1つ", kind === "odai" ? "例：部長のモノマネで乾杯の音頭" : "例：次の乾杯の音頭をとる")}
     <div class="my-add"><input id="my-${kind}-in" type="text" maxlength="120" placeholder="${kind === "odai" ? "お題を書く" : "罰を書く"}" autocomplete="off"><button data-act="myAdd" data-v="${kind}">足す</button></div>
     <button class="my-x" data-act="myX" data-v="${kind}">＋〈誰か〉を入れる<small>遊ぶ時にほかの人の名前に変わる</small></button>
   </div>`;
@@ -3091,7 +3096,7 @@ function vShareSheet() {
     <div class="sheet share-sheet" role="dialog" aria-label="画像でシェア" data-stop>
       <div class="sheet-grip"></div>
       <h2>結果を画像にする</h2>
-      <div class="share-prev">${S.sharePrev ? `<img src="${S.sharePrev}" alt="できる画像のプレビュー（縦長）">` : `<span>作ってる…</span>`}</div>
+      <div class="share-prev">${S.sharePrev ? `<img src="${S.sharePrev}" alt="できる画像のプレビュー（縦長）">` : S.sharePrev === "err" ? vEmpty("err", "画像にできへんかった", "もう1回押すか、スクショで撮ってな", `<button class="ghost" data-act="shareRetry">もう1回</button>`) : `<div class="sk-img" role="status" aria-label="画像を作ってる"><i class="sk-bar"></i></div>`}</div>
       <div class="it-mode share-anon" role="group" aria-label="名前">${[[false, "名前を出す", "みんなの名前そのまま"], [true, "名前を出さん", "Aさん・Bさんにする"]].map(([v, t, sub]) => `<button data-act="shareAnon" data-v="${v}" aria-pressed="${!!S.shareAnon === v}"><b>${t}</b><small>${sub}</small></button>`).join("")}</div>
       <button class="big" data-act="share" data-v="save">画像にして保存</button>
       <button class="ghost" data-act="share" data-v="send">LINEなどで送る</button>
@@ -3106,7 +3111,7 @@ async function sharePreview() {
     const blob = await resultImage();
     const r = new FileReader();
     S.sharePrev = await new Promise((res) => { r.onload = () => res(r.result); r.readAsDataURL(blob); });
-  } catch {}
+  } catch { S.sharePrev = "err"; }
   if (S.shareSheet) render();
 }
 async function shareResult(how = "send") {
@@ -3807,6 +3812,7 @@ function onClick(e) {
     case "menuClose": S.menu = false; S.ask = null; S.askBar = false; render(); break;
     case "share": shareResult(b.dataset.v || "send"); break;
     case "shareOpen": S.shareSheet = true; S.shareMsg = ""; render(); sharePreview(); break;
+    case "shareRetry": render(); sharePreview(); break;
     case "shareClose": S.shareSheet = false; S.shareMsg = ""; render(); break;
     case "shareAnon": S.shareAnon = b.dataset.v === "true"; store.set("nd_shareanon", S.shareAnon); render(); sharePreview(); break;
     case "headCount": { const n = +b.dataset.n; S.members = Array.from({ length: n }, (_, k) => ({ name: `${k + 1}番さん` })); S.addMsg = ""; saveMembers(); play("tick"); S.step = 2; render(); window.scrollTo(0, 0); break; }

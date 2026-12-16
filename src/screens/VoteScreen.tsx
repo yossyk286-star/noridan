@@ -243,7 +243,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <Tap onPress={endCount} style={{ flex: 1 }}>
           <ModeCard pal={pal} center>
-            <Text style={[s.qSmall, { color: fg, fontSize: 15, lineHeight: 22, textAlign: 'center', opacity: 0.75 }]}>{round.q}</Text>
+            <Text style={[s.qSmall, { color: fg, fontSize: 14, lineHeight: 22, textAlign: 'center', opacity: 0.75 }]}>{round.q}</Text>
             <Text style={[s.cntNo, { color: fg }]}>{k ? `${k}票目${k === cnt.list.length ? '…決定！' : ''}` : '開票…'}</Text>
             <View style={{ minHeight: 130, justifyContent: 'center' }}>
               {cur >= 0
@@ -345,28 +345,28 @@ const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   no: { fontFamily: F.display, fontSize: 24 },
-  kind: { fontSize: 13, fontWeight: '900', opacity: 0.8 },
-  tag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  kind: { fontSize: 12, fontWeight: '900', opacity: 0.8 },
+  tag: { fontSize: 12, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   qBig: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
   qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
-  qVote: { fontFamily: F.display, fontSize: 26, lineHeight: 38 },
-  cntNo: { fontSize: 17, fontWeight: '900' },
-  cntName: { paddingVertical: 18, paddingHorizontal: 28, borderRadius: 16, borderWidth: 3, borderColor: '#111214', borderBottomWidth: 7, transform: [{ rotate: '-3deg' }], maxWidth: '92%' },
-  cntNameText: { fontFamily: F.display, fontSize: 48, lineHeight: 58, color: '#111214', textAlign: 'center' },
-  cntBlank: { fontFamily: F.display, fontSize: 48, opacity: 0.4 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
-  chip: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, overflow: 'hidden', fontSize: 13, fontWeight: '900', opacity: 0.7, backgroundColor: 'rgba(136,136,136,0.15)' },
-  small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
+  qVote: { fontFamily: F.display, fontSize: 24, lineHeight: 38 },
+  cntNo: { fontSize: 16, fontWeight: '900' },
+  cntName: { paddingVertical: 16, paddingHorizontal: 24, borderRadius: 16, borderWidth: 3, borderColor: '#111214', borderBottomWidth: 7, transform: [{ rotate: '-3deg' }], maxWidth: '92%' },
+  cntNameText: { fontFamily: F.display, fontSize: 40, lineHeight: 58, color: '#111214', textAlign: 'center' },
+  cntBlank: { fontFamily: F.display, fontSize: 40, opacity: 0.4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  chip: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden', fontSize: 12, fontWeight: '900', opacity: 0.7, backgroundColor: 'rgba(136,136,136,0.15)' },
+  small: { fontSize: 12, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
   voter: { fontFamily: F.display, fontSize: 24 },
-  voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
-  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  voterSub: { fontFamily: undefined, fontSize: 12, fontWeight: '900' },
+  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 12, fontWeight: '900', overflow: 'hidden' },
   ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  barName: { width: 96, fontWeight: '900', fontSize: 15 },
+  barName: { width: 96, fontWeight: '900', fontSize: 14 },
   barTrack: { flex: 1, height: 18, borderRadius: 9, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: R.sm },
   barV: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 24 },
-  stamp: { position: 'absolute', right: 40, width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 25, fontFamily: F.display, fontSize: 15, transform: [{ rotate: '-14deg' }] },
+  stamp: { position: 'absolute', right: 40, width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 25, fontFamily: F.display, fontSize: 14, transform: [{ rotate: '-14deg' }] },
 });

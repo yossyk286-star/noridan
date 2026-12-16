@@ -5,6 +5,7 @@ import { DATE_REL, DATE_RELS, iniFit, initialOf } from '../lib/game';
 import { Tap } from '../components/Tap';
 import { Animated, Easing, ScrollView, Share, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { Text } from '../components/JaText';
+import { Empty } from '../components/Empty';
 import { C, F, bodyFont, MOTION, LEVEL_LABEL, LEVEL_SUB, ROLE, alpha, colorOf, disabledBox, disabledText, R, SH } from '../theme';
 import { Icon } from '../components/Icon';
 import icchiJson from '../data/icchi.json';
@@ -307,7 +308,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
         {members.length > 0 && !isExample ? <Text style={s.note}>{night ? '名前を押すと 男/女・お酒なし・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）' : '名前を押すと、その人だけ「お酒なし」にできる（飲む罰が出えへん）'}</Text> : null}
 
         {others.length > 0 && (
-          <View style={{ gap: 8, marginTop: 6 }}>
+          <View style={{ gap: 8, marginTop: 8 }}>
             <Text style={s.h2}>ほかのメンバー</Text>
             {others.map((g, k) => (
               <Tap key={k} style={s.group} onPress={() => onMembers(g.map((m) => ({ ...m })))}>
@@ -699,7 +700,7 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
                   <Icon name={x.ic} color={C.ink} size={big ? 32 : 24} />
                 </View>
                 <View style={{ flex: big ? 1 : undefined, gap: 3 }}>
-                  <Text style={[s.tileTitle, big && { fontSize: 22 }]}>{MODE_TITLE[x.m]}</Text>
+                  <Text style={[s.tileTitle, big && { fontSize: 20 }]}>{MODE_TITLE[x.m]}</Text>
                   <Text style={s.tileDesc}>{HELP[x.m].desc}</Text>
                   {why ? <Text style={s.tileMeta}>{why}</Text> : (
                     <View style={s.metaRow}>
@@ -713,6 +714,11 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
           );
         })}
       </View>
+      {shown.length > 0 && shown.every((x) => (x.min && members.length < x.min) || (x.ok && okN < x.ok)) && (
+        <Empty kind="none" title="この人数で遊べるのがない" body={`あと${Math.min(...shown.map((x) => Math.max((x.min ?? 2) - members.length, x.ok ? x.ok - okN : 0)))}人入れるか、ほかのタブを見てな`}>
+          <Tap onPress={() => { setTab('all'); save('nd_tab', 'all'); }} style={s.dailyBtn}><Text style={s.dailyBtnT}>すべてを見る</Text></Tap>
+        </Empty>
+      )}
     </View>
   );
 }
@@ -739,6 +745,7 @@ function Daily({ n }: { n: number }) {
       <Text style={s.dailyQ}>{q}</Text>
       {r ? (
         <>
+          <Empty kind="done" compact title="今日の1問はおしまい。また明日" />
           <Text style={s.dailyR}>{`${sq} ${r === 'ok' ? '全員一致！' : 'ずれた…'}`}</Text>
           <Tap onPress={share} style={s.dailyBtn} accessibilityLabel="結果をシェア"><Icon name="share" color={C.paper} size={18} /><Text style={s.dailyBtnT}>結果をシェア</Text></Tap>
         </>
@@ -789,7 +796,7 @@ function NightAsk({ kind, onOk, onCancel }: { kind: 'yoru' | 'shinya'; onOk: () 
       <ScrollView contentContainerStyle={s.wrap}>
         <Text style={[s.h2, { color: C.deep, marginTop: 24 }]}>20歳以上だけ・さらに奥へ…</Text>
         <Neon color={C.deep} style={s.nightTitle}>深夜モード</Neon>
-        <Neon color={C.deep} style={[s.nightTitle, { fontSize: 30, lineHeight: 34, marginTop: -6 }]}>（エロがりモード）</Neon>
+        <Neon color={C.deep} style={[s.nightTitle, { fontSize: 32, lineHeight: 34, marginTop: -8 }]}>（エロがりモード）</Neon>
         <Text style={s.nightLead}>お題が全部下ネタになる。ハグや手つなぎくらいの軽いタッチもあり（脱ぐ系はなし）。嫌なお題は罰なしでパスできる。</Text>
         <View style={{ gap: 8 }}>
           {['全員20歳以上で、全員がOKしてること', '触られるのが嫌な人は「下ネタ・タッチNG」に。NGの人には振られへん', '戻りたくなったらモード選択の「夜」「通常」で戻れる'].map((r) => (
@@ -845,156 +852,156 @@ function RowStart({ children, style }: { children: (ref: React.RefObject<View | 
 }
 
 const s = StyleSheet.create({
-  daily: { marginTop: 14, padding: 14, borderRadius: R.lg, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,.35)', alignItems: 'center' },
+  daily: { marginTop: 12, padding: 12, borderRadius: R.lg, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,.35)', alignItems: 'center' },
   dailyH: { fontFamily: F.display, fontSize: 18, color: C.yuru },
   dailySub: { color: 'rgba(244,244,245,.7)', fontSize: 12, fontWeight: '700', marginTop: 2, textAlign: 'center' },
-  dailyQ: { fontFamily: F.display, fontSize: 22, lineHeight: 30, color: C.paper, marginVertical: 10, textAlign: 'center' },
+  dailyQ: { fontFamily: F.display, fontSize: 20, lineHeight: 30, color: C.paper, marginVertical: 8, textAlign: 'center' },
   dailyR: { fontSize: 20, fontWeight: '900', color: C.paper, marginBottom: 8 },
-  dailyBtn: { minHeight: 48, borderRadius: R.md, borderWidth: 2, borderColor: 'rgba(244,244,245,.4)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 16 },
-  dailyBtnT: { color: C.paper, fontWeight: '900', fontSize: 15 },
+  dailyBtn: { minHeight: 48, borderRadius: R.md, borderWidth: 2, borderColor: 'rgba(244,244,245,.4)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
+  dailyBtnT: { color: C.paper, fontWeight: '900', fontSize: 14 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   tileHalf: { width: '48.5%' },
   tileFull: { width: '100%' },
   tile: { minHeight: 0, padding: 12, borderRadius: R.xl, justifyContent: 'space-between', gap: 8 },
   tileBig: { minHeight: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', padding: 16, gap: 16 },
   tileIc: { width: 46, height: 46, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
-  tileTitle: { color: C.paper, fontSize: 17, fontWeight: '900', lineHeight: 20 },
-  tileDesc: { color: 'rgba(244,244,245,0.88)', fontSize: 13, fontWeight: '600', lineHeight: 18 },
+  tileTitle: { color: C.paper, fontSize: 16, fontWeight: '900', lineHeight: 20 },
+  tileDesc: { color: 'rgba(244,244,245,0.88)', fontSize: 12, fontWeight: '600', lineHeight: 18 },
   quick: { minHeight: 44, justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.1)' },
-  quickText: { color: C.paper, fontSize: 15, fontWeight: '900' },
-  tileMeta: { color: 'rgba(244,244,245,0.78)', fontSize: 13, fontWeight: '700' },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2, marginTop: 2 },
+  quickText: { color: C.paper, fontSize: 14, fontWeight: '900' },
+  tileMeta: { color: 'rgba(244,244,245,0.78)', fontSize: 12, fontWeight: '700' },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, marginTop: 2 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  tabDot: { width: 9, height: 9, borderRadius: 5, marginRight: 6 },
-  drink: { gap: 8, padding: 14, borderRadius: R.lg, borderWidth: 2, borderColor: C.paper },
+  tabDot: { width: 9, height: 9, borderRadius: 5, marginRight: 8 },
+  drink: { gap: 8, padding: 12, borderRadius: R.lg, borderWidth: 2, borderColor: C.paper },
   drinkH: { fontFamily: F.display, fontSize: 20, color: C.paper },
   drinkBtn: { flex: 1, minHeight: 64, padding: 12, gap: 2, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', backgroundColor: 'rgba(244,244,245,0.08)' },
   drinkB: { color: C.paper, fontSize: 16, fontWeight: '900' },
   drinkS: { color: C.paper, fontSize: 12, fontWeight: '700', opacity: 0.8, lineHeight: 16 },
   drinkNote: { color: C.muted, fontSize: 12, fontWeight: '700' },
-  resume: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 18, borderRadius: R.xl, borderWidth: 2, borderColor: C.yuru, backgroundColor: alpha(C.yuru, 0.1) },
-  resumeHead: { color: C.yuru, fontSize: 13, fontWeight: '900', letterSpacing: 0.8 },
+  resume: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.xl, borderWidth: 2, borderColor: C.yuru, backgroundColor: alpha(C.yuru, 0.1) },
+  resumeHead: { color: C.yuru, fontSize: 12, fontWeight: '900', letterSpacing: 0.8 },
   resumeTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
   resumeLine: { color: 'rgba(244,244,245,0.8)', fontSize: 14, fontWeight: '700' },
-  resumeGo: { color: C.yuru, fontSize: 15, fontWeight: '900' },
+  resumeGo: { color: C.yuru, fontSize: 14, fontWeight: '900' },
   qp: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.06)', borderWidth: 1, borderColor: 'rgba(244,244,245,0.12)' },
   qpDot: { width: 10, height: 10, borderRadius: 5 },
   qpTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
-  qpSub: { color: 'rgba(244,244,245,0.72)', fontSize: 13, fontWeight: '600' },
+  qpSub: { color: 'rgba(244,244,245,0.72)', fontSize: 12, fontWeight: '600' },
   qpGo: { color: C.yuru, fontSize: 14, fontWeight: '900' },
   medBox: { gap: 12, padding: 16, borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.07)' },
   medTitle: { color: C.paper, fontFamily: F.display, fontSize: 24 },
-  medSub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: -6 },
+  medSub: { color: C.muted, fontSize: 12, fontWeight: '700', marginTop: -8 },
   medN: { flex: 1, paddingVertical: 12, borderRadius: R.md, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', alignItems: 'center' },
-  medNText: { color: C.paper, fontWeight: '900', fontSize: 15 },
-  tabCount: { fontSize: 13, opacity: 0.78 },
+  medNText: { color: C.paper, fontWeight: '900', fontSize: 14 },
+  tabCount: { fontSize: 12, opacity: 0.78 },
   rowItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.06)' },
   rowIc: { width: 44, height: 44, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { color: C.paper, fontSize: 17, fontWeight: '900' },
-  rowDesc: { color: C.muted, fontSize: 15, marginTop: 2 },
-  relRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: -4 },
-  relHead: { width: '100%', color: C.muted, fontSize: 13, fontWeight: '700' },
+  rowTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  rowDesc: { color: C.muted, fontSize: 14, marginTop: 2 },
+  relRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -4 },
+  relHead: { width: '100%', color: C.muted, fontSize: 12, fontWeight: '700' },
   relBtn: { flex: 1, minHeight: 44, paddingHorizontal: 4, borderRadius: 999, borderWidth: 1.5, borderColor: alpha(ROLE.turn, 0.45), alignItems: 'center', justifyContent: 'center' },
   relOn: { backgroundColor: ROLE.turn, borderColor: ROLE.turn },
-  relText: { color: C.paper, fontWeight: '900', fontSize: 13 },
-  hcRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  hcNote: { width: '100%', color: C.muted, fontSize: 13, fontWeight: '700', lineHeight: 18, marginBottom: 2 },
+  relText: { color: C.paper, fontWeight: '900', fontSize: 12 },
+  hcRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  hcNote: { width: '100%', color: C.muted, fontSize: 12, fontWeight: '700', lineHeight: 18, marginBottom: 2 },
   hcBtn: { flex: 1, height: 44, borderRadius: R.md, backgroundColor: 'rgba(244,244,245,0.08)', borderWidth: 1.5, borderColor: 'rgba(244,244,245,0.18)', alignItems: 'center', justifyContent: 'center' },
-  hcText: { color: C.paper, fontWeight: '900', fontSize: 17 },
+  hcText: { color: C.paper, fontWeight: '900', fontSize: 16 },
   rename: { flex: 1, minWidth: 120, height: 44, paddingVertical: 0 },
   rowMetaBox: { alignItems: 'flex-end', gap: 4 },
-  rowBadge: { color: C.paper, fontSize: 13, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.14)', overflow: 'hidden' },
-  rowMeta: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'right' },
+  rowBadge: { color: C.paper, fontSize: 12, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.14)', overflow: 'hidden' },
+  rowMeta: { color: C.muted, fontSize: 12, fontWeight: '700', textAlign: 'right' },
   memPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, paddingLeft: 8, paddingRight: 12, borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.08)' },
-  memPillText: { color: C.paper, fontWeight: '900', fontSize: 15, marginLeft: 4 },
-  memPillSub: { flexShrink: 0, color: C.muted, fontWeight: '700', fontSize: 13, marginLeft: 'auto' },
-  lastNote: { color: '#111214', fontSize: 13, fontWeight: '700', lineHeight: 19 },
+  memPillText: { color: C.paper, fontWeight: '900', fontSize: 14, marginLeft: 4 },
+  memPillSub: { flexShrink: 0, color: C.muted, fontWeight: '700', fontSize: 12, marginLeft: 'auto' },
+  lastNote: { color: '#111214', fontSize: 12, fontWeight: '700', lineHeight: 19 },
   seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.08)' },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: R.md, alignItems: 'center' },
-  segText: { color: C.muted, fontWeight: '900', fontSize: 15 },
+  segText: { color: C.muted, fontWeight: '900', fontSize: 14 },
   dateSw: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderWidth: 2, borderColor: alpha(ROLE.turn, 0.45), backgroundColor: alpha(ROLE.turn, 0.1) },
   dateIc: { width: 36, height: 36, borderRadius: 18, backgroundColor: ROLE.turn, alignItems: 'center', justifyContent: 'center' },
-  dateTitle: { color: C.paper, fontSize: 17, fontWeight: '900' },
-  dateSub: { color: C.muted, fontSize: 13, fontWeight: '700' },
-  lvNote: { color: C.muted, fontWeight: '700', fontSize: 13, opacity: 0.75, marginBottom: -4 },
-  segSub: { color: C.muted, fontWeight: '700', fontSize: 13, opacity: 0.8 },
+  dateTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  dateSub: { color: C.muted, fontSize: 12, fontWeight: '700' },
+  lvNote: { color: C.muted, fontWeight: '700', fontSize: 12, opacity: 0.75, marginBottom: -4 },
+  segSub: { color: C.muted, fontWeight: '700', fontSize: 12, opacity: 0.8 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: R.xl, backgroundColor: C.yuru, shadowColor: '#b8901a', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  heroHead: { color: C.ink, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
-  heroTitle: { color: C.ink, fontFamily: F.display, fontSize: 30, lineHeight: 34 },
-  heroDesc: { color: C.ink, fontSize: 13, fontWeight: '700' },
+  heroHead: { color: C.ink, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
+  heroTitle: { color: C.ink, fontFamily: F.display, fontSize: 32, lineHeight: 34 },
+  heroDesc: { color: C.ink, fontSize: 12, fontWeight: '700' },
   heroGo: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   heroGoText: { color: C.yuru, fontSize: 24 },
   lastGroup: { gap: 8, padding: 16, borderRadius: R.xl, backgroundColor: C.paper, shadowColor: '#9b9ea8', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  lastHead: { color: C.ink, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
+  lastHead: { color: C.ink, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
   lastRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   lastDot: { borderRadius: R.lg, borderWidth: 2, borderColor: C.ink },
-  lastNames: { flex: 1, color: C.ink, fontWeight: '900', fontSize: 17, marginLeft: 6 },
+  lastNames: { flex: 1, color: C.ink, fontWeight: '900', fontSize: 16, marginLeft: 8 },
   lastGoRow: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 4 },
-  lastGo: { color: C.ink, fontFamily: F.display, fontSize: 17 },
+  lastGo: { color: C.ink, fontFamily: F.display, fontSize: 16 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.08)', borderWidth: 1.5, borderColor: 'transparent' },
   chipName: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingLeft: 4, paddingRight: 2 },
-  chipText: { color: C.paper, fontWeight: '900', fontSize: 17, maxWidth: 160 },
-  chipSub: { color: C.muted, fontWeight: '900', fontSize: 13 },
+  chipText: { color: C.paper, fontWeight: '900', fontSize: 16, maxWidth: 160 },
+  chipSub: { color: C.muted, fontWeight: '900', fontSize: 12 },
   detail: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: R.lg, borderWidth: 1.5 },
   tab: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.08)' },
   tabPill: { position: 'absolute', top: 2, bottom: 2, borderRadius: 999 },
-  tabText: { color: C.muted, fontWeight: '900', fontSize: 13 },
+  tabText: { color: C.muted, fontWeight: '900', fontSize: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   card2: { width: '48.5%', minHeight: 120, padding: 12, borderRadius: R.lg, backgroundColor: C.paper, gap: 4, ...SH.press },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   modeIc2: { width: 34, height: 34, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(17,18,20,0.08)' },
-  time: { fontSize: 13, fontWeight: '900', color: '#81858e', backgroundColor: 'rgba(17,18,20,0.06)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  cardTitle: { fontSize: 17, fontWeight: '900', color: C.ink },
-  cardDesc: { fontSize: 13, lineHeight: 16, color: '#54565c' },
+  time: { fontSize: 12, fontWeight: '900', color: '#81858e', backgroundColor: 'rgba(17,18,20,0.06)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  cardTitle: { fontSize: 16, fontWeight: '900', color: C.ink },
+  cardDesc: { fontSize: 12, lineHeight: 16, color: '#54565c' },
   guide: { gap: 8, padding: 16, borderRadius: R.lg, backgroundColor: 'rgba(77,212,255,0.1)', borderWidth: 1, borderColor: 'rgba(77,212,255,0.4)' },
-  guideHead: { color: ROLE.info, fontWeight: '900', fontSize: 15 },
-  guideText: { color: C.paper, fontSize: 13, lineHeight: 20, fontWeight: '700' },
+  guideHead: { color: ROLE.info, fontWeight: '900', fontSize: 14 },
+  guideText: { color: C.paper, fontSize: 12, lineHeight: 20, fontWeight: '700' },
   guideBtn: { alignSelf: 'flex-end', borderRadius: 999, backgroundColor: C.yuru, paddingVertical: 8, paddingHorizontal: 16 },
-  guideBtnText: { color: C.ink, fontSize: 13, fontWeight: '900' },
+  guideBtnText: { color: C.ink, fontSize: 12, fontWeight: '900' },
   wrap: { padding: 16, paddingBottom: 40, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
   logo: { fontFamily: F.display, fontSize: 56, lineHeight: 68, letterSpacing: -1 },
-  todSub: { fontWeight: '900', fontSize: 13, letterSpacing: 2 },
-  catch: { color: C.muted, fontWeight: '900', fontSize: 13, letterSpacing: 1, marginTop: 4 },
+  todSub: { fontWeight: '900', fontSize: 12, letterSpacing: 2 },
+  catch: { color: C.muted, fontWeight: '900', fontSize: 12, letterSpacing: 1, marginTop: 4 },
   iconBtn: { width: 44, height: 44, borderRadius: R.md, backgroundColor: 'rgba(244,244,245,0.08)', alignItems: 'center', justifyContent: 'center' },
   iconText: { color: C.paper, fontSize: 24, fontWeight: '900' },
   steps: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center' },
   stepBar: { width: 22, height: 4, borderRadius: 2, backgroundColor: 'rgba(244,244,245,0.16)' },
   stepOn: { backgroundColor: C.paper },
-  stepLabel: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
-  h2: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 0.5 },
-  stepNum: { color: ROLE.info, fontSize: 17, fontWeight: '900' },
-  stepTitle: { color: C.paper, fontSize: 17, fontWeight: '900' },
-  stepSub: { color: C.muted, fontSize: 13, fontWeight: '700' },
+  stepLabel: { color: C.muted, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
+  h2: { color: C.muted, fontSize: 12, fontWeight: '900', letterSpacing: 0.5 },
+  stepNum: { color: ROLE.info, fontSize: 16, fontWeight: '900' },
+  stepTitle: { color: C.paper, fontSize: 16, fontWeight: '900' },
+  stepSub: { color: C.muted, fontSize: 12, fontWeight: '700' },
   modeIc: { width: 40, height: 40, borderRadius: R.md, backgroundColor: 'rgba(17,18,20,0.08)', alignItems: 'center', justifyContent: 'center' },
   mem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingRight: 8, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', borderRadius: R.md },
   dot: { alignItems: 'center', justifyContent: 'center' },
   dotText: { color: C.ink, fontWeight: '900' },
-  memName: { color: C.paper, fontSize: 17, fontWeight: '700' },
+  memName: { color: C.paper, fontSize: 16, fontWeight: '700' },
   x: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   xText: { color: C.muted, fontSize: 20 },
   ng: { borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
   sex: { flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', borderRadius: 999, overflow: 'hidden' },
   sexBtn: { width: 44, height: 34, alignItems: 'center', justifyContent: 'center' },
   sexSep: { borderLeftWidth: 1, borderLeftColor: 'rgba(244,244,245,0.16)' },
-  sexText: { color: C.muted, fontSize: 13, fontWeight: '900' },
+  sexText: { color: C.muted, fontSize: 12, fontWeight: '900' },
   ngOn: { backgroundColor: C.night, borderColor: C.night },
-  so: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  so: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   soOn: { backgroundColor: ROLE.info, borderColor: ROLE.info },
-  ngText: { color: C.muted, fontSize: 13, fontWeight: '900' },
+  ngText: { color: C.muted, fontSize: 12, fontWeight: '900' },
   row: { flexDirection: 'row', gap: 8 },
   input: {
-    color: C.paper, fontSize: 17, padding: 12, borderRadius: R.md,
+    color: C.paper, fontSize: 16, padding: 12, borderRadius: R.md,
     borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', backgroundColor: 'rgba(244,244,245,0.06)',
   },
-  addMsg: { color: '#ff6b6b', fontSize: 13, fontWeight: '800', marginTop: -4 },
+  addMsg: { color: '#ff6b6b', fontSize: 12, fontWeight: '800', marginTop: -4 },
   addBtn: { backgroundColor: C.paper, borderRadius: R.md, paddingHorizontal: 20, justifyContent: 'center' },
   plus: { width: 54, borderRadius: R.lg, backgroundColor: C.yuru, alignItems: 'center', justifyContent: 'center' },
   memHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  textBtn: { color: C.yuru, fontSize: 13, fontWeight: '900' },
+  textBtn: { color: C.yuru, fontSize: 12, fontWeight: '900' },
   group: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: R.md, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,0.16)' },
-  groupText: { flex: 1, color: C.paper, fontWeight: '900', fontSize: 15 },
+  groupText: { flex: 1, color: C.paper, fontWeight: '900', fontSize: 14 },
   addText: { color: C.ink, fontWeight: '900' },
   dock: { padding: 16, paddingBottom: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   big: {
@@ -1004,28 +1011,28 @@ const s = StyleSheet.create({
   bigText: { fontFamily: F.display, fontSize: 20, color: C.ink },
   mchips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mchip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingLeft: 4, paddingRight: 12, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.08)' },
-  mchipText: { color: C.paper, fontWeight: '900', fontSize: 15 },
+  mchipText: { color: C.paper, fontWeight: '900', fontSize: 14 },
   lv: { flex: 1, borderRadius: R.lg, paddingVertical: 20, alignItems: 'center' },
-  lvText: { fontWeight: '900', fontSize: 17 },
-  lvSub: { fontSize: 13, fontWeight: '700', opacity: 0.75, marginTop: 2 },
+  lvText: { fontWeight: '900', fontSize: 16 },
+  lvSub: { fontSize: 12, fontWeight: '700', opacity: 0.75, marginTop: 2 },
   mode: {
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.paper, borderRadius: R.lg, padding: 20,
     ...SH.press,
   },
   modeTitle: { fontSize: 24, fontWeight: '900', color: C.ink },
-  modeDesc: { fontSize: 13, color: '#54565c', lineHeight: 18 },
+  modeDesc: { fontSize: 12, color: '#54565c', lineHeight: 18 },
   go: { backgroundColor: C.ink, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 16 },
-  goText: { fontFamily: F.display, fontSize: 15, color: C.paper },
-  nightNote: { fontSize: 13, fontWeight: '900' },
+  goText: { fontFamily: F.display, fontSize: 14, color: C.paper },
+  nightNote: { fontSize: 12, fontWeight: '900' },
   nightLv: { flex: 1, borderWidth: 1, borderRadius: R.md, paddingVertical: 12, alignItems: 'center' },
-  nightLvText: { color: C.paper, fontWeight: '900', fontSize: 17 },
-  nightLvSub: { color: C.paper, fontSize: 13, fontWeight: '700' },
-  whisper: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  whisperText: { fontSize: 13, fontWeight: '700', letterSpacing: 1 },
-  note: { color: C.muted, fontSize: 13, lineHeight: 20 },
+  nightLvText: { color: C.paper, fontWeight: '900', fontSize: 16 },
+  nightLvSub: { color: C.paper, fontSize: 12, fontWeight: '700' },
+  whisper: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  whisperText: { fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+  note: { color: C.muted, fontSize: 12, lineHeight: 20 },
   nightTitle: { fontFamily: F.display, fontSize: 72, lineHeight: 80, color: C.night },
-  nightLead: { color: C.paper, fontSize: 17, lineHeight: 28, fontWeight: '700' },
-  nightRule: { color: C.muted, fontSize: 15, lineHeight: 22 },
+  nightLead: { color: C.paper, fontSize: 16, lineHeight: 28, fontWeight: '700' },
+  nightRule: { color: C.muted, fontSize: 14, lineHeight: 22 },
   ghostBtn: { flex: 1, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center', justifyContent: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
 });

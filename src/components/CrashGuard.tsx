@@ -56,9 +56,9 @@ export function withCrashGuard<P extends object>(App: ComponentType<P>) {
 const s = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: '#111214', justifyContent: 'center', padding: 24, gap: 16 },
   card: { backgroundColor: C.cream, borderRadius: R.lg, padding: 24, gap: 12 },
-  title: { fontFamily: F.display, fontSize: 26, color: C.ink, textAlign: 'center' },
+  title: { fontFamily: F.display, fontSize: 24, color: C.ink, textAlign: 'center' },
   body: { fontSize: 16, lineHeight: 24, fontWeight: '700', color: C.ink, textAlign: 'center' },
-  btn: { backgroundColor: C.yuru, borderRadius: R.lg, paddingVertical: 18, alignItems: 'center' },
+  btn: { backgroundColor: C.yuru, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
   btnText: { fontFamily: F.display, fontSize: 20, color: C.ink },
-  note: { color: C.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  note: { color: C.muted, fontSize: 12, fontWeight: '700', textAlign: 'center' },
 });

@@ -114,7 +114,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
               <Text style={[s.swapText, { color: fg }]}>お題を変える</Text>
             </Tap>
           )}
-          <Text style={[s.time, short && { fontSize: 36, marginTop: 6 }, { color: left <= 5 ? T.dangerBright : fg }]}>{left > 0 ? left : '時間！'}</Text>
+          <Text style={[s.time, short && { fontSize: 32, marginTop: 8 }, { color: left <= 5 ? T.dangerBright : fg }]}>{left > 0 ? left : '時間！'}</Text>
           <Note fg={fg}>{prev >= 0 ? `まず「${members[prev].name}の次の、〇〇です」と、前の人の名前を呼んでから` : '名前とお題について、30秒で話して'}</Note>
         </ModeCard>
       );
@@ -198,14 +198,14 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
 
 const s = StyleSheet.create({
   topic: { alignSelf: 'stretch', backgroundColor: '#4dd4ff', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', marginTop: 12 },
-  topicSmall: { fontSize: 13, fontWeight: '900', color: '#111214' },
-  topicText: { fontFamily: F.display, fontSize: 26, color: '#111214', textAlign: 'center' },
+  topicSmall: { fontSize: 12, fontWeight: '900', color: '#111214' },
+  topicText: { fontFamily: F.display, fontSize: 24, color: '#111214', textAlign: 'center' },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, marginTop: 12 },
-  swapText: { fontWeight: '900', fontSize: 15 },
-  time: { fontFamily: F.display, fontSize: 48, marginTop: 12, fontVariant: ['tabular-nums'] },
-  lead: { fontWeight: '900', fontSize: 22, textAlign: 'center', marginTop: 8 },
-  go: { fontFamily: F.display, fontSize: 30, marginVertical: 12, textAlign: 'center' },
-  big: { fontFamily: F.display, fontSize: 52, marginVertical: 12 },
+  swapText: { fontWeight: '900', fontSize: 14 },
+  time: { fontFamily: F.display, fontSize: 40, marginTop: 12, fontVariant: ['tabular-nums'] },
+  lead: { fontWeight: '900', fontSize: 20, textAlign: 'center', marginTop: 8 },
+  go: { fontFamily: F.display, fontSize: 32, marginVertical: 12, textAlign: 'center' },
+  big: { fontFamily: F.display, fontSize: 56, marginVertical: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 },
-  chip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, overflow: 'hidden', fontWeight: '900', fontSize: 16, color: C.ink },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, overflow: 'hidden', fontWeight: '900', fontSize: 16, color: C.ink },
 });

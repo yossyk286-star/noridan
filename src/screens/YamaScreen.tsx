@@ -135,11 +135,11 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
 
 const s = StyleSheet.create({
   topic: { alignSelf: 'stretch', backgroundColor: '#4dd4ff', borderRadius: R.lg, paddingVertical: 16, paddingHorizontal: 20, alignItems: 'center' },
-  topicSmall: { fontSize: 13, fontWeight: '900', color: '#111214' },
-  topicText: { fontFamily: F.display, fontSize: 30, color: '#111214', textAlign: 'center' },
+  topicSmall: { fontSize: 12, fontWeight: '900', color: '#111214' },
+  topicText: { fontFamily: F.display, fontSize: 32, color: '#111214', textAlign: 'center' },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, marginTop: 12 },
-  swapText: { fontWeight: '900', fontSize: 15 },
+  swapText: { fontWeight: '900', fontSize: 14 },
   who: { fontFamily: F.display, fontSize: 56, marginTop: 12, textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
   whoSub: { fontWeight: '900', opacity: 0.7 },
-  ask: { color: '#f4f4f5', fontFamily: F.display, fontSize: 24, marginVertical: 10 },
+  ask: { color: '#f4f4f5', fontFamily: F.display, fontSize: 24, marginVertical: 8 },
 });

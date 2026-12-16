@@ -102,9 +102,9 @@ export default function IcchiScreen({ members, level, night, onQuit, onSettings,
 const s = StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   life: { color: '#e8202a', fontSize: 16, letterSpacing: 2 },
-  q: { fontFamily: F.display, fontSize: 30, lineHeight: 42 },
-  lead: { fontWeight: '900', fontSize: 18, marginVertical: 10 },
+  q: { fontFamily: F.display, fontSize: 32, lineHeight: 42 },
+  lead: { fontWeight: '900', fontSize: 18, marginVertical: 8 },
   row: { flexDirection: 'row', gap: 8 },
-  big: { fontFamily: F.display, fontSize: 64, marginVertical: 12 },
+  big: { fontFamily: F.display, fontSize: 56, marginVertical: 12 },
   result: { fontWeight: '900', fontSize: 16, textAlign: 'center' },
 });

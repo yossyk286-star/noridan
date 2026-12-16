@@ -142,15 +142,15 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  lbl: { fontWeight: '900', fontSize: 13, opacity: 0.7, marginTop: 8 },
-  word: { fontFamily: F.display, fontSize: 48, marginVertical: 8, textAlign: 'center' },
-  left: { fontFamily: F.display, fontSize: 48, marginVertical: 6 },
-  log: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  lbl: { fontWeight: '900', fontSize: 12, opacity: 0.7, marginTop: 8 },
+  word: { fontFamily: F.display, fontSize: 40, marginVertical: 8, textAlign: 'center' },
+  left: { fontFamily: F.display, fontSize: 40, marginVertical: 8 },
+  log: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { fontWeight: '900', fontSize: 12, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(17,18,20,.08)', overflow: 'hidden' },
   ans: { flexDirection: 'row', gap: 8 },
   ansBtn: { flex: 1, minHeight: 60, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   ansText: { fontWeight: '900', fontSize: 18, color: C.ink },
-  lead: { fontWeight: '900', fontSize: 18, marginVertical: 10 },
-  big: { fontFamily: F.display, fontSize: 48, marginVertical: 12, textAlign: 'center' },
+  lead: { fontWeight: '900', fontSize: 18, marginVertical: 8 },
+  big: { fontFamily: F.display, fontSize: 40, marginVertical: 12, textAlign: 'center' },
   result: { fontWeight: '900', fontSize: 16, textAlign: 'center' },
 });

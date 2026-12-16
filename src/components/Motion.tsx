@@ -3,6 +3,7 @@ import type React from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, StyleSheet, useWindowDimensions, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Text } from './JaText';
 import { C, F } from '../theme';
+import Svg, { Path } from 'react-native-svg';
 
 /**
  * 第6弾：アプリ全体の動き（33 広がる札 / 34 スイッチ / 35 起動 / 37 シートを下に引っ張る / 39 数え上げ）
@@ -60,8 +61,8 @@ export function SwipeSheet({ onClose, style, children }: { onClose: () => void; 
   );
 }
 const sh = StyleSheet.create({
-  hit: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 2, paddingBottom: 16, marginTop: -10 },
-  grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(244,244,245,0.25)', marginTop: 10 },
+  hit: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 2, paddingBottom: 16, marginTop: -8 },
+  grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(244,244,245,0.25)', marginTop: 8 },
 });
 
 // ---------- 35 起動：ポンと出る ----------
@@ -149,9 +150,41 @@ export function Plus1({ v }: { v: Animated.Value }) {
   return (
     <Animated.Text
       pointerEvents="none"
-      style={{ position: 'absolute', top: -15, alignSelf: 'center', fontFamily: F.display, fontSize: 17, color: C.blood, opacity: v.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, -12] }) }, { scale: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.5, 1.25, 1] }) }] }}
+      style={{ position: 'absolute', top: -15, alignSelf: 'center', fontFamily: F.display, fontSize: 16, color: C.blood, opacity: v.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, -12] }) }, { scale: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.5, 1.25, 1] }) }] }}
     >
       +1
     </Animated.Text>
+  );
+}
+
+/** next: 数字がくるっと変わる（値が変わった時だけ、下から0.3秒で回って出る） */
+export function RollNum({ n, style }: { n: number | string; style?: StyleProp<TextStyle> }) {
+  const v = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (calm) return;
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 300, easing: Easing.bezier(0.23, 1, 0.32, 1), useNativeDriver: true }).start();
+  }, [n, v]);
+  return (
+    <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }, { perspective: 200 }, { rotateX: v.interpolate({ inputRange: [0, 1], outputRange: ['80deg', '0deg'] }) }] }}>
+      <Text style={style}>{n}</Text>
+    </Animated.View>
+  );
+}
+
+const APath = Animated.createAnimatedComponent(Path);
+/** next: ✓が描かれる（選んだ時に0.3秒で線を引く） */
+export function DrawCheck({ color, size = 20 }: { color: string; size?: number }) {
+  const v = useRef(new Animated.Value(calm ? 0 : 24)).current;
+  useEffect(() => {
+    if (calm) return;
+    Animated.timing(v, { toValue: 0, duration: 300, delay: 40, easing: Easing.bezier(0.23, 1, 0.32, 1), useNativeDriver: false }).start();
+  }, [v]);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <APath d="M5 12.5l4.5 4.5L19 7.5" stroke={color} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="24" strokeDashoffset={v} />
+    </Svg>
   );
 }

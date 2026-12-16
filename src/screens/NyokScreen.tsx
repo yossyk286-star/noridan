@@ -203,9 +203,9 @@ const s = StyleSheet.create({
   zoneRow: { flex: 1, flexDirection: 'row', gap: 12 },
   zone: { flex: 1, borderRadius: R.lg, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   zoneName: { fontFamily: F.display, fontSize: 24, textAlign: 'center' },
-  zoneV: { color: '#fff', fontWeight: '900', fontSize: 15, textAlign: 'center' },
+  zoneV: { color: '#fff', fontWeight: '900', fontSize: 14, textAlign: 'center' },
   count: { position: 'absolute', alignSelf: 'center', top: '45%', fontFamily: F.display, fontSize: 40, color: '#fff', textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
   why: { fontFamily: F.display, fontSize: 56, color: '#ff3b3b', marginBottom: 8 },
-  lose: { color: '#f4f4f5', fontFamily: F.display, fontSize: 24, marginTop: 10 },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  lose: { color: '#f4f4f5', fontFamily: F.display, fontSize: 24, marginTop: 8 },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
 });

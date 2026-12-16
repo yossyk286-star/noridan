@@ -141,10 +141,10 @@ export default function KataScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  lbl: { fontWeight: '900', fontSize: 13, opacity: 0.7, marginTop: 8 },
-  word: { fontFamily: F.display, fontSize: 44, marginVertical: 6, textAlign: 'center' },
+  lbl: { fontWeight: '900', fontSize: 12, opacity: 0.7, marginTop: 8 },
+  word: { fontFamily: F.display, fontSize: 40, marginVertical: 8, textAlign: 'center' },
   rule: { color: '#e8202a', fontWeight: '900', fontSize: 14, marginVertical: 4 },
-  time: { fontFamily: F.display, fontSize: 36, marginVertical: 4 },
+  time: { fontFamily: F.display, fontSize: 32, marginVertical: 4 },
   row: { flexDirection: 'row', gap: 8 },
   big: { fontFamily: F.display, fontSize: 56, marginVertical: 8 },
   logLine: { fontWeight: '900', fontSize: 14 },

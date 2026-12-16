@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import batsuJson from '../data/batsu.json';
 const QUIPS: string[] = batsuJson.quip;
-import { isCalm, Plus1 } from './Motion';
+import { isCalm, Plus1, RollNum } from './Motion';
 import { Tap } from './Tap';
 import { Haptics } from '../lib/vibe';
 import { play } from '../lib/sound';
@@ -36,7 +36,7 @@ export function SegText({ segments: raw, style, underline, fit }: { segments: Se
   return (
     <Text style={style} lineBreakStrategyIOS="standard" {...(fit ? { adjustsFontSizeToFit: true, numberOfLines: 9, minimumFontScale: 0.45 } : null)}>
       {segments.map((s, i) => {
-        if (s.x2 === 'old') return <Text key={i} style={{ color: '#ff6b62', textDecorationLine: 'line-through', textDecorationColor: '#ff2a2a', fontSize: 13 * ((StyleSheet.flatten(style as object) as { fontSize?: number })?.fontSize ?? 20) }}>{s.text}</Text>;
+        if (s.x2 === 'old') return <Text key={i} style={{ color: '#ff6b62', textDecorationLine: 'line-through', textDecorationColor: '#ff2a2a', fontSize: 12 * ((StyleSheet.flatten(style as object) as { fontSize?: number })?.fontSize ?? 20) }}>{s.text}</Text>;
         if (s.x2 === 'new') return <Text key={i} style={{ color: '#ffd23f', backgroundColor: 'rgba(255,42,42,0.32)' }}>{` ${s.text} `}</Text>;
         if (!s.hl) return <Text key={i}>{s.text}</Text>;
         const col = s.who !== undefined ? colorOf(s.who) : ROLE.turn;
@@ -126,7 +126,7 @@ export function ScoreBar({
           <Bump key={i} who={i} n={pen[i]} label={`${members[i].name}${i === doer ? '、今やる人' : ''}、罰${pen[i]}回`} style={[styles.av, { backgroundColor: colorOf(i) }, i === doer && { borderWidth: 3 }]} big={i === doer}
             badge={pen[i] > 0 ? (
               <View style={[styles.cnt, { borderColor: pal.bg }]}>
-                <Text style={styles.cntText}>×{pen[i]}</Text>
+                <RollNum n={`×${pen[i]}`} style={styles.cntText} />
               </View>
             ) : undefined}>
             {kings.includes(i) && <View style={{ position: 'absolute', top: 2, left: 0, right: 0, alignItems: 'center' }} pointerEvents="none"><Crown size={18} /></View>}
@@ -141,20 +141,20 @@ export function ScoreBar({
         ))}
         {hidden > 0 && (
           <Tap onPress={() => setAll(true)} accessibilityLabel={`全員の罰を見る（ほか${hidden}人）`} style={[styles.av, { backgroundColor: pal.chip, borderColor: pal.muted }]}>
-            <Text style={[styles.avText, { color: pal.fg, fontSize: 13 }]}>{`+${hidden}`}</Text>
+            <Text style={[styles.avText, { color: pal.fg, fontSize: 12 }]}>{`+${hidden}`}</Text>
           </Tap>
         )}
       </View>
       {(
         <Tap onPress={onUndo ?? (() => {})} disabled={!onUndo} accessibilityLabel={onUndo ? '1手戻す' : '1手戻す（いまは戻せへん）'} accessibilityState={{ disabled: !onUndo }} style={[styles.undoBtn, { backgroundColor: pal.chip }, !onUndo && { opacity: 0.3 }]}>
           <Icon name="undo" color={pal.fg} size={16} />
-          <Text style={{ fontSize: 15, fontWeight: '900', color: pal.fg }}>戻す</Text>
+          <Text style={{ fontSize: 14, fontWeight: '900', color: pal.fg }}>戻す</Text>
         </Tap>
       )}
       {onEnd && (
         <Tap onPress={medMid ? pressMed : pressEnd} accessibilityLabel={medMid ? '次のゲームへ' : '結果発表'} style={[styles.endBtn, { backgroundColor: pal.chip }]}>
           <Icon name={medMid ? 'next' : 'flag'} color={pal.fg} size={16} />
-          <Text style={{ fontSize: 15, fontWeight: '900', color: pal.fg }}>{medMid ? '次へ' : '結果'}</Text>
+          <Text style={{ fontSize: 14, fontWeight: '900', color: pal.fg }}>{medMid ? '次へ' : '結果'}</Text>
         </Tap>
       )}
       <Tap onPress={onMenu} accessibilityLabel="メニュー" style={[styles.menuBtn, { backgroundColor: pal.chip }]}>
@@ -516,7 +516,7 @@ export function OshiBox({ qs, fg, bg, edge, doer }: { qs: string[]; fg: string; 
     <View style={[styles.oshi, { backgroundColor: alpha(f, 0.07) }]}>
       <Text style={[styles.oshiH, { color: alpha(f, 0.7) }]}>もうひと押し（聞いても流してもOK）</Text>
       {/* next: 縦に3つ積むとお題の字が押し出されるので、横に並べて横スクロール */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {qs.map((q, k) => (
           <Tap key={q} onPress={() => { play('tick'); setOpen(k); }} accessibilityState={{ selected: open === k }} style={[styles.oshiQ, { backgroundColor: open === k ? alpha(edge.slice(0, 7), 0.25) : bg, borderColor: alpha(f, 0.14) }]}>
             <Text style={[styles.oshiQT, { color: fg }]} numberOfLines={1}>{q}</Text>
@@ -1044,7 +1044,7 @@ export function Controls({
               )}
               {st.card.solo && st.rev[st.doer] && (
                 <Tap onPress={flow.startRevenge} style={[styles.subBtn, styles.revenge, { borderColor: pal.cardEdge }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="rev" size={18} color={pal.fg} /><View><Text style={[styles.subText, { color: pal.fg }]}>リベンジ権を使う</Text><Text style={{ color: pal.fg, fontSize: 12, fontWeight: '700', opacity: 0.75 }}>このお題を1回だけ誰かに回せる</Text></View></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="rev" size={18} color={pal.fg} /><View><Text style={[styles.subText, { color: pal.fg }]}>リベンジ権を使う</Text><Text style={{ color: pal.fg, fontSize: 12, fontWeight: '700', opacity: 0.75 }}>このお題を1回だけ誰かに回せる</Text></View></View>
                 </Tap>
               )}
             </View>
@@ -1281,7 +1281,7 @@ export function RulesSheet({ visible, night, onClose, custom }: { visible: boole
             ))}
             <Tap onPress={() => setMore((x) => !x)} style={styles.ruleMore} accessibilityState={{ expanded: more }}>
               <Text style={styles.ruleMoreText}>{`${items.slice(0, 3).map(([h]) => h).join('・')}など細かいルール`}</Text>
-              <Text style={[styles.ruleMoreText, { fontSize: 22 }]}>{more ? '−' : '＋'}</Text>
+              <Text style={[styles.ruleMoreText, { fontSize: 20 }]}>{more ? '−' : '＋'}</Text>
             </Tap>
             {more && items.map(([h, t]) => (
               <View key={h} style={styles.ruleItem}>
@@ -1424,102 +1424,102 @@ export function BigButton({
 
 const styles = StyleSheet.create({
   introRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
-  bigSub: { marginTop: 4, fontSize: 13, fontWeight: '700', textAlign: 'center', opacity: 0.9 },
+  bigSub: { marginTop: 4, fontSize: 12, fontWeight: '700', textAlign: 'center', opacity: 0.9 },
   introBack: { width: 64, borderRadius: R.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  introBackT: { fontSize: 13, fontWeight: '900' },
+  introBackT: { fontSize: 12, fontWeight: '900' },
   x2Meter: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: R.lg, backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 2, borderColor: 'rgba(255,42,42,0.6)' },
-  x2Old: { fontFamily: F.display, fontSize: 17, color: '#ff8a80', opacity: 0.8 },
+  x2Old: { fontFamily: F.display, fontSize: 16, color: '#ff8a80', opacity: 0.8 },
   x2Line: { position: 'absolute', left: -3, right: -3, top: '50%', height: 4, borderRadius: 2, backgroundColor: '#ff2a2a' },
-  x2New: { fontFamily: F.display, fontSize: 30, lineHeight: 36, color: '#ffd23f', textShadowColor: 'rgba(255,210,63,0.8)', textShadowRadius: 12 },
-  x2Badge: { backgroundColor: '#ff2a2a', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginLeft: 6 },
-  x2BadgeText: { color: '#fff', fontFamily: F.display, fontSize: 15 },
+  x2New: { fontFamily: F.display, fontSize: 32, lineHeight: 36, color: '#ffd23f', textShadowColor: 'rgba(255,210,63,0.8)', textShadowRadius: 12 },
+  x2Badge: { backgroundColor: '#ff2a2a', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginLeft: 8 },
+  x2BadgeText: { color: '#fff', fontFamily: F.display, fontSize: 14 },
   frame: { borderWidth: 3, zIndex: 10 },
   roundEnd: { flexDirection: 'row', gap: 12, alignItems: 'stretch' },
   roundEndGhost: { flex: 1, borderWidth: 2, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  roundEndGhostText: { fontSize: 15, fontWeight: '900' },
+  roundEndGhostText: { fontSize: 14, fontWeight: '900' },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  score: { gap: 6, paddingVertical: 12, paddingLeft: 4, paddingRight: 4, alignItems: 'center' },
+  score: { gap: 8, paddingVertical: 12, paddingLeft: 4, paddingRight: 4, alignItems: 'center' },
   av: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111214' },
-  avText: { color: '#111214', fontWeight: '900', fontSize: 15 },
+  avText: { color: '#111214', fontWeight: '900', fontSize: 14 },
   cnt: { position: 'absolute', bottom: -7, left: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e8202a', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  cntText: { color: '#fff', fontSize: 13, fontWeight: '900' },
+  cntText: { color: '#fff', fontSize: 12, fontWeight: '900' },
   endBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 74, height: 37, borderRadius: R.md },
   rvDot: { position: 'absolute', top: -5, right: -6, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  rvText: { fontSize: 13, fontWeight: '900' },
-  quip: { color: '#8a6a00', fontSize: 15, fontWeight: '900', opacity: 0.85 },
+  rvText: { fontSize: 12, fontWeight: '900' },
+  quip: { color: '#8a6a00', fontSize: 14, fontWeight: '900', opacity: 0.85 },
   teamLine: { position: 'absolute', left: 6, right: 6, bottom: -8, height: 4, borderRadius: 2 },
   undoBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 58, height: 37, borderRadius: R.md },
   menuBtn: { width: 44, height: 44, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center' },
   nextUp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  nextText: { fontSize: 13, fontWeight: '900' },
+  nextText: { fontSize: 12, fontWeight: '900' },
   avSm: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  avSmText: { color: '#111214', fontSize: 13, fontWeight: '900' },
+  avSmText: { color: '#111214', fontSize: 12, fontWeight: '900' },
   stack: { position: 'absolute', left: 14, right: 14, top: 14, bottom: 11, borderRadius: R.xl },
   tools: { flexDirection: 'row', gap: 8 },
   pill: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999 },
-  pillText: { fontWeight: '900', fontSize: 13 },
+  pillText: { fontWeight: '900', fontSize: 12 },
   round: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  flipIcon: { fontSize: 17, fontWeight: '900' },
+  flipIcon: { fontSize: 16, fontWeight: '900' },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderStyle: 'dashed', borderRadius: R.md, padding: 12 },
-  ruleHead: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
-  ruleText: { fontSize: 13, fontWeight: '700' },
+  ruleHead: { fontSize: 12, fontWeight: '900', letterSpacing: 0.3 },
+  ruleText: { fontSize: 12, fontWeight: '700' },
   card: { flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: R.xl, borderWidth: 3, padding: 20, gap: 12 },
-  nowLine: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.md, backgroundColor: '#111214', marginTop: -4 },
-  nowHead: { color: '#ffd23f', fontSize: 13, fontWeight: '900' },
+  nowLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, backgroundColor: '#111214', marginTop: -4 },
+  nowHead: { color: '#ffd23f', fontSize: 12, fontWeight: '900' },
   nowText: { color: '#f4f4f5', fontSize: 14, fontWeight: '900', flex: 1 },
-  oshi: { gap: 4, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R.md, marginBottom: 8, flexShrink: 0 },
+  oshi: { gap: 4, paddingVertical: 8, paddingHorizontal: 8, borderRadius: R.md, marginBottom: 8, flexShrink: 0 },
   oshiH: { fontSize: 12, fontWeight: '700' },
   oshiQ: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
-  oshiQT: { fontSize: 15, fontWeight: '900' },
+  oshiQT: { fontSize: 14, fontWeight: '900' },
   oshiWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 },
-  oshiBig: { borderRadius: R.xl, borderWidth: 3, padding: 24, gap: 14, alignItems: 'center', minHeight: 360, justifyContent: 'center' },
-  oshiBigT: { fontFamily: F.display, fontSize: 30, lineHeight: 42, textAlign: 'center' },
-  oshiNote: { fontSize: 13, lineHeight: 22, textAlign: 'center' },
+  oshiBig: { borderRadius: R.xl, borderWidth: 3, padding: 24, gap: 12, alignItems: 'center', minHeight: 360, justifyContent: 'center' },
+  oshiBigT: { fontFamily: F.display, fontSize: 32, lineHeight: 42, textAlign: 'center' },
+  oshiNote: { fontSize: 12, lineHeight: 22, textAlign: 'center' },
   oshiBack: { marginTop: 8, minWidth: 140, minHeight: 44, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  pracBar: { alignSelf: 'flex-start', backgroundColor: '#7cf06b', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
-  pracT: { color: '#0f2a0a', fontSize: 13, fontWeight: '900' },
+  pracBar: { alignSelf: 'flex-start', backgroundColor: '#7cf06b', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  pracT: { color: '#0f2a0a', fontSize: 12, fontWeight: '900' },
   cardFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 'auto' },
-  thinkT: { fontSize: 13, fontWeight: '900' },
+  thinkT: { fontSize: 12, fontWeight: '900' },
   thinkTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
   thinkFill: { height: '100%', borderRadius: 4 },
-  notMe: { paddingVertical: 8, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5 },
-  notMeT: { fontSize: 13, fontWeight: '900' },
+  notMe: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5 },
+  notMeT: { fontSize: 12, fontWeight: '900' },
   cardHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 8, rowGap: 8 },
-  kind: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3, opacity: 0.7 },
-  no: { fontSize: 13, fontWeight: '900', letterSpacing: 1, opacity: 0.6, fontVariant: ['tabular-nums'] },
+  kind: { fontSize: 12, fontWeight: '900', letterSpacing: 0.3, opacity: 0.7 },
+  no: { fontSize: 12, fontWeight: '900', letterSpacing: 1, opacity: 0.6, fontVariant: ['tabular-nums'] },
   badge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { fontSize: 13, fontWeight: '900' },
+  badgeText: { fontSize: 12, fontWeight: '900' },
   cardBody: { flex: 1, justifyContent: 'center' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0, maxWidth: '100%' },
   whoDot: { width: 12, height: 12, borderRadius: 6 },
   whoName: { fontFamily: F.display, fontSize: 24, lineHeight: 32, flexShrink: 1 },
-  whoLabel: { fontSize: 13, fontWeight: '900' },
-  tag: { flexShrink: 0, fontSize: 13, fontWeight: '900', letterSpacing: 1, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', opacity: 0.8 },
+  whoLabel: { fontSize: 12, fontWeight: '900' },
+  tag: { flexShrink: 0, fontSize: 12, fontWeight: '900', letterSpacing: 1, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', opacity: 0.8 },
   coach: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: R.lg, backgroundColor: '#222225', borderWidth: 1, borderColor: 'rgba(255,210,63,0.35)' },
   coachArrow: { position: 'absolute', top: -7, left: 28, width: 12, height: 12, backgroundColor: '#222225', borderLeftWidth: 1, borderTopWidth: 1, borderColor: 'rgba(255,210,63,0.35)', transform: [{ rotate: '45deg' }] },
-  coachText: { flex: 1, color: '#f4f4f5', fontSize: 13, fontWeight: '700', lineHeight: 20 },
+  coachText: { flex: 1, color: '#f4f4f5', fontSize: 12, fontWeight: '700', lineHeight: 20 },
   coachBtn: { borderRadius: 999, backgroundColor: '#ffd23f', paddingVertical: 8, paddingHorizontal: 12 },
-  coachBtnText: { color: '#111214', fontSize: 13, fontWeight: '900' },
+  coachBtnText: { color: '#111214', fontSize: 12, fontWeight: '900' },
   ruleItem: { padding: 12, borderRadius: R.md, backgroundColor: 'rgba(244,244,245,0.06)' },
-  rulesLead: { color: 'rgba(244,244,245,0.6)', fontSize: 13, marginTop: -4 },
-  ruleKey: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  rulesLead: { color: 'rgba(244,244,245,0.6)', fontSize: 12, marginTop: -4 },
+  ruleKey: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   ruleKeyIc: { width: 52, height: 52, borderRadius: R.md, backgroundColor: '#ffd23f', alignItems: 'center', justifyContent: 'center' },
   ruleKeyBig: { color: '#f4f4f5', fontSize: 18, fontWeight: '900', lineHeight: 25 },
   ruleKeySub: { color: 'rgba(244,244,245,0.7)', fontSize: 14 },
-  ruleMore: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: R.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,0.25)' },
+  ruleMore: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 48, paddingHorizontal: 12, borderRadius: R.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,0.25)' },
   ruleMoreText: { color: '#f4f4f5', fontSize: 14, fontWeight: '900', flexShrink: 1 },
-  ruleItemHead: { color: ROLE.info, fontWeight: '900', fontSize: 15 },
-  ruleItemText: { color: 'rgba(244,244,245,0.85)', fontSize: 13, lineHeight: 20, marginTop: 2 },
+  ruleItemHead: { color: ROLE.info, fontWeight: '900', fontSize: 14 },
+  ruleItemText: { color: 'rgba(244,244,245,0.85)', fontSize: 12, lineHeight: 20, marginTop: 2 },
   ruleOut: { borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
-  ruleOutText: { fontSize: 13, fontWeight: '900' },
+  ruleOutText: { fontSize: 12, fontWeight: '900' },
   sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 36, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  sheetLabel: { color: '#ff6b6b', fontSize: 13, fontWeight: '900', letterSpacing: 3 },
-  sheetRule: { color: 'rgba(244,244,245,0.62)', fontSize: 13, lineHeight: 20 },
-  sheetTitle: { color: '#f4f4f5', fontSize: 17, fontWeight: '900' },
+  sheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 32, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheetLabel: { color: '#ff6b6b', fontSize: 12, fontWeight: '900', letterSpacing: 3 },
+  sheetRule: { color: 'rgba(244,244,245,0.62)', fontSize: 12, lineHeight: 20 },
+  sheetTitle: { color: '#f4f4f5', fontSize: 16, fontWeight: '900' },
   sheetChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sheetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingVertical: 12, paddingRight: 16, paddingLeft: 12, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.08)' },
-  sheetChipText: { color: '#f4f4f5', fontWeight: '900', fontSize: 15 },
+  sheetChipText: { color: '#f4f4f5', fontWeight: '900', fontSize: 14 },
   dot: { width: 12, height: 12, borderRadius: 6 },
   sheetGhost: { borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
   sheetGhostText: { color: '#f4f4f5', fontWeight: '900' },
@@ -1529,90 +1529,90 @@ const styles = StyleSheet.create({
   sheetBigText: { fontFamily: F.display, fontSize: 20, color: '#111214' },
   verdict: { flex: 1, borderRadius: R.lg, paddingVertical: 16, paddingHorizontal: 8, alignItems: 'center', gap: 2, ...SH.press },
   verdictTitle: { fontSize: 20, fontWeight: '900', lineHeight: 26 },
-  verdictSub: { fontSize: 13, fontWeight: '900', opacity: 0.8 },
+  verdictSub: { fontSize: 12, fontWeight: '900', opacity: 0.8 },
   gmWho: { position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center', gap: 8, zIndex: 2 },
-  gmChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingRight: 16, borderRadius: 999, maxWidth: '92%' },
-  gmChipT: { color: '#111214', fontWeight: '900', fontSize: 15 },
+  gmChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingRight: 16, borderRadius: 999, maxWidth: '92%' },
+  gmChipT: { color: '#111214', fontWeight: '900', fontSize: 14 },
   gmIni: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#111214', alignItems: 'center', justifyContent: 'center' },
-  gmIniT: { fontWeight: '900', fontSize: 13 },
-  gmSub: { fontSize: 13, fontWeight: '900', opacity: 0.75 },
-  whoChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3, paddingLeft: 3, paddingRight: 12, borderRadius: 999, alignSelf: 'flex-start' },
+  gmIniT: { fontWeight: '900', fontSize: 12 },
+  gmSub: { fontSize: 12, fontWeight: '900', opacity: 0.75 },
+  whoChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 3, paddingLeft: 3, paddingRight: 12, borderRadius: 999, alignSelf: 'flex-start' },
   whoIni: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#111214', alignItems: 'center', justifyContent: 'center' },
-  whoIniT: { fontWeight: '900', fontSize: 11 },
-  whoChipT: { color: '#111214', fontWeight: '900', fontSize: 13 },
+  whoIniT: { fontWeight: '900', fontSize: 12 },
+  whoChipT: { color: '#111214', fontWeight: '900', fontSize: 12 },
   gachaTextOne: { fontSize: 27, lineHeight: 38, textAlign: 'center' },
   swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginVertical: -4 },
-  verdictHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  verdictHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   verdictFoot: { flexDirection: 'row', alignItems: 'center', marginTop: -4 },
   footSide: { flex: 1, flexDirection: 'row' },
-  footUndo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: R.full, borderWidth: 1.5 },
-  footUndoT: { fontSize: 13, fontWeight: '900' },
+  footUndo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: R.full, borderWidth: 1.5 },
+  footUndoT: { fontSize: 12, fontWeight: '900' },
   outToast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, borderRadius: R.lg, backgroundColor: '#f4f4f5' },
-  outToastT: { flex: 1, color: '#111214', fontWeight: '900', fontSize: 13 },
+  outToastT: { flex: 1, color: '#111214', fontWeight: '900', fontSize: 12 },
   outToastBtn: { minHeight: 40, paddingHorizontal: 16, borderRadius: R.full, backgroundColor: '#111214', justifyContent: 'center' },
-  outToastBtnT: { color: '#ffd23f', fontWeight: '900', fontSize: 13 },
+  outToastBtnT: { color: '#ffd23f', fontWeight: '900', fontSize: 12 },
   outRing: { width: 28, height: 4, borderRadius: 2, backgroundColor: 'rgba(17,18,20,0.15)', overflow: 'hidden' },
   outRingFill: { height: 4, backgroundColor: '#111214' },
-  swipeHintText: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
-  link: { fontSize: 13, fontWeight: '900', textDecorationLine: 'underline', opacity: 0.8, padding: 8 },
-  swStamp: { position: 'absolute', top: 46, fontFamily: F.display, fontSize: 30, paddingHorizontal: 12, paddingVertical: 2, borderWidth: 4, borderRadius: R.md, overflow: 'hidden' },
+  swipeHintText: { fontSize: 12, fontWeight: '900', letterSpacing: 0.3 },
+  link: { fontSize: 12, fontWeight: '900', textDecorationLine: 'underline', opacity: 0.8, padding: 8 },
+  swStamp: { position: 'absolute', top: 46, fontFamily: F.display, fontSize: 32, paddingHorizontal: 12, paddingVertical: 2, borderWidth: 4, borderRadius: R.md, overflow: 'hidden' },
   stampOk: { left: 18, color: '#1aa64b', borderColor: '#1aa64b', transform: [{ rotate: '-12deg' }] },
   stampNg: { right: 18, color: PEN_RED, borderColor: PEN_RED, transform: [{ rotate: '12deg' }] },
   mirror: { transform: [{ rotate: '180deg' }] },
-  mirrorText: { fontSize: 15, lineHeight: 20 },
+  mirrorText: { fontSize: 14, lineHeight: 20 },
   dualLine: { borderTopWidth: 2, borderStyle: 'dashed', opacity: 0.22 },
   /** お題文は読みやすい太ゴシック（名前・見出しは看板文字のまま） */
-  cardText: { fontWeight: '900', fontSize: 30, lineHeight: 48 },
-  helpBox: { backgroundColor: '#f4f4f5', borderRadius: R.md, padding: 14, gap: 8, alignItems: 'stretch' },
+  cardText: { fontWeight: '900', fontSize: 32, lineHeight: 48 },
+  helpBox: { backgroundColor: '#f4f4f5', borderRadius: R.md, padding: 12, gap: 8, alignItems: 'stretch' },
   helpTitle: { color: '#111214', fontSize: 20, fontWeight: '900', textAlign: 'center' },
-  helpNote: { color: 'rgba(17,18,20,0.7)', fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  helpWho: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
+  helpNote: { color: 'rgba(17,18,20,0.7)', fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  helpWho: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   helpMain: { backgroundColor: '#ffd23f', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   helpAlt: { backgroundColor: 'rgba(17,18,20,0.08)', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  helpAltText: { color: '#111214', fontSize: 15, fontWeight: '900', textAlign: 'center' },
+  helpAltText: { color: '#111214', fontSize: 14, fontWeight: '900', textAlign: 'center' },
   passBtn: { marginLeft: 62, alignSelf: 'flex-start', borderWidth: 1.5, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 12, opacity: 0.9 },
-  passText: { fontSize: 15, fontWeight: '900' },
-  passSub: { fontSize: 13, fontWeight: '700', opacity: 0.7 },
+  passText: { fontSize: 14, fontWeight: '900' },
+  passSub: { fontSize: 12, fontWeight: '700', opacity: 0.7 },
   gachaWhoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mark: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  markText: { fontSize: 13, fontWeight: '900' },
+  markText: { fontSize: 12, fontWeight: '900' },
   batsuHead: { fontFamily: F.display, fontSize: 24, color: '#e8202a', letterSpacing: 2 },
   gachaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  gachaWho: { fontSize: 13, fontWeight: '900', letterSpacing: 1, opacity: 0.7 },
+  gachaWho: { fontSize: 12, fontWeight: '900', letterSpacing: 1, opacity: 0.7 },
   gachaText: { fontFamily: F.display, fontSize: 24, lineHeight: 32 },
-  pickLead: { textAlign: 'center', fontSize: 17, lineHeight: 26, fontWeight: '700' },
+  pickLead: { textAlign: 'center', fontSize: 16, lineHeight: 26, fontWeight: '700' },
   pickWinner: { fontSize: 24, fontWeight: '900', color: '#ffd23f' },
   pickOpt: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 16, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)', backgroundColor: 'rgba(255,255,255,0.08)' },
   pickAB: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#e8202a', alignItems: 'center', justifyContent: 'center' },
-  pickABText: { color: '#fff', fontWeight: '900', fontSize: 17 },
-  pickText: { fontFamily: F.display, fontSize: 17, lineHeight: 26 },
+  pickABText: { color: '#fff', fontWeight: '900', fontSize: 16 },
+  pickText: { fontFamily: F.display, fontSize: 16, lineHeight: 26 },
   penQRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  penQ: { fontSize: 17, fontWeight: '900' },
-  penQSub: { fontSize: 13, fontWeight: '700', letterSpacing: 0.3 },
+  penQ: { fontSize: 16, fontWeight: '900' },
+  penQSub: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
   penGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   penTile: { width: '31.5%', minHeight: 64, borderRadius: R.lg, borderWidth: 2, borderBottomWidth: 6, paddingVertical: 8, paddingHorizontal: 12, justifyContent: 'center', overflow: 'hidden' },
-  penName: { fontSize: 17, fontWeight: '900' },
-  penMeta: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
+  penName: { fontSize: 16, fontWeight: '900' },
+  penMeta: { fontSize: 12, fontWeight: '900', opacity: 0.7 },
   stamp: { position: 'absolute', right: 6, top: '50%', marginTop: -15, width: 30, height: 30, borderRadius: 15, borderWidth: 3, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-14deg' }] },
-  stampText: { fontFamily: F.display, fontSize: 15 },
-  penHead: { fontSize: 13, fontWeight: '900', letterSpacing: 1.5, marginBottom: 8 },
+  stampText: { fontFamily: F.display, fontSize: 14 },
+  penHead: { fontSize: 12, fontWeight: '900', letterSpacing: 1.5, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingVertical: 12, paddingRight: 16, paddingLeft: 12, borderRadius: 999 },
   chipDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.25)' },
-  chipText: { fontWeight: '900', fontSize: 15 },
-  chipN: { fontSize: 13, opacity: 0.7 },
+  chipText: { fontWeight: '900', fontSize: 14 },
+  chipN: { fontSize: 12, opacity: 0.7 },
   choices: { flexDirection: 'row', gap: 12 },
   choice: { flex: 1, borderRadius: R.lg, borderWidth: 2, paddingVertical: 16, paddingHorizontal: 12, alignItems: 'center', gap: 4 },
-  choiceHot: { fontSize: 17, fontWeight: '900' },
-  choiceTitle: { fontWeight: '900', fontSize: 15 },
-  choiceSub: { fontSize: 13, fontWeight: '700', opacity: 0.75, textAlign: 'center' },
+  choiceHot: { fontSize: 16, fontWeight: '900' },
+  choiceTitle: { fontWeight: '900', fontSize: 14 },
+  choiceSub: { fontSize: 12, fontWeight: '700', opacity: 0.75, textAlign: 'center' },
   subActs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   subBtn: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1.5, borderColor: 'rgba(244,244,245,0.35)' },
   revenge: { borderWidth: 1.5 },
-  subText: { fontWeight: '900', fontSize: 15 },
+  subText: { fontWeight: '900', fontSize: 14 },
   ghost: { borderWidth: 2, borderRadius: R.lg, padding: 16, alignItems: 'center' },
   ghostText: { fontWeight: '900' },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700', letterSpacing: 0.3 },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
   big: {
     paddingVertical: 20, borderRadius: R.lg, alignItems: 'center',
     ...SH.press,

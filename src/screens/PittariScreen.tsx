@@ -57,18 +57,18 @@ function NumberLine({ rows, answer, members, losers, fg }: { rows: { i: number; 
         {marks.map((m, k) => (
           <View key={k} style={{ position: 'absolute', left: m.x, top: 56, width: 0, alignItems: 'center' }}>
             <View style={{ position: 'absolute', top: -9, width: m.ans ? 24 : 18, height: m.ans ? 24 : 18, marginTop: m.ans ? -3 : 0, borderRadius: m.ans ? 6 : 9, backgroundColor: m.c, borderWidth: 3, borderColor: '#111214', transform: [{ rotate: m.ans ? '45deg' : '0deg' }] }} />
-            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 9, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#111214', fontSize: 13, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e8202a' }} numberOfLines={1}>{m.t}</Text>
+            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#111214', fontSize: 12, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e8202a' }} numberOfLines={1}>{m.t}</Text>
           </View>
         ))}
       </View>
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={{ color: fg, opacity: 0.7, fontSize: 13, fontWeight: '900', minWidth: 76 }}>一番近い</Text>
+          <Text style={{ color: fg, opacity: 0.7, fontSize: 12, fontWeight: '900', minWidth: 76 }}>一番近い</Text>
           <Text style={[s.nfChip, { backgroundColor: colorOf(near.i) }]}>{`${members[near.i].name}${near.d === 0 ? '（ピッタリ！）' : `（あと${num(near.d)}）`}`}</Text>
         </View>
         {far.d !== near.d && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <Text style={{ color: fg, opacity: 0.7, fontSize: 13, fontWeight: '900', minWidth: 76 }}>一番遠い</Text>
+            <Text style={{ color: fg, opacity: 0.7, fontSize: 12, fontWeight: '900', minWidth: 76 }}>一番遠い</Text>
             <Text style={[s.nfChip, { backgroundColor: colorOf(far.i) }]}>{`${members[far.i].name}（${num(far.d)}ズレ）${losers.includes(far.i) ? '→ 罰' : ''}`}</Text>
           </View>
         )}
@@ -363,34 +363,34 @@ export default function PittariScreen({ members, level, night, onQuit, onSetting
 const PT_CAP: Record<string, number> = { '時間': 24, '%': 100, '歳': 120, 'cm': 250, '分': 1440, '県': 47, '点': 100 };
 
 const s = StyleSheet.create({
-  capNote: { textAlign: 'center', fontSize: 13, fontWeight: '800' },
-  nfChip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', color: '#111214', fontSize: 15, fontWeight: '900' },
+  capNote: { textAlign: 'center', fontSize: 12, fontWeight: '800' },
+  nfChip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', color: '#111214', fontSize: 14, fontWeight: '900' },
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   no: { fontFamily: F.display, fontSize: 24 },
-  tag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  qBig: { fontFamily: F.display, fontSize: 30, lineHeight: 48 },
+  tag: { fontSize: 12, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  qBig: { fontFamily: F.display, fontSize: 32, lineHeight: 48 },
   qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 28 },
-  small: { fontSize: 13, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
+  small: { fontSize: 12, fontWeight: '700', opacity: 0.65, lineHeight: 18 },
   voter: { fontFamily: F.display, fontSize: 24 },
-  voterSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
+  voterSub: { fontFamily: undefined, fontSize: 12, fontWeight: '900' },
   disp: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 4 },
-  dispLab: { fontSize: 13, fontWeight: '900', opacity: 0.65 },
+  dispLab: { fontSize: 12, fontWeight: '900', opacity: 0.65 },
   dispRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, maxWidth: '100%' },
   dispNum: { fontFamily: F.display, fontSize: 68, flexShrink: 1 },
-  dispUnit: { fontWeight: '900', fontSize: 17 },
+  dispUnit: { fontWeight: '900', fontSize: 16 },
   pad: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   key: { width: '31.5%', height: 50, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: F.display, fontSize: 24 },
-  keyFn: { fontSize: 17, fontWeight: '900', opacity: 0.8 },
+  keyFn: { fontSize: 16, fontWeight: '900', opacity: 0.8 },
   ansRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8 },
   ansNum: { fontFamily: F.display, fontSize: 56 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6 },
-  rowName: { flex: 1, fontWeight: '900', fontSize: 15 },
+  rowName: { flex: 1, fontWeight: '900', fontSize: 14 },
   rowNum: { fontFamily: F.display, fontSize: 24 },
-  rowDiff: { width: 76, textAlign: 'right', fontSize: 13, fontWeight: '900', opacity: 0.8 },
-  stamp: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 21, fontFamily: F.display, fontSize: 13, transform: [{ rotate: '-14deg' }] },
-  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  rowDiff: { width: 76, textAlign: 'right', fontSize: 12, fontWeight: '900', opacity: 0.8 },
+  stamp: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: '#ff3b3b', color: '#ff3b3b', textAlign: 'center', lineHeight: 21, fontFamily: F.display, fontSize: 12, transform: [{ rotate: '-14deg' }] },
+  rule: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, fontSize: 12, fontWeight: '900', overflow: 'hidden' },
   ruleBad: { backgroundColor: 'rgba(255,59,59,0.14)', color: T.dangerDeep },
   ruleGood: { backgroundColor: 'rgba(60,180,110,0.18)', color: '#2fbf6f' },
 });

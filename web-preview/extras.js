@@ -479,7 +479,7 @@ function vPresets() {
   return `<p class="sheet-sec">今日はどんな集まり？<small>まとめて変わる。あとで1つずつ変えてもOK</small></p>
   <div class="preset-grid" role="group" aria-label="今日はどんな集まり">${PRESETS.map(([k, t, sub]) => {
     const dis = k === "date" && S.members.length !== 2;
-    return `<button data-act="preset" data-v="${k}" aria-pressed="${on === k}" ${dis ? "disabled" : ""}><b>${t}</b><small>${dis ? "2人の時だけ" : nwJoin(sub)}</small></button>`;
+    return `<button data-act="preset" data-v="${k}" aria-pressed="${on === k}" ${dis ? "disabled" : ""}>${on === k ? `<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : ""}<b>${t}</b><small>${dis ? "2人の時だけ" : nwJoin(sub)}</small></button>`;
   }).join("")}</div>`;
 }
 function applyPreset(k) {

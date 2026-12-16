@@ -206,7 +206,7 @@ const s = StyleSheet.create({
   bigSub: { fontSize: 24 },
   call: { fontFamily: F.display, fontSize: 40, lineHeight: 52, textAlign: 'center' },
   king: { fontSize: 24, fontWeight: '900', textAlign: 'center' },
-  small: { fontSize: 13, fontWeight: '800', opacity: 0.6 },
+  small: { fontSize: 12, fontWeight: '800', opacity: 0.6 },
   cmd: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 8 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 6, backgroundColor: 'rgba(136,136,136,0.08)' },
@@ -214,5 +214,5 @@ const s = StyleSheet.create({
   nm: { fontSize: 20, fontWeight: '900' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5 },
-  chipT: { fontSize: 15, fontWeight: '900' },
+  chipT: { fontSize: 14, fontWeight: '900' },
 });

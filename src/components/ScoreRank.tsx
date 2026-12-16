@@ -30,10 +30,10 @@ export function ScoreRank({ members, score, losers, rv, fg, title, foot }: { mem
 }
 
 const s = StyleSheet.create({
-  title: { fontSize: 13, fontWeight: '800', opacity: 0.7, textAlign: 'center', marginBottom: 8 },
+  title: { fontSize: 12, fontWeight: '800', opacity: 0.7, textAlign: 'center', marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12 },
-  rk: { width: 22, fontSize: 15, fontWeight: '900' },
-  nm: { flex: 1, fontSize: 17, fontWeight: '900' },
+  rk: { width: 22, fontSize: 14, fontWeight: '900' },
+  nm: { flex: 1, fontSize: 16, fontWeight: '900' },
   v: { fontFamily: F.display, fontSize: 20 },
   foot: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginTop: 8 },
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Text } from './JaText';
+import { Empty } from './Empty';
 import { Tap } from './Tap';
 import { C, R, bodyFont } from '../theme';
 import { CARDS, clearUsed, setMine, setMyMix, unblockCard, usedCount, type MyMix } from '../lib/game';
@@ -31,7 +32,7 @@ function MyList({ kind, onChange }: { kind: 'odai' | 'batsu'; onChange: () => vo
           </View>
         ))
       ) : (
-        <Text style={s.note}>{kind === 'odai' ? '例：部長のモノマネで乾杯の音頭' : '例：次の乾杯の音頭をとる'}</Text>
+        <Empty kind="first" title={kind === 'odai' ? 'まだ0枚。身内ネタを1つ書いてみよ' : 'まだ0枚。オリジナルの罰を1つ'} body={kind === 'odai' ? '例：部長のモノマネで乾杯の音頭' : '例：次の乾杯の音頭をとる'} />
       )}
       <View style={s.addRow}>
         <TextInput value={text} onChangeText={setText} maxLength={120} placeholder={kind === 'odai' ? 'お題を書く' : '罰を書く'} placeholderTextColor={C.muted} style={[s.input, bodyFont()]} onSubmitEditing={add} returnKeyType="done" />
@@ -89,25 +90,25 @@ export function CardSettings() {
 
 const s = StyleSheet.create({
   box: { gap: 8, padding: 12, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)' },
-  h: { color: C.paper, fontSize: 15, fontWeight: '900' },
-  count: { color: C.muted, fontSize: 13, fontWeight: '800' },
+  h: { color: C.paper, fontSize: 14, fontWeight: '900' },
+  count: { color: C.muted, fontSize: 12, fontWeight: '800' },
   li: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 12, borderRadius: R.sm, backgroundColor: 'rgba(244,244,245,0.06)' },
-  liText: { flex: 1, color: C.paper, fontSize: 14, lineHeight: 20, paddingVertical: 6 },
+  liText: { flex: 1, color: C.paper, fontSize: 14, lineHeight: 20, paddingVertical: 8 },
   del: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   delText: { color: C.paper, fontSize: 18, fontWeight: '900', opacity: 0.8 },
   back: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: R.sm, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)' },
-  backText: { color: C.paper, fontSize: 13, fontWeight: '900' },
+  backText: { color: C.paper, fontSize: 12, fontWeight: '900' },
   addRow: { flexDirection: 'row', gap: 8 },
   input: { flex: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', color: C.paper, fontSize: 16, backgroundColor: 'rgba(0,0,0,0.25)' },
   addBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: R.md, backgroundColor: C.yuru, justifyContent: 'center' },
-  addText: { color: C.ink, fontSize: 15, fontWeight: '900' },
+  addText: { color: C.ink, fontSize: 14, fontWeight: '900' },
   xBtn: { alignSelf: 'flex-start', minHeight: 44, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,0.3)', justifyContent: 'center' },
-  xText: { color: C.paper, fontSize: 13, fontWeight: '900' },
+  xText: { color: C.paper, fontSize: 12, fontWeight: '900' },
   xSub: { color: C.muted, fontSize: 12, fontWeight: '700' },
-  note: { color: C.muted, fontSize: 13, fontWeight: '700', lineHeight: 19 },
+  note: { color: C.muted, fontSize: 12, fontWeight: '700', lineHeight: 19 },
   mixRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  mixLabel: { color: C.muted, fontSize: 13, fontWeight: '800', paddingHorizontal: 4 },
+  mixLabel: { color: C.muted, fontSize: 12, fontWeight: '800', paddingHorizontal: 4 },
   mixBtn: { flex: 1, paddingVertical: 8, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', alignItems: 'center' },
   mixOn: { backgroundColor: C.cream, borderColor: 'transparent' },
-  mixText: { color: C.paper, fontSize: 15, fontWeight: '900' },
+  mixText: { color: C.paper, fontSize: 14, fontWeight: '900' },
 });

@@ -221,8 +221,8 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
               c.owner != null && c.owner >= 0 ? (
                 /* 案55 取ったカードは取った人の色・名前・マークで盤に残す */
                 <View style={[s.mc, { backgroundColor: alpha(colorOf(c.owner), 0.82), gap: 2 }]}>
-                  {!c.skull && <Text style={[s.ch, { color: '#111214', fontSize: 28, opacity: 0.85 }]}>{c.ch}</Text>}
-                  <Text style={{ color: '#111214', fontSize: 13, fontWeight: '900', maxWidth: '94%' }} numberOfLines={1}>{members[c.owner].name}</Text>
+                  {!c.skull && <Text style={[s.ch, { color: '#111214', fontSize: 24, opacity: 0.85 }]}>{c.ch}</Text>}
+                  <Text style={{ color: '#111214', fontSize: 12, fontWeight: '900', maxWidth: '94%' }} numberOfLines={1}>{members[c.owner].name}</Text>
                 </View>
               ) : (
                 <View style={[s.mc, s.gone, { borderColor: alpha('#f4f4f5', 0.15) }]} />
@@ -339,33 +339,33 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   title: { fontFamily: F.display, fontSize: 24 },
-  how: { fontSize: 17, fontWeight: '700', lineHeight: 24 },
-  small: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
+  how: { fontSize: 16, fontWeight: '700', lineHeight: 24 },
+  small: { fontSize: 12, fontWeight: '700', opacity: 0.7, lineHeight: 18 },
   lvBox: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, gap: 2 },
-  lvText: { fontSize: 15, fontWeight: '900' },
+  lvText: { fontSize: 14, fontWeight: '900' },
   info: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   who: { fontFamily: F.display, fontSize: 24, flexShrink: 1 },
-  whoSub: { fontFamily: undefined, fontSize: 13, fontWeight: '900' },
-  hint: { fontSize: 15, fontWeight: '900' },
+  whoSub: { fontFamily: undefined, fontSize: 12, fontWeight: '900' },
+  hint: { fontSize: 14, fontWeight: '900' },
   scores: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sc: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5 },
   scDot: { width: 9, height: 9, borderRadius: 5 },
-  scText: { fontSize: 13, fontWeight: '900' },
-  scV: { fontFamily: F.display, fontSize: 15 },
+  scText: { fontSize: 12, fontWeight: '900' },
+  scV: { fontFamily: F.display, fontSize: 14 },
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'stretch' },
   cell: { width: '25%', padding: 4 },
   mc: { flex: 1, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   down: { borderWidth: 3, borderColor: 'rgba(0,0,0,0.18)' },
   q: { fontFamily: F.display, fontSize: 24, color: 'rgba(0,0,0,0.35)' },
-  ch: { fontFamily: F.display, fontSize: 30, lineHeight: 40 },
+  ch: { fontFamily: F.display, fontSize: 32, lineHeight: 40 },
   mk: { width: '72%', aspectRatio: 1, maxHeight: '80%', borderRadius: 999, borderWidth: 3, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
   gone: { borderWidth: 1.5, borderStyle: 'dashed' },
   ownerDot: { width: 14, height: 14, borderRadius: 7, opacity: 0.7 },
-  foot: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  foot: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6 },
-  rowName: { fontWeight: '900', fontSize: 17, flexShrink: 1 },
+  rowName: { fontWeight: '900', fontSize: 16, flexShrink: 1 },
   rowV: { fontFamily: F.display, fontSize: 24 },
   sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 16, paddingBottom: 36, gap: 12, borderWidth: 4, borderBottomWidth: 0, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 16, paddingBottom: 32, gap: 12, borderWidth: 4, borderBottomWidth: 0, width: '100%', maxWidth: 560, alignSelf: 'center' },
   skullHead: { fontFamily: F.display, fontSize: 24, textAlign: 'center' },
 });

@@ -129,9 +129,9 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  q: { fontFamily: F.display, fontSize: 28, lineHeight: 40, marginVertical: 8 },
+  q: { fontFamily: F.display, fontSize: 24, lineHeight: 40, marginVertical: 8 },
   lead: { fontWeight: '900', fontSize: 20, textAlign: 'center', marginTop: 12 },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 16 },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700', paddingVertical: 16 },
   swap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, marginTop: 12 },
-  swapText: { fontWeight: '900', fontSize: 15 },
+  swapText: { fontWeight: '900', fontSize: 14 },
 });

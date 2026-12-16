@@ -87,7 +87,7 @@ function PracticeSw({ fg, turn }: { fg: string; turn: boolean }) {
     play('tick');
   };
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Tap onPress={flip} accessibilityRole="switch" accessibilityState={{ checked: on }} style={[s.prac, !on && s.pracOff]}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[s.pracH, { color: fg }]}>{turn ? '最初の1周は練習' : '最初の1回戦は練習'}</Text>
@@ -128,14 +128,14 @@ export function IntroCard({ pal, mode, tag, children }: { pal: Pal; mode: Mode; 
         {medley && (
           <View style={{ gap: 8, marginTop: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Text style={{ color: fg, fontSize: 13, fontWeight: '900' }}>{`メドレー ${medley.idx + 1} / ${medley.total}`}</Text>
+              <Text style={{ color: fg, fontSize: 12, fontWeight: '900' }}>{`メドレー ${medley.idx + 1} / ${medley.total}`}</Text>
               <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: alpha('#888888', 0.2), overflow: 'hidden' }}>
                 <View style={{ width: `${((medley.idx + 1) / medley.total) * 100}%`, height: '100%', borderRadius: 4, backgroundColor: ROLE.info }} />
               </View>
             </View>
             <View style={{ padding: 12, borderRadius: R.md, backgroundColor: alpha('#888888', 0.1) }}>
-              <Text style={{ color: fg, fontSize: 13, fontWeight: '700', opacity: 0.65 }}>このあと</Text>
-              <Text style={{ color: fg, fontSize: 15, fontWeight: '800' }}>{medley.rest.length ? medley.rest.join(' → ') : '最後のゲーム'}</Text>
+              <Text style={{ color: fg, fontSize: 12, fontWeight: '700', opacity: 0.65 }}>このあと</Text>
+              <Text style={{ color: fg, fontSize: 14, fontWeight: '800' }}>{medley.rest.length ? medley.rest.join(' → ') : '最後のゲーム'}</Text>
             </View>
             {medley.rest.length > 0 && !!onMedNext && (
               <Pressable onPress={onMedNext} hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }} style={{ alignSelf: 'flex-start' }}>
@@ -172,7 +172,7 @@ export function HandWho({ members, i, sub, fg, compact }: { members: Member[]; i
       <View style={[s.handDot, { backgroundColor: colorOf(i) }, compact && { width: 40, height: 40, borderRadius: 20 }]}>
         <Text style={[s.handDotText, iniFit(initialOf(members, i)), compact && { fontSize: 18 }]}>{initialOf(members, i)}</Text>
       </View>
-      <Text style={[s.handName, { color: fg }, compact && { fontSize: 26, lineHeight: 32 }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
+      <Text style={[s.handName, { color: fg }, compact && { fontSize: 24, lineHeight: 32 }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
       {!!sub && <Text style={[s.handSub, { color: fg }]}>{sub}</Text>}
     </View>
   );
@@ -342,7 +342,7 @@ export function NameTiles({ members, list, fg, onPress, count, cols = 2, fill }:
     <View style={[s.tiles, { gap: 12 }, fill && { flex: 1, flexDirection: 'column', flexWrap: 'nowrap' }]}>
       {list.map((i) => (
         <Tap key={i} onPress={() => onPress(i)} style={({ pressed }) => [s.nameTile, { width: `${100 / cols - 3}%` as const, backgroundColor: colorOf(i) }, fill && { width: '100%', flex: 1 }, pressed && s.nameTileDown]}>
-          <Text style={[s.nameTileText, fill && { fontSize: 26 }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
+          <Text style={[s.nameTileText, fill && { fontSize: 24 }]} numberOfLines={1} adjustsFontSizeToFit>{members[i].name}</Text>
           {count && !!count(i) && <Text style={s.nameTileCount}>{count(i)}</Text>}
         </Tap>
       ))}
@@ -377,8 +377,8 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
         {members.map((m, j) =>
           j === skip ? null : (
             <View key={j} style={[s.wordCell, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.07) }]}>
-              <Text style={[s.wordName, { color: fg, fontSize: 13 }]} numberOfLines={1}>{m.name}</Text>
-              <Text style={[s.word, { color: fg, fontSize: 17 }]} numberOfLines={2}>{words[j]}</Text>
+              <Text style={[s.wordName, { color: fg, fontSize: 12 }]} numberOfLines={1}>{m.name}</Text>
+              <Text style={[s.word, { color: fg, fontSize: 16 }]} numberOfLines={2}>{words[j]}</Text>
             </View>
           ),
         )}
@@ -391,7 +391,7 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
         j === skip ? null : (
           <View key={j} style={[s.wordRow, big && { paddingVertical: 20 }, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.07) }]}>
             <Text style={[s.wordName, { color: fg }]} numberOfLines={1}>{m.name}</Text>
-            <Text style={[s.word, big && { fontSize: 30 }, { color: fg, flexShrink: 1, textAlign: 'right' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{words[j]}</Text>
+            <Text style={[s.word, big && { fontSize: 32 }, { color: fg, flexShrink: 1, textAlign: 'right' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{words[j]}</Text>
           </View>
         ),
       )}
@@ -443,81 +443,81 @@ export const ms = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
-  prac: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 2, borderColor: 'rgba(63,191,47,0.55)', backgroundColor: 'rgba(124,240,107,0.18)' },
+  prac: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 2, borderColor: 'rgba(63,191,47,0.55)', backgroundColor: 'rgba(124,240,107,0.18)' },
   pracOff: { borderColor: 'rgba(136,136,136,0.3)', backgroundColor: 'transparent' },
   pracH: { fontSize: 16, fontWeight: '900' },
-  pracS: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
+  pracS: { fontSize: 12, fontWeight: '700', opacity: 0.75 },
   pracNote: { fontSize: 12, opacity: 0.7, textAlign: 'center' },
   card: { flex: 1, borderRadius: R.xl, borderWidth: 2, padding: 20, gap: 12, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
   last10: { borderColor: '#e8202a', borderWidth: 4, shadowColor: '#e8202a', shadowOpacity: 0.7, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
-  prog: { fontSize: 13, fontWeight: '900', letterSpacing: 1, opacity: 0.65, textAlign: 'center' },
-  note: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center' },
+  prog: { fontSize: 12, fontWeight: '900', letterSpacing: 1, opacity: 0.65, textAlign: 'center' },
+  note: { fontSize: 12, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center' },
   lead: { fontFamily: F.display, fontSize: 24, lineHeight: 36, textAlign: 'center' },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
-  countHint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  waitBar: { minHeight: 58, borderWidth: 2, borderStyle: 'dashed', borderRadius: R.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, flexWrap: 'wrap' },
+  countHint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
+  waitBar: { minHeight: 58, borderWidth: 2, borderStyle: 'dashed', borderRadius: R.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, flexWrap: 'wrap' },
   waitDot: { width: 6, height: 6, borderRadius: 3 },
-  waitText: { fontSize: 15, fontWeight: '900', textAlign: 'center', opacity: 0.85 },
+  waitText: { fontSize: 14, fontWeight: '900', textAlign: 'center', opacity: 0.85 },
   handDot: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  handDotText: { fontFamily: F.display, fontSize: 30, color: '#111214' },
+  handDotText: { fontFamily: F.display, fontSize: 32, color: '#111214' },
   handName: { fontFamily: F.display, fontSize: 40, maxWidth: '100%' },
-  handSub: { fontSize: 17, fontWeight: '900' },
+  handSub: { fontSize: 16, fontWeight: '900' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { minHeight: 58, borderRadius: R.lg, borderWidth: 2, borderBottomWidth: 6, paddingHorizontal: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   tileDown: { borderBottomWidth: 3, marginTop: 3 },
-  nameTile: { minHeight: 66, borderRadius: 14, borderWidth: 2.5, borderColor: '#111214', borderBottomWidth: 5, paddingHorizontal: 10, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  nameTile: { minHeight: 66, borderRadius: 14, borderWidth: 2.5, borderColor: '#111214', borderBottomWidth: 5, paddingHorizontal: 8, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', gap: 2 },
   nameTileDown: { borderBottomWidth: 2.5, transform: [{ translateY: 2.5 }] },
-  nameTileText: { color: '#111214', fontSize: 22, fontWeight: '900', textAlign: 'center', maxWidth: '100%' },
-  nameTileCount: { color: '#111214', fontSize: 13, fontWeight: '900', opacity: 0.75 },
+  nameTileText: { color: '#111214', fontSize: 20, fontWeight: '900', textAlign: 'center', maxWidth: '100%' },
+  nameTileCount: { color: '#111214', fontSize: 12, fontWeight: '900', opacity: 0.75 },
   tileDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  tileIni: { fontSize: 15, fontWeight: '900', color: '#111214' },
-  tileName: { fontSize: 17, fontWeight: '900' },
-  tileCount: { fontSize: 13, fontWeight: '900', opacity: 0.7, alignSelf: 'flex-end' },
+  tileIni: { fontSize: 14, fontWeight: '900', color: '#111214' },
+  tileName: { fontSize: 16, fontWeight: '900' },
+  tileCount: { fontSize: 12, fontWeight: '900', opacity: 0.7, alignSelf: 'flex-end' },
   wordCell: { width: '48.5%', paddingVertical: 8, paddingHorizontal: 12, borderRadius: R.md, borderLeftWidth: 5 },
   peek: { alignSelf: 'stretch', flexGrow: 1, minHeight: 200, justifyContent: 'center', alignItems: 'center' },
   peekCover: { borderRadius: R.lg, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
-  peekText: { fontSize: 26, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
-  peekSub: { fontSize: 15, fontWeight: '900', opacity: 0.75 },
-  peekNote: { fontSize: 13, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center', marginTop: 4 },
+  peekText: { fontSize: 24, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
+  peekSub: { fontSize: 14, fontWeight: '900', opacity: 0.75 },
+  peekNote: { fontSize: 12, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center', marginTop: 4 },
   wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6 },
-  wordName: { fontWeight: '900', fontSize: 15, flexShrink: 1 },
+  wordName: { fontWeight: '900', fontSize: 14, flexShrink: 1 },
   word: { fontFamily: F.display, fontSize: 24 },
   introTitle: { fontFamily: F.display, fontSize: 24 },
-  introTag: { fontSize: 13, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  introTag: { fontSize: 12, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   ho: { ...StyleSheet.absoluteFillObject, zIndex: 30, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24 },
   hoTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  hoTopText: { fontWeight: '900', fontSize: 15, color: '#111214', opacity: 0.75 },
+  hoTopText: { fontWeight: '900', fontSize: 14, color: '#111214', opacity: 0.75 },
   hoMid: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   hoNext: { fontWeight: '900', fontSize: 24, letterSpacing: 4, color: '#111214' },
   hoDot: { width: 140, height: 140, borderRadius: 70, alignItems: 'center', justifyContent: 'center' },
   hoDotText: { fontFamily: F.display, fontSize: 70 },
   hoName: { fontFamily: F.display, fontSize: 76, lineHeight: 90, color: '#111214', maxWidth: '100%' },
   hoPassBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(17,18,20,0.12)', paddingVertical: 8, paddingHorizontal: 20, borderRadius: 999 },
-  hoPass: { fontWeight: '900', fontSize: 17, color: '#111214' },
+  hoPass: { fontWeight: '900', fontSize: 16, color: '#111214' },
   hoBtn: { backgroundColor: '#111214', borderRadius: R.xl, paddingVertical: 20, alignItems: 'center' },
   hoBtnText: { fontFamily: F.display, fontSize: 24, color: '#ffffff' },
   hoAfter: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' },
-  hoAfterText: { fontWeight: '900', fontSize: 15, color: '#111214' },
+  hoAfterText: { fontWeight: '900', fontSize: 14, color: '#111214' },
   hoAv: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111214' },
-  hoAvText: { fontWeight: '900', fontSize: 13, color: '#111214' },
+  hoAvText: { fontWeight: '900', fontSize: 12, color: '#111214' },
   dealCover: { ...StyleSheet.absoluteFillObject, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16 },
   dealDot: { width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center' },
   dealDotText: { fontFamily: F.display, fontSize: 56 },
   dealName: { fontFamily: F.display, fontSize: 56, lineHeight: 72, color: '#111214', maxWidth: '100%' },
   komaRow: { flexDirection: 'row', gap: 16, alignItems: 'center', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 12 },
   komaIc: { width: 58, height: 58, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
-  komaNo: { position: 'absolute', left: -7, top: -7, width: 24, height: 24, borderRadius: 12, overflow: 'hidden', backgroundColor: '#111214', color: '#ffffff', fontFamily: F.display, fontSize: 13, lineHeight: 24, textAlign: 'center' },
+  komaNo: { position: 'absolute', left: -7, top: -7, width: 24, height: 24, borderRadius: 12, overflow: 'hidden', backgroundColor: '#111214', color: '#ffffff', fontFamily: F.display, fontSize: 12, lineHeight: 24, textAlign: 'center' },
   komaBig: { fontSize: 20, lineHeight: 26, fontWeight: '900' },
-  komaSub: { fontSize: 13, lineHeight: 18, fontWeight: '700', opacity: 0.62 },
-  komaMore: { fontSize: 13, fontWeight: '900', opacity: 0.7, textDecorationLine: 'underline', paddingVertical: 4 },
+  komaSub: { fontSize: 12, lineHeight: 18, fontWeight: '700', opacity: 0.62 },
+  komaMore: { fontSize: 12, fontWeight: '900', opacity: 0.7, textDecorationLine: 'underline', paddingVertical: 4 },
   lvBox: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, gap: 2 },
-  lvText: { fontSize: 15, fontWeight: '900' },
-  lvNote: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
+  lvText: { fontSize: 14, fontWeight: '900' },
+  lvNote: { fontSize: 12, fontWeight: '700', opacity: 0.75 },
   roul: { borderWidth: 2, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', gap: 4 },
   roulDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   roulDotText: { fontFamily: F.display, fontSize: 20, color: '#111214' },
-  roulName: { fontSize: 13, fontWeight: '900' },
+  roulName: { fontSize: 12, fontWeight: '900' },
   outline: { flex: 1, borderWidth: 1.5, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center' },
-  outlineText: { fontWeight: '900', fontSize: 15 },
+  outlineText: { fontWeight: '900', fontSize: 14 },
 });

@@ -482,7 +482,7 @@ const fx = StyleSheet.create({
   bombFuse: { position: 'absolute', left: 60, top: 12, width: 14, height: 3, borderRadius: 2, backgroundColor: '#c9a46a', transform: [{ rotate: '-35deg' }] },
   spark: { position: 'absolute', left: 66, top: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#ffd23f', borderWidth: 3, borderColor: '#ff7a1a' },
   coin: { width: 86, height: 86, borderRadius: 43, backgroundColor: '#ffd23f', borderWidth: 5, borderColor: '#e8b52a', alignItems: 'center', justifyContent: 'center' },
-  coinText: { fontFamily: F.display, fontSize: 30, color: '#6b4a00' },
+  coinText: { fontFamily: F.display, fontSize: 32, color: '#6b4a00' },
   fuse: { width: 46, height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.15)' },
   fuseRow: { flexDirection: 'row', gap: 4, height: 6 },
   fuseDash: { width: 6, height: 6 },

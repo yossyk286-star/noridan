@@ -134,7 +134,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
       ) : (
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`「${topic}」`}</Prog>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             {voters.map((i) => <View key={i} style={{ width: 28, height: 6, borderRadius: 3, backgroundColor: votes[i] ? alpha(fg, 0.7) : i === cur ? colorOf(cur) : alpha(fg, 0.18) }} />)}
           </View>
           <View style={[s.avBig, { backgroundColor: colorOf(cur) }]}><Text style={s.avBigT}>{initialOf(members, cur)}</Text></View>
@@ -188,18 +188,18 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
 }
 
 const s = StyleSheet.create({
-  avBig: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  avBig: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   avBigT: { fontFamily: F.display, fontSize: 40, color: '#111214' },
-  who: { fontFamily: F.display, fontSize: 38, lineHeight: 48, maxWidth: '100%' },
+  who: { fontFamily: F.display, fontSize: 40, lineHeight: 48, maxWidth: '100%' },
   judgeBtn: { flex: 1, minHeight: 96, borderRadius: R.lg, borderWidth: 2.5, borderColor: '#111214', borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center' },
-  judgeT: { color: '#fff', fontSize: 26, fontWeight: '900' },
-  label: { fontSize: 13, fontWeight: '800', opacity: 0.6, textAlign: 'center' },
+  judgeT: { color: '#fff', fontSize: 24, fontWeight: '900' },
+  label: { fontSize: 12, fontWeight: '800', opacity: 0.6, textAlign: 'center' },
   topic: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },
-  mode: { alignSelf: 'center', marginTop: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, overflow: 'hidden', color: '#fff', fontSize: 17, fontWeight: '900' },
+  mode: { alignSelf: 'center', marginTop: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, overflow: 'hidden', color: '#fff', fontSize: 16, fontWeight: '900' },
   lead: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },
   verdict: { fontFamily: F.display, fontSize: 56, lineHeight: 64 },
   vrow: { flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'stretch', gap: 8, paddingVertical: 8, paddingHorizontal: 8, borderRadius: R.md, borderLeftWidth: 5, backgroundColor: 'rgba(136,136,136,0.08)' },
   vname: { flex: 1, alignSelf: 'center', fontSize: 20, fontWeight: '900' },
   vbtn: { width: 84, borderRadius: R.md, borderWidth: 1.5, borderColor: 'rgba(136,136,136,0.4)', alignItems: 'center', justifyContent: 'center' },
-  vbtnT: { fontSize: 17, fontWeight: '900' },
+  vbtnT: { fontSize: 16, fontWeight: '900' },
 });

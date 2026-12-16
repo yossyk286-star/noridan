@@ -218,7 +218,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.small, { color: fg }]}>{item.q}</Text>
           <Text style={[s.small, { color: fg }]}>正解は</Text>
           {/* 案54 正解の言葉を一番大きく。「誰も正解できず」「○○が正解」は下に小さく */}
-          <Text style={[s.ans, { color: fg, fontSize: 52, lineHeight: 66 }]} numberOfLines={2} adjustsFontSizeToFit>{item.a[0]}</Text>
+          <Text style={[s.ans, { color: fg, fontSize: 56, lineHeight: 66 }]} numberOfLines={2} adjustsFontSizeToFit>{item.a[0]}</Text>
           <Text style={[s.verdictS, { color: ok ? '#fff' : '#d4232b', backgroundColor: ok ? '#1f9d55' : alpha('#888888', 0.15) }]}>{ok ? `${members[buzz].name}正解！+1点` : '誰も正解できず'}</Text>
         </ModeCard>
       );
@@ -255,23 +255,23 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  q: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginVertical: 6 },
-  small: { fontSize: 15, fontWeight: '800', opacity: 0.7, textAlign: 'center' },
-  ans: { fontFamily: F.display, fontSize: 30, lineHeight: 42, textAlign: 'center' },
-  verdictS: { fontSize: 17, fontWeight: '900', paddingVertical: 6, paddingHorizontal: 14, borderRadius: 999, overflow: 'hidden', marginTop: 8 },
-  verdict: { fontFamily: F.display, fontSize: 30, lineHeight: 38 },
-  note: { fontSize: 13, fontWeight: '700', opacity: 0.7, textAlign: 'center', marginTop: 6 },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  how: { fontSize: 13, lineHeight: 21, fontWeight: '700', alignSelf: 'stretch' },
-  tip: { fontSize: 15, lineHeight: 21, textAlign: 'center', fontWeight: '700' },
+  q: { fontFamily: F.display, fontSize: 24, lineHeight: 30, textAlign: 'center', marginVertical: 8 },
+  small: { fontSize: 14, fontWeight: '800', opacity: 0.7, textAlign: 'center' },
+  ans: { fontFamily: F.display, fontSize: 32, lineHeight: 42, textAlign: 'center' },
+  verdictS: { fontSize: 16, fontWeight: '900', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', marginTop: 8 },
+  verdict: { fontFamily: F.display, fontSize: 32, lineHeight: 38 },
+  note: { fontSize: 12, fontWeight: '700', opacity: 0.7, textAlign: 'center', marginTop: 8 },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
+  how: { fontSize: 12, lineHeight: 21, fontWeight: '700', alignSelf: 'stretch' },
+  tip: { fontSize: 14, lineHeight: 21, textAlign: 'center', fontWeight: '700' },
   tipB: { color: '#e8202a', fontWeight: '900' },
   who: { fontSize: 20, fontWeight: '900', textAlign: 'center' },
-  whoName: { fontFamily: F.display, fontSize: 30 },
+  whoName: { fontFamily: F.display, fontSize: 32 },
   zones: { flex: 1, width: '100%', gap: 8 },
   zRow: { flex: 1, flexDirection: 'row', gap: 8 },
   zone: { flex: 1, minHeight: 56, borderWidth: 3, borderStyle: 'dashed', borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   zName: { fontFamily: F.display, fontSize: 20 },
-  zPt: { fontSize: 13, fontWeight: '900' },
+  zPt: { fontSize: 12, fontWeight: '900' },
   opt: { flex: 1, minHeight: 52, justifyContent: 'center', borderWidth: 2, borderBottomWidth: 6, borderRadius: R.lg, paddingVertical: 8, paddingHorizontal: 16 },
   optDown: { borderBottomWidth: 3, marginTop: 3 },
   optT: { fontSize: 24, fontWeight: '900' },

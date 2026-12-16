@@ -162,15 +162,15 @@ export default function AruScreen({ members, level, night, onQuit, onSettings, o
 }
 
 const s = StyleSheet.create({
-  q: { fontFamily: F.display, fontSize: 30, lineHeight: 42 },
+  q: { fontFamily: F.display, fontSize: 32, lineHeight: 42 },
   lead: { fontWeight: '900', fontSize: 18, marginTop: 8 },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 16 },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700', paddingVertical: 16 },
   ans: { flexDirection: 'row', gap: 12, marginTop: 16 },
   ansBtn: { flex: 1, minHeight: 96, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center', ...SH.press },
-  ansText: { fontFamily: F.display, fontSize: 34, color: C.ink },
+  ansText: { fontFamily: F.display, fontSize: 32, color: C.ink },
   nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   num: { minWidth: 64, flexGrow: 1, minHeight: 60, borderRadius: R.lg, backgroundColor: C.yuru, alignItems: 'center', justifyContent: 'center', ...SH.pressSm },
   numText: { fontFamily: F.display, fontSize: 24, color: C.ink },
-  big: { fontFamily: F.display, fontSize: 64, marginVertical: 12 },
+  big: { fontFamily: F.display, fontSize: 56, marginVertical: 12 },
   result: { fontWeight: '900', fontSize: 16, textAlign: 'center' },
 });

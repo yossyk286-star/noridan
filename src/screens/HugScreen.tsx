@@ -189,13 +189,13 @@ export default function HugScreen({ members, level, night, onQuit, onSettings, o
 
 const s = StyleSheet.create({
   duo: { flexDirection: 'row', alignItems: 'center', width: '100%' },
-  x: { fontFamily: F.display, fontSize: 30, color: C.deep },
+  x: { fontFamily: F.display, fontSize: 32, color: C.deep },
   lim: { fontFamily: F.display, fontSize: 40, lineHeight: 50, color: '#fff' },
-  small: { fontSize: 13, fontWeight: '700', opacity: 0.65, color: '#fff' },
+  small: { fontSize: 12, fontWeight: '700', opacity: 0.65, color: '#fff' },
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140, color: '#fff' },
   go: { fontFamily: F.display, fontSize: 40, lineHeight: 52, color: C.deep },
   target: { fontFamily: F.display, fontSize: 24, lineHeight: 30, color: '#fff' },
-  hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   num: { fontFamily: F.display, fontSize: 84, lineHeight: 92, fontVariant: ['tabular-nums'] },
   unit: { fontSize: 24, opacity: 0.6 },
   verdict: { fontFamily: F.display, fontSize: 40, lineHeight: 44 },

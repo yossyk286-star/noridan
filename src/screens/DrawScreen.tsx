@@ -251,7 +251,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal}>
           <ScrollView contentContainerStyle={{ gap: 12, alignItems: 'center' }}>
             <Prog fg={fg}>{`第${round}回戦`}</Prog>
-            <Text style={[s.by, { color: fg, fontSize: 15, opacity: 0.8 }]}>{`お題「${word}」→ 最後は「${last?.type === 'guess' ? last.val : '絵'}」`}</Text>
+            <Text style={[s.by, { color: fg, fontSize: 14, opacity: 0.8 }]}>{`お題「${word}」→ 最後は「${last?.type === 'guess' ? last.val : '絵'}」`}</Text>
             <Text style={s.q}>戦犯は誰？</Text>
             <Text style={[s.by, { color: fg, opacity: 0.75 }]}>ズラしたと思う人を押して（何人でも）</Text>
             <View style={s.pick}>
@@ -297,21 +297,21 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
-  src: { fontSize: 17, fontWeight: '900', textAlign: 'center' },
+  src: { fontSize: 16, fontWeight: '900', textAlign: 'center' },
   canvas: { width: '100%', aspectRatio: 1, borderRadius: R.md, overflow: 'hidden', backgroundColor: '#fff' },
-  time: { fontSize: 15, fontWeight: '900', textAlign: 'center' },
+  time: { fontSize: 14, fontWeight: '900', textAlign: 'center' },
   input: { borderWidth: 2, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, fontSize: 20, fontWeight: '900', textAlign: 'center' },
   row: { flexDirection: 'row', gap: 8 },
-  by: { fontSize: 13, fontWeight: '900' },
+  by: { fontSize: 12, fontWeight: '900' },
   word: { fontFamily: F.display, fontSize: 24, lineHeight: 34 },
   verdict: { fontFamily: F.display, fontSize: 40, lineHeight: 52 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5 },
-  chipT: { fontSize: 15, fontWeight: '900' },
+  chipT: { fontSize: 14, fontWeight: '900' },
   q: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: '#e8202a', textAlign: 'center' },
   pick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' },
   pickBtn: { width: '48%', flexGrow: 1, minHeight: 64, borderRadius: R.lg, borderWidth: 2.5, paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  pickTag: { fontSize: 13, fontWeight: '900', color: '#e8202a', backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 8, overflow: 'hidden' },
+  pickTag: { fontSize: 12, fontWeight: '900', color: '#e8202a', backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 8, overflow: 'hidden' },
   pickName: { fontFamily: F.display, fontSize: 20, lineHeight: 26 },
-  pickSub: { fontSize: 13, fontWeight: '900', opacity: 0.75 },
+  pickSub: { fontSize: 12, fontWeight: '900', opacity: 0.75 },
 });

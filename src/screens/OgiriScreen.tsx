@@ -123,8 +123,8 @@ export default function OgiriScreen({ members, level, night, onQuit, onSettings,
 }
 
 const s = StyleSheet.create({
-  q: { fontFamily: F.display, fontSize: 30, lineHeight: 42 },
-  time: { fontFamily: F.display, fontSize: 28, textAlign: 'center', marginVertical: 6 },
-  big: { fontFamily: F.display, fontSize: 44, marginVertical: 12, textAlign: 'center' },
+  q: { fontFamily: F.display, fontSize: 32, lineHeight: 42 },
+  time: { fontFamily: F.display, fontSize: 24, textAlign: 'center', marginVertical: 8 },
+  big: { fontFamily: F.display, fontSize: 40, marginVertical: 12, textAlign: 'center' },
   result: { fontWeight: '900', fontSize: 16, textAlign: 'center' },
 });
