@@ -180,6 +180,9 @@ function toast(text, kind = "") {
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), kind ? 12000 : 3500);
 }
 
+// next: 結果発表に移る時は、ふつうのお知らせ（「練習はここまで」など）を消す。終電・お水のお知らせは残す
+function hideToast() { const el = document.getElementById("toast"); if (el && !/\b(train|water)\b/.test(el.className)) el.classList.remove("on"); }
+
 // ---------- 17 幹事の道具 ----------
 // 席替え・役割決め・順番決め・二次会の投票。名前はもう入ってるので、そのまま使える
 const KJ_ROLES = ["注文係", "会計係", "写真係", "乾杯の音頭", "二次会の店探し", "タクシー呼ぶ係", "お水を配る係", "盛り上げ係"];

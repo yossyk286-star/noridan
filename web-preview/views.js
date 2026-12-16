@@ -3739,7 +3739,7 @@ function undoGame() {
   render(true);
 }
 
-function endGame() { stopTimer(); clearTimeout(S.holdT); S.hold = null; S.menu = false; S.ask = null; S.askBar = false; S.inout = false; applyAdds(); tallyRecord(); S.shareMsg = ""; S.screen = "result"; render(true); }
+function endGame() { stopTimer(); clearTimeout(S.holdT); S.hold = null; S.menu = false; S.ask = null; S.askBar = false; S.inout = false; applyAdds(); tallyRecord(); S.shareMsg = ""; hideToast(); S.screen = "result"; render(true); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0))); } // next: 結果発表が途中から始まってた（メニューを閉じた後にずれる）ので、描いた後にもう一度いちばん上へ
 function onClick(e) {
   const b = e.target.closest("[data-act]");
   if (!b || b.disabled) return;

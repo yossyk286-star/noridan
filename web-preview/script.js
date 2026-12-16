@@ -774,7 +774,7 @@ function resolveCell(me, pre = "", depth = 0) {
 }
 function sugoNext() {
   const g = S.game;
-  if (g.done) { tallyRecord(); S.screen = "result"; render(true); return; }
+  if (g.done) { tallyRecord(); hideToast(); S.screen = "result"; render(true); return; }
   tickRule();
   g.cur = (g.cur + 1) % S.members.length;
   g.doer = g.cur;
