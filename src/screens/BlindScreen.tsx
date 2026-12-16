@@ -140,10 +140,10 @@ export default function BlindScreen({ members, level, night, onQuit, onSettings,
     case 'reveal':
       card = (
         <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
-          <Prog fg={ok ? fg : '#f7f3ea'}>正解は…</Prog>
-          <HandWho members={members} i={toucher} sub={`が「${touch}」`} fg={ok ? fg : '#f7f3ea'} />
+          <Prog fg={ok ? fg : '#f0f2f6'}>正解は…</Prog>
+          <HandWho members={members} i={toucher} sub={`が「${touch}」`} fg={ok ? fg : '#f0f2f6'} />
           <Text style={[s.verdict, { color: ok ? '#1f9d55' : '#ff2a2a' }]}>{ok ? '当たり！' : 'ハズレ！'}</Text>
-          <Note fg={ok ? fg : '#f7f3ea'}>{ok ? `バレたので${members[toucher].name}が罰` : `${members[guess]?.name ?? ''}やと思った${members[who].name}が罰`}</Note>
+          <Note fg={ok ? fg : '#f0f2f6'}>{ok ? `バレたので${members[toucher].name}が罰` : `${members[guess]?.name ?? ''}やと思った${members[who].name}が罰`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${members[loser].name}に罰ガチャ`} onPress={() => { P.draw([loser]); setPhase('batsu'); }} />;

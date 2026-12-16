@@ -1,14 +1,14 @@
 import type { Level } from './types';
 
 export const C = {
-  ink: '#141210',
-  paper: '#f7f3ea',
+  ink: '#111214',
+  paper: '#f0f2f6',
   yuru: '#ffd23f',
   futsu: '#ff5d8f',
   jigoku: '#0d0b0b',
   blood: '#ff2a2a',
-  muted: '#8d857a',
-  cream: '#fffaf0',
+  muted: '#81858e',
+  cream: '#ffffff',
   night: '#b69cff',
   deep: '#c58bff',
   bombEdge: '#ff7a1a',
@@ -30,7 +30,7 @@ export const T = {
 } as const;
 
 /** E 角丸は5段だけ（Web版 --r-sm〜--r-full と同じ）。2〜5 の細い線と、丸（幅の半分）はそのまま */
-export const R = { sm: 8, md: 12, lg: 16, xl: 22, full: 999 } as const;
+export const R = { sm: 10, md: 14, lg: 20, xl: 28, full: 999 } as const; // next: 今どきのアプリに合わせて少し丸く
 /** 案5 動きの決まり（Web版の --ease-* / --t-* と同じ）。長さは ms、カーブは Easing.bezier に渡す4つの数 */
 export const MOTION = {
   press: 120, in: 200, move: 300, show: 500,
@@ -60,9 +60,9 @@ export const LEVEL_SUB: Record<Level, string> = { yurume: '軽いお題・軽い
 /** 地獄度ごとの画面の色。背景はどれも暗い色にそろえて、地獄度の色は札の縁だけに使う（見やすさ優先） */
 export type Pal = { bg: string; fg: string; muted: string; chip: string; cardBg: string; cardFg: string; cardEdge: string; /** ネオン看板の時の管の色 */ neon?: string; /** 地獄（赤黒の配色） */ jigoku?: boolean };
 export const STAGE: Record<Level, Pal> = {
-  yurume: { bg: C.ink, fg: C.paper, muted: 'rgba(247,243,234,0.66)', chip: 'rgba(247,243,234,0.08)', cardBg: C.cream, cardFg: C.ink, cardEdge: C.yuru },
-  futsu: { bg: C.ink, fg: C.paper, muted: 'rgba(247,243,234,0.66)', chip: 'rgba(247,243,234,0.08)', cardBg: C.cream, cardFg: C.ink, cardEdge: C.futsu },
-  jigoku: { bg: C.ink, fg: C.paper, muted: 'rgba(247,243,234,0.66)', chip: 'rgba(247,243,234,0.08)', cardBg: '#170b0b', cardFg: C.blood, cardEdge: C.blood, jigoku: true },
+  yurume: { bg: C.ink, fg: C.paper, muted: 'rgba(240,242,246,0.66)', chip: 'rgba(240,242,246,0.08)', cardBg: C.cream, cardFg: C.ink, cardEdge: C.yuru },
+  futsu: { bg: C.ink, fg: C.paper, muted: 'rgba(240,242,246,0.66)', chip: 'rgba(240,242,246,0.08)', cardBg: C.cream, cardFg: C.ink, cardEdge: C.futsu },
+  jigoku: { bg: C.ink, fg: C.paper, muted: 'rgba(240,242,246,0.66)', chip: 'rgba(240,242,246,0.08)', cardBg: '#170b0b', cardFg: C.blood, cardEdge: C.blood, jigoku: true },
 };
 
 /** 夜モード：夜お題・深夜お題が出たら店の照明が落ちてネオン看板になる */
@@ -85,7 +85,7 @@ export const alpha = (hex: string, a: number) => hex + Math.round(a * 255).toStr
 
 export const MEMBER_COLORS = [
   '#ffd23f', '#ff5d8f', '#4dd4ff', '#7cf06b', '#ff9a3c', '#b69cff',
-  '#d0c7b9', '#ff4f4f', '#3cffc8', '#f5a3ff', '#c8ff3c', '#9ab0ff',
+  '#c3c7d0', '#ff4f4f', '#3cffc8', '#f5a3ff', '#c8ff3c', '#9ab0ff',
 ];
 export const colorOf = (i: number) => MEMBER_COLORS[i % MEMBER_COLORS.length];
 
@@ -113,9 +113,9 @@ export const disabledText = (fg: string) => alpha(fg.slice(0, 7), 0.78);
 
 /** 案23 暗い店モード：札とボタンの白を少し落とす（字の濃さはそのまま）。App が setDim で切り替える */
 export const DIM = { on: false };
-export const DIM_BTN = '#cbc3b2';
+export const DIM_BTN = '#bfc2cc';
 export function setDim(on: boolean) {
   DIM.on = on;
-  STAGE.yurume.cardBg = on ? '#c9c0ae' : C.cream;
-  STAGE.futsu.cardBg = on ? '#c9c0ae' : C.cream;
+  STAGE.yurume.cardBg = on ? '#bcbfc9' : C.cream;
+  STAGE.futsu.cardBg = on ? '#bcbfc9' : C.cream;
 }

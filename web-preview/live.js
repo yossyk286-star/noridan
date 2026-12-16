@@ -11,7 +11,7 @@ S.photos = [];
 S.lv = null;
 const LIVE = DATA.live;
 // 黄色い四角の顔（ノリダンのキャラ）
-const HOST_FACE = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="11" fill="#ffd23f" stroke="#141210" stroke-width="2.5"/><circle cx="14" cy="18" r="3.2" fill="#141210"/><circle cx="26" cy="18" r="3.2" fill="#141210"/><path d="M12.5 26q7.5 6.5 15 0" stroke="#141210" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M9 10.5l6.5 2.8M31 10.5l-6.5 2.8" stroke="#141210" stroke-width="3" stroke-linecap="round"/></svg>`;
+const HOST_FACE = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="11" fill="#ffd23f" stroke="#111214" stroke-width="2.5"/><circle cx="14" cy="18" r="3.2" fill="#111214"/><circle cx="26" cy="18" r="3.2" fill="#111214"/><path d="M12.5 26q7.5 6.5 15 0" stroke="#111214" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M9 10.5l6.5 2.8M31 10.5l-6.5 2.8" stroke="#111214" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 // ゲームが始まる時：実況・写真を数え直し、選手入場
 const _newGame0 = newGame;
@@ -268,9 +268,9 @@ function drawPolas(x, y, W) {
     const iw = pw - 24, ih = ph - 10, r = Math.max(iw / p.img.naturalWidth, ih / p.img.naturalHeight);
     const sw = iw / r, sh = ih / r;
     x.drawImage(p.img, (p.img.naturalWidth - sw) / 2, (p.img.naturalHeight - sh) / 2, sw, sh, -iw / 2, -ph / 2 - 8, iw, ih);
-    x.fillStyle = "#141210"; x.font = `900 30px "Zen Kaku Gothic New", sans-serif`;
+    x.fillStyle = "#111214"; x.font = `900 30px "Zen Kaku Gothic New", sans-serif`;
     x.fillText(S.members[p.i]?.name || "", -iw / 2, ph / 2 + 30);
-    x.fillStyle = "rgba(20,18,16,.6)"; x.font = `900 20px "Zen Kaku Gothic New", sans-serif`;
+    x.fillStyle = "rgba(17,18,20,.6)"; x.font = `900 20px "Zen Kaku Gothic New", sans-serif`;
     const t = p.txt.length > 13 ? p.txt.slice(0, 12) + "…" : p.txt; x.fillText(t, -iw / 2, ph / 2 + 58);
     x.restore();
   });

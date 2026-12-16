@@ -48,7 +48,7 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
       <Icon name={icon} color={extra?.danger ? '#ff6b62' : extra?.hot ? C.ink : C.paper} />
       <View style={{ flex: 1 }}>
         <Text style={[s.title, extra?.danger && { color: '#ff6b62' }, extra?.hot && { color: C.ink }]}>{title}</Text>
-        <Text style={[s.sub, extra?.hot && { color: 'rgba(20,18,16,0.65)' }]}>{sub}</Text>
+        <Text style={[s.sub, extra?.hot && { color: 'rgba(17,18,20,0.65)' }]}>{sub}</Text>
       </View>
       {extra?.state && <Text style={s.state}>{extra.state}</Text>}
     </Tap>
@@ -162,24 +162,24 @@ function HoldQuit({ onDone }: { onDone: () => void }) {
 const s = StyleSheet.create({
   holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,42,42,0.45)' },
   bigRow: { flexDirection: 'row', gap: 8 },
-  big: { flex: 1, minHeight: 76, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.08)', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 },
+  big: { flex: 1, minHeight: 76, borderRadius: R.lg, backgroundColor: 'rgba(240,242,246,0.08)', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 },
   bigText: { color: C.paper, fontWeight: '900', fontSize: 13 },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '88%' },
+  sheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '88%' },
   scroll: { flexGrow: 0, flexShrink: 1 },
   scrollIn: { gap: 8 },
-  grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(247,243,234,0.25)', alignSelf: 'center', marginBottom: 6 },
+  grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(240,242,246,0.25)', alignSelf: 'center', marginBottom: 6 },
   meta: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 2, marginBottom: 4 },
   hold: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   holdText: { color: C.muted, fontSize: 13, fontWeight: '800' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, minHeight: 56, flexShrink: 0, borderRadius: R.lg, backgroundColor: 'rgba(247,243,234,0.06)' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, minHeight: 56, flexShrink: 0, borderRadius: R.lg, backgroundColor: 'rgba(240,242,246,0.06)' },
   hot: { backgroundColor: '#ffd23f' },
   askTitle: { color: C.paper, fontSize: 24, fontWeight: '900' },
   askBtn: { borderRadius: R.lg, padding: 20, alignItems: 'center', marginTop: 8 },
   askBtnText: { fontSize: 17, fontWeight: '900' },
   title: { color: C.paper, fontWeight: '900', fontSize: 17 },
   sub: { color: C.muted, fontSize: 13, fontWeight: '700', marginTop: 2 },
-  state: { color: C.paper, fontSize: 13, fontWeight: '900', paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.1)', overflow: 'hidden' },
-  ghost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center', marginTop: 4 },
+  state: { color: C.paper, fontSize: 13, fontWeight: '900', paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(240,242,246,0.1)', overflow: 'hidden' },
+  ghost: { borderWidth: 2, borderColor: 'rgba(240,242,246,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center', marginTop: 4 },
   ghostText: { color: C.paper, fontWeight: '900' },
 });

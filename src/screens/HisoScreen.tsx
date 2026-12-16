@@ -74,7 +74,7 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.q, { color: fg }]} adjustsFontSizeToFit numberOfLines={4}>{q}</Text>
           <Note fg={fg}>答えの名前を声に出して言うてから、その人を押して</Note>
           <NameTiles members={members} list={members.map((_, i) => i).filter((i) => i !== holder)} fg={fg} onPress={(i) => { setNamed(i); setPhase('named'); play('jan'); Haptics.selectionAsync().catch(() => {}); }} />
-          <Tap onPress={() => { pickQ(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f7f3ea', 0.3) }]}>
+          <Tap onPress={() => { pickQ(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f0f2f6', 0.3) }]}>
             <Icon name="flip" color={fg} size={18} />
             <Text style={[s.swapText, { color: fg }]}>この質問は変える</Text>
           </Tap>
@@ -101,11 +101,11 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
     case 'open':
       card = (
         <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">{`${members[named].name}が見た・質問はこれ`}</Prog>
+          <Prog fg="#f0f2f6">{`${members[named].name}が見た・質問はこれ`}</Prog>
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Text style={[s.q, { color: '#f7f3ea' }]} adjustsFontSizeToFit numberOfLines={5}>{q}</Text>
+            <Text style={[s.q, { color: '#f0f2f6' }]} adjustsFontSizeToFit numberOfLines={5}>{q}</Text>
           </View>
-          <Note fg="#f7f3ea">{`${members[holder].name}の答えは${members[named].name}やった`}</Note>
+          <Note fg="#f0f2f6">{`${members[holder].name}の答えは${members[named].name}やった`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${members[named].name}に罰ガチャ`} onPress={() => { P.draw([named]); setPhase('batsu'); }} />;

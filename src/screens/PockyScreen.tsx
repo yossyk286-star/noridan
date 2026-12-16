@@ -152,8 +152,8 @@ export default function PockyScreen({ members, level, night, onQuit, onSettings,
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>{end === 'broke' ? '折れた！' : '離した！'}</Text>
-          {losers.length > 1 ? duo('#f7f3ea') : <HandWho members={members} i={losers[0]} sub="の負け" fg="#f7f3ea" />}
-          <Note fg="#f7f3ea">{end === 'broke' ? '折れたので2人とも罰' : `先に離した${members[losers[0]].name}が罰`}</Note>
+          {losers.length > 1 ? duo('#f0f2f6') : <HandWho members={members} i={losers[0]} sub="の負け" fg="#f0f2f6" />}
+          <Note fg="#f0f2f6">{end === 'broke' ? '折れたので2人とも罰' : `先に離した${members[losers[0]].name}が罰`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${losers.map((i) => members[i].name).join('と')}に罰ガチャ`} onPress={() => { P.draw(losers); setPhase('batsu'); }} />;

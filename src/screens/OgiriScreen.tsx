@@ -105,8 +105,8 @@ export default function OgiriScreen({ members, level, night, onQuit, onSettings,
     case 'lapLose':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">1周おわり・★0の人</Prog>
-          <Text style={[s.big, { color: '#f7f3ea' }]} adjustsFontSizeToFit numberOfLines={2}>{losers.map((i) => members[i].name).join('・')}</Text>
+          <Prog fg="#f0f2f6">1周おわり・★0の人</Prog>
+          <Text style={[s.big, { color: '#f0f2f6' }]} adjustsFontSizeToFit numberOfLines={2}>{losers.map((i) => members[i].name).join('・')}</Text>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label="罰ガチャ" onPress={() => { P.draw(losers); setPhase('batsu'); }} />;

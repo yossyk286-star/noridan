@@ -84,7 +84,7 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`第${round}回戦・準備`}</Prog>
           {Topic}
-          <Tap onPress={() => { pickTopic(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f7f3ea', 0.3) }]}>
+          <Tap onPress={() => { pickTopic(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f0f2f6', 0.3) }]}>
             <Icon name="flip" color={fg} size={18} />
             <Text style={[s.swapText, { color: fg }]}>お題を変える</Text>
           </Tap>
@@ -108,10 +108,10 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
     case 'who':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">{`第${round}回戦`}</Prog>
+          <Prog fg="#f0f2f6">{`第${round}回戦`}</Prog>
           {Topic}
           <Text style={s.ask}>誰が詰まった？</Text>
-          <NameTiles members={members} list={members.map((_, i) => i)} fg="#f7f3ea" onPress={setLoser} count={(i) => (i === loser ? '← この人' : '')} />
+          <NameTiles members={members} list={members.map((_, i) => i)} fg="#f0f2f6" onPress={setLoser} count={(i) => (i === loser ? '← この人' : '')} />
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${members[loser].name}に罰ガチャ`} onPress={() => { P.draw([loser]); setPhase('batsu'); }} />;
@@ -135,11 +135,11 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
 
 const s = StyleSheet.create({
   topic: { alignSelf: 'stretch', backgroundColor: '#4dd4ff', borderRadius: R.lg, paddingVertical: 16, paddingHorizontal: 20, alignItems: 'center' },
-  topicSmall: { fontSize: 13, fontWeight: '900', color: '#141210' },
-  topicText: { fontFamily: F.display, fontSize: 30, color: '#141210', textAlign: 'center' },
+  topicSmall: { fontSize: 13, fontWeight: '900', color: '#111214' },
+  topicText: { fontFamily: F.display, fontSize: 30, color: '#111214', textAlign: 'center' },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, marginTop: 12 },
   swapText: { fontWeight: '900', fontSize: 15 },
   who: { fontFamily: F.display, fontSize: 56, marginTop: 12, textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
   whoSub: { fontWeight: '900', opacity: 0.7 },
-  ask: { color: '#f7f3ea', fontFamily: F.display, fontSize: 24, marginVertical: 10 },
+  ask: { color: '#f0f2f6', fontFamily: F.display, fontSize: 24, marginVertical: 10 },
 });

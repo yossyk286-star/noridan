@@ -204,8 +204,8 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>ブッブー！</Text>
-          <Text style={[s.q, { color: '#f7f3ea' }]}>{`${members[miss].name}は不正解`}</Text>
-          <Text style={[s.note, { color: '#f7f3ea' }]}>{`「${pick}」は違う${level === 'jigoku' ? '（-1点）' : ''}\n${left ? `この問題はまだ${left}人が押せる` : '全員×なので答えを見る'}`}</Text>
+          <Text style={[s.q, { color: '#f0f2f6' }]}>{`${members[miss].name}は不正解`}</Text>
+          <Text style={[s.note, { color: '#f0f2f6' }]}>{`「${pick}」は違う${level === 'jigoku' ? '（-1点）' : ''}\n${left ? `この問題はまだ${left}人が押せる` : '全員×なので答えを見る'}`}</Text>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={left ? '続ける（ほかの人が押せる）' : '答えを見る'} onPress={afterWrong} />;
@@ -228,7 +228,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
     case 'rank':
       card = (
         <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
-          <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f7f3ea" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
+          <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f0f2f6" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
         </ModeCard>
       );
       controls = !RV.ready ? <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text> : <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers, 1, soleBest(members.map((_, i) => i), (i) => score[i])); setPhase('batsu'); }} />;
@@ -248,7 +248,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
   if (hv) { card = hv.card; controls = hv.controls; }
   return (
     <StageShell
-      pal={pal} members={members} pen={P.pen} doer={phase === 'ans' ? buzz : -1} frame={phase === 'intro' ? C.muted : phase === 'ans' ? colorOf(buzz) : '#8d857a'}
+      pal={pal} members={members} pen={P.pen} doer={phase === 'ans' ? buzz : -1} frame={phase === 'intro' ? C.muted : phase === 'ans' ? colorOf(buzz) : '#81858e'}
       rules={HELP.quiz.rules} meta={`早押し雑学クイズ・${LEVEL_LABEL[level]}・${round}回戦`} onEnd={() => finish()} onQuit={onQuit} onSettings={onSettings} card={card} controls={controls}
     />
   );

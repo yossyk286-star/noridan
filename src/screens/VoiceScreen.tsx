@@ -168,7 +168,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
     phase === 'rank' ? <RevealItem key={key} k={k} rv={RV} lose={bad}>{el}</RevealItem> : el;
   const board = (hi: number, dark: boolean) => {
     const idx = members.map((_, i) => i);
-    const c = dark ? '#f7f3ea' : fg;
+    const c = dark ? '#f0f2f6' : fg;
     const rows = idx.filter((i) => res[i] != null).sort((a, b) => (res[b] as number) - (res[a] as number));
     return (
       <ScrollView style={s.boardScroll} contentContainerStyle={s.board}>
@@ -276,7 +276,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">{`第${round}回戦の結果`}</Prog>
+          <Prog fg="#f0f2f6">{`第${round}回戦の結果`}</Prog>
           {board(-1, true)}
           {RV.ready && <Text style={s.lose}>{`${losers.map((i) => members[i].name).join('・')}が一番小さい${x > 1 ? '（罰2倍）' : ''}`}</Text>}
         </ModeCard>

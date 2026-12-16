@@ -383,7 +383,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
           <View style={{ flex: 1 }} />
           <View style={{ gap: 8 }}>
             {rows.map((r, j) => (
-              <Bar key={r.i} name={r.i === NONE ? 'ウルフはおらん' : members[r.i].name} color={r.i === NONE ? '#8d857a' : colorOf(r.i)} v={tally.shown[r.i === NONE ? n : r.i] ?? 0} max={max} red={tally.done && isWolf(r.i)} fg={fg} />
+              <Bar key={r.i} name={r.i === NONE ? 'ウルフはおらん' : members[r.i].name} color={r.i === NONE ? '#81858e' : colorOf(r.i)} v={tally.shown[r.i === NONE ? n : r.i] ?? 0} max={max} red={tally.done && isWolf(r.i)} fg={fg} />
             ))}
           </View>
           {tally.done ? <FlipIn>{words(!caught)}</FlipIn> : <View style={{ height: 96 }} />}
@@ -426,7 +426,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
               <View style={{ opacity: 0.25 }}><WolfFace size={104} /></View>
               <Stamp text="不在！" color={ok ? '#1f9d55' : '#ff3b3b'} />
             </View>
-            <WolfTag name="" color="#8d857a" fg={fg} label="ウルフはおらへんかった" />
+            <WolfTag name="" color="#81858e" fg={fg} label="ウルフはおらへんかった" />
             <Text style={[s.win, { color: ok ? '#1f9d55' : '#ff3b3b' }]} numberOfLines={1} adjustsFontSizeToFit>{ok ? '全員見抜いた！' : '全員市民やった！'}</Text>
             <Note fg={fg}>{ok ? '全員が「ウルフはおらん」に入れた。全員セーフ' : '誰かを疑った人の負け'}</Note>
             {words(true)}
@@ -459,15 +459,15 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
     case 'group':
       card = groupRoll ? (
         <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
-          <GachaMachine color={group?.lucky ? fg : '#f7f3ea'} lucky={!!group?.lucky} />
+          <GachaMachine color={group?.lucky ? fg : '#f0f2f6'} lucky={!!group?.lucky} />
         </ModeCard>
       ) : (
         <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
-          <Prog fg={group?.lucky ? fg : '#f7f3ea'}>市民全員の罰</Prog>
+          <Prog fg={group?.lucky ? fg : '#f0f2f6'}>市民全員の罰</Prog>
           {group?.lucky ? <Angel /> : <Skull />}
           <Text style={[s.groupHead, { color: group?.lucky ? fg : textOn(T.dangerBright, fg) }]}>{group?.lucky ? '天使！全員セーフ' : '罰ゲーム'}</Text>
-          <Text style={[s.groupText, { color: group?.lucky ? fg : '#f7f3ea' }]}>{group?.segments.map((x) => x.text).join('')}</Text>
-          <Note fg={group?.lucky ? fg : '#f7f3ea'}>{losers.map((i) => members[i].name).join('・')}</Note>
+          <Text style={[s.groupText, { color: group?.lucky ? fg : '#f0f2f6' }]}>{group?.segments.map((x) => x.text).join('')}</Text>
+          <Note fg={group?.lucky ? fg : '#f0f2f6'}>{losers.map((i) => members[i].name).join('・')}</Note>
         </ModeCard>
       );
       controls = <AcceptButton pal={pal} lucky={!!(group?.lucky)} n={1} next={`次の回戦`} onPress={accept} />;

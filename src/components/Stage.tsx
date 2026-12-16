@@ -360,7 +360,7 @@ export function BombBanner({ pal, members, bomb }: { pal: Pal; members: Member[]
             ) : (
               <>
                 <Text style={styles.sheetTitle}>時限爆弾の中身</Text>
-                <Text style={{ color: '#f7f3ea', fontSize: 24, fontWeight: '900', lineHeight: 34 }}>
+                <Text style={{ color: '#f0f2f6', fontSize: 24, fontWeight: '900', lineHeight: 34 }}>
                   <Text style={{ backgroundColor: alpha('#ff7a1a', 0.55) }}>{bomb.cond}</Text>奴を、こっそり監視
                 </Text>
                 <Text style={styles.ruleItemText}>見たらすぐ閉じてな</Text>
@@ -433,7 +433,7 @@ export function OdaiCard({
             const t = cardTag(card);
             // 「ひとり」はその人の色で「よしだけ」
             const bg = t === 'ひとり' && who ? who.color : TAG_BG[t];
-            return <Text style={[styles.tag, bg ? { color: t === '緊急' ? '#fff' : '#141210', backgroundColor: bg, borderColor: bg, opacity: 1 } : { color: neon ? look.edge : look.fg, borderColor: neon ? look.edge : look.fg }]} numberOfLines={1}>{tagLabel(t, who?.name)}</Text>;
+            return <Text style={[styles.tag, bg ? { color: t === '緊急' ? '#fff' : '#111214', backgroundColor: bg, borderColor: bg, opacity: 1 } : { color: neon ? look.edge : look.fg, borderColor: neon ? look.edge : look.fg }]} numberOfLines={1}>{tagLabel(t, who?.name)}</Text>;
           })()}
           {doubled ? (
             <View style={[styles.badge, { backgroundColor: look.fg, flexShrink: 0 }]}>
@@ -700,7 +700,7 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
     return (
       <Animated.View ref={cardRef as never} style={[styles.card, { backgroundColor: look.bg, borderColor: look.edge, borderWidth: 3 }, anim]}>
         <View style={styles.gmWho}>
-          <View style={[styles.gmChip, { backgroundColor: ws.length === 1 ? colorOf(ws[0]) : '#f7f3ea', paddingLeft: ws.length === 1 ? 6 : 16 }]}>
+          <View style={[styles.gmChip, { backgroundColor: ws.length === 1 ? colorOf(ws[0]) : '#f0f2f6', paddingLeft: ws.length === 1 ? 6 : 16 }]}>
             {ws.length === 1 && <View style={styles.gmIni}><Text style={[styles.gmIniT, { color: colorOf(ws[0]) }]}>{initialOf(members, ws[0])}</Text></View>}
             <Text style={styles.gmChipT} numberOfLines={1}>{`${whoName}の罰ガチャ`}</Text>
           </View>
@@ -818,7 +818,7 @@ function GachaRow({ name, initial, color, item, delay, fg, mark, one }: { name: 
         <View style={[styles.gachaWhoRow, one && { justifyContent: 'center' }]}>
           {mark && (
             <View style={[styles.mark, { backgroundColor: item.lucky ? ROLE.info : '#e8202a' }]}>
-              <Text style={[styles.markText, { color: item.lucky ? '#141210' : '#fff' }]}>{item.practice ? '練習' : item.lucky ? '天使' : 'ドクロ'}</Text>
+              <Text style={[styles.markText, { color: item.lucky ? '#111214' : '#fff' }]}>{item.practice ? '練習' : item.lucky ? '天使' : 'ドクロ'}</Text>
             </View>
           )}
           {/* 案21 名前は本人の色の札 */}
@@ -969,7 +969,7 @@ export function penWho(names: string[], tail: string, pre = ''): { label: string
 
 function Choice({ pal, title, sub, hot, onPress }: { pal: Pal; title: string; sub: string; hot?: boolean; onPress: () => void }) {
   return (
-    <Tap onPress={onPress} style={[styles.choice, { borderColor: hot ? 'transparent' : 'rgba(247,243,234,0.35)', backgroundColor: hot ? pal.fg : 'transparent', borderWidth: 1.5 }]}>
+    <Tap onPress={onPress} style={[styles.choice, { borderColor: hot ? 'transparent' : 'rgba(240,242,246,0.35)', backgroundColor: hot ? pal.fg : 'transparent', borderWidth: 1.5 }]}>
       <Text style={[hot ? styles.choiceHot : styles.choiceTitle, { color: hot ? pal.bg : pal.fg }]}>{title}</Text>
       <Text style={[styles.choiceSub, { color: hot ? pal.bg : pal.fg }]}>{sub}</Text>
     </Tap>
@@ -1198,7 +1198,7 @@ function plainKind(c: Card) {
 }
 
 /** 札の種類タグの色（ひとり・全員…が一目でわかるように） */
-const TAG_BG: Record<string, string> = { ひとり: '#ff5d8f', 全員: '#f7f3ea', 勝負: '#4dd4ff', みんなで判定: '#7cf06b', ルール: '#ff9a3c', 緊急: '#ff2a2a' };
+const TAG_BG: Record<string, string> = { ひとり: '#ff5d8f', 全員: '#f0f2f6', 勝負: '#4dd4ff', みんなで判定: '#7cf06b', ルール: '#ff9a3c', 緊急: '#ff2a2a' };
 /** 札の種類タグ（誰が動くお題か） */
 /** 札の右上に出す言葉：だれが何をするか分かるように（「ひとり」は名前を入れて「よしだけ」） */
 const TAG_LABEL: Record<string, string> = { 全員: 'みんなでやる', 勝負: '誰かと勝負', みんなで判定: 'みんなが判定' };
@@ -1272,7 +1272,7 @@ export function RulesSheet({ visible, night, onClose, custom }: { visible: boole
             <Text style={styles.rulesLead}>大事なのはこの3つだけ</Text>
             {help.how.map(([ic, big, sub], k) => (
               <View key={k} style={[styles.ruleItem, styles.ruleKey]}>
-                <View style={styles.ruleKeyIc}><Icon name={ic as IconName} color="#141210" size={28} /></View>
+                <View style={styles.ruleKeyIc}><Icon name={ic as IconName} color="#111214" size={28} /></View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.ruleKeyBig}>{duoText(big)}</Text>
                   {!!sub && <Text style={styles.ruleKeySub}>{duoText(sub)}</Text>}
@@ -1358,7 +1358,7 @@ export function SwipeCard({ enabled, flipped, onSwipe, children }: { enabled: bo
 export function RoundEnd({ pal, next, onNext, onEnd, endLabel = '結果発表へ' }: { pal: Pal; next: string; onNext: () => void; onEnd: () => void; endLabel?: string }) {
   return (
     <View style={styles.roundEnd}>
-      <Tap onPress={onEnd} style={({ pressed }) => [styles.roundEndGhost, { borderColor: alpha(pal.fg.length === 7 ? pal.fg : '#f7f3ea', 0.3), opacity: pressed ? 0.7 : 1 }]}>
+      <Tap onPress={onEnd} style={({ pressed }) => [styles.roundEndGhost, { borderColor: alpha(pal.fg.length === 7 ? pal.fg : '#f0f2f6', 0.3), opacity: pressed ? 0.7 : 1 }]}>
         <Text style={[styles.roundEndGhostText, { color: pal.fg }]} numberOfLines={1} adjustsFontSizeToFit>{endLabel}</Text>
       </Tap>
       <View style={{ flex: 1.4 }}>
@@ -1439,8 +1439,8 @@ const styles = StyleSheet.create({
   roundEndGhostText: { fontSize: 15, fontWeight: '900' },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   score: { gap: 6, paddingVertical: 12, paddingLeft: 4, paddingRight: 4, alignItems: 'center' },
-  av: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#141210' },
-  avText: { color: '#141210', fontWeight: '900', fontSize: 15 },
+  av: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111214' },
+  avText: { color: '#111214', fontWeight: '900', fontSize: 15 },
   cnt: { position: 'absolute', bottom: -7, left: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e8202a', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   cntText: { color: '#fff', fontSize: 13, fontWeight: '900' },
   endBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 74, height: 37, borderRadius: R.md },
@@ -1453,7 +1453,7 @@ const styles = StyleSheet.create({
   nextUp: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nextText: { fontSize: 13, fontWeight: '900' },
   avSm: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  avSmText: { color: '#141210', fontSize: 13, fontWeight: '900' },
+  avSmText: { color: '#111214', fontSize: 13, fontWeight: '900' },
   stack: { position: 'absolute', left: 14, right: 14, top: 14, bottom: 11, borderRadius: R.xl },
   tools: { flexDirection: 'row', gap: 8 },
   pill: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999 },
@@ -1464,9 +1464,9 @@ const styles = StyleSheet.create({
   ruleHead: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
   ruleText: { fontSize: 13, fontWeight: '700' },
   card: { flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: R.xl, borderWidth: 3, padding: 20, gap: 12 },
-  nowLine: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.md, backgroundColor: '#141210', marginTop: -4 },
+  nowLine: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: R.md, backgroundColor: '#111214', marginTop: -4 },
   nowHead: { color: '#ffd23f', fontSize: 13, fontWeight: '900' },
-  nowText: { color: '#f7f3ea', fontSize: 14, fontWeight: '900', flex: 1 },
+  nowText: { color: '#f0f2f6', fontSize: 14, fontWeight: '900', flex: 1 },
   oshi: { gap: 4, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R.md, marginBottom: 8, flexShrink: 0 },
   oshiH: { fontSize: 12, fontWeight: '700' },
   oshiQ: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
@@ -1495,51 +1495,51 @@ const styles = StyleSheet.create({
   whoName: { fontFamily: F.display, fontSize: 24, lineHeight: 32, flexShrink: 1 },
   whoLabel: { fontSize: 13, fontWeight: '900' },
   tag: { flexShrink: 0, fontSize: 13, fontWeight: '900', letterSpacing: 1, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', opacity: 0.8 },
-  coach: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: R.lg, backgroundColor: '#26221e', borderWidth: 1, borderColor: 'rgba(255,210,63,0.35)' },
-  coachArrow: { position: 'absolute', top: -7, left: 28, width: 12, height: 12, backgroundColor: '#26221e', borderLeftWidth: 1, borderTopWidth: 1, borderColor: 'rgba(255,210,63,0.35)', transform: [{ rotate: '45deg' }] },
-  coachText: { flex: 1, color: '#f7f3ea', fontSize: 13, fontWeight: '700', lineHeight: 20 },
+  coach: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: R.lg, backgroundColor: '#222225', borderWidth: 1, borderColor: 'rgba(255,210,63,0.35)' },
+  coachArrow: { position: 'absolute', top: -7, left: 28, width: 12, height: 12, backgroundColor: '#222225', borderLeftWidth: 1, borderTopWidth: 1, borderColor: 'rgba(255,210,63,0.35)', transform: [{ rotate: '45deg' }] },
+  coachText: { flex: 1, color: '#f0f2f6', fontSize: 13, fontWeight: '700', lineHeight: 20 },
   coachBtn: { borderRadius: 999, backgroundColor: '#ffd23f', paddingVertical: 8, paddingHorizontal: 12 },
-  coachBtnText: { color: '#141210', fontSize: 13, fontWeight: '900' },
-  ruleItem: { padding: 12, borderRadius: R.md, backgroundColor: 'rgba(247,243,234,0.06)' },
-  rulesLead: { color: 'rgba(247,243,234,0.6)', fontSize: 13, marginTop: -4 },
+  coachBtnText: { color: '#111214', fontSize: 13, fontWeight: '900' },
+  ruleItem: { padding: 12, borderRadius: R.md, backgroundColor: 'rgba(240,242,246,0.06)' },
+  rulesLead: { color: 'rgba(240,242,246,0.6)', fontSize: 13, marginTop: -4 },
   ruleKey: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ruleKeyIc: { width: 52, height: 52, borderRadius: R.md, backgroundColor: '#ffd23f', alignItems: 'center', justifyContent: 'center' },
-  ruleKeyBig: { color: '#f7f3ea', fontSize: 18, fontWeight: '900', lineHeight: 25 },
-  ruleKeySub: { color: 'rgba(247,243,234,0.7)', fontSize: 14 },
-  ruleMore: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: R.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(247,243,234,0.25)' },
-  ruleMoreText: { color: '#f7f3ea', fontSize: 14, fontWeight: '900', flexShrink: 1 },
+  ruleKeyBig: { color: '#f0f2f6', fontSize: 18, fontWeight: '900', lineHeight: 25 },
+  ruleKeySub: { color: 'rgba(240,242,246,0.7)', fontSize: 14 },
+  ruleMore: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: R.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(240,242,246,0.25)' },
+  ruleMoreText: { color: '#f0f2f6', fontSize: 14, fontWeight: '900', flexShrink: 1 },
   ruleItemHead: { color: ROLE.info, fontWeight: '900', fontSize: 15 },
-  ruleItemText: { color: 'rgba(247,243,234,0.85)', fontSize: 13, lineHeight: 20, marginTop: 2 },
+  ruleItemText: { color: 'rgba(240,242,246,0.85)', fontSize: 13, lineHeight: 20, marginTop: 2 },
   ruleOut: { borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
   ruleOutText: { fontSize: 13, fontWeight: '900' },
   sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#1d1a17', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 36, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 36, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   sheetLabel: { color: '#ff6b6b', fontSize: 13, fontWeight: '900', letterSpacing: 3 },
-  sheetRule: { color: 'rgba(247,243,234,0.62)', fontSize: 13, lineHeight: 20 },
-  sheetTitle: { color: '#f7f3ea', fontSize: 17, fontWeight: '900' },
+  sheetRule: { color: 'rgba(240,242,246,0.62)', fontSize: 13, lineHeight: 20 },
+  sheetTitle: { color: '#f0f2f6', fontSize: 17, fontWeight: '900' },
   sheetChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  sheetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingVertical: 12, paddingRight: 16, paddingLeft: 12, borderRadius: 999, backgroundColor: 'rgba(247,243,234,0.08)' },
-  sheetChipText: { color: '#f7f3ea', fontWeight: '900', fontSize: 15 },
+  sheetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingVertical: 12, paddingRight: 16, paddingLeft: 12, borderRadius: 999, backgroundColor: 'rgba(240,242,246,0.08)' },
+  sheetChipText: { color: '#f0f2f6', fontWeight: '900', fontSize: 15 },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  sheetGhost: { borderWidth: 2, borderColor: 'rgba(247,243,234,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
-  sheetGhostText: { color: '#f7f3ea', fontWeight: '900' },
+  sheetGhost: { borderWidth: 2, borderColor: 'rgba(240,242,246,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center' },
+  sheetGhostText: { color: '#f0f2f6', fontWeight: '900' },
   sheetVerdict: { fontFamily: F.display, fontSize: 24, color: '#ff3b3b' },
-  sheetPen: { fontFamily: F.display, fontSize: 24, lineHeight: 32, color: '#f7f3ea', textAlign: 'center' },
-  sheetBig: { borderRadius: R.lg, backgroundColor: '#f7f3ea', padding: 16, alignItems: 'center' },
-  sheetBigText: { fontFamily: F.display, fontSize: 20, color: '#141210' },
+  sheetPen: { fontFamily: F.display, fontSize: 24, lineHeight: 32, color: '#f0f2f6', textAlign: 'center' },
+  sheetBig: { borderRadius: R.lg, backgroundColor: '#f0f2f6', padding: 16, alignItems: 'center' },
+  sheetBigText: { fontFamily: F.display, fontSize: 20, color: '#111214' },
   verdict: { flex: 1, borderRadius: R.lg, paddingVertical: 16, paddingHorizontal: 8, alignItems: 'center', gap: 2, ...SH.press },
   verdictTitle: { fontSize: 20, fontWeight: '900', lineHeight: 26 },
   verdictSub: { fontSize: 13, fontWeight: '900', opacity: 0.8 },
   gmWho: { position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center', gap: 8, zIndex: 2 },
   gmChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingRight: 16, borderRadius: 999, maxWidth: '92%' },
-  gmChipT: { color: '#141210', fontWeight: '900', fontSize: 15 },
-  gmIni: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#141210', alignItems: 'center', justifyContent: 'center' },
+  gmChipT: { color: '#111214', fontWeight: '900', fontSize: 15 },
+  gmIni: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#111214', alignItems: 'center', justifyContent: 'center' },
   gmIniT: { fontWeight: '900', fontSize: 13 },
   gmSub: { fontSize: 13, fontWeight: '900', opacity: 0.75 },
   whoChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3, paddingLeft: 3, paddingRight: 12, borderRadius: 999, alignSelf: 'flex-start' },
-  whoIni: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#141210', alignItems: 'center', justifyContent: 'center' },
+  whoIni: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#111214', alignItems: 'center', justifyContent: 'center' },
   whoIniT: { fontWeight: '900', fontSize: 11 },
-  whoChipT: { color: '#141210', fontWeight: '900', fontSize: 13 },
+  whoChipT: { color: '#111214', fontWeight: '900', fontSize: 13 },
   gachaTextOne: { fontSize: 27, lineHeight: 38, textAlign: 'center' },
   swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginVertical: -4 },
   verdictHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -1547,12 +1547,12 @@ const styles = StyleSheet.create({
   footSide: { flex: 1, flexDirection: 'row' },
   footUndo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: R.full, borderWidth: 1.5 },
   footUndoT: { fontSize: 13, fontWeight: '900' },
-  outToast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, borderRadius: R.lg, backgroundColor: '#f7f3ea' },
-  outToastT: { flex: 1, color: '#141210', fontWeight: '900', fontSize: 13 },
-  outToastBtn: { minHeight: 40, paddingHorizontal: 16, borderRadius: R.full, backgroundColor: '#141210', justifyContent: 'center' },
+  outToast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, borderRadius: R.lg, backgroundColor: '#f0f2f6' },
+  outToastT: { flex: 1, color: '#111214', fontWeight: '900', fontSize: 13 },
+  outToastBtn: { minHeight: 40, paddingHorizontal: 16, borderRadius: R.full, backgroundColor: '#111214', justifyContent: 'center' },
   outToastBtnT: { color: '#ffd23f', fontWeight: '900', fontSize: 13 },
-  outRing: { width: 28, height: 4, borderRadius: 2, backgroundColor: 'rgba(20,18,16,0.15)', overflow: 'hidden' },
-  outRingFill: { height: 4, backgroundColor: '#141210' },
+  outRing: { width: 28, height: 4, borderRadius: 2, backgroundColor: 'rgba(17,18,20,0.15)', overflow: 'hidden' },
+  outRingFill: { height: 4, backgroundColor: '#111214' },
   swipeHintText: { fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
   link: { fontSize: 13, fontWeight: '900', textDecorationLine: 'underline', opacity: 0.8, padding: 8 },
   swStamp: { position: 'absolute', top: 46, fontFamily: F.display, fontSize: 30, paddingHorizontal: 12, paddingVertical: 2, borderWidth: 4, borderRadius: R.md, overflow: 'hidden' },
@@ -1563,13 +1563,13 @@ const styles = StyleSheet.create({
   dualLine: { borderTopWidth: 2, borderStyle: 'dashed', opacity: 0.22 },
   /** お題文は読みやすい太ゴシック（名前・見出しは看板文字のまま） */
   cardText: { fontWeight: '900', fontSize: 30, lineHeight: 48 },
-  helpBox: { backgroundColor: '#f7f3ea', borderRadius: R.md, padding: 14, gap: 8, alignItems: 'stretch' },
-  helpTitle: { color: '#141210', fontSize: 20, fontWeight: '900', textAlign: 'center' },
-  helpNote: { color: 'rgba(20,18,16,0.7)', fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  helpBox: { backgroundColor: '#f0f2f6', borderRadius: R.md, padding: 14, gap: 8, alignItems: 'stretch' },
+  helpTitle: { color: '#111214', fontSize: 20, fontWeight: '900', textAlign: 'center' },
+  helpNote: { color: 'rgba(17,18,20,0.7)', fontSize: 13, fontWeight: '700', textAlign: 'center' },
   helpWho: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
   helpMain: { backgroundColor: '#ffd23f', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  helpAlt: { backgroundColor: 'rgba(20,18,16,0.08)', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  helpAltText: { color: '#141210', fontSize: 15, fontWeight: '900', textAlign: 'center' },
+  helpAlt: { backgroundColor: 'rgba(17,18,20,0.08)', borderRadius: R.md, minHeight: 44, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  helpAltText: { color: '#111214', fontSize: 15, fontWeight: '900', textAlign: 'center' },
   passBtn: { marginLeft: 62, alignSelf: 'flex-start', borderWidth: 1.5, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 12, opacity: 0.9 },
   passText: { fontSize: 15, fontWeight: '900' },
   passSub: { fontSize: 13, fontWeight: '700', opacity: 0.7 },
@@ -1607,7 +1607,7 @@ const styles = StyleSheet.create({
   choiceTitle: { fontWeight: '900', fontSize: 15 },
   choiceSub: { fontSize: 13, fontWeight: '700', opacity: 0.75, textAlign: 'center' },
   subActs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  subBtn: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1.5, borderColor: 'rgba(247,243,234,0.35)' },
+  subBtn: { borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1.5, borderColor: 'rgba(240,242,246,0.35)' },
   revenge: { borderWidth: 1.5 },
   subText: { fontWeight: '900', fontSize: 15 },
   ghost: { borderWidth: 2, borderRadius: R.lg, padding: 16, alignItems: 'center' },

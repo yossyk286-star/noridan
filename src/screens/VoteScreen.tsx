@@ -252,7 +252,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
             </View>
             <View style={s.chips}>
               {round.cands.map((i) => (
-                <Text key={i} style={[s.chip, { color: fg }, t[i] > 0 && { backgroundColor: colorOf(i), color: '#141210', opacity: 1 }]}>{`${members[i].name}${t[i] ? ` ${t[i]}` : ''}`}</Text>
+                <Text key={i} style={[s.chip, { color: fg }, t[i] > 0 && { backgroundColor: colorOf(i), color: '#111214', opacity: 1 }]}>{`${members[i].name}${t[i] ? ` ${t[i]}` : ''}`}</Text>
               ))}
             </View>
             <Note fg={fg}>タップで飛ばす</Note>
@@ -351,8 +351,8 @@ const s = StyleSheet.create({
   qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
   qVote: { fontFamily: F.display, fontSize: 26, lineHeight: 38 },
   cntNo: { fontSize: 17, fontWeight: '900' },
-  cntName: { paddingVertical: 18, paddingHorizontal: 28, borderRadius: 16, borderWidth: 3, borderColor: '#141210', borderBottomWidth: 7, transform: [{ rotate: '-3deg' }], maxWidth: '92%' },
-  cntNameText: { fontFamily: F.display, fontSize: 48, lineHeight: 58, color: '#141210', textAlign: 'center' },
+  cntName: { paddingVertical: 18, paddingHorizontal: 28, borderRadius: 16, borderWidth: 3, borderColor: '#111214', borderBottomWidth: 7, transform: [{ rotate: '-3deg' }], maxWidth: '92%' },
+  cntNameText: { fontFamily: F.display, fontSize: 48, lineHeight: 58, color: '#111214', textAlign: 'center' },
   cntBlank: { fontFamily: F.display, fontSize: 48, opacity: 0.4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
   chip: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, overflow: 'hidden', fontSize: 13, fontWeight: '900', opacity: 0.7, backgroundColor: 'rgba(136,136,136,0.15)' },

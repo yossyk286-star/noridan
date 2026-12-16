@@ -90,7 +90,7 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
           <View style={{ flex: 1 }} />
           <View style={s.ans}>
             {(['y', 'n', 'm'] as A[]).map((a) => (
-              <Tap key={a} style={[s.ansBtn, { backgroundColor: a === 'y' ? '#c9f2c4' : a === 'n' ? '#ffd0e2' : '#efe6d6' }]} onPress={() => ans(a)} accessibilityLabel={ANS[a]}>
+              <Tap key={a} style={[s.ansBtn, { backgroundColor: a === 'y' ? '#c9f2c4' : a === 'n' ? '#ffd0e2' : '#e2e5ef' }]} onPress={() => ans(a)} accessibilityLabel={ANS[a]}>
                 <Text style={s.ansText}>{ANS[a]}</Text>
               </Tap>
             ))}
@@ -123,8 +123,8 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
     case 'lose':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">20回使い切った</Prog>
-          <Text style={[s.big, { color: '#f7f3ea' }]} adjustsFontSizeToFit numberOfLines={2}>{`答えは${word}`}</Text>
+          <Prog fg="#f0f2f6">20回使い切った</Prog>
+          <Text style={[s.big, { color: '#f0f2f6' }]} adjustsFontSizeToFit numberOfLines={2}>{`答えは${word}`}</Text>
           <Text style={[s.result, { color: '#ff7a7a' }]}>{`${members[H].name}の勝ち。質問した人みんなが罰`}</Text>
         </ModeCard>
       );
@@ -146,7 +146,7 @@ const s = StyleSheet.create({
   word: { fontFamily: F.display, fontSize: 48, marginVertical: 8, textAlign: 'center' },
   left: { fontFamily: F.display, fontSize: 48, marginVertical: 6 },
   log: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { fontWeight: '900', fontSize: 12, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(20,18,16,.08)', overflow: 'hidden' },
+  chip: { fontWeight: '900', fontSize: 12, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(17,18,20,.08)', overflow: 'hidden' },
   ans: { flexDirection: 'row', gap: 8 },
   ansBtn: { flex: 1, minHeight: 60, borderRadius: R.lg, alignItems: 'center', justifyContent: 'center' },
   ansText: { fontWeight: '900', fontSize: 18, color: C.ink },

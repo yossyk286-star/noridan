@@ -156,10 +156,10 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
     case 'reveal':
       card = (
         <ModeCard pal={pal} center bg={caught ? '#1a0606' : undefined} edge={caught ? '#e8202a' : undefined}>
-          <Prog fg={caught ? '#f7f3ea' : fg}>{`「${topic}」は…`}</Prog>
+          <Prog fg={caught ? '#f0f2f6' : fg}>{`「${topic}」は…`}</Prog>
           <Text style={[s.verdict, { color: lie ? '#ff2a2a' : '#1f9d55' }]}>{lie ? '嘘！' : '本当！'}</Text>
-          <Text style={[s.lead, { color: caught ? '#f7f3ea' : fg }]}>{caught ? '見破られた！' : '騙された！'}</Text>
-          <Note fg={caught ? '#f7f3ea' : fg}>{caught ? `見破られた${members[who].name}${wrongs.length ? `と、外した${wrongs.map((i) => members[i].name).join('・')}` : ''}が罰` : `外した${losers.map((i) => members[i].name).join('・')}が罰`}</Note>
+          <Text style={[s.lead, { color: caught ? '#f0f2f6' : fg }]}>{caught ? '見破られた！' : '騙された！'}</Text>
+          <Note fg={caught ? '#f0f2f6' : fg}>{caught ? `見破られた${members[who].name}${wrongs.length ? `と、外した${wrongs.map((i) => members[i].name).join('・')}` : ''}が罰` : `外した${losers.map((i) => members[i].name).join('・')}が罰`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers); setPhase('batsu'); }} />;
@@ -189,9 +189,9 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
 
 const s = StyleSheet.create({
   avBig: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-  avBigT: { fontFamily: F.display, fontSize: 40, color: '#141210' },
+  avBigT: { fontFamily: F.display, fontSize: 40, color: '#111214' },
   who: { fontFamily: F.display, fontSize: 38, lineHeight: 48, maxWidth: '100%' },
-  judgeBtn: { flex: 1, minHeight: 96, borderRadius: R.lg, borderWidth: 2.5, borderColor: '#141210', borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center' },
+  judgeBtn: { flex: 1, minHeight: 96, borderRadius: R.lg, borderWidth: 2.5, borderColor: '#111214', borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center' },
   judgeT: { color: '#fff', fontSize: 26, fontWeight: '900' },
   label: { fontSize: 13, fontWeight: '800', opacity: 0.6, textAlign: 'center' },
   topic: { fontFamily: F.display, fontSize: 24, lineHeight: 34, textAlign: 'center' },

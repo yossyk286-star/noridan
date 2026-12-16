@@ -30,9 +30,9 @@ const cellXY = (i: number, cols = COLS) => {
 function cellFace(c: Cell, pal: Pal): { bg: string; fg: string; label: string; small?: boolean; stripe?: boolean; top?: boolean } {
   switch (c.type) {
     case 'start':
-      return { bg: '#141210', fg: '#f7f3ea', label: 'START', small: true, top: true };
+      return { bg: '#111214', fg: '#f0f2f6', label: 'START', small: true, top: true };
     case 'goal':
-      return { bg: '#ffd23f', fg: '#141210', label: 'GOAL', small: true };
+      return { bg: '#ffd23f', fg: '#111214', label: 'GOAL', small: true };
     case 'odai':
       return { bg: pal.cardBg, fg: alpha(pal.cardFg.slice(0, 7), 0.55), label: 'お題', small: true };
     case 'move':
@@ -42,7 +42,7 @@ function cellFace(c: Cell, pal: Pal): { bg: string; fg: string; label: string; s
     case 'swap':
       return { bg: '#b69cff', fg: '#1c1328', label: '⇄' };
     case 'event':
-      return { bg: '#ffd23f', fg: '#141210', label: '！', stripe: true };
+      return { bg: '#ffd23f', fg: '#111214', label: '！', stripe: true };
     default:
       return { bg: '#ff9a3c', fg: '#2a1200', label: ('short' in c && c.short) || c.label, small: true };
   }
@@ -90,7 +90,7 @@ export function Board({ pal, members, vpos, cur, callout, height, cols = COLS }:
             const f = cellFace(c, pal);
             return (
               <View key={i} style={[s.cell, { left: col * cell, top: r * cellH, width: cell, height: cellH }]}>
-                <View style={[s.cellIn, { backgroundColor: f.bg }, f.stripe && { borderWidth: 4, borderColor: '#141210', borderStyle: 'dashed' }, f.top && { justifyContent: 'flex-start', paddingTop: 8 }]}>
+                <View style={[s.cellIn, { backgroundColor: f.bg }, f.stripe && { borderWidth: 4, borderColor: '#111214', borderStyle: 'dashed' }, f.top && { justifyContent: 'flex-start', paddingTop: 8 }]}>
                   {c.type !== 'start' && c.type !== 'goal' && <Text style={[s.no, { color: f.fg }]}>{i}</Text>}
                   <Text style={[f.small ? s.labelSmall : s.label, { color: f.fg }, k > 1 && { fontSize: (f.small ? 13 : 17) * k }]} numberOfLines={1} adjustsFontSizeToFit>
                     {f.label}
@@ -267,7 +267,7 @@ export function Die({ value, rolling, disabled, onPress }: { value: number | nul
 
 const s = StyleSheet.create({
   arrow: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: '#ffd23f', alignItems: 'center', justifyContent: 'center', zIndex: 2, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
-  arrowHead: { width: 0, height: 0, marginLeft: 2, borderTopWidth: 4, borderBottomWidth: 4, borderLeftWidth: 7, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: '#141210' },
+  arrowHead: { width: 0, height: 0, marginLeft: 2, borderTopWidth: 4, borderBottomWidth: 4, borderLeftWidth: 7, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: '#111214' },
   path: { position: 'absolute', borderRadius: R.sm },
   cell: { position: 'absolute', padding: 4 },
   cellIn: {
@@ -278,12 +278,12 @@ const s = StyleSheet.create({
   label: { fontFamily: F.display, fontSize: 17, textAlign: 'center' },
   labelSmall: { fontSize: 13, fontWeight: '900', textAlign: 'center' },
   bubble: {
-    position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 16, borderRadius: R.lg, borderWidth: 3, borderColor: '#141210',
+    position: 'absolute', zIndex: 5, paddingVertical: 8, paddingHorizontal: 16, borderRadius: R.lg, borderWidth: 3, borderColor: '#111214',
     ...SH.press,
   },
   bubbleText: { fontFamily: F.display, fontSize: 20 },
-  token: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: '#141210' },
-  tokText: { color: '#141210', fontWeight: '900' },
+  token: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: '#111214' },
+  tokText: { color: '#111214', fontWeight: '900' },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rankName: { width: 72, fontSize: 13, fontWeight: '900' },
   rankBar: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
@@ -295,6 +295,6 @@ const s = StyleSheet.create({
   },
   pips: { width: '100%', height: '100%', flexDirection: 'row', flexWrap: 'wrap' },
   pipBox: { width: '33.33%', height: '33.33%', alignItems: 'center', justifyContent: 'center' },
-  pip: { width: 13, height: 13, borderRadius: R.sm, backgroundColor: '#141210' },
-  dieQ: { fontFamily: F.display, fontSize: 40, color: '#141210' },
+  pip: { width: 13, height: 13, borderRadius: R.sm, backgroundColor: '#111214' },
+  dieQ: { fontFamily: F.display, fontSize: 40, color: '#111214' },
 });

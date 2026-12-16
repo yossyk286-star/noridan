@@ -1,5 +1,5 @@
 const DATA = /*DATA*/null;
-const COLORS = ["#ffd23f", "#ff5d8f", "#4dd4ff", "#7cf06b", "#ff9a3c", "#b69cff", "#d0c7b9", "#ff4f4f", "#3cffc8", "#f5a3ff", "#c8ff3c", "#9ab0ff"];
+const COLORS = ["#ffd23f", "#ff5d8f", "#4dd4ff", "#7cf06b", "#ff9a3c", "#b69cff", "#c3c7d0", "#ff4f4f", "#3cffc8", "#f5a3ff", "#c8ff3c", "#9ab0ff"];
 const LV = { yurume: "ゆるめ", futsu: "普通", jigoku: "地獄" };
 const BOARD_FULL = DATA.board;
 const BOARD_MINI = [...BOARD_FULL.slice(0, 19), BOARD_FULL[BOARD_FULL.length - 1]]; // マス20のミニ（15分くらい）
@@ -1744,10 +1744,10 @@ function drSetup() {
   cv.width = w * r; cv.height = h * r;
   const c = cv.getContext("2d");
   c.scale(r, r); c.fillStyle = "#fff"; c.fillRect(0, 0, w, h);
-  c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#141210";
+  c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#111214";
   const pos = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   // 1本ずつ覚えとく（「1つ戻す」で最後の1本だけ消せるように）
-  const strokes = []; let cur = null, col = "#141210", wd = 4;
+  const strokes = []; let cur = null, col = "#111214", wd = 4;
   cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); drPen = pos(e); cur = { col, wd, pts: [drPen] }; strokes.push(cur); c.beginPath(); c.moveTo(...drPen); c.lineTo(drPen[0] + 0.1, drPen[1]); c.stroke(); });
   cv.addEventListener("pointermove", (e) => { if (!drPen) return; const p = pos(e); cur?.pts.push(p); c.beginPath(); c.moveTo(...drPen); c.lineTo(...p); c.stroke(); drPen = p; });
   const up = () => { drPen = null; };
@@ -2385,7 +2385,7 @@ const MM_SKULLS = 2;
 const MM_PAIRS_N = () => (S.members.length <= 2 ? 5 : S.members.length >= 6 ? 9 : 7); // 人数で枚数を自動で調整（12・16・20枚）
 // マークにできるお題：「{P}、」で始まる1人用のお題で、マーク表のどれかの言葉が入ってるもの
 const MARK_RE = DATA.marks.map(([re, m]) => [new RegExp(re), m]);
-const MARK_COLOR = Object.fromEntries(DATA.marks.map(([, m, c]) => [m, c || "#141210"])); // マークの漢字ごとの色
+const MARK_COLOR = Object.fromEntries(DATA.marks.map(([, m, c]) => [m, c || "#111214"])); // マークの漢字ごとの色
 function markOf(t) {
   const s = t.replace(/\{[PXY]\}/g, "誰か");
   const hit = MARK_RE.find(([re]) => re.test(s));

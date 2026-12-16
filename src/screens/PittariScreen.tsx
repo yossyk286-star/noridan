@@ -53,11 +53,11 @@ function NumberLine({ rows, answer, members, losers, fg }: { rows: { i: number; 
   return (
     <View style={{ gap: 12, alignSelf: 'stretch' }}>
       <View style={{ height: 112, marginHorizontal: 4 }}>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 4, borderRadius: 2, backgroundColor: alpha(fg.length === 7 ? fg : '#141210', 0.45) }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 4, borderRadius: 2, backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.45) }} />
         {marks.map((m, k) => (
           <View key={k} style={{ position: 'absolute', left: m.x, top: 56, width: 0, alignItems: 'center' }}>
-            <View style={{ position: 'absolute', top: -9, width: m.ans ? 24 : 18, height: m.ans ? 24 : 18, marginTop: m.ans ? -3 : 0, borderRadius: m.ans ? 6 : 9, backgroundColor: m.c, borderWidth: 3, borderColor: '#141210', transform: [{ rotate: m.ans ? '45deg' : '0deg' }] }} />
-            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 9, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#141210', fontSize: 13, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e8202a' }} numberOfLines={1}>{m.t}</Text>
+            <View style={{ position: 'absolute', top: -9, width: m.ans ? 24 : 18, height: m.ans ? 24 : 18, marginTop: m.ans ? -3 : 0, borderRadius: m.ans ? 6 : 9, backgroundColor: m.c, borderWidth: 3, borderColor: '#111214', transform: [{ rotate: m.ans ? '45deg' : '0deg' }] }} />
+            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 9, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#111214', fontSize: 13, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e8202a' }} numberOfLines={1}>{m.t}</Text>
           </View>
         ))}
       </View>
@@ -364,7 +364,7 @@ const PT_CAP: Record<string, number> = { '時間': 24, '%': 100, '歳': 120, 'cm
 
 const s = StyleSheet.create({
   capNote: { textAlign: 'center', fontSize: 13, fontWeight: '800' },
-  nfChip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', color: '#141210', fontSize: 15, fontWeight: '900' },
+  nfChip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 999, overflow: 'hidden', color: '#111214', fontSize: 15, fontWeight: '900' },
   wrap: { flex: 1, padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   no: { fontFamily: F.display, fontSize: 24 },

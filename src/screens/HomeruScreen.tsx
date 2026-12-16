@@ -250,7 +250,7 @@ const s = StyleSheet.create({
   vs: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
   person: { flex: 1, alignItems: 'center', gap: 8 },
   dot: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  dotText: { fontFamily: F.display, fontSize: 24, color: '#141210' },
+  dotText: { fontFamily: F.display, fontSize: 24, color: '#111214' },
   pName: { fontFamily: F.display, fontSize: 24, maxWidth: '100%' },
   pLabel: { fontSize: 13, fontWeight: '900', opacity: 0.7 },
   arrow: { fontFamily: F.display, fontSize: 24, opacity: 0.6 },

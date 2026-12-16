@@ -317,9 +317,9 @@ export const isSituational = (tpl?: string) => !!tpl && SITUATIONAL.test(tpl);
 
 /** 神経衰弱のマーク：お題の文にこの言葉が入ってたらそのマーク（上から順に） */
 const MARKS = (marksJson.marks as string[][]).map(([re, m]) => [new RegExp(re), m] as const);
-const MARK_COLOR: Record<string, string> = Object.fromEntries((marksJson.marks as string[][]).map(([, m, c]) => [m, c || '#141210']));
+const MARK_COLOR: Record<string, string> = Object.fromEntries((marksJson.marks as string[][]).map(([, m, c]) => [m, c || '#111214']));
 /** マーク（漢字1文字）の色 */
-export const markColor = (m: string) => MARK_COLOR[m] || '#141210';
+export const markColor = (m: string) => MARK_COLOR[m] || '#111214';
 export function markOf(t: string): string | null {
   const s = t.replace(/\{[PXY]\}/g, '誰か');
   const hit = MARKS.find(([re]) => re.test(s));

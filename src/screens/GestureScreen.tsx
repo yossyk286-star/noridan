@@ -139,7 +139,7 @@ export default function GestureScreen({ members, level, night, onQuit, onSetting
           <Text style={[s.small, { color: fg, fontWeight: '900' }]}>1人の持ち時間</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {SECS.map((v) => (
-              <Tap key={v} onPress={() => { setSec(v); save('nd_gs_sec', v); }} style={[s.sec, { borderColor: alpha('#141210', 0.25) }, sec === v && { backgroundColor: fg, borderColor: fg }]}>
+              <Tap key={v} onPress={() => { setSec(v); save('nd_gs_sec', v); }} style={[s.sec, { borderColor: alpha('#111214', 0.25) }, sec === v && { backgroundColor: fg, borderColor: fg }]}>
                 <Text style={[s.secText, { color: sec === v ? pal.cardBg : fg }]}>{v}秒</Text>
               </Tap>
             ))}

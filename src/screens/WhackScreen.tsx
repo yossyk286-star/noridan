@@ -217,10 +217,10 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
       const sk = skulls[who];
       card = (
         <ModeCard pal={pal} center bg={sk ? '#1a0606' : undefined} edge={sk ? '#e8202a' : undefined}>
-          <Prog fg={sk ? '#f7f3ea' : fg}>{`${members[who].name}の結果`}</Prog>
-          <Text style={[s.num, { color: sk ? '#f7f3ea' : fg }]}>{score[who]}<Text style={s.unit}> 点</Text></Text>
+          <Prog fg={sk ? '#f0f2f6' : fg}>{`${members[who].name}の結果`}</Prog>
+          <Text style={[s.num, { color: sk ? '#f0f2f6' : fg }]}>{score[who]}<Text style={s.unit}> 点</Text></Text>
           {sk ? <Text style={[s.verdict, { color: '#ff2a2a' }]}>{`ドクロ ${sk}回`}</Text> : <Note fg={fg}>ドクロはセーフ！</Note>}
-          {sk > 0 && <Note fg="#f7f3ea">{`${sk}点マイナス`}</Note>}
+          {sk > 0 && <Note fg="#f0f2f6">{`${sk}点マイナス`}</Note>}
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={k + 1 < n ? `次は${members[(who + 1) % n].name}` : '結果発表'} onPress={after} />;
@@ -230,7 +230,7 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
     case 'rank':
       card = (
         <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
-          <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f7f3ea" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
+          <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f0f2f6" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
         </ModeCard>
       );
       controls = !RV.ready ? <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text> : <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers, 1, soleBest(members.map((_, i) => i), (i) => score[i])); setPhase('batsu'); }} />;
@@ -263,9 +263,9 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
 const s = StyleSheet.create({
   lim: { fontFamily: F.display, fontSize: 40, lineHeight: 50 },
   hud: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  pill: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, borderRadius: R.lg, backgroundColor: '#141210', overflow: 'hidden' },
-  lbl: { color: 'rgba(247,243,234,0.65)', fontSize: 13, fontWeight: '900', marginBottom: 3, maxWidth: 64 },
-  pillNum: { color: '#f7f3ea', fontFamily: F.display, fontSize: 24, lineHeight: 28 },
+  pill: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, borderRadius: R.lg, backgroundColor: '#111214', overflow: 'hidden' },
+  lbl: { color: 'rgba(240,242,246,0.65)', fontSize: 13, fontWeight: '900', marginBottom: 3, maxWidth: 64 },
+  pillNum: { color: '#f0f2f6', fontFamily: F.display, fontSize: 24, lineHeight: 28 },
   tbar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(255,255,255,0.12)' },
   tbarIn: { height: 4 },
   board: { flex: 1, padding: 12, borderRadius: R.xl, backgroundColor: '#3aa0e0', borderWidth: 3, borderColor: 'rgba(255,255,255,0.3)', borderBottomWidth: 8, borderBottomColor: '#1d5f94', justifyContent: 'center' },

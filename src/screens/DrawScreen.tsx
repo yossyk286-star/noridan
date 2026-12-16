@@ -77,7 +77,7 @@ function Pic({ val }: { val: string }) {
   return (
     <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${W}`} pointerEvents="none">
       <Rect x={0} y={0} width={W} height={W} fill="#fff" />
-      {paths.map((d, i) => <Path key={i} d={d} stroke="#141210" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />)}
+      {paths.map((d, i) => <Path key={i} d={d} stroke="#111214" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />)}
     </Svg>
   );
 }
@@ -211,7 +211,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
       // 37 答えの欄は「決定」のすぐ上（キーボードの上に出る）。改行キーでも決定
       controls = (
         <View style={{ gap: 8 }}>
-          <TextInput value={guess} onChangeText={setGuess} maxLength={20} placeholder="1語で書いて" placeholderTextColor="#8d857a" returnKeyType="done" onSubmitEditing={() => { if (guess.trim()) submit('guess', guess.trim()); }} style={[s.input, { color: C.paper, borderColor: C.paper }, bodyFont(900)]} />
+          <TextInput value={guess} onChangeText={setGuess} maxLength={20} placeholder="1語で書いて" placeholderTextColor="#81858e" returnKeyType="done" onSubmitEditing={() => { if (guess.trim()) submit('guess', guess.trim()); }} style={[s.input, { color: C.paper, borderColor: C.paper }, bodyFont(900)]} />
           <BigButton pal={pal} label="決定" disabled={!guess.trim()} onPress={() => submit('guess', guess.trim())} />
         </View>
       );

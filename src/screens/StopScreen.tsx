@@ -408,7 +408,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">{`第${round}回戦の結果`}</Prog>
+          <Prog fg="#f0f2f6">{`第${round}回戦の結果`}</Prog>
           {board(-1)}
           {RV.ready && <Text style={[s.lose, { color: losers.length ? '#ff3b3b' : '#1f9d55' }]}>
             {losers.length ? `${losers.map((i) => members[i].name).join('・')}が${losers.some((i) => res[i]?.over) ? 'オーバー' : '一番遠い'}${exactAny ? '（ピッタリが出たので罰2倍）' : ''}` : '全員ピッタリ！罰なし'}

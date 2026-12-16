@@ -35,7 +35,7 @@ type Color = 'wait' | 'go' | 'yellow' | 'red' | 'mada';
 type Res = { fly: boolean; ms: number | null };
 /** これより遅かったら「遅すぎ」で打ち切り */
 const LATE = 1500;
-const BG: Record<Color, string> = { wait: '#3a3530', go: '#1fc95b', yellow: '#ffd23f', red: '#e8202a', mada: '#3d7bff' }; // 「まだ！」は緑と間違えへん青
+const BG: Record<Color, string> = { wait: '#343539', go: '#1fc95b', yellow: '#ffd23f', red: '#e8202a', mada: '#3d7bff' }; // 「まだ！」は緑と間違えへん青
 const LABEL: Record<Color, string> = { wait: '待って…', go: '今！', yellow: 'まだやで', red: 'まだやで', mada: 'まだ！' };
 const LV_TEXT: Record<Level, string> = { yurume: 'フェイクなし', futsu: 'たまにフェイクが出る', jigoku: 'フェイクが何回も出る' };
 
@@ -204,7 +204,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
   const board = (hi: number, dark: boolean) => {
     const idx = members.map((_, i) => i);
     const rows = idx.filter((i) => res[i]).sort((a, b) => (res[a]!.fly ? 1e9 : res[a]!.ms!) - (res[b]!.fly ? 1e9 : res[b]!.ms!));
-    const c = dark ? '#f7f3ea' : fg;
+    const c = dark ? '#f0f2f6' : fg;
     return (
       <ScrollView style={s.boardScroll} contentContainerStyle={s.board}>
         {rows.map((i, r) => {
@@ -296,7 +296,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       card = (
         <View style={{ flex: 1 }} onTouchStart={() => tapRef.current()}>
           <View style={[s.box, { backgroundColor: BG[color] }]}>
-            <Text style={[s.boxText, { color: color === 'yellow' ? '#141210' : '#fff' }]}>{LABEL[color]}</Text>
+            <Text style={[s.boxText, { color: color === 'yellow' ? '#111214' : '#fff' }]}>{LABEL[color]}</Text>
           </View>
         </View>
       );
@@ -306,7 +306,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       const r = res[who]!;
       card = (
         <ModeCard pal={pal} center bg={r.fly ? '#1a0606' : undefined} edge={r.fly ? '#e8202a' : undefined}>
-          <Prog fg={r.fly ? '#f7f3ea' : fg}>{`${members[who].name}の記録`}</Prog>
+          <Prog fg={r.fly ? '#f0f2f6' : fg}>{`${members[who].name}の記録`}</Prog>
           <Text style={[s.big, { color: r.fly ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1} adjustsFontSizeToFit>{label(r)}</Text>
           {board(who, r.fly)}
         </ModeCard>
@@ -330,7 +330,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       card = (
         <View style={[s.box, s.multiBox, { backgroundColor: BG[color] }]}>
           {zones(heats[h], true)}
-          <Text pointerEvents="none" style={[s.boxText, s.multiLabel, { color: color === 'yellow' ? '#141210' : '#fff' }]}>{LABEL[color]}</Text>
+          <Text pointerEvents="none" style={[s.boxText, s.multiLabel, { color: color === 'yellow' ? '#111214' : '#fff' }]}>{LABEL[color]}</Text>
         </View>
       );
       controls = <Text style={[s.hint, { color: pal.muted }]}>緑になったら自分のエリアをタップ（隙間は数えへん）</Text>;
@@ -360,7 +360,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f7f3ea">{`第${round}回戦の結果`}</Prog>
+          <Prog fg="#f0f2f6">{`第${round}回戦の結果`}</Prog>
           {board(-1, true)}
           {RV.ready && <Text style={s.lose}>{`${losers.map((i) => members[i].name).join('・')}が${losers.some((i) => res[i]?.fly) ? (losers.some((i) => !res[i]?.fly && (res[i]?.ms as number) >= LATE) ? 'フライング・遅すぎでアウト' : 'フライング') : losers.some((i) => (res[i]?.ms as number) >= LATE) ? '遅すぎでアウト' : '一番遅い'}`}</Text>}
         </ModeCard>

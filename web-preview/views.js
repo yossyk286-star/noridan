@@ -200,25 +200,25 @@ const BOMB_ART = `<svg class="bomb-art" viewBox="0 0 96 96" aria-hidden="true">
 </svg>`;
 
 const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
-const WANI = `<svg class="mole" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 100V54q0-16 16-16h40q16 0 16 16v46z" fill="#3fa34d" stroke="#141210" stroke-width="4"/><path d="M16 71h68v11H16z" fill="#7a1020"/><path d="M16 82h68v16H16z" fill="#d4ec9e"/><path d="M16 71h68M16 82h68" stroke="#141210" stroke-width="2.5"/><path d="M20 71l4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6z" fill="#fff" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 82l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6z" fill="#fff" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="50" cy="58" rx="26" ry="8" fill="#5cc46a"/><ellipse cx="43" cy="57" rx="2.6" ry="2" fill="#141210"/><ellipse cx="57" cy="57" rx="2.6" ry="2" fill="#141210"/><circle cx="38" cy="46" r="2" fill="#2e7d3a"/><circle cx="50" cy="44" r="2" fill="#2e7d3a"/><circle cx="62" cy="46" r="2" fill="#2e7d3a"/><circle cx="31" cy="32" r="13" fill="#3fa34d" stroke="#141210" stroke-width="4"/><circle cx="69" cy="32" r="13" fill="#3fa34d" stroke="#141210" stroke-width="4"/><circle cx="31" cy="34" r="8" fill="#ffd23f"/><circle cx="69" cy="34" r="8" fill="#ffd23f"/><ellipse cx="31" cy="35" rx="2" ry="5" fill="#141210"/><ellipse cx="69" cy="35" rx="2" ry="5" fill="#141210"/><path d="M22 33a9 9 0 0 1 18 0z" fill="#3fa34d" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 33a9 9 0 0 1 18 0z" fill="#3fa34d" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const WANI = `<svg class="mole" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 100V54q0-16 16-16h40q16 0 16 16v46z" fill="#3fa34d" stroke="#111214" stroke-width="4"/><path d="M16 71h68v11H16z" fill="#7a1020"/><path d="M16 82h68v16H16z" fill="#d4ec9e"/><path d="M16 71h68M16 82h68" stroke="#111214" stroke-width="2.5"/><path d="M20 71l4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6z" fill="#fff" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 82l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6z" fill="#fff" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="50" cy="58" rx="26" ry="8" fill="#5cc46a"/><ellipse cx="43" cy="57" rx="2.6" ry="2" fill="#111214"/><ellipse cx="57" cy="57" rx="2.6" ry="2" fill="#111214"/><circle cx="38" cy="46" r="2" fill="#2e7d3a"/><circle cx="50" cy="44" r="2" fill="#2e7d3a"/><circle cx="62" cy="46" r="2" fill="#2e7d3a"/><circle cx="31" cy="32" r="13" fill="#3fa34d" stroke="#111214" stroke-width="4"/><circle cx="69" cy="32" r="13" fill="#3fa34d" stroke="#111214" stroke-width="4"/><circle cx="31" cy="34" r="8" fill="#ffd23f"/><circle cx="69" cy="34" r="8" fill="#ffd23f"/><ellipse cx="31" cy="35" rx="2" ry="5" fill="#111214"/><ellipse cx="69" cy="35" rx="2" ry="5" fill="#111214"/><path d="M22 33a9 9 0 0 1 18 0z" fill="#3fa34d" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 33a9 9 0 0 1 18 0z" fill="#3fa34d" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const SKULL = `<svg class="skull" viewBox="0 0 100 100" aria-hidden="true">
-  <path d="M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z" fill="#f7f3ea" stroke="#141210" stroke-width="3"/>
+  <path d="M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z" fill="#f0f2f6" stroke="#111214" stroke-width="3"/>
   <ellipse class="eye" cx="33" cy="47" rx="11" ry="12" fill="#e8202a"/>
   <ellipse class="eye" cx="67" cy="47" rx="11" ry="12" fill="#e8202a"/>
-  <path d="M50 58l-6 10h12z" fill="#141210"/>
-  <path d="M40 76v14M50 76v14M60 76v14" stroke="#141210" stroke-width="3"/>
+  <path d="M50 58l-6 10h12z" fill="#111214"/>
+  <path d="M40 76v14M50 76v14M60 76v14" stroke="#111214" stroke-width="3"/>
 </svg>`;
 
 // 罰2倍のバッジ（ギザギザの爆発マーク）
 const X2_BURST = (() => {
   const pts = Array.from({ length: 28 }, (_, k) => { const r = k % 2 ? 34 : 48, a = (k / 28) * Math.PI * 2 - Math.PI / 2; return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
-  return `<svg class="x2-burst" viewBox="0 0 100 100" aria-label="罰2倍"><polygon points="${pts}" fill="#ff2a2a" stroke="#141210" stroke-width="3" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linejoin="round" transform="translate(50 50) scale(.78) translate(-50 -50)"/><text x="50" y="62" text-anchor="middle" font-family="Dela Gothic One, sans-serif" font-size="34" fill="#ffd23f" stroke="#141210" stroke-width="1.5">×2</text></svg>`;
+  return `<svg class="x2-burst" viewBox="0 0 100 100" aria-label="罰2倍"><polygon points="${pts}" fill="#ff2a2a" stroke="#111214" stroke-width="3" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linejoin="round" transform="translate(50 50) scale(.78) translate(-50 -50)"/><text x="50" y="62" text-anchor="middle" font-family="Dela Gothic One, sans-serif" font-size="34" fill="#ffd23f" stroke="#111214" stroke-width="1.5">×2</text></svg>`;
 })();
 // 罰2倍の「元の数 → 倍の数」のメーター
 const x2Meter = (html, n) => doubleAll(html, n).map((d) => `<div class="x2-meter"><span class="old">${esc(d.from)}</span><i>${ICON.next}</i><span class="new">${esc(d.to)}</span></div>`).join("");
 // 罰ガチャのマシン（札が出る前に1.4秒ガラガラ回る）
 const GACHA_T = 1.0;
-const CROWN = `<svg class="crown" viewBox="0 0 24 16" aria-label="罰が一番多い"><path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.6" fill="#e8202a"/></svg>`;
+const CROWN = `<svg class="crown" viewBox="0 0 24 16" aria-label="罰が一番多い"><path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.6" fill="#e8202a"/></svg>`;
 // 大きく見せる1語の文字サイズ（長い言葉ほど小さく、札からはみ出さんように）
 const wordSize = (t, big = 46) => { const n = [...t].length; const v = n <= 4 ? big : n <= 6 ? big * 0.8 : n <= 8 ? big * 0.64 : n <= 10 ? big * 0.54 : big * 0.46; return `font-size:clamp(${Math.round(v * 0.6)}px, ${(v / 4).toFixed(1)}vw, ${Math.round(v)}px)`; };
 // 案44 おでこ当て：言葉を札の横いっぱいまで（文字数に合わせて自動）
@@ -230,24 +230,24 @@ const peekBox = (inner, label = `<span class="nw">ここを押してる間</span
   <div class="peek-cover"><span class="peek-ic">${ICON.eye}</span><b>${label}</b><small>カードのどこ押してもOK</small></div>
 </div>`;
 // ドームの中のカプセル：ドクロ顔と天使顔（6:2）
-const miniSkull = (x, y) => `<g><circle cx="${x}" cy="${y}" r="10" fill="#f7f3ea" stroke="#141210" stroke-width="2"/><circle cx="${x - 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><circle cx="${x + 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><path d="M${x - 3} ${y + 5}h6" stroke="#141210" stroke-width="1.6" stroke-linecap="round"/></g>`;
-const miniAngel = (x, y) => `<g><ellipse cx="${x}" cy="${y - 12}" rx="6" ry="2" fill="none" stroke="#ffd23f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="#fff3d6" stroke="#141210" stroke-width="2"/><path d="M${x - 6} ${y - 1}q2.5-3 5 0M${x + 1} ${y - 1}q2.5-3 5 0" fill="none" stroke="#141210" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x - 6}" cy="${y + 4}" r="1.6" fill="#ff9aa8"/><circle cx="${x + 6}" cy="${y + 4}" r="1.6" fill="#ff9aa8"/></g>`;
-const CAP_SKULL = `<svg viewBox="0 0 100 100"><path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f7f3ea" stroke="#141210" stroke-width="4"/><ellipse cx="36" cy="46" rx="9" ry="10" fill="#e8202a"/><ellipse cx="64" cy="46" rx="9" ry="10" fill="#e8202a"/><path d="M50 56l-5 8h10z" fill="#141210"/></svg>`;
-const CAP_ANGEL = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="14" rx="20" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/><circle cx="50" cy="56" r="30" fill="#fff3d6" stroke="#141210" stroke-width="4"/><path d="M34 52q6-7 12 0M54 52q6-7 12 0" fill="none" stroke="#141210" stroke-width="4" stroke-linecap="round"/><path d="M42 68q8 7 16 0" fill="none" stroke="#141210" stroke-width="4" stroke-linecap="round"/></svg>`;
+const miniSkull = (x, y) => `<g><circle cx="${x}" cy="${y}" r="10" fill="#f0f2f6" stroke="#111214" stroke-width="2"/><circle cx="${x - 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><circle cx="${x + 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><path d="M${x - 3} ${y + 5}h6" stroke="#111214" stroke-width="1.6" stroke-linecap="round"/></g>`;
+const miniAngel = (x, y) => `<g><ellipse cx="${x}" cy="${y - 12}" rx="6" ry="2" fill="none" stroke="#ffd23f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="#fff3d6" stroke="#111214" stroke-width="2"/><path d="M${x - 6} ${y - 1}q2.5-3 5 0M${x + 1} ${y - 1}q2.5-3 5 0" fill="none" stroke="#111214" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x - 6}" cy="${y + 4}" r="1.6" fill="#ff9aa8"/><circle cx="${x + 6}" cy="${y + 4}" r="1.6" fill="#ff9aa8"/></g>`;
+const CAP_SKULL = `<svg viewBox="0 0 100 100"><path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f0f2f6" stroke="#111214" stroke-width="4"/><ellipse cx="36" cy="46" rx="9" ry="10" fill="#e8202a"/><ellipse cx="64" cy="46" rx="9" ry="10" fill="#e8202a"/><path d="M50 56l-5 8h10z" fill="#111214"/></svg>`;
+const CAP_ANGEL = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="14" rx="20" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/><circle cx="50" cy="56" r="30" fill="#fff3d6" stroke="#111214" stroke-width="4"/><path d="M34 52q6-7 12 0M54 52q6-7 12 0" fill="none" stroke="#111214" stroke-width="4" stroke-linecap="round"/><path d="M42 68q8 7 16 0" fill="none" stroke="#111214" stroke-width="4" stroke-linecap="round"/></svg>`;
 // 罰ガチャのマシン：ガタガタ回って、ドクロか天使のカプセルが出てきて、パカッと割れる（約1秒）
 const gachaMachine = (lucky = false, cap = null, who = null) => {
   const balls = [[44, 40, 0], [70, 36, 0], [56, 58, 1], [36, 62, 0], [80, 60, 0], [60, 24, 0], [46, 78, 1], [74, 78, 0]];
   // 案57 ガチャが回ってる間も「誰の罰ガチャか」を出す（見てなかった人にも分かる）
   const ws = who ? [...new Set(who)] : [];
-  const whoChip = ws.length ? `<div class="gm-who" style="--mc:${ws.length === 1 ? colorOf(ws[0]) : "#f7f3ea"}"><span>${ws.length === 1 ? `<i>${ini(ws[0])}</i>` : ""}${ws.length > 2 ? `${ws.slice(0, 2).map(mName).join("・")} ほか${ws.length - 2}人` : ws.map(mName).join("・")}の罰ガチャ</span><small>ガチャッ…何が出る？</small></div>` : "";
+  const whoChip = ws.length ? `<div class="gm-who" style="--mc:${ws.length === 1 ? colorOf(ws[0]) : "#f0f2f6"}"><span>${ws.length === 1 ? `<i>${ini(ws[0])}</i>` : ""}${ws.length > 2 ? `${ws.slice(0, 2).map(mName).join("・")} ほか${ws.length - 2}人` : ws.map(mName).join("・")}の罰ガチャ</span><small>ガチャッ…何が出る？</small></div>` : "";
   return `<div class="g-machine ${lucky ? "lucky" : ""} ${cap ? "cap-" + cap.c : ""}" aria-hidden="true">${whoChip}${cap && CAP_LABEL[cap.c] ? `<b class="gm-rare">${CAP_LABEL[cap.c]}</b>` : ""}<svg viewBox="0 0 120 160">
     <g class="gm-body">
       <circle cx="60" cy="56" r="46" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="4"/>
       <g class="gm-balls">${balls.map(([x, y, a]) => (a ? miniAngel(x, y) : miniSkull(x, y))).join("")}</g>
       <path d="M30 34a34 34 0 0 1 22-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-      <path d="M24 98h72l6 52H18z" fill="#e8202a" stroke="#141210" stroke-width="4" stroke-linejoin="round"/>
-      <rect x="50" y="134" width="20" height="12" rx="3" fill="#141210"/>
-      <g class="gm-handle"><circle cx="60" cy="116" r="11" fill="#f7f3ea" stroke="#141210" stroke-width="4"/><rect x="57" y="104" width="6" height="24" rx="3" fill="#141210"/></g>
+      <path d="M24 98h72l6 52H18z" fill="#e8202a" stroke="#111214" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="50" y="134" width="20" height="12" rx="3" fill="#111214"/>
+      <g class="gm-handle"><circle cx="60" cy="116" r="11" fill="#f0f2f6" stroke="#111214" stroke-width="4"/><rect x="57" y="104" width="6" height="24" rx="3" fill="#111214"/></g>
     </g>
   </svg>
   <div class="gm-cap"><i class="t"></i><i class="b"></i><span class="ic">${lucky ? CAP_ANGEL : CAP_SKULL}</span></div>
@@ -257,9 +257,9 @@ const ANGEL = `<svg class="angel" viewBox="0 0 120 100" aria-hidden="true">
   <ellipse class="halo" cx="60" cy="14" rx="22" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/>
   <path d="M38 52C20 36 4 40 6 56c2 12 18 18 32 10z" fill="#fff" stroke="#9ab0ff" stroke-width="2.5"/>
   <path d="M82 52c18-16 34-12 32 4-2 12-18 18-32 10z" fill="#fff" stroke="#9ab0ff" stroke-width="2.5"/>
-  <circle cx="60" cy="54" r="27" fill="#fff3d6" stroke="#141210" stroke-width="3"/>
-  <path d="M46 52q5-6 10 0M64 52q5-6 10 0" fill="none" stroke="#141210" stroke-width="3" stroke-linecap="round"/>
-  <path d="M50 64q10 9 20 0" fill="none" stroke="#141210" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="54" r="27" fill="#fff3d6" stroke="#111214" stroke-width="3"/>
+  <path d="M46 52q5-6 10 0M64 52q5-6 10 0" fill="none" stroke="#111214" stroke-width="3" stroke-linecap="round"/>
+  <path d="M50 64q10 9 20 0" fill="none" stroke="#111214" stroke-width="3" stroke-linecap="round"/>
   <circle cx="44" cy="62" r="4" fill="#ff9ab8" opacity=".7"/><circle cx="76" cy="62" r="4" fill="#ff9ab8" opacity=".7"/>
 </svg>`;
 
@@ -1322,7 +1322,7 @@ function vNg() {
 // 票のバー。画面が切り替わった時は 0 から1票ずつ数え上げる（postFx が動かす）
 function vbars(rows, max, isTop, stamp) {
   const count = S.anim && rows.some((r) => r.v > 0);
-  return `<ul class="vbars ${count ? "count" : ""}" data-max="${max}">${rows.map((r, k) => `<li class="${isTop(r.i) ? "top" : ""} ${r.i < 0 ? "none" : ""}" data-v="${r.v}" style="--mc:${r.i < 0 ? "#8d857a" : colorOf(r.i)};--d:${(0.15 + (rows.length - k) * 0.12).toFixed(2)}s"><span class="nm">${r.i < 0 ? "ウルフはおらん" : mName(r.i)}</span><span class="bar"><i style="--w:${count ? 0 : max ? (r.v / max) * 100 : 0}%"></i></span><b>${count ? 0 : r.v}</b>${stamp && isTop(r.i) ? `<span class="stamp">罰</span>` : ""}</li>`).join("")}</ul>`;
+  return `<ul class="vbars ${count ? "count" : ""}" data-max="${max}">${rows.map((r, k) => `<li class="${isTop(r.i) ? "top" : ""} ${r.i < 0 ? "none" : ""}" data-v="${r.v}" style="--mc:${r.i < 0 ? "#81858e" : colorOf(r.i)};--d:${(0.15 + (rows.length - k) * 0.12).toFixed(2)}s"><span class="nm">${r.i < 0 ? "ウルフはおらん" : mName(r.i)}</span><span class="bar"><i style="--w:${count ? 0 : max ? (r.v / max) * 100 : 0}%"></i></span><b>${count ? 0 : r.v}</b>${stamp && isTop(r.i) ? `<span class="stamp">罰</span>` : ""}</li>`).join("")}</ul>`;
 }
 // 数え上げにかかる時間（秒）
 const voteStep = (total) => Math.max(0.12, Math.min(0.42, 3.2 / Math.max(1, total)));
@@ -1479,7 +1479,7 @@ function vWfCard() {
     case "vote": { const v = wf.order[wf.k]; return `<div class="odai mode-card" id="card">
       <div class="head"><span class="who" style="--mc:${colorOf(v)}"><i></i><b>${mName(v)}</b><small>の投票</small></span></div>
       <p class="vote-q">ウルフやと思うのは？</p>
-      <div class="pen-grid vote-grid ${n > 6 ? "many" : ""}">${S.members.map((_, i) => i).filter((i) => i !== v).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="wfPick" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span></button>`).join("")}${wfPeaceOk(wf, n) ? `<button class="pen-tile none" style="--mc:#8d857a" data-act="wfPick" data-i="-1"><span class="bar"></span><span class="nm">ウルフはおらん</span></button>` : ""}</div>
+      <div class="pen-grid vote-grid ${n > 6 ? "many" : ""}">${S.members.map((_, i) => i).filter((i) => i !== v).map((i) => `<button class="pen-tile" style="--mc:${colorOf(i)}" data-act="wfPick" data-i="${i}"><span class="bar">${ini(i)}</span><span class="nm">${mName(i)}</span></button>`).join("")}${wfPeaceOk(wf, n) ? `<button class="pen-tile none" style="--mc:#81858e" data-act="wfPick" data-i="-1"><span class="bar"></span><span class="nm">ウルフはおらん</span></button>` : ""}</div>
     </div>`; }
     case "done": return `<div class="odai mode-card center" id="card">
       <p class="ng-lead">全員投票した！</p>
@@ -2460,7 +2460,7 @@ function ptLine(pt, rows) {
 // 案60 スマホの置き方を絵で：机の真ん中にスマホ、まわりに人数ぶんの丸
 function tableArt(n) {
   const pts = Array.from({ length: n }, (_, i) => { const a = (-90 + (360 / n) * (i + 0.5)) * Math.PI / 180; return [50 + 40 * Math.cos(a), 50 + 38 * Math.sin(a)]; });
-  return `<svg class="table-art" viewBox="0 0 100 100" role="img" aria-label="スマホを真ん中に置いて、自分に近い所に指を置く"><ellipse cx="50" cy="50" rx="46" ry="42" fill="currentColor" opacity=".1"/>${pts.map(([x, y], i) => `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="50" y2="50" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 3" opacity=".45"/>`).join("")}<rect x="42" y="36" width="16" height="28" rx="3.5" fill="#fff" stroke="#141210" stroke-width="3"/>${pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${colorOf(i)}" stroke="#141210" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y + 2.4).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="900" fill="#141210">${esc(Array.from(iniOf(i))[0] || "")}</text>`).join("")}</svg>`;
+  return `<svg class="table-art" viewBox="0 0 100 100" role="img" aria-label="スマホを真ん中に置いて、自分に近い所に指を置く"><ellipse cx="50" cy="50" rx="46" ry="42" fill="currentColor" opacity=".1"/>${pts.map(([x, y], i) => `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="50" y2="50" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 3" opacity=".45"/>`).join("")}<rect x="42" y="36" width="16" height="28" rx="3.5" fill="#fff" stroke="#111214" stroke-width="3"/>${pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${colorOf(i)}" stroke="#111214" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y + 2.4).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="900" fill="#111214">${esc(Array.from(iniOf(i))[0] || "")}</text>`).join("")}</svg>`;
 }
 function vPittari() {
   if (S.game.pt.phase === "intro") return vIntroStage("pittari", { extra: lvBox(), btn: "1問目へ", act: "ptBegin" });
@@ -2478,7 +2478,7 @@ function vMmCell(c, k) {
   if (c.gone) return c.owner != null && c.owner >= 0
     ? `<div class="mm-card gone own" style="--mc:${colorOf(c.owner)}">${c.skull ? "" : `<b class="mm-gm">${esc(c.ch || "")}</b>`}<small>${mName(c.owner)}</small></div>`
     : `<div class="mm-card gone"></div>`;
-  if (c.up) return `<div class="mm-card up ${c.skull ? "is-skull" : ""} ${c.skull && g.mm.phase === "skullShow" ? "show" : ""} ${c.yoru ? "yoru" : ""}">${c.skull ? SKULL : `<b class="mm-mk" style="--mk:${MARK_COLOR[c.ch] || "#141210"}">${esc(c.ch)}</b>`}</div>`;
+  if (c.up) return `<div class="mm-card up ${c.skull ? "is-skull" : ""} ${c.skull && g.mm.phase === "skullShow" ? "show" : ""} ${c.yoru ? "yoru" : ""}">${c.skull ? SKULL : `<b class="mm-mk" style="--mk:${MARK_COLOR[c.ch] || "#111214"}">${esc(c.ch)}</b>`}</div>`;
   return `<button class="mm-card down" data-act="mmFlip" data-i="${k}" ${g.mm.phase !== "pick" ? "disabled" : ""} aria-label="カードをめくる"><span>?</span></button>`;
 }
 function vMmInfo() {
@@ -2901,7 +2901,7 @@ function vResult() {
     : `<div class="podium n${podN}">${order.map(pod).join("")}</div>
        <div class="mvp" ${slot ? "data-slot" : ""}><small>${even ? "決着つかず" : "MVP（悪い意味で）"}</small><b data-final="${esc(who)}">${slot ? "？？？" : esc(who)}</b><span>罰 ${top.n}回${even ? "ずつ。決着つけるならもう1回" : ""}${tie.length === 1 && whyText(top.i) ? `（${esc(whyText(top.i))}）` : ""}</span></div>`;
   const aw = S.members.length > 1 && !dateOn() ? awards(titles()) : null; // 案30 罰0の時も1人1枚
-  const MEDAL = (k) => `<i class="medal" style="--m:${["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#b48cff"][k % 6]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="15" r="7" fill="var(--m)" stroke="#141210" stroke-width="1.6"/><path d="m12 11 1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff"/></svg></i>`;
+  const MEDAL = (k) => `<i class="medal" style="--m:${["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#b48cff"][k % 6]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="15" r="7" fill="var(--m)" stroke="#111214" stroke-width="1.6"/><path d="m12 11 1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff"/></svg></i>`;
   return `<div class="result ${slot ? "wait" : ""}">
   <button class="icon-btn res-back" data-act="home" aria-label="遊び方の選択に戻る">${ICON.back}</button>
   <section class="res-hero">
@@ -2983,20 +2983,20 @@ function resultImageDraw() {
   const body = '"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif';
   const fit = (text, font, size, maxW, min = 28) => { let fs = size; x.font = `${font.replace("@", fs)}`; while (x.measureText(text).width > maxW && fs > min) { fs -= 4; x.font = font.replace("@", fs); } return fs; };
   // 背景：黒地に赤い光、黄色の斜めストライプ、下に水玉
-  x.fillStyle = "#141210"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#111214"; x.fillRect(0, 0, W, H);
   const glow = x.createRadialGradient(W / 2, 520, 40, W / 2, 520, 900);
   glow.addColorStop(0, "rgba(232,32,42,.42)"); glow.addColorStop(1, "rgba(232,32,42,0)");
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
   x.save(); x.globalAlpha = 0.05; x.fillStyle = "#ffd23f";
   for (let k = -H; k < W + H; k += 120) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 60, 0); x.lineTo(k + 60 - H, H); x.lineTo(k - H, H); x.fill(); }
   x.restore();
-  x.save(); x.fillStyle = "rgba(247,243,234,.05)";
+  x.save(); x.fillStyle = "rgba(240,242,246,.05)";
   for (let yy = 1500; yy < H; yy += 34) for (let xx = (yy / 34) % 2 ? 17 : 0; xx < W; xx += 34) { x.beginPath(); x.arc(xx, yy, 5 * ((yy - 1500) / 420), 0, Math.PI * 2); x.fill(); }
   x.restore();
   // 上：ロゴ・日付・モード（ストーリーの上の帯に隠れても困らん情報）
   const d = new Date();
   x.fillStyle = "#ffd23f"; x.font = `72px ${disp}`; x.fillText("ノリダン", 90, 170);
-  x.fillStyle = "#8d857a"; x.font = `900 34px ${body}`;
+  x.fillStyle = "#81858e"; x.font = `900 34px ${body}`;
   const ds = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
   x.fillText(ds, W - 90 - x.measureText(ds).width, 160);
   x.fillText(`${S.members.length}人・${modeLine(g)}`, 90, 230);
@@ -3013,19 +3013,19 @@ function resultImageDraw() {
   const cw = W - 180, ch = 380;
   x.fillStyle = "rgba(0,0,0,.5)"; roundRect(x, -cw / 2 + 10, -ch / 2 + 22, cw, ch, 44); x.fill();
   x.fillStyle = "#ffd23f"; roundRect(x, -cw / 2, -ch / 2, cw, ch, 44); x.fill();
-  x.lineWidth = 6; x.strokeStyle = "#141210"; x.stroke();
-  x.fillStyle = "#141210"; x.font = `900 38px ${body}`; x.fillText("MVP（悪い意味で）", -cw / 2 + 60, -ch / 2 + 84);
+  x.lineWidth = 6; x.strokeStyle = "#111214"; x.stroke();
+  x.fillStyle = "#111214"; x.font = `900 38px ${body}`; x.fillText("MVP（悪い意味で）", -cw / 2 + 60, -ch / 2 + 84);
   fit(who, `@px ${disp}`, 130, cw - 330, 56); x.fillText(who, -cw / 2 + 60, 40);
   x.font = `900 46px ${body}`; x.fillText(top.n === 0 ? "全員セーフ。平和すぎる" : `罰 ${top.n}回`, -cw / 2 + 60, 120);
   const why = top.n > 0 && tie.length === 1 ? whyText(top.i) : "";
-  if (why) { x.fillStyle = "rgba(20,18,16,.6)"; fit(why, `900 @px ${body}`, 30, cw - 120, 20); x.fillText(why, -cw / 2 + 60, 168); }
+  if (why) { x.fillStyle = "rgba(17,18,20,.6)"; fit(why, `900 @px ${body}`, 30, cw - 120, 20); x.fillText(why, -cw / 2 + 60, 168); }
   // ドクロ（MVPの右上にはみ出す）
   x.save(); x.translate(cw / 2 - 150, -ch / 2 - 30); x.rotate(0.18); x.scale(2.3, 2.3);
-  x.fillStyle = "#f7f3ea"; x.strokeStyle = "#141210"; x.lineWidth = 3;
+  x.fillStyle = "#f0f2f6"; x.strokeStyle = "#111214"; x.lineWidth = 3;
   const skull = new Path2D("M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z");
   x.fill(skull); x.stroke(skull);
   x.fillStyle = "#e8202a"; [[33, 47], [67, 47]].forEach(([ex, ey]) => { x.beginPath(); x.ellipse(ex, ey, 11, 12, 0, 0, Math.PI * 2); x.fill(); });
-  x.fillStyle = "#141210"; x.fill(new Path2D("M50 58l-6 10h12z"));
+  x.fillStyle = "#111214"; x.fill(new Path2D("M50 58l-6 10h12z"));
   x.beginPath(); [40, 50, 60].forEach((tx) => { x.moveTo(tx, 76); x.lineTo(tx, 90); }); x.stroke();
   x.restore();
   x.restore();
@@ -3035,19 +3035,19 @@ function resultImageDraw() {
   const maxRows = pol ? 3 : ts.length > 2 ? 5 : ts.length ? 6 : 8; // 22 写真がある時はランキング3人まで
   const maxN = Math.max(1, top.n), rowH = 66;
   let y = 1000;
-  x.fillStyle = "#8d857a"; x.font = `900 32px ${body}`; x.fillText("罰ランキング", 90, y - 20);
+  x.fillStyle = "#81858e"; x.font = `900 32px ${body}`; x.fillText("罰ランキング", 90, y - 20);
   rows.slice(0, maxRows).forEach((r, k) => {
     const cy = y + k * rowH + 30;
-    x.fillStyle = k === 0 && r.n > 0 ? "#e8202a" : "rgba(247,243,234,.12)"; x.beginPath(); x.arc(118, cy - 12, 26, 0, Math.PI * 2); x.fill();
-    x.fillStyle = "#f7f3ea"; x.font = `36px ${disp}`; const no = String(k + 1); x.fillText(no, 118 - x.measureText(no).width / 2, cy);
+    x.fillStyle = k === 0 && r.n > 0 ? "#e8202a" : "rgba(240,242,246,.12)"; x.beginPath(); x.arc(118, cy - 12, 26, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#f0f2f6"; x.font = `36px ${disp}`; const no = String(k + 1); x.fillText(no, 118 - x.measureText(no).width / 2, cy);
     x.fillStyle = colorOf(r.i); x.beginPath(); x.arc(186, cy - 12, 14, 0, Math.PI * 2); x.fill();
-    x.fillStyle = "#f7f3ea"; fit(r.m.name, `900 @px ${body}`, 44, 300, 24); x.fillText(r.m.name, 216, cy);
+    x.fillStyle = "#f0f2f6"; fit(r.m.name, `900 @px ${body}`, 44, 300, 24); x.fillText(r.m.name, 216, cy);
     const bx = 540, bw = W - 200 - bx;
-    x.fillStyle = "rgba(247,243,234,.1)"; roundRect(x, bx, cy - 30, bw, 28, 14); x.fill();
+    x.fillStyle = "rgba(240,242,246,.1)"; roundRect(x, bx, cy - 30, bw, 28, 14); x.fill();
     if (r.n) { x.fillStyle = colorOf(r.i); roundRect(x, bx, cy - 30, Math.max(28, (bw * r.n) / maxN), 28, 14); x.fill(); }
-    x.fillStyle = "#f7f3ea"; x.font = `52px ${disp}`; const sN = String(r.n); x.fillText(sN, W - 90 - x.measureText(sN).width, cy + 4);
+    x.fillStyle = "#f0f2f6"; x.font = `52px ${disp}`; const sN = String(r.n); x.fillText(sN, W - 90 - x.measureText(sN).width, cy + 4);
   });
-  if (rows.length > maxRows) { x.fillStyle = "#8d857a"; x.font = `900 30px ${body}`; x.fillText(`ほか${rows.length - maxRows}人`, 216, y + maxRows * rowH + 24); }
+  if (rows.length > maxRows) { x.fillStyle = "#81858e"; x.font = `900 30px ${body}`; x.fillText(`ほか${rows.length - maxRows}人`, 216, y + maxRows * rowH + 24); }
   y += Math.min(rows.length, maxRows) * rowH + (rows.length > maxRows ? 56 : 30);
   if (pol) drawPolas(x, y + 50, W);
   // 称号のバッジ
@@ -3058,17 +3058,17 @@ function resultImageDraw() {
     const w = (W - 200) / 2;
     ts.forEach((t, k) => {
       const cx = 90 + (k % 2) * (w + 20), cy = y + Math.floor(k / 2) * 142;
-      x.fillStyle = "rgba(247,243,234,.08)"; roundRect(x, cx, cy, w, 124, 24); x.fill();
+      x.fillStyle = "rgba(240,242,246,.08)"; roundRect(x, cx, cy, w, 124, 24); x.fill();
       x.strokeStyle = "rgba(255,210,63,.45)"; x.lineWidth = 3; x.stroke();
       x.fillStyle = "#ffd23f"; fit(t.title, `900 @px ${body}`, 32, w - 56, 20); x.fillText(t.title, cx + 28, cy + 48);
       const nmz = titleNames(t);
-      x.fillStyle = "#f7f3ea"; fit(nmz, `900 @px ${body}`, 46, w - 56, 24); x.fillText(nmz, cx + 28, cy + 102);
+      x.fillStyle = "#f0f2f6"; fit(nmz, `900 @px ${body}`, 46, w - 56, 24); x.fillText(nmz, cx + 28, cy + 102);
     });
   }
   // 下：アプリ名（ストーリーの下の帯の上に収まる位置）
-  x.fillStyle = "rgba(247,243,234,.18)"; x.fillRect(90, H - 210, W - 180, 3);
-  x.fillStyle = "#f7f3ea"; x.font = `52px ${disp}`; x.fillText("ノリダン", 90, H - 128);
-  x.fillStyle = "#8d857a"; x.font = `900 32px ${body}`; x.fillText("ノリで盛り上がる、集まりのゲーム", 360, H - 140);
+  x.fillStyle = "rgba(240,242,246,.18)"; x.fillRect(90, H - 210, W - 180, 3);
+  x.fillStyle = "#f0f2f6"; x.font = `52px ${disp}`; x.fillText("ノリダン", 90, H - 128);
+  x.fillStyle = "#81858e"; x.font = `900 32px ${body}`; x.fillText("ノリで盛り上がる、集まりのゲーム", 360, H - 140);
   drawCapsule(x, W - 140, H - 150, 46); // 案26 すみに罰ガチャのカプセル（ノリダンの看板）
   return new Promise((res) => cv.toBlob(res, "image/png"));
 }
@@ -3077,9 +3077,9 @@ function drawCapsule(x, cx, cy, r) {
   x.save(); x.translate(cx, cy); x.rotate(-22 * Math.PI / 180);
   x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fillStyle = "#ff4f8b"; x.fill();
   x.beginPath(); x.arc(0, 0, r, Math.PI, Math.PI * 2); x.fillStyle = "#ffd23f"; x.fill();
-  x.lineWidth = r * 0.08; x.strokeStyle = "#141210"; x.beginPath(); x.moveTo(-r, 0); x.lineTo(r, 0); x.stroke();
+  x.lineWidth = r * 0.08; x.strokeStyle = "#111214"; x.beginPath(); x.moveTo(-r, 0); x.lineTo(r, 0); x.stroke();
   x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke();
-  x.fillStyle = "#141210"; x.font = `900 ${Math.round(r * 0.8)}px sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("罰", 0, r * 0.48);
+  x.fillStyle = "#111214"; x.font = `900 ${Math.round(r * 0.8)}px sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("罰", 0, r * 0.48);
   x.restore();
 }
 function roundRect(x, l, t, w, h, r) {
@@ -3623,7 +3623,7 @@ function modeFrame() {
   if (g.tl && g.tl.who != null && g.tl.phase !== "intro") return g.tl.phase === "out" ? "#ff2a2a" : colorOf(g.tl.who);
   if (g.it && ["hand", "look"].includes(g.it.phase)) return colorOf(g.it.viewer);
   if (g.hm && g.hm.phase === "batsu" && g.hm.loser != null) return colorOf(g.hm.loser);
-  return "#8d857a";
+  return "#81858e";
 }
 function boomFlash() {
   const el = document.createElement("div");

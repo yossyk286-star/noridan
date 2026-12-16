@@ -125,7 +125,7 @@ function applyCarry() {
 }
 function vLeftResult() {
   if (!S.left.length) return "";
-  return `<h2 class="res-h2">先に帰った人</h2><ul class="ng-list res">${S.left.map((x) => `<li style="--mc:#8d857a"><span class="nm"><i></i>${esc(x.name)}</span><b>罰${x.pen}・途中退場</b></li>`).join("")}</ul>`;
+  return `<h2 class="res-h2">先に帰った人</h2><ul class="ng-list res">${S.left.map((x) => `<li style="--mc:#81858e"><span class="nm"><i></i>${esc(x.name)}</span><b>罰${x.pen}・途中退場</b></li>`).join("")}</ul>`;
 }
 
 // ---------- 16 終電アラートとお水タイム ----------
@@ -236,7 +236,7 @@ function vKanji() {
 // ---------- 18 隣の人にQR ----------
 function qrSvg() {
   const q = DATA.qr;
-  return `<svg class="qr" viewBox="-2 -2 ${q.size + 4} ${q.size + 4}" shape-rendering="crispEdges" role="img" aria-label="ノリダンWeb版のQRコード"><rect x="-2" y="-2" width="${q.size + 4}" height="${q.size + 4}" fill="#fff"/><path d="${q.path}" fill="#141210"/></svg>`;
+  return `<svg class="qr" viewBox="-2 -2 ${q.size + 4} ${q.size + 4}" shape-rendering="crispEdges" role="img" aria-label="ノリダンWeb版のQRコード"><rect x="-2" y="-2" width="${q.size + 4}" height="${q.size + 4}" fill="#fff"/><path d="${q.path}" fill="#111214"/></svg>`;
 }
 function vQr() {
   return `<div class="sheet-back" data-act="qrClose">

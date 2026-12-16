@@ -222,7 +222,7 @@ const s = StyleSheet.create({
   toastT: { backgroundColor: C.paper, color: C.ink, fontWeight: '900', fontSize: 13, paddingHorizontal: 16, paddingVertical: 12, borderRadius: R.full, overflow: 'hidden' },
   red: { borderWidth: 6, borderColor: '#ff2a2a', backgroundColor: 'rgba(255,30,30,0.18)' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  dim: { position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(10,0,0,0.72)' },
+  dim: { position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(2,3,5,0.72)' },
   stkBox: { width: 230, paddingTop: 20, paddingBottom: 16, alignItems: 'center' },
   flame: { position: 'absolute', bottom: 4, backgroundColor: 'rgba(255,74,0,0.75)', overflow: 'hidden' },
   flameIn: { position: 'absolute', left: '20%', right: '20%', bottom: 0, height: '55%', backgroundColor: 'rgba(255,214,80,0.9)' },

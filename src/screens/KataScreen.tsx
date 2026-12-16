@@ -148,7 +148,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   big: { fontFamily: F.display, fontSize: 56, marginVertical: 8 },
   logLine: { fontWeight: '900', fontSize: 14 },
-  rank: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch', paddingVertical: 8, paddingHorizontal: 12, borderLeftWidth: 4, marginBottom: 4, borderRadius: R.sm, backgroundColor: 'rgba(20,18,16,.06)' },
+  rank: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch', paddingVertical: 8, paddingHorizontal: 12, borderLeftWidth: 4, marginBottom: 4, borderRadius: R.sm, backgroundColor: 'rgba(17,18,20,.06)' },
   rankName: { fontWeight: '900', fontSize: 16 },
   result: { fontWeight: '900', fontSize: 16, textAlign: 'center', marginTop: 8 },
 });

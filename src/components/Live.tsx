@@ -21,11 +21,11 @@ import type { GachaItem, Level, Member, Mode } from '../types';
 export function HostFace({ size = 52 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
-      <Rect x={2} y={2} width={36} height={36} rx={11} fill="#ffd23f" stroke="#141210" strokeWidth={2.5} />
-      <Circle cx={14} cy={18} r={3.2} fill="#141210" />
-      <Circle cx={26} cy={18} r={3.2} fill="#141210" />
-      <Path d="M12.5 26q7.5 6.5 15 0" stroke="#141210" strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Path d="M9 10.5l6.5 2.8M31 10.5l-6.5 2.8" stroke="#141210" strokeWidth={3} strokeLinecap="round" />
+      <Rect x={2} y={2} width={36} height={36} rx={11} fill="#ffd23f" stroke="#111214" strokeWidth={2.5} />
+      <Circle cx={14} cy={18} r={3.2} fill="#111214" />
+      <Circle cx={26} cy={18} r={3.2} fill="#111214" />
+      <Path d="M12.5 26q7.5 6.5 15 0" stroke="#111214" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <Path d="M9 10.5l6.5 2.8M31 10.5l-6.5 2.8" stroke="#111214" strokeWidth={3} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -64,7 +64,7 @@ export function RareFlash({ onDone }: { onDone: () => void }) {
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: v }]} />;
 }
 /** カプセルの上半分の色 */
-export const CAP_COLOR: Record<Cap['c'], string> = { white: '#f7f3ea', red: '#e8202a', gold: '#ffd23f', rainbow: '#ff5d8f' };
+export const CAP_COLOR: Record<Cap['c'], string> = { white: '#f0f2f6', red: '#e8202a', gold: '#ffd23f', rainbow: '#ff5d8f' };
 /** 金・虹カプセルの「金カプセル！」（0.5秒後にドンと出て消える） */
 export function RareLabel({ cap }: { cap: Cap }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -460,7 +460,7 @@ const ls = StyleSheet.create({
   host: { position: 'absolute', left: 16, right: 16, top: 64, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   bubble: { flex: 1, backgroundColor: C.paper, borderRadius: R.lg, borderTopLeftRadius: 4, paddingVertical: 12, paddingHorizontal: 16, ...SH.press },
   bubbleText: { color: C.ink, fontWeight: '900', fontSize: 17, lineHeight: 22 },
-  rare: { position: 'absolute', left: 0, right: 0, top: '56%', textAlign: 'center', fontFamily: F.display, fontSize: 30, color: '#ffd23f', textShadowColor: '#141210', textShadowRadius: 1, textShadowOffset: { width: 0, height: 3 } },
+  rare: { position: 'absolute', left: 0, right: 0, top: '56%', textAlign: 'center', fontFamily: F.display, fontSize: 30, color: '#ffd23f', textShadowColor: '#111214', textShadowRadius: 1, textShadowOffset: { width: 0, height: 3 } },
   en: { backgroundColor: '#1c0f17', zIndex: 50 },
   enIn: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 8 },
   enMode: { color: '#ff5d8f', fontWeight: '900', letterSpacing: 4 },
@@ -499,13 +499,13 @@ const ls = StyleSheet.create({
   strip: { position: 'absolute', left: 0, right: 0, top: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.15)', zIndex: 30 },
   stripIn: { height: '100%', borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   qBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  qSheet: { backgroundColor: '#fffaf0', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 36, gap: 12 },
-  qBubble: { flex: 1, backgroundColor: '#efe8da', borderRadius: R.lg, borderBottomLeftRadius: 4, paddingVertical: 8, paddingHorizontal: 12 },
+  qSheet: { backgroundColor: '#ffffff', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 36, gap: 12 },
+  qBubble: { flex: 1, backgroundColor: '#e4e7f1', borderRadius: R.lg, borderBottomLeftRadius: 4, paddingVertical: 8, paddingHorizontal: 12 },
   qH: { fontFamily: F.display, fontSize: 24, lineHeight: 34, color: C.ink, textAlign: 'center' },
   qP: { fontWeight: '700', fontSize: 15, color: C.ink, opacity: 0.7, textAlign: 'center' },
-  qBtn: { flex: 1, paddingVertical: 16, borderRadius: R.lg, backgroundColor: '#2a2622', alignItems: 'center' },
+  qBtn: { flex: 1, paddingVertical: 16, borderRadius: R.lg, backgroundColor: '#262629', alignItems: 'center' },
   qBtnText: { color: C.paper, fontWeight: '900', fontSize: 17 },
-  graph: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: R.lg, padding: 12, gap: 4 },
-  peak: { backgroundColor: 'rgba(247,243,234,0.06)', borderRadius: R.lg, padding: 12, gap: 2 },
+  graph: { backgroundColor: 'rgba(240,242,246,0.06)', borderRadius: R.lg, padding: 12, gap: 4 },
+  peak: { backgroundColor: 'rgba(240,242,246,0.06)', borderRadius: R.lg, padding: 12, gap: 2 },
   sec: { color: C.muted, fontWeight: '900', fontSize: 13, letterSpacing: 1, marginTop: 6 },
 });

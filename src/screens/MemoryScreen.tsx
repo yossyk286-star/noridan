@@ -221,11 +221,11 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
               c.owner != null && c.owner >= 0 ? (
                 /* 案55 取ったカードは取った人の色・名前・マークで盤に残す */
                 <View style={[s.mc, { backgroundColor: alpha(colorOf(c.owner), 0.82), gap: 2 }]}>
-                  {!c.skull && <Text style={[s.ch, { color: '#141210', fontSize: 28, opacity: 0.85 }]}>{c.ch}</Text>}
-                  <Text style={{ color: '#141210', fontSize: 13, fontWeight: '900', maxWidth: '94%' }} numberOfLines={1}>{members[c.owner].name}</Text>
+                  {!c.skull && <Text style={[s.ch, { color: '#111214', fontSize: 28, opacity: 0.85 }]}>{c.ch}</Text>}
+                  <Text style={{ color: '#111214', fontSize: 13, fontWeight: '900', maxWidth: '94%' }} numberOfLines={1}>{members[c.owner].name}</Text>
                 </View>
               ) : (
-                <View style={[s.mc, s.gone, { borderColor: alpha('#f7f3ea', 0.15) }]} />
+                <View style={[s.mc, s.gone, { borderColor: alpha('#f0f2f6', 0.15) }]} />
               )
             ) : c.up ? (
               <View style={[s.mc, { backgroundColor: c.skull ? '#1a0606' : c.yoru ? '#1c1328' : pal.cardBg, borderColor: c.skull ? '#e8202a' : c.yoru ? C.night : colorOf(cur), borderWidth: c.skull && phase === 'skullShow' ? 6 : 3 }, c.skull && phase === 'skullShow' && { transform: [{ scale: 1.1 }], zIndex: 2, shadowColor: '#e8202a', shadowOpacity: 0.9, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } }]}>

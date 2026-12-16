@@ -141,8 +141,8 @@ export default function TickleScreen({ members, level, night, onQuit, onSettings
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>笑った！</Text>
-          <HandWho members={members} i={who} sub="の負け" fg="#f7f3ea" />
-          <Note fg="#f7f3ea">{`${part}をこしょばされて笑ったので罰`}</Note>
+          <HandWho members={members} i={who} sub="の負け" fg="#f0f2f6" />
+          <Note fg="#f0f2f6">{`${part}をこしょばされて笑ったので罰`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${members[who].name}に罰ガチャ`} onPress={() => { P.draw([who]); setPhase('batsu'); }} />;

@@ -153,13 +153,13 @@ export default function HugScreen({ members, level, night, onQuit, onSettings, o
     case 'res':
       card = (
         <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
-          <Prog fg={ok ? fg : '#f7f3ea'}>{`目標 ${sec}秒`}</Prog>
+          <Prog fg={ok ? fg : '#f0f2f6'}>{`目標 ${sec}秒`}</Prog>
           <Text style={[s.num, { color: ok ? fg : textOn(T.dangerBright, fg) }]}>
             {t.toFixed(2)}
             <Text style={s.unit}> 秒</Text>
           </Text>
           <Text style={[s.verdict, { color: ok ? '#1f9d55' : '#ff2a2a' }]}>{ok ? (diff <= 0.2 ? 'ピッタリ！' : 'セーフ！') : 'ズレすぎ！'}</Text>
-          <Note fg={ok ? fg : '#f7f3ea'}>{`ズレ ${diff.toFixed(2)}秒（±${tol}秒まで）${ok ? '' : `\n${members[who].name}と${members[mate].name}は2人とも罰`}`}</Note>
+          <Note fg={ok ? fg : '#f0f2f6'}>{`ズレ ${diff.toFixed(2)}秒（±${tol}秒まで）${ok ? '' : `\n${members[who].name}と${members[mate].name}は2人とも罰`}`}</Note>
         </ModeCard>
       );
       controls = ok ? (

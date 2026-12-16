@@ -99,7 +99,7 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
       const boom = phase === 'boom';
       card = (
         <ModeCard pal={pal} center bg={boom ? '#1a0606' : undefined} edge={boom ? '#e8202a' : undefined}>
-          <Prog fg={boom ? '#f7f3ea' : fg}>{`第${round}回戦・残り${tiles - open.length}枚`}</Prog>
+          <Prog fg={boom ? '#f0f2f6' : fg}>{`第${round}回戦・残り${tiles - open.length}枚`}</Prog>
           <Text style={[s.who, { color: boom ? textOn(T.dangerBright, fg) : fg }]}>{boom ? `${members[who].name}がドカン！` : `${members[who].name}の番。1枚めくって`}</Text>
           <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center' }} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {!!size && <View style={[s.grid, { width: size * cols + GAP * (cols - 1), alignSelf: 'center', gap: GAP }]}>
@@ -108,7 +108,7 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
               const b = t === bomb && (o || boom);
               return (
                 <Tap key={t} onPress={() => tap(t)} disabled={o || boom} style={[s.tile, { width: size, borderRadius: R.xl, backgroundColor: b ? '#ff3b3b' : o ? alpha('#888888', 0.12) : alpha(colorOf(who), 0.25), borderStyle: o ? 'dashed' : 'solid' }]}>
-                  {b ? <Icon name="bomb" color="#fff" size={size * 0.5} /> : o ? <Icon name="cup" color="#8d857a" size={size * 0.42} /> : <Text style={[s.tileText, { fontSize: Math.round(size * 0.42) }]}>?</Text>}
+                  {b ? <Icon name="bomb" color="#fff" size={size * 0.5} /> : o ? <Icon name="cup" color="#81858e" size={size * 0.42} /> : <Text style={[s.tileText, { fontSize: Math.round(size * 0.42) }]}>?</Text>}
                 </Tap>
               );
             })}
@@ -152,8 +152,8 @@ const s = StyleSheet.create({
   who: { fontSize: 17, fontWeight: '900', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', width: '100%' },
   tile: { aspectRatio: 1, borderRadius: R.lg, borderWidth: 3, borderColor: 'rgba(136,136,136,0.35)', alignItems: 'center', justifyContent: 'center' },
-  tileText: { fontFamily: F.display, fontSize: 24, color: '#141210' },
+  tileText: { fontFamily: F.display, fontSize: 24, color: '#111214' },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
-  pass: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(247,243,234,0.2)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  pass: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(240,242,246,0.2)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   passText: { fontWeight: '900', fontSize: 17 },
 });
