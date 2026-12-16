@@ -755,7 +755,7 @@ function resolveCell(me, pre = "", depth = 0) {
   } else if (c.type === "move") {
     g.pos[me] = Math.max(0, Math.min(GOAL, g.pos[me] + c.value));
     // 進むマス：進んだ先のマスのお題もやる（進んだ先がまた進む・戻るなら、そこで止まる）
-    if (c.value > 0 && g.pos[me] < GOAL && !depth) { resolveCell(me, `${c.label}で+${c.value}→`, 1); return; }
+    if (c.value > 0 && g.pos[me] < GOAL && !depth) { resolveCell(me, `${c.label} +${c.value}→`, 1); return; }
     const card = { kind: `${head}・${c.label}`, html: fill(c.text, me) };
     if (g.pos[me] === GOAL) { g.done = true; card.html += "　そのままゴール！"; }
     show(card);

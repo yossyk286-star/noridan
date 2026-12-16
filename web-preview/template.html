@@ -513,6 +513,7 @@ body.stage .odai.board-card { overflow-y: auto; justify-content: flex-start !imp
 .ya-who small { font-weight: 900; opacity: .7; }
 .big.ya-stuck { min-height: 76px; font-size: var(--fs-title); }
 .vc-name.sel { background: var(--mc); color: var(--ink); }
+.vc-name .og-plus { display: block; font-size: var(--fs-cap); line-height: 1.2; }
 /* ロシアンタップ */
 .rt-who { margin: 0; font-weight: 900; font-size: var(--fs-body); }
 .rt-grid { display: grid; gap: 8px; width: 100%; max-width: 320px; }
@@ -714,6 +715,7 @@ body.tl-hot .tl-ring { border-width: calc(3px + 3px * var(--tr)); }
 .pen-q { margin: 0; display: flex; align-items: baseline; justify-content: space-between; font-size: var(--fs-body); font-weight: 900; }
 .pen-q span { font-size: var(--fs-cap); color: var(--muted); letter-spacing: .1em; }
 .pen-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.pen-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0,1fr)); } /* 2人の時は半分ずつ（3列だと名前が罰のハンコに隠れる） */
 @keyframes stamp { from { transform: translateY(-50%) rotate(-14deg) scale(2.2); opacity: 0; } }
 .big.has-pen { background: #e8202a; color: #fff; }
 body[data-level="jigoku"] .big.has-pen { background: var(--danger); color: #000; }

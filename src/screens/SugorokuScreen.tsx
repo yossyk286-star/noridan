@@ -113,7 +113,7 @@ export default function SugorokuScreen({ members, level, night, onQuit, onSettin
       case 'move': {
         p[me] = Math.max(0, Math.min(GOAL, p[me] + c.value));
         // 進むマス：進んだ先のマスのお題もやる（進んだ先がまた進む・戻るなら、そこで止まる）
-        if (c.value > 0 && p[me] < GOAL && !depth) return resolve(me, p, `${c.label}で+${c.value}→`, 1);
+        if (c.value > 0 && p[me] < GOAL && !depth) return resolve(me, p, `${c.label} +${c.value}→`, 1);
         const card = plain(c.label, c.text);
         if (p[me] === GOAL) {
           finished = true;

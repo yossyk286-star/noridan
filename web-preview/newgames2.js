@@ -126,7 +126,7 @@ function vOgiri() {
       `<button class="big" data-act="ogDone">言い終わった、選ぶ</button>`);
     case "pick": return stageWrap(`<div class="odai mode-card center" id="card">
       <p class="prog">${mName(R)}が選ぶ：一番おもろかったのは？</p>
-      <div class="vc-pick big2">${S.members.map((m, i) => i === R ? "" : `<button class="vc-name ${og.pick === i ? "sel" : ""}" style="--mc:${colorOf(i)}" data-act="ogPick" data-i="${i}" aria-pressed="${og.pick === i}">${esc(m.name)}${og.pick === i ? " ★+1" : ""}</button>`).join("")}</div>
+      <div class="vc-pick big2">${S.members.map((m, i) => i === R ? "" : `<button class="vc-name ${og.pick === i ? "sel" : ""}" style="--mc:${colorOf(i)}" data-act="ogPick" data-i="${i}" aria-pressed="${og.pick === i}">${esc(m.name)}${og.pick === i ? `<small class="og-plus">★+1</small>` : ""}</button>`).join("")}</div>
       <p class="hand-note">★を一番集めた人の勝ち。1周して★0の人が罰</p>
       <p class="vcn-chips">${S.members.map((m, i) => `<span style="--mc:${colorOf(i)}">${esc(m.name)} ★${og.stars[i]}</span>`).join("")}</p></div>`,
       `<button class="big" data-act="ogNext" ${og.pick == null ? "disabled" : ""}>${og.round % n === 0 ? "1周おわり・★0の人を見る" : `次のお題（読む人：${mName(og.round % n)}）`}</button>`);

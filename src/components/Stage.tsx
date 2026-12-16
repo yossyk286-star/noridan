@@ -930,6 +930,7 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
               style={({ pressed }) => [
                 styles.penTile,
                 many && { width: '23.5%', minHeight: 46, paddingVertical: 4 },
+                members.length === 2 && { width: '48.5%' }, // 2人の時は半分ずつ（名前が判子に隠れへん）
                 { backgroundColor: on ? onRed : pal.chip, borderColor: on ? onRed : colorOf(i) },
                 pressed && { borderBottomWidth: 3, marginTop: 3 },
                 // 罰の判子が名前に被らんように、右を空けとく
