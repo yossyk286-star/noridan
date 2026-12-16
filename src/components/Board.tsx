@@ -252,7 +252,7 @@ export function Die({ value, rolling, disabled, onPress }: { value: number | nul
             <View style={s.pips}>
               {Array.from({ length: 9 }).map((_, k) => (
                 <View key={k} style={s.pipBox}>
-                  {PIPS[value].includes(k) && <View style={[s.pip, value === 1 && { backgroundColor: '#e8202a', width: 18, height: 18, borderRadius: 9 }]} />}
+                  {PIPS[value].includes(k) && <View style={[s.pip, value === 1 && { backgroundColor: '#e21d27', width: 18, height: 18, borderRadius: 9 }]} />}
                 </View>
               ))}
             </View>

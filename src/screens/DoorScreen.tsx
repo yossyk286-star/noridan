@@ -83,7 +83,7 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal}>
           <Prog fg={fg}>{`${members[H].name}に質問できるのは`}</Prog>
-          <Text style={[s.left, { color: left <= 5 ? '#e8202a' : fg }]}>{`あと${left}回`}</Text>
+          <Text style={[s.left, { color: left <= 5 ? '#e21d27' : fg }]}>{`あと${left}回`}</Text>
           <View style={s.log}>
             {log.map((a, k) => <Text key={k} style={[s.chip, { color: fg }]}>{`${k + 1} ${ANS[a]}`}</Text>)}
           </View>
@@ -122,7 +122,7 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'lose':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">20回使い切った</Prog>
           <Text style={[s.big, { color: '#f4f4f5' }]} adjustsFontSizeToFit numberOfLines={2}>{`答えは${word}`}</Text>
           <Text style={[s.result, { color: '#ff7a7a' }]}>{`${members[H].name}の勝ち。質問した人みんなが罰`}</Text>

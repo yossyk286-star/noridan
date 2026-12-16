@@ -407,7 +407,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
     case 'rank':
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">{`第${round}回戦の結果`}</Prog>
           {board(-1)}
           {RV.ready && <Text style={[s.lose, { color: losers.length ? '#ff3b3b' : '#1f9d55' }]}>

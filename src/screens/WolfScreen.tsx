@@ -405,7 +405,7 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
       );
       controls = (
         <View style={s.verdict}>
-          <Tap style={[s.vd, { backgroundColor: '#e8202a' }]} onPress={() => { setGuessed(false); setPhase('result'); }}>
+          <Tap style={[s.vd, { backgroundColor: '#e21d27' }]} onPress={() => { setGuessed(false); setPhase('result'); }}>
             <Text style={[s.vdText, { color: '#fff' }]}>ハズレ</Text>
             <Text style={[s.vdSub, { color: '#fff' }]}>ウルフに罰</Text>
           </Tap>
@@ -458,11 +458,11 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
     }
     case 'group':
       card = groupRoll ? (
-        <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
+        <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e21d27'}>
           <GachaMachine color={group?.lucky ? fg : '#f4f4f5'} lucky={!!group?.lucky} />
         </ModeCard>
       ) : (
-        <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
+        <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e21d27'}>
           <Prog fg={group?.lucky ? fg : '#f4f4f5'}>市民全員の罰</Prog>
           {group?.lucky ? <Angel /> : <Skull />}
           <Text style={[s.groupHead, { color: group?.lucky ? fg : textOn(T.dangerBright, fg) }]}>{group?.lucky ? '天使！全員セーフ' : '罰ゲーム'}</Text>
@@ -681,7 +681,7 @@ const s = StyleSheet.create({
   minText: { fontWeight: '900', fontSize: 14 },
   bigWord: { fontFamily: F.display, fontSize: 56, lineHeight: 60, textAlign: 'center' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 90 },
-  timer10: { color: '#e8202a', fontSize: 120, lineHeight: 132 },
+  timer10: { color: '#e21d27', fontSize: 120, lineHeight: 132 },
   qSmall: { fontFamily: F.display, fontSize: 20, lineHeight: 30 },
   voter: { fontFamily: F.display, fontSize: 24 },
   voterSub: { fontFamily: undefined, fontSize: 12, fontWeight: '900' },

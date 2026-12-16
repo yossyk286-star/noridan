@@ -84,7 +84,7 @@ export default function GameMenu({ visible, meta, flipped, onFlip, onEnd, onRule
               <Text style={s.askTitle}>{ask === 'end' ? 'ここで結果発表する？' : 'ゲームをやめる？'}</Text>
               <Text style={s.sub}>{ask === 'end' ? 'ゲームはここで終わり。罰が一番多い人を発表するで' : '罰の記録は消えて、最初の画面に戻る'}</Text>
               <Tap
-                style={[s.askBtn, { backgroundColor: ask === 'end' ? '#ffd23f' : '#e8202a' }]}
+                style={[s.askBtn, { backgroundColor: ask === 'end' ? '#ffd23f' : '#e21d27' }]}
                 onPress={() => {
                   const go = ask === 'end' ? onEnd : onQuit;
                   setAsk(null);

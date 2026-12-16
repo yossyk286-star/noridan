@@ -132,7 +132,7 @@ export default function AruScreen({ members, level, night, onQuit, onSettings, o
       break;
     case 'reveal':
       card = (
-        <ModeCard pal={pal} center bg={hit ? undefined : '#1a0606'} edge={hit ? undefined : '#e8202a'}>
+        <ModeCard pal={pal} center bg={hit ? undefined : '#1a0606'} edge={hit ? undefined : '#e21d27'}>
           <Prog fg={hit ? fg : '#f4f4f5'}>{q}</Prog>
           <Text style={[s.big, { color: hit ? fg : '#f4f4f5' }]}>{duo ? (yes ? 'ある' : 'ない') : `${yes}人`}</Text>
           <Text style={[s.result, { color: hit ? T.ok : '#ff7a7a' }]}>{hit ? `ピッタリ！${members[G].name}はセーフ` : `${members[G].name}の予想は${duo ? (guess ? 'ある' : 'ない') : `${guess}人`}。外れたので罰`}</Text>

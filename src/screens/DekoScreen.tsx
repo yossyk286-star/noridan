@@ -239,7 +239,7 @@ export default function DekoScreen({ members, level, night, onQuit, onSettings, 
     case 'tally':
     case 'rank':
       card = (
-        <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} bg="#1a0606" edge="#e21d27">
           <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f4f4f5" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
         </ModeCard>
       );
@@ -271,7 +271,7 @@ const s = StyleSheet.create({
   count: { fontFamily: F.display, fontSize: 130, lineHeight: 140 },
   hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   time: { fontSize: 16, fontWeight: '900', opacity: 0.8 },
-  time10: { color: '#e8202a', fontSize: 32 },
+  time10: { color: '#e21d27', fontSize: 32 },
   cat: { fontSize: 14, fontWeight: '800', opacity: 0.6 },
   word: { fontFamily: F.display, fontSize: 56, lineHeight: 76, textAlign: 'center' },
   num: { fontFamily: F.display, fontSize: 84, lineHeight: 92 },

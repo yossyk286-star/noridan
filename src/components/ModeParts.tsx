@@ -450,7 +450,7 @@ const s = StyleSheet.create({
   pracNote: { fontSize: 12, opacity: 0.7, textAlign: 'center' },
   card: { flex: 1, borderRadius: R.xl, borderWidth: 2, padding: 20, gap: 12, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  last10: { borderColor: '#e8202a', borderWidth: 4, shadowColor: '#e8202a', shadowOpacity: 0.7, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
+  last10: { borderColor: '#e21d27', borderWidth: 4, shadowColor: '#e21d27', shadowOpacity: 0.7, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
   prog: { fontSize: 12, fontWeight: '900', letterSpacing: 1, opacity: 0.65, textAlign: 'center' },
   note: { fontSize: 12, fontWeight: '700', opacity: 0.7, lineHeight: 20, textAlign: 'center' },
   lead: { fontFamily: F.display, fontSize: 24, lineHeight: 36, textAlign: 'center' },

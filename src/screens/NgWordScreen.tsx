@@ -283,7 +283,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
       break;
     case 'out':
       card = (
-        <ModeCard pal={pal} center bg={res?.lucky ? '#eef6ff' : '#1a0606'} edge={res?.lucky ? C.yuru : '#e8202a'}>
+        <ModeCard pal={pal} center bg={res?.lucky ? '#eef6ff' : '#1a0606'} edge={res?.lucky ? C.yuru : '#e21d27'}>
           <Prog fg={res?.lucky ? '#1c2a4a' : '#fff'}>{`${members[out].name} アウト！`}</Prog>
           <Text style={[s.small, { color: res?.lucky ? '#1c2a4a' : '#fff', textAlign: 'center' }]}>NGワードは</Text>
           <Text style={[s.reveal, { color: res?.lucky ? '#1c2a4a' : '#fff', textAlign: 'center' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>「{words[out]}」</Text>
@@ -353,9 +353,9 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
               {members.map((m, i) => (
                 <RevealItem key={i} k={i} rv={RV} lose={!ghit[i]}>
                   <View style={[s.gRow, { borderLeftColor: colorOf(i), backgroundColor: ghit[i] ? 'rgba(31,157,85,0.12)' : 'rgba(255,59,59,0.12)' }]}>
-                    <Text style={[s.gName, { color: ghit[i] ? fg : '#e8202a' }]} numberOfLines={1}>{m.name}</Text>
+                    <Text style={[s.gName, { color: ghit[i] ? fg : '#e21d27' }]} numberOfLines={1}>{m.name}</Text>
                     <Text style={[s.gWord, { color: fg }]}>{`「${words[i]}」`}</Text>
-                    <Text style={[s.gRes, { color: ghit[i] ? '#1f9d55' : '#e8202a' }]}>{ghit[i] ? '当てた！' : '外した'}</Text>
+                    <Text style={[s.gRes, { color: ghit[i] ? '#1f9d55' : '#e21d27' }]}>{ghit[i] ? '当てた！' : '外した'}</Text>
                   </View>
                 </RevealItem>
               ))}
@@ -424,7 +424,7 @@ const s = StyleSheet.create({
   lookHead: { fontFamily: F.display, fontSize: 24 },
   lookSub: { fontFamily: undefined, fontSize: 12, fontWeight: '900' },
   timer: { fontFamily: F.display, fontSize: 80, lineHeight: 92, fontVariant: ['tabular-nums'] },
-  timer10: { color: '#e8202a', fontSize: 120, lineHeight: 132 },
+  timer10: { color: '#e21d27', fontSize: 120, lineHeight: 132 },
   topic: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
   topicLabel: { fontSize: 12, fontWeight: '900', opacity: 0.6, letterSpacing: 2 },
   topicText: { fontSize: 16, fontWeight: '900' },

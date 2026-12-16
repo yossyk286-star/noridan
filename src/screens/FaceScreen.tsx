@@ -158,7 +158,7 @@ export default function FaceScreen({ members, level, night, onQuit, onSettings, 
     case 'tally':
     case 'rank':
       card = (
-        <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} bg="#1a0606" edge="#e21d27">
           <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f4f4f5" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が一番伝わらへんかった`} />
         </ModeCard>
       );

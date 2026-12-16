@@ -432,7 +432,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'out':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Text style={[s.big, { color: '#ff2a2a' }]}>アウト！</Text>
           {!manual && (
             <Text style={[s.deg, { color: '#f4f4f5' }]}>
@@ -472,7 +472,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       const rows = avgRows();
       const mx = Math.max(lim, ...rows.map((r) => r.avg));
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Text style={[s.bigName, { color: '#ff2a2a' }]}>{losers.map((i) => members[i].name).join('と')}</Text>
           <Note fg="#f4f4f5">2回の平均が一番アウトに近かった</Note>
           <View style={s.rank}>
@@ -481,7 +481,7 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
               return (
                 <View key={r.i} style={s.rankRow}>
                   <Text numberOfLines={1} style={[s.rankName, { color: worst ? '#ff2a2a' : '#f4f4f5' }]}>{members[r.i].name}</Text>
-                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: R.sm, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e8202a' : 'rgba(244,244,245,0.55)' }} /></View>
+                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: R.sm, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e21d27' : 'rgba(244,244,245,0.55)' }} /></View>
                   <Text style={[s.rankVal, { color: worst ? '#ff2a2a' : '#f4f4f5' }]}>{r.avg.toFixed(1)}°</Text>
                   <Text style={s.rankSub}>{r.a.map((v) => v.toFixed(1)).join(' / ')}</Text>
                 </View>

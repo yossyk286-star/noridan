@@ -171,7 +171,7 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'out':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">{`第${round}回戦`}</Prog>
           <Text style={s.why}>{why}</Text>
           {zones(false)}

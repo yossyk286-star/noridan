@@ -139,7 +139,7 @@ export default function BlindScreen({ members, level, night, onQuit, onSettings,
       break;
     case 'reveal':
       card = (
-        <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
+        <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e21d27'}>
           <Prog fg={ok ? fg : '#f4f4f5'}>正解は…</Prog>
           <HandWho members={members} i={toucher} sub={`が「${touch}」`} fg={ok ? fg : '#f4f4f5'} />
           <Text style={[s.verdict, { color: ok ? '#1f9d55' : '#ff2a2a' }]}>{ok ? '当たり！' : 'ハズレ！'}</Text>

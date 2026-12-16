@@ -402,7 +402,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
     case 'rank':
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
-          <ModeCard pal={pal} center {...(tie ? {} : { bg: '#1a0606', edge: '#e8202a' })}>
+          <ModeCard pal={pal} center {...(tie ? {} : { bg: '#1a0606', edge: '#e21d27' })}>
             <Prog fg={tie ? fg : '#f4f4f5'}>{`第${round}回戦の結果`}</Prog>
             {board(-1)}
             {RV.ready && (tie

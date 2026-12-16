@@ -258,7 +258,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
               {ws.map((w) => {
                 const on = culprits.includes(w);
                 return (
-                  <Pressable key={w} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { play('tick'); setCulprits(on ? culprits.filter((x) => x !== w) : [...culprits, w]); }} style={[s.pickBtn, { borderColor: on ? '#e8202a' : colorOf(w) }, on && { backgroundColor: '#e8202a' }]}>
+                  <Pressable key={w} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { play('tick'); setCulprits(on ? culprits.filter((x) => x !== w) : [...culprits, w]); }} style={[s.pickBtn, { borderColor: on ? '#e21d27' : colorOf(w) }, on && { backgroundColor: '#e21d27' }]}>
                     {on && <Text style={s.pickTag}>戦犯</Text>}
                     <Text style={[s.pickName, { color: on ? '#fff' : fg }]} numberOfLines={1} adjustsFontSizeToFit>{members[w].name}</Text>
                     <Text style={[s.pickSub, { color: on ? '#fff' : fg }]} numberOfLines={1}>{did(w)}</Text>
@@ -308,10 +308,10 @@ const s = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5 },
   chipT: { fontSize: 14, fontWeight: '900' },
-  q: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: '#e8202a', textAlign: 'center' },
+  q: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: '#e21d27', textAlign: 'center' },
   pick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' },
   pickBtn: { width: '48%', flexGrow: 1, minHeight: 64, borderRadius: R.lg, borderWidth: 2.5, paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  pickTag: { fontSize: 12, fontWeight: '900', color: '#e8202a', backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 8, overflow: 'hidden' },
+  pickTag: { fontSize: 12, fontWeight: '900', color: '#e21d27', backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 8, overflow: 'hidden' },
   pickName: { fontFamily: F.display, fontSize: 20, lineHeight: 26 },
   pickSub: { fontSize: 12, fontWeight: '900', opacity: 0.75 },
 });

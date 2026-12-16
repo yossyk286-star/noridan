@@ -31,8 +31,8 @@ function PlayCard({ v, suit, dim }: { v: number; suit: number; dim?: boolean }) 
   const red = suit === 1 || suit === 2;
   return (
     <View style={[s.card, dim && { opacity: 0.55, transform: [{ scale: 0.9 }] }]}>
-      <Text style={[s.suit, red && { color: '#e8202a' }]}>{SUITS[suit]}</Text>
-      <Text style={[s.face, red && { color: '#e8202a' }]}>{face(v)}</Text>
+      <Text style={[s.suit, red && { color: '#e21d27' }]}>{SUITS[suit]}</Text>
+      <Text style={[s.face, red && { color: '#e21d27' }]}>{face(v)}</Text>
     </View>
   );
 }
@@ -158,7 +158,7 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
             <Text style={s.hlBtnT}>ロー</Text>
             <Text style={s.hlBtnS}>{`${face(cur.v)}より小さい`}</Text>
           </Tap>
-          <Tap feel="puni" onPress={() => guess(true)} accessibilityLabel={`ハイ、${face(cur.v)}より大きい`} style={[s.hlBtn, { backgroundColor: '#e8202a' }]}>
+          <Tap feel="puni" onPress={() => guess(true)} accessibilityLabel={`ハイ、${face(cur.v)}より大きい`} style={[s.hlBtn, { backgroundColor: '#e21d27' }]}>
             <Icon name="up" color="#fff" size={26} />
             <Text style={s.hlBtnT}>ハイ</Text>
             <Text style={s.hlBtnS}>{`${face(cur.v)}より大きい`}</Text>
@@ -168,7 +168,7 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'reveal':
       card = (
-        <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
+        <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e21d27'}>
           <Prog fg={ok ? fg : '#f4f4f5'}>{`${members[who].name}は「${up ? 'ハイ' : 'ロー'}」`}</Prog>
           <View style={s.row}>
             <PlayCard v={cur.v} suit={cur.s} dim />
@@ -220,7 +220,7 @@ const s = StyleSheet.create({
   card: { width: 104, aspectRatio: 5 / 7, borderRadius: R.lg, backgroundColor: '#fff', borderWidth: 3, borderColor: '#111214', alignItems: 'center', justifyContent: 'center' },
   suit: { position: 'absolute', top: 6, left: 8, fontSize: 20, color: '#111214' },
   face: { fontFamily: F.display, fontSize: 56, lineHeight: 64, color: '#111214' },
-  back: { backgroundColor: '#e8202a' },
+  back: { backgroundColor: '#e21d27' },
   backText: { fontFamily: F.display, fontSize: 56, color: '#fff' },
   verdict: { fontFamily: F.display, fontSize: 32, lineHeight: 42 },
   btnRow: { flexDirection: 'row', gap: 12 },

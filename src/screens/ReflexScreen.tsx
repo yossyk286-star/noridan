@@ -35,7 +35,7 @@ type Color = 'wait' | 'go' | 'yellow' | 'red' | 'mada';
 type Res = { fly: boolean; ms: number | null };
 /** これより遅かったら「遅すぎ」で打ち切り */
 const LATE = 1500;
-const BG: Record<Color, string> = { wait: '#343539', go: '#1fc95b', yellow: '#ffd23f', red: '#e8202a', mada: '#3d7bff' }; // 「まだ！」は緑と間違えへん青
+const BG: Record<Color, string> = { wait: '#343539', go: '#1fc95b', yellow: '#ffd23f', red: '#e21d27', mada: '#3d7bff' }; // 「まだ！」は緑と間違えへん青
 const LABEL: Record<Color, string> = { wait: '待って…', go: '今！', yellow: 'まだやで', red: 'まだやで', mada: 'まだ！' };
 const LV_TEXT: Record<Level, string> = { yurume: 'フェイクなし', futsu: 'たまにフェイクが出る', jigoku: 'フェイクが何回も出る' };
 
@@ -305,7 +305,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
     case 'done': {
       const r = res[who]!;
       card = (
-        <ModeCard pal={pal} center bg={r.fly ? '#1a0606' : undefined} edge={r.fly ? '#e8202a' : undefined}>
+        <ModeCard pal={pal} center bg={r.fly ? '#1a0606' : undefined} edge={r.fly ? '#e21d27' : undefined}>
           <Prog fg={r.fly ? '#f4f4f5' : fg}>{`${members[who].name}の記録`}</Prog>
           <Text style={[s.big, { color: r.fly ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1} adjustsFontSizeToFit>{label(r)}</Text>
           {board(who, r.fly)}
@@ -359,7 +359,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
     case 'rank':
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">{`第${round}回戦の結果`}</Prog>
           {board(-1, true)}
           {RV.ready && <Text style={s.lose}>{`${losers.map((i) => members[i].name).join('・')}が${losers.some((i) => res[i]?.fly) ? (losers.some((i) => !res[i]?.fly && (res[i]?.ms as number) >= LATE) ? 'フライング・遅すぎでアウト' : 'フライング') : losers.some((i) => (res[i]?.ms as number) >= LATE) ? '遅すぎでアウト' : '一番遅い'}`}</Text>}

@@ -215,7 +215,7 @@ function DeepGlow() {
 
 const s = StyleSheet.create({
   toast: { position: 'absolute', left: 16, right: 16, bottom: 40, alignItems: 'center' },
-  fly: { position: 'absolute', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#e8202a' },
+  fly: { position: 'absolute', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: '#e21d27' },
   flyT: { color: '#fff', fontFamily: F.display, fontSize: 20 },
   stamp: { width: 150, height: 150, borderRadius: 75, borderWidth: 8, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', marginTop: -80 },
   stampT: { color: '#fff', fontFamily: F.display, fontSize: 84, lineHeight: 100 },
@@ -239,7 +239,7 @@ function Spread({ x, y, ng, onDone }: { x: number; y: number; ng: boolean; onDon
   }, []);
   const scale = v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 48] });
   const opacity = v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.55, 0.35, 0] });
-  return <Animated.View style={{ position: 'absolute', left: x - 20, top: y - 20, width: 40, height: 40, borderRadius: 20, backgroundColor: ng ? '#e8202a' : '#2fd26b', opacity, transform: [{ scale }] }} />;
+  return <Animated.View style={{ position: 'absolute', left: x - 20, top: y - 20, width: 40, height: 40, borderRadius: 20, backgroundColor: ng ? '#e21d27' : '#2fd26b', opacity, transform: [{ scale }] }} />;
 }
 
 /** 画面の下に出す短いお知らせ */

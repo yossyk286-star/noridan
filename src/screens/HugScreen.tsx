@@ -152,7 +152,7 @@ export default function HugScreen({ members, level, night, onQuit, onSettings, o
       break;
     case 'res':
       card = (
-        <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
+        <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e21d27'}>
           <Prog fg={ok ? fg : '#f4f4f5'}>{`目標 ${sec}秒`}</Prog>
           <Text style={[s.num, { color: ok ? fg : textOn(T.dangerBright, fg) }]}>
             {t.toFixed(2)}

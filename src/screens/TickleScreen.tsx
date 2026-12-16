@@ -139,7 +139,7 @@ export default function TickleScreen({ members, level, night, onQuit, onSettings
       break;
     case 'lose':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>笑った！</Text>
           <HandWho members={members} i={who} sub="の負け" fg="#f4f4f5" />
           <Note fg="#f4f4f5">{`${part}をこしょばされて笑ったので罰`}</Note>

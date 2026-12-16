@@ -44,7 +44,7 @@ function NumberLine({ rows, answer, members, losers, fg }: { rows: { i: number; 
   const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
   const marks = [
     ...rows.map((r) => ({ x: (0.06 + ((r.v - lo) / span) * 0.88) * W, t: `${members[r.i].name} ${num(r.v)}`, c: colorOf(r.i), ans: false, lose: losers.includes(r.i) })),
-    { x: (0.06 + ((answer - lo) / span) * 0.88) * W, t: `本当 ${num(answer)}`, c: '#e8202a', ans: true, lose: false },
+    { x: (0.06 + ((answer - lo) / span) * 0.88) * W, t: `本当 ${num(answer)}`, c: '#e21d27', ans: true, lose: false },
   ].sort((a, b) => a.x - b.x);
   let lastX = -999, lane = 0;
   const lanes = marks.map((m) => { lane = m.x - lastX < 84 ? (lane + 1) % 3 : 0; lastX = m.x; return lane; });
@@ -57,7 +57,7 @@ function NumberLine({ rows, answer, members, losers, fg }: { rows: { i: number; 
         {marks.map((m, k) => (
           <View key={k} style={{ position: 'absolute', left: m.x, top: 56, width: 0, alignItems: 'center' }}>
             <View style={{ position: 'absolute', top: -9, width: m.ans ? 24 : 18, height: m.ans ? 24 : 18, marginTop: m.ans ? -3 : 0, borderRadius: m.ans ? 6 : 9, backgroundColor: m.c, borderWidth: 3, borderColor: '#111214', transform: [{ rotate: m.ans ? '45deg' : '0deg' }] }} />
-            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#111214', fontSize: 12, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e8202a' }} numberOfLines={1}>{m.t}</Text>
+            <Text style={{ position: 'absolute', top: top[lanes[k]] + 4, minWidth: 100, textAlign: 'center', paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden', backgroundColor: m.c, color: m.ans ? '#fff' : '#111214', fontSize: 12, fontWeight: '900', borderWidth: m.lose ? 2 : 0, borderColor: '#e21d27' }} numberOfLines={1}>{m.t}</Text>
           </View>
         ))}
       </View>

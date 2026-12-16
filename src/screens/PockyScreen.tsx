@@ -150,7 +150,7 @@ export default function PockyScreen({ members, level, night, onQuit, onSettings,
       break;
     case 'lose':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>{end === 'broke' ? '折れた！' : '離した！'}</Text>
           {losers.length > 1 ? duo('#f4f4f5') : <HandWho members={members} i={losers[0]} sub="の負け" fg="#f4f4f5" />}
           <Note fg="#f4f4f5">{end === 'broke' ? '折れたので2人とも罰' : `先に離した${members[losers[0]].name}が罰`}</Note>

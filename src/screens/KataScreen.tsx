@@ -93,7 +93,7 @@ export default function KataScreen({ members, level, night, onQuit, onSettings, 
           <Text style={[s.lbl, { color: fg }]}>お題</Text>
           <Text style={[s.word, { color: fg }]} adjustsFontSizeToFit numberOfLines={2}>{word}</Text>
           <Text style={s.rule}>カタカナを言うたらアウト</Text>
-          <Text style={[s.time, { color: left <= 10 ? '#e8202a' : fg }]}>{mmss(left)}</Text>
+          <Text style={[s.time, { color: left <= 10 ? '#e21d27' : fg }]}>{mmss(left)}</Text>
           <Note fg={fg}>{`当たったら「当たった」。カタカナを言うたら、聞いてた人が「言うた！」を押す\nいま ${hits}問`}</Note>
         </ModeCard>
       );
@@ -122,7 +122,7 @@ export default function KataScreen({ members, level, night, onQuit, onSettings, 
           {members.map((m, i) => ({ m, i })).sort((a, b) => got[b.i] - got[a.i]).map(({ m, i }) => (
             <View key={i} style={[s.rank, { borderLeftColor: colorOf(i) }]}><Text style={[s.rankName, { color: fg }]}>{m.name}</Text><Text style={[s.rankName, { color: fg }]}>{`${got[i]}問`}</Text></View>
           ))}
-          <Text style={[s.result, { color: losers.length ? '#e8202a' : T.ok }]}>{losers.length ? `一番少なかった ${losers.map((i) => members[i].name).join('・')} が罰` : '全員同じ！罰なし'}</Text>
+          <Text style={[s.result, { color: losers.length ? '#e21d27' : T.ok }]}>{losers.length ? `一番少なかった ${losers.map((i) => members[i].name).join('・')} が罰` : '全員同じ！罰なし'}</Text>
         </ModeCard>
       );
       controls = losers.length
@@ -143,7 +143,7 @@ export default function KataScreen({ members, level, night, onQuit, onSettings, 
 const s = StyleSheet.create({
   lbl: { fontWeight: '900', fontSize: 12, opacity: 0.7, marginTop: 8 },
   word: { fontFamily: F.display, fontSize: 40, marginVertical: 8, textAlign: 'center' },
-  rule: { color: '#e8202a', fontWeight: '900', fontSize: 14, marginVertical: 4 },
+  rule: { color: '#e21d27', fontWeight: '900', fontSize: 14, marginVertical: 4 },
   time: { fontFamily: F.display, fontSize: 32, marginVertical: 4 },
   row: { flexDirection: 'row', gap: 8 },
   big: { fontFamily: F.display, fontSize: 56, marginVertical: 8 },

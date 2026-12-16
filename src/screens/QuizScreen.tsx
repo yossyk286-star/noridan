@@ -202,7 +202,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
     case 'wrong': {
       const left = n - locked.length;
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>ブッブー！</Text>
           <Text style={[s.q, { color: '#f4f4f5' }]}>{`${members[miss].name}は不正解`}</Text>
           <Text style={[s.note, { color: '#f4f4f5' }]}>{`「${pick}」は違う${level === 'jigoku' ? '（-1点）' : ''}\n${left ? `この問題はまだ${left}人が押せる` : '全員×なので答えを見る'}`}</Text>
@@ -227,7 +227,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
     case 'tally':
     case 'rank':
       card = (
-        <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} bg="#1a0606" edge="#e21d27">
           <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f4f4f5" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
         </ModeCard>
       );
@@ -264,7 +264,7 @@ const s = StyleSheet.create({
   hint: { textAlign: 'center', fontSize: 12, fontWeight: '700' },
   how: { fontSize: 12, lineHeight: 21, fontWeight: '700', alignSelf: 'stretch' },
   tip: { fontSize: 14, lineHeight: 21, textAlign: 'center', fontWeight: '700' },
-  tipB: { color: '#e8202a', fontWeight: '900' },
+  tipB: { color: '#e21d27', fontWeight: '900' },
   who: { fontSize: 20, fontWeight: '900', textAlign: 'center' },
   whoName: { fontFamily: F.display, fontSize: 32 },
   zones: { flex: 1, width: '100%', gap: 8 },

@@ -578,8 +578,8 @@ export function CardFoot({ cardKey, sec, fg, edge, onNotMe, talk }: { cardKey: u
       {sec ? (
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>考える時間</Text>
-            <Text style={[styles.thinkT, { color: over ? '#e8202a' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : calmOver ? '盛り上がってるから、時計は止めとくで' : `残り${left}秒`}</Text>
+            <Text style={[styles.thinkT, { color: over ? '#e21d27' : alpha(fg.slice(0, 7), 0.65) }]}>考える時間</Text>
+            <Text style={[styles.thinkT, { color: over ? '#e21d27' : alpha(fg.slice(0, 7), 0.65) }]}>{over ? '時間やで！' : calmOver ? '盛り上がってるから、時計は止めとくで' : `残り${left}秒`}</Text>
           </View>
           <View style={[styles.thinkTrack, { backgroundColor: alpha(fg.slice(0, 7), 0.12) }]}>
             <Animated.View style={[styles.thinkFill, { backgroundColor: edge, width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
@@ -616,7 +616,7 @@ function useNeonOn(key: unknown, on: boolean) {
   return v;
 }
 
-const BATSU_LOOK = { bg: '#1a0606', fg: '#ffffff', edge: '#e8202a' };
+const BATSU_LOOK = { bg: '#1a0606', fg: '#ffffff', edge: '#e21d27' };
 const LUCKY_LOOK = { bg: '#eef6ff', fg: '#1c2a4a', edge: '#ffd23f' };
 
 /** 罰ガチャ：ドクロがドンッ → カプセルが落ちてきて開き、中身が出る */
@@ -817,7 +817,7 @@ function GachaRow({ name, initial, color, item, delay, fg, mark, one }: { name: 
       <Animated.View style={[{ flex: 1, opacity: v, transform: [{ translateY }] }, one && { alignItems: 'center', gap: 12 }]}>
         <View style={[styles.gachaWhoRow, one && { justifyContent: 'center' }]}>
           {mark && (
-            <View style={[styles.mark, { backgroundColor: item.lucky ? ROLE.info : '#e8202a' }]}>
+            <View style={[styles.mark, { backgroundColor: item.lucky ? ROLE.info : '#e21d27' }]}>
               <Text style={[styles.markText, { color: item.lucky ? '#111214' : '#fff' }]}>{item.practice ? '練習' : item.lucky ? '天使' : 'ドクロ'}</Text>
             </View>
           )}
@@ -903,7 +903,7 @@ function Chips({
   );
 }
 
-const PEN_RED = '#e8202a';
+const PEN_RED = '#e21d27';
 
 /** 罰をつける人を選ぶタイル。押すと赤くなって「罰」のハンコ */
 function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: TurnFlow }) {
@@ -1442,7 +1442,7 @@ const styles = StyleSheet.create({
   score: { gap: 8, paddingVertical: 12, paddingLeft: 4, paddingRight: 4, alignItems: 'center' },
   av: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111214' },
   avText: { color: '#111214', fontWeight: '900', fontSize: 14 },
-  cnt: { position: 'absolute', bottom: -7, left: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e8202a', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  cnt: { position: 'absolute', bottom: -7, left: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e21d27', borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   cntText: { color: '#fff', fontSize: 12, fontWeight: '900' },
   endBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, width: 74, height: 37, borderRadius: R.md },
   rvDot: { position: 'absolute', top: -5, right: -6, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
@@ -1577,14 +1577,14 @@ const styles = StyleSheet.create({
   gachaWhoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mark: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   markText: { fontSize: 12, fontWeight: '900' },
-  batsuHead: { fontFamily: F.display, fontSize: 24, color: '#e8202a', letterSpacing: 2 },
+  batsuHead: { fontFamily: F.display, fontSize: 24, color: '#e21d27', letterSpacing: 2 },
   gachaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   gachaWho: { fontSize: 12, fontWeight: '900', letterSpacing: 1, opacity: 0.7 },
   gachaText: { fontFamily: F.display, fontSize: 24, lineHeight: 32 },
   pickLead: { textAlign: 'center', fontSize: 16, lineHeight: 26, fontWeight: '700' },
   pickWinner: { fontSize: 24, fontWeight: '900', color: '#ffd23f' },
   pickOpt: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 16, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)', backgroundColor: 'rgba(255,255,255,0.08)' },
-  pickAB: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#e8202a', alignItems: 'center', justifyContent: 'center' },
+  pickAB: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#e21d27', alignItems: 'center', justifyContent: 'center' },
   pickABText: { color: '#fff', fontWeight: '900', fontSize: 16 },
   pickText: { fontFamily: F.display, fontSize: 16, lineHeight: 26 },
   penQRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },

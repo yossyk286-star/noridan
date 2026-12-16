@@ -216,7 +216,7 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
     case 'turn': {
       const sk = skulls[who];
       card = (
-        <ModeCard pal={pal} center bg={sk ? '#1a0606' : undefined} edge={sk ? '#e8202a' : undefined}>
+        <ModeCard pal={pal} center bg={sk ? '#1a0606' : undefined} edge={sk ? '#e21d27' : undefined}>
           <Prog fg={sk ? '#f4f4f5' : fg}>{`${members[who].name}の結果`}</Prog>
           <Text style={[s.num, { color: sk ? '#f4f4f5' : fg }]}>{score[who]}<Text style={s.unit}> 点</Text></Text>
           {sk ? <Text style={[s.verdict, { color: '#ff2a2a' }]}>{`ドクロ ${sk}回`}</Text> : <Note fg={fg}>ドクロはセーフ！</Note>}
@@ -229,7 +229,7 @@ export default function WhackScreen({ members, level, night, onQuit, onSettings,
     case 'tally':
     case 'rank':
       card = (
-        <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} bg="#1a0606" edge="#e21d27">
           <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f4f4f5" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
         </ModeCard>
       );

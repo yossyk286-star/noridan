@@ -203,8 +203,8 @@ const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 
 const WANI = `<svg class="mole" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 100V54q0-16 16-16h40q16 0 16 16v46z" fill="#3fa34d" stroke="#111214" stroke-width="4"/><path d="M16 71h68v11H16z" fill="#7a1020"/><path d="M16 82h68v16H16z" fill="#d4ec9e"/><path d="M16 71h68M16 82h68" stroke="#111214" stroke-width="2.5"/><path d="M20 71l4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6z" fill="#fff" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 82l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6z" fill="#fff" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="50" cy="58" rx="26" ry="8" fill="#5cc46a"/><ellipse cx="43" cy="57" rx="2.6" ry="2" fill="#111214"/><ellipse cx="57" cy="57" rx="2.6" ry="2" fill="#111214"/><circle cx="38" cy="46" r="2" fill="#2e7d3a"/><circle cx="50" cy="44" r="2" fill="#2e7d3a"/><circle cx="62" cy="46" r="2" fill="#2e7d3a"/><circle cx="31" cy="32" r="13" fill="#3fa34d" stroke="#111214" stroke-width="4"/><circle cx="69" cy="32" r="13" fill="#3fa34d" stroke="#111214" stroke-width="4"/><circle cx="31" cy="34" r="8" fill="#ffd23f"/><circle cx="69" cy="34" r="8" fill="#ffd23f"/><ellipse cx="31" cy="35" rx="2" ry="5" fill="#111214"/><ellipse cx="69" cy="35" rx="2" ry="5" fill="#111214"/><path d="M22 33a9 9 0 0 1 18 0z" fill="#3fa34d" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 33a9 9 0 0 1 18 0z" fill="#3fa34d" stroke="#111214" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const SKULL = `<svg class="skull" viewBox="0 0 100 100" aria-hidden="true">
   <path d="M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z" fill="#f4f4f5" stroke="#111214" stroke-width="3"/>
-  <ellipse class="eye" cx="33" cy="47" rx="11" ry="12" fill="#e8202a"/>
-  <ellipse class="eye" cx="67" cy="47" rx="11" ry="12" fill="#e8202a"/>
+  <ellipse class="eye" cx="33" cy="47" rx="11" ry="12" fill="#e21d27"/>
+  <ellipse class="eye" cx="67" cy="47" rx="11" ry="12" fill="#e21d27"/>
   <path d="M50 58l-6 10h12z" fill="#111214"/>
   <path d="M40 76v14M50 76v14M60 76v14" stroke="#111214" stroke-width="3"/>
 </svg>`;
@@ -218,7 +218,7 @@ const X2_BURST = (() => {
 const x2Meter = (html, n) => doubleAll(html, n).map((d) => `<div class="x2-meter"><span class="old">${esc(d.from)}</span><i>${ICON.next}</i><span class="new">${esc(d.to)}</span></div>`).join("");
 // 罰ガチャのマシン（札が出る前に1.4秒ガラガラ回る）
 const GACHA_T = 1.0;
-const CROWN = `<svg class="crown" viewBox="0 0 24 16" aria-label="罰が一番多い"><path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.6" fill="#e8202a"/></svg>`;
+const CROWN = `<svg class="crown" viewBox="0 0 24 16" aria-label="罰が一番多い"><path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.6" fill="#e21d27"/></svg>`;
 // 大きく見せる1語の文字サイズ（長い言葉ほど小さく、札からはみ出さんように）
 const wordSize = (t, big = 46) => { const n = [...t].length; const v = n <= 4 ? big : n <= 6 ? big * 0.8 : n <= 8 ? big * 0.64 : n <= 10 ? big * 0.54 : big * 0.46; return `font-size:clamp(${Math.round(v * 0.6)}px, ${(v / 4).toFixed(1)}vw, ${Math.round(v)}px)`; };
 // 案44 おでこ当て：言葉を札の横いっぱいまで（文字数に合わせて自動）
@@ -230,9 +230,9 @@ const peekBox = (inner, label = `<span class="nw">ここを押してる間</span
   <div class="peek-cover"><span class="peek-ic">${ICON.eye}</span><b>${label}</b><small>カードのどこ押してもOK</small></div>
 </div>`;
 // ドームの中のカプセル：ドクロ顔と天使顔（6:2）
-const miniSkull = (x, y) => `<g><circle cx="${x}" cy="${y}" r="10" fill="#f4f4f5" stroke="#111214" stroke-width="2"/><circle cx="${x - 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><circle cx="${x + 3.6}" cy="${y - 1}" r="2.8" fill="#e8202a"/><path d="M${x - 3} ${y + 5}h6" stroke="#111214" stroke-width="1.6" stroke-linecap="round"/></g>`;
+const miniSkull = (x, y) => `<g><circle cx="${x}" cy="${y}" r="10" fill="#f4f4f5" stroke="#111214" stroke-width="2"/><circle cx="${x - 3.6}" cy="${y - 1}" r="2.8" fill="#e21d27"/><circle cx="${x + 3.6}" cy="${y - 1}" r="2.8" fill="#e21d27"/><path d="M${x - 3} ${y + 5}h6" stroke="#111214" stroke-width="1.6" stroke-linecap="round"/></g>`;
 const miniAngel = (x, y) => `<g><ellipse cx="${x}" cy="${y - 12}" rx="6" ry="2" fill="none" stroke="#ffd23f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="#fff3d6" stroke="#111214" stroke-width="2"/><path d="M${x - 6} ${y - 1}q2.5-3 5 0M${x + 1} ${y - 1}q2.5-3 5 0" fill="none" stroke="#111214" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x - 6}" cy="${y + 4}" r="1.6" fill="#ff9aa8"/><circle cx="${x + 6}" cy="${y + 4}" r="1.6" fill="#ff9aa8"/></g>`;
-const CAP_SKULL = `<svg viewBox="0 0 100 100"><path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f4f4f5" stroke="#111214" stroke-width="4"/><ellipse cx="36" cy="46" rx="9" ry="10" fill="#e8202a"/><ellipse cx="64" cy="46" rx="9" ry="10" fill="#e8202a"/><path d="M50 56l-5 8h10z" fill="#111214"/></svg>`;
+const CAP_SKULL = `<svg viewBox="0 0 100 100"><path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f4f4f5" stroke="#111214" stroke-width="4"/><ellipse cx="36" cy="46" rx="9" ry="10" fill="#e21d27"/><ellipse cx="64" cy="46" rx="9" ry="10" fill="#e21d27"/><path d="M50 56l-5 8h10z" fill="#111214"/></svg>`;
 const CAP_ANGEL = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="14" rx="20" ry="6" fill="none" stroke="#ffd23f" stroke-width="5"/><circle cx="50" cy="56" r="30" fill="#fff3d6" stroke="#111214" stroke-width="4"/><path d="M34 52q6-7 12 0M54 52q6-7 12 0" fill="none" stroke="#111214" stroke-width="4" stroke-linecap="round"/><path d="M42 68q8 7 16 0" fill="none" stroke="#111214" stroke-width="4" stroke-linecap="round"/></svg>`;
 // 罰ガチャのマシン：ガタガタ回って、ドクロか天使のカプセルが出てきて、パカッと割れる（約1秒）
 const gachaMachine = (lucky = false, cap = null, who = null) => {
@@ -245,7 +245,7 @@ const gachaMachine = (lucky = false, cap = null, who = null) => {
       <circle cx="60" cy="56" r="46" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="4"/>
       <g class="gm-balls">${balls.map(([x, y, a]) => (a ? miniAngel(x, y) : miniSkull(x, y))).join("")}</g>
       <path d="M30 34a34 34 0 0 1 22-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-      <path d="M24 98h72l6 52H18z" fill="#e8202a" stroke="#111214" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M24 98h72l6 52H18z" fill="#e21d27" stroke="#111214" stroke-width="4" stroke-linejoin="round"/>
       <rect x="50" y="134" width="20" height="12" rx="3" fill="#111214"/>
       <g class="gm-handle"><circle cx="60" cy="116" r="11" fill="#f4f4f5" stroke="#111214" stroke-width="4"/><rect x="57" y="104" width="6" height="24" rx="3" fill="#111214"/></g>
     </g>
@@ -2454,7 +2454,7 @@ function ptLine(pt, rows) {
   const vals = [...rows.map((r) => r.v), pt.answer], lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
   const pos = (v) => 6 + ((v - lo) / span) * 88;
   const marks = rows.map((r) => ({ x: pos(r.v), t: `${esc(S.members[r.i].name)} ${ptNum(r.v)}`, c: colorOf(r.i), a: false, lose: pt.losers.includes(r.i) }));
-  marks.push({ x: pos(pt.answer), t: `本当 ${ptNum(pt.answer)}`, c: "#e8202a", a: true });
+  marks.push({ x: pos(pt.answer), t: `本当 ${ptNum(pt.answer)}`, c: "#e21d27", a: true });
   marks.sort((a, b) => a.x - b.x);
   let lastX = -99, lane = 0; // 近い印は上下にずらして重ならんように
   const lanes = marks.map((m) => { lane = m.x - lastX < 22 ? (lane + 1) % 3 : 0; lastX = m.x; return lane; });
@@ -3008,7 +3008,7 @@ function resultImageDraw() {
   // タイトル
   x.save(); x.translate(90, 410); x.rotate(-0.04);
   x.font = `150px ${disp}`; x.lineWidth = 14; x.strokeStyle = "#ffd23f"; x.lineJoin = "round"; x.strokeText("本日の戦犯", 0, 0);
-  x.fillStyle = "#e8202a"; x.fillText("本日の戦犯", 0, 0);
+  x.fillStyle = "#e21d27"; x.fillText("本日の戦犯", 0, 0);
   x.restore();
   const rows = S.members.map((m, i) => ({ m, i, n: g.pen[i] })).sort((a, b) => b.n - a.n);
   const top = rows[0], tie = rows.filter((r) => r.n === top.n);
@@ -3029,7 +3029,7 @@ function resultImageDraw() {
   x.fillStyle = "#f4f4f5"; x.strokeStyle = "#111214"; x.lineWidth = 3;
   const skull = new Path2D("M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z");
   x.fill(skull); x.stroke(skull);
-  x.fillStyle = "#e8202a"; [[33, 47], [67, 47]].forEach(([ex, ey]) => { x.beginPath(); x.ellipse(ex, ey, 11, 12, 0, 0, Math.PI * 2); x.fill(); });
+  x.fillStyle = "#e21d27"; [[33, 47], [67, 47]].forEach(([ex, ey]) => { x.beginPath(); x.ellipse(ex, ey, 11, 12, 0, 0, Math.PI * 2); x.fill(); });
   x.fillStyle = "#111214"; x.fill(new Path2D("M50 58l-6 10h12z"));
   x.beginPath(); [40, 50, 60].forEach((tx) => { x.moveTo(tx, 76); x.lineTo(tx, 90); }); x.stroke();
   x.restore();
@@ -3043,7 +3043,7 @@ function resultImageDraw() {
   x.fillStyle = "#81858e"; x.font = `900 32px ${body}`; x.fillText("罰ランキング", 90, y - 20);
   rows.slice(0, maxRows).forEach((r, k) => {
     const cy = y + k * rowH + 30;
-    x.fillStyle = k === 0 && r.n > 0 ? "#e8202a" : "rgba(244,244,245,.12)"; x.beginPath(); x.arc(118, cy - 12, 26, 0, Math.PI * 2); x.fill();
+    x.fillStyle = k === 0 && r.n > 0 ? "#e21d27" : "rgba(244,244,245,.12)"; x.beginPath(); x.arc(118, cy - 12, 26, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#f4f4f5"; x.font = `36px ${disp}`; const no = String(k + 1); x.fillText(no, 118 - x.measureText(no).width / 2, cy);
     x.fillStyle = colorOf(r.i); x.beginPath(); x.arc(186, cy - 12, 14, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#f4f4f5"; fit(r.m.name, `900 @px ${body}`, 44, 300, 24); x.fillText(r.m.name, 216, cy);
@@ -3413,7 +3413,7 @@ function postFx() {
   }
 }
 // 案56 紙吹雪は画面の上の方だけ・2秒で消える。動きを減らす設定の人には出さへん
-function confetti(cols = ["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#e8202a", "#b48cff"], count = 56) {
+function confetti(cols = ["#ffd23f", "#ff5aa5", "#3ec7ff", "#7be36b", "#ff8a1a", "#e21d27", "#b48cff"], count = 56) {
   if (!S.anim || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = document.createElement("div");
   box.className = "confetti";

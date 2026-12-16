@@ -105,7 +105,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           <Peek fg={fg} note={`${members[who].name}だけ見て。ほかの人は見たらアカン\n話を考える準備は15秒の目安`}>
             <Text style={[s.label, { color: fg }]}>お題</Text>
             <Text style={[s.topic, { color: fg }]}>{topic}</Text>
-            <Text style={[s.mode, { backgroundColor: lie ? '#e8202a' : T.ok }]}>{lie ? '嘘をつく' : '本当のことを言う'}</Text>
+            <Text style={[s.mode, { backgroundColor: lie ? '#e21d27' : T.ok }]}>{lie ? '嘘をつく' : '本当のことを言う'}</Text>
           </Peek>
         </ModeCard>
       );
@@ -143,7 +143,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
           <View style={{ flex: 1 }} />
           <View style={{ flexDirection: 'row', gap: 12, width: '100%' }}>
             {(['T', 'L'] as const).map((v) => (
-              <Tap key={v} feel="puni" onPress={() => { play('tick'); setVotes({ ...votes, [cur]: v }); }} style={[s.judgeBtn, { backgroundColor: v === 'T' ? '#2faa52' : '#e8202a' }]}>
+              <Tap key={v} feel="puni" onPress={() => { play('tick'); setVotes({ ...votes, [cur]: v }); }} style={[s.judgeBtn, { backgroundColor: v === 'T' ? '#2faa52' : '#e21d27' }]}>
                 <Text style={s.judgeT}>{v === 'T' ? '○ 本当' : '× 嘘'}</Text>
               </Tap>
             ))}
@@ -155,7 +155,7 @@ export default function DoubtScreen({ members, level, night, onQuit, onSettings,
     }
     case 'reveal':
       card = (
-        <ModeCard pal={pal} center bg={caught ? '#1a0606' : undefined} edge={caught ? '#e8202a' : undefined}>
+        <ModeCard pal={pal} center bg={caught ? '#1a0606' : undefined} edge={caught ? '#e21d27' : undefined}>
           <Prog fg={caught ? '#f4f4f5' : fg}>{`「${topic}」は…`}</Prog>
           <Text style={[s.verdict, { color: lie ? '#ff2a2a' : '#1f9d55' }]}>{lie ? '嘘！' : '本当！'}</Text>
           <Text style={[s.lead, { color: caught ? '#f4f4f5' : fg }]}>{caught ? '見破られた！' : '騙された！'}</Text>

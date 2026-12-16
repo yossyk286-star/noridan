@@ -98,7 +98,7 @@ export default function RtapScreen({ members, level, night, onQuit, onSettings, 
     case 'boom': {
       const boom = phase === 'boom';
       card = (
-        <ModeCard pal={pal} center bg={boom ? '#1a0606' : undefined} edge={boom ? '#e8202a' : undefined}>
+        <ModeCard pal={pal} center bg={boom ? '#1a0606' : undefined} edge={boom ? '#e21d27' : undefined}>
           <Prog fg={boom ? '#f4f4f5' : fg}>{`第${round}回戦・残り${tiles - open.length}枚`}</Prog>
           <Text style={[s.who, { color: boom ? textOn(T.dangerBright, fg) : fg }]}>{boom ? `${members[who].name}がドカン！` : `${members[who].name}の番。1枚めくって`}</Text>
           <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center' }} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>

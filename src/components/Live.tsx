@@ -64,7 +64,7 @@ export function RareFlash({ onDone }: { onDone: () => void }) {
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: v }]} />;
 }
 /** カプセルの上半分の色 */
-export const CAP_COLOR: Record<Cap['c'], string> = { white: '#f4f4f5', red: '#e8202a', gold: '#ffd23f', rainbow: '#ff5d8f' };
+export const CAP_COLOR: Record<Cap['c'], string> = { white: '#f4f4f5', red: '#e21d27', gold: '#ffd23f', rainbow: '#ff5d8f' };
 /** 金・虹カプセルの「金カプセル！」（0.5秒後にドンと出て消える） */
 export function RareLabel({ cap }: { cap: Cap }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -479,7 +479,7 @@ const ls = StyleSheet.create({
   faceH: { fontFamily: F.display, fontSize: 32, lineHeight: 40, textAlign: 'center' },
   note: { fontWeight: '700', fontSize: 14, textAlign: 'center', opacity: 0.75, lineHeight: 21 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  swArt: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#e8202a', alignItems: 'center', justifyContent: 'center' },
+  swArt: { width: 140, height: 140, borderRadius: 70, backgroundColor: '#e21d27', alignItems: 'center', justifyContent: 'center' },
   swH: { fontFamily: F.display, fontSize: 32 },
   swBtn: { alignSelf: 'stretch', marginTop: 8, backgroundColor: C.paper, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
   swBtnText: { color: C.ink, fontWeight: '900', fontSize: 16 },

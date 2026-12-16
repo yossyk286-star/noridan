@@ -26,7 +26,7 @@ type Tier = 'easy' | 'normal' | 'hard';
 const TOPICS = bpassJson as unknown as Record<Tier, string[]>;
 const TIERS: Tier[] = ['easy', 'normal', 'hard'];
 const TIER_LABEL: Record<Tier, string> = { easy: 'かんたん', normal: 'ふつう', hard: 'むずい' };
-const TIER_COLOR: Record<Tier, string> = { easy: T.ok, normal: T.warn, hard: '#e8202a' };
+const TIER_COLOR: Record<Tier, string> = { easy: T.ok, normal: T.warn, hard: '#e21d27' };
 /** パス何回ごとに1段難しくなるか */
 const STEP: Record<Level, number> = { yurume: 5, futsu: 4, jigoku: 3 };
 

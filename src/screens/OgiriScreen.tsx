@@ -75,7 +75,7 @@ export default function OgiriScreen({ members, level, night, onQuit, onSettings,
         <ModeCard pal={pal} last10={left > 0 && left <= 10}>
           <Prog fg={fg}>{`第${round}問・${members[R0].name}が読む`}</Prog>
           <View style={{ flex: 1, justifyContent: 'center' }}><Text style={[s.q, { color: fg }]} adjustsFontSizeToFit numberOfLines={5}>{q}</Text></View>
-          <Text style={[s.time, { color: left <= 10 ? '#e8202a' : fg }]}>{mmss(left)}</Text>
+          <Text style={[s.time, { color: left <= 10 ? '#e21d27' : fg }]}>{mmss(left)}</Text>
           <Note fg={fg}>{`思いついた人から手を挙げて言う。${members[R0].name}が一番おもろかった人を選ぶ`}</Note>
           <Outline fg={fg} label="このお題は変える" onPress={() => { pickQ(); play('flip'); }} />
         </ModeCard>
@@ -104,7 +104,7 @@ export default function OgiriScreen({ members, level, night, onQuit, onSettings,
       break;
     case 'lapLose':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">1周おわり・★0の人</Prog>
           <Text style={[s.big, { color: '#f4f4f5' }]} adjustsFontSizeToFit numberOfLines={2}>{losers.map((i) => members[i].name).join('・')}</Text>
         </ModeCard>

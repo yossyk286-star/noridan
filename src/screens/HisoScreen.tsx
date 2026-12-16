@@ -100,7 +100,7 @@ export default function HisoScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'open':
       card = (
-        <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">{`${members[named].name}が見た・質問はこれ`}</Prog>
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <Text style={[s.q, { color: '#f4f4f5' }]} adjustsFontSizeToFit numberOfLines={5}>{q}</Text>

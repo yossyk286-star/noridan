@@ -373,8 +373,8 @@ function Rays() {
         <Svg width={R * 2} height={R * 2}>
           <Defs>
             <RadialGradient id="fade" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor="#e8202a" stopOpacity="0.32" />
-              <Stop offset="1" stopColor="#e8202a" stopOpacity="0" />
+              <Stop offset="0" stopColor="#e21d27" stopOpacity="0.32" />
+              <Stop offset="1" stopColor="#e21d27" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Path d={wedges} fill="url(#fade)" />
@@ -461,8 +461,8 @@ function StoryCard({ members, rows, top, who, line, ts, why, anon = false }: { m
         <View style={st.skull}>
           <Svg width={78} height={78} viewBox="0 0 100 100">
             <Path d="M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z" fill="#f4f4f5" stroke="#111214" strokeWidth={3} />
-            <Ellipse cx={33} cy={47} rx={11} ry={12} fill="#e8202a" />
-            <Ellipse cx={67} cy={47} rx={11} ry={12} fill="#e8202a" />
+            <Ellipse cx={33} cy={47} rx={11} ry={12} fill="#e21d27" />
+            <Ellipse cx={67} cy={47} rx={11} ry={12} fill="#e21d27" />
             <Path d="M50 58l-6 10h12z" fill="#111214" />
             <Path d="M40 76v14M50 76v14M60 76v14" stroke="#111214" strokeWidth={3} />
           </Svg>
@@ -471,7 +471,7 @@ function StoryCard({ members, rows, top, who, line, ts, why, anon = false }: { m
       <Text style={st.h2}>罰ランキング</Text>
       {rows.slice(0, maxRows).map((r, k) => (
         <View key={r.i} style={st.row}>
-          <View style={[st.no, k === 0 && r.n > 0 && { backgroundColor: '#e8202a' }]}><Text style={st.noText}>{k + 1}</Text></View>
+          <View style={[st.no, k === 0 && r.n > 0 && { backgroundColor: '#e21d27' }]}><Text style={st.noText}>{k + 1}</Text></View>
           <View style={[st.dot, { backgroundColor: colorOf(r.i) }]} />
           <Text style={st.name} numberOfLines={1}>{r.m.name}</Text>
           <View style={st.track}>{r.n > 0 && <View style={[st.fill, { backgroundColor: colorOf(r.i), width: `${Math.max(8, (r.n / Math.max(1, top)) * 100)}%` }]} />}</View>
@@ -513,7 +513,7 @@ const st = StyleSheet.create({
   logo: { fontFamily: F.display, fontSize: 24, color: C.yuru },
   date: { color: C.muted, fontSize: 12, fontWeight: '900' },
   line: { color: C.muted, fontSize: 12, fontWeight: '900', marginTop: 2 },
-  title: { fontFamily: F.display, fontSize: 56, lineHeight: 60, color: '#e8202a', marginTop: 12, transform: [{ rotate: '-2deg' }], textShadowColor: C.yuru, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } },
+  title: { fontFamily: F.display, fontSize: 56, lineHeight: 60, color: '#e21d27', marginTop: 12, transform: [{ rotate: '-2deg' }], textShadowColor: C.yuru, textShadowRadius: 1, textShadowOffset: { width: 2, height: 2 } },
   mvpWrap: { marginTop: 20, transform: [{ rotate: '-1.5deg' }] },
   mvpShadow: { position: 'absolute', left: 4, top: 8, right: -4, bottom: -8, borderRadius: R.lg, backgroundColor: 'rgba(0,0,0,0.5)' },
   mvp: { backgroundColor: C.paper, borderRadius: R.lg, borderWidth: 2, borderColor: '#111214', paddingVertical: 16, paddingHorizontal: 20, gap: 2 },

@@ -228,7 +228,7 @@ export default function MemoryScreen({ members, level, night, onQuit, onSettings
                 <View style={[s.mc, s.gone, { borderColor: alpha('#f4f4f5', 0.15) }]} />
               )
             ) : c.up ? (
-              <View style={[s.mc, { backgroundColor: c.skull ? '#1a0606' : c.yoru ? '#1c1328' : pal.cardBg, borderColor: c.skull ? '#e8202a' : c.yoru ? C.night : colorOf(cur), borderWidth: c.skull && phase === 'skullShow' ? 6 : 3 }, c.skull && phase === 'skullShow' && { transform: [{ scale: 1.1 }], zIndex: 2, shadowColor: '#e8202a', shadowOpacity: 0.9, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } }]}>
+              <View style={[s.mc, { backgroundColor: c.skull ? '#1a0606' : c.yoru ? '#1c1328' : pal.cardBg, borderColor: c.skull ? '#e21d27' : c.yoru ? C.night : colorOf(cur), borderWidth: c.skull && phase === 'skullShow' ? 6 : 3 }, c.skull && phase === 'skullShow' && { transform: [{ scale: 1.1 }], zIndex: 2, shadowColor: '#e21d27', shadowOpacity: 0.9, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } }]}>
                 {c.skull ? <View style={{ transform: [{ scale: 0.55 }] }}><Skull /></View> : <View style={[s.mk, { borderColor: markColor(c.ch), backgroundColor: alpha(markColor(c.ch), 0.12) }]}><Text style={[s.ch, { color: c.yoru ? alpha('#ffffff', 0.92) : markColor(c.ch) }]}>{c.ch}</Text></View>}
               </View>
             ) : (

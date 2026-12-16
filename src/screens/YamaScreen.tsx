@@ -107,7 +107,7 @@ export default function YamaScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'who':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">{`第${round}回戦`}</Prog>
           {Topic}
           <Text style={s.ask}>誰が詰まった？</Text>

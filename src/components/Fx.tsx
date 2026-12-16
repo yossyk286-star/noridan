@@ -97,7 +97,7 @@ export function Capsule({ color, delay, result }: { color: string; delay: number
       <Animated.View style={[fx.capBot, { opacity: parts }]} />
       <Animated.View style={[fx.capTop, { backgroundColor: color, opacity: parts, transform: [{ translateX: -20 }, { translateY: topY }, { rotate: topRotate }, { translateX: 20 }] }]} />
       {result && (
-        <Animated.View style={[fx.capBadge, { borderColor: color, backgroundColor: result === 'ok' ? '#ffd23f' : '#e8202a', opacity: badge, transform: [{ scale: badgeScale }] }]}>
+        <Animated.View style={[fx.capBadge, { borderColor: color, backgroundColor: result === 'ok' ? '#ffd23f' : '#e21d27', opacity: badge, transform: [{ scale: badgeScale }] }]}>
           <Text style={[fx.capBadgeText, { color: result === 'ok' ? '#111214' : '#ffffff' }]}>{result === 'ok' ? '天' : '罰'}</Text>
         </Animated.View>
       )}
@@ -221,8 +221,8 @@ function MiniFace({ x, y, angel }: { x: number; y: number; angel?: boolean }) {
   return (
     <>
       <Circle cx={x} cy={y} r={10} fill="#f4f4f5" stroke="#111214" strokeWidth={2} />
-      <Circle cx={x - 3.6} cy={y - 1} r={2.8} fill="#e8202a" />
-      <Circle cx={x + 3.6} cy={y - 1} r={2.8} fill="#e8202a" />
+      <Circle cx={x - 3.6} cy={y - 1} r={2.8} fill="#e21d27" />
+      <Circle cx={x + 3.6} cy={y - 1} r={2.8} fill="#e21d27" />
       <Path d={`M${x - 3} ${y + 5}h6`} stroke="#111214" strokeWidth={1.6} strokeLinecap="round" />
     </>
   );
@@ -269,7 +269,7 @@ export function GachaMachine({ color = '#111214', lucky, capColor, rare }: { col
             <MiniFace key={k} x={x} y={y} angel={a} />
           ))}
           <Path d="M30 34a34 34 0 0 1 22-14" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.55} />
-          <Path d="M24 98h72l6 52H18z" fill="#e8202a" stroke="#111214" strokeWidth={4} strokeLinejoin="round" />
+          <Path d="M24 98h72l6 52H18z" fill="#e21d27" stroke="#111214" strokeWidth={4} strokeLinejoin="round" />
           <Rect x={50} y={134} width={20} height={12} rx={3} fill="#111214" />
         </Svg>
         <Animated.View style={[fx.handle, { transform: [{ rotate: spin }] }]}>
@@ -292,14 +292,14 @@ export function GachaMachine({ color = '#111214', lucky, capColor, rare }: { col
             ) : (
               <>
                 <Path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f4f4f5" stroke="#111214" strokeWidth={4} />
-                <Ellipse cx={36} cy={46} rx={9} ry={10} fill="#e8202a" />
-                <Ellipse cx={64} cy={46} rx={9} ry={10} fill="#e8202a" />
+                <Ellipse cx={36} cy={46} rx={9} ry={10} fill="#e21d27" />
+                <Ellipse cx={64} cy={46} rx={9} ry={10} fill="#e21d27" />
                 <Path d="M50 56l-5 8h10z" fill="#111214" />
               </>
             )}
           </Svg>
         </Animated.View>
-        <Animated.View style={[fx.capHalf, fx.capT, { backgroundColor: capColor ?? (lucky ? '#ffd23f' : '#e8202a') }, half(true)]} />
+        <Animated.View style={[fx.capHalf, fx.capT, { backgroundColor: capColor ?? (lucky ? '#ffd23f' : '#e21d27') }, half(true)]} />
         <Animated.View style={[fx.capHalf, fx.capB, half(false)]} />
       </Animated.View>
       {/* パカッと割れた時の光 */}
@@ -383,14 +383,14 @@ export function Crown({ size = 22 }: { size?: number }) {
     <View pointerEvents="none" style={fx.crown}>
       <Svg width={size} height={(size * 15) / 22} viewBox="0 0 24 16">
         <Path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10z" fill="#ffd23f" stroke="#111214" strokeWidth={1.6} strokeLinejoin="round" />
-        <Circle cx={12} cy={10} r={1.6} fill="#e8202a" />
+        <Circle cx={12} cy={10} r={1.6} fill="#e21d27" />
       </Svg>
     </View>
   );
 }
 
 /** 紙吹雪（trigger が変わるたびに降る）。案56 画面の上の方だけ・2秒で消える。動きを減らす設定の人には出さへん */
-const CONF_COLS = ['#ffd23f', '#ff5aa5', '#3ec7ff', '#7be36b', '#ff8a1a', '#e8202a', '#b48cff'];
+const CONF_COLS = ['#ffd23f', '#ff5aa5', '#3ec7ff', '#7be36b', '#ff8a1a', '#e21d27', '#b48cff'];
 export function Confetti({ trigger, colors = CONF_COLS }: { trigger: number; colors?: string[] }) {
   const { width, height } = useWindowDimensions();
   const area = height * 0.38;
@@ -471,7 +471,7 @@ const fx = StyleSheet.create({
   skull: { width: 100, height: 100, alignSelf: 'center' },
   skullHead: { position: 'absolute', left: 10, top: 6, width: 80, height: 70, borderRadius: 40, backgroundColor: '#f4f4f5', borderWidth: 3, borderColor: '#111214' },
   skullJaw: { position: 'absolute', left: 27, top: 64, width: 46, height: 28, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, backgroundColor: '#f4f4f5', borderWidth: 3, borderTopWidth: 0, borderColor: '#111214' },
-  eye: { position: 'absolute', top: 35, width: 24, height: 26, borderRadius: 12, backgroundColor: '#e8202a', overflow: 'hidden' },
+  eye: { position: 'absolute', top: 35, width: 24, height: 26, borderRadius: 12, backgroundColor: '#e21d27', overflow: 'hidden' },
   eyeGlow: { ...StyleSheet.absoluteFillObject, backgroundColor: '#ff8a1a' },
   nose: { position: 'absolute', left: 44, top: 58, width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 10, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#111214' },
   tooth: { position: 'absolute', top: 74, width: 3, height: 16, backgroundColor: '#111214' },

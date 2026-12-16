@@ -146,7 +146,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
     }
     case 'who':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">{`「${members[ck[ci]].name}」を間違えたのは？`}</Prog>
           <NameTiles members={members} list={members.map((_, i) => i)} fg="#f4f4f5" onPress={(i) => setSel((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]))} count={(i) => (sel.includes(i) ? '← 罰' : '')} />
           <Note fg="#f4f4f5">何人でも選べる</Note>
@@ -156,7 +156,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
       break;
     case 'miss':
       card = (
-        <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
+        <ModeCard pal={pal} center bg="#1a0606" edge="#e21d27">
           <Prog fg="#f4f4f5">名前チェック おしまい</Prog>
           <Text style={[s.lead, { color: '#f4f4f5' }]}>名前を間違えた・呼べへんかった人</Text>
           <View style={s.chips}>

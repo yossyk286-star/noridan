@@ -120,7 +120,7 @@ export function TeamResult({ members, teams, pen, batsu }: { members: Member[]; 
               <Text style={[s.tvHead, { color: TEAM[x.t].color }]}>{TEAM[x.t].name}チーム</Text>
               <Text style={s.tvNum}>{v(x)}</Text>
               <Text style={s.tvNames} numberOfLines={2}>{x.who.map((i) => members[i].name).join('・')}</Text>
-              <Text style={[s.tvRes, lose === x.t && { backgroundColor: '#e8202a', color: '#fff' }]}>{lose < 0 ? '引き分け' : lose === x.t ? '負け' : '勝ち'}</Text>
+              <Text style={[s.tvRes, lose === x.t && { backgroundColor: '#e21d27', color: '#fff' }]}>{lose < 0 ? '引き分け' : lose === x.t ? '負け' : '勝ち'}</Text>
             </View>
           </View>
         ))}
@@ -507,7 +507,7 @@ const s = StyleSheet.create({
   tvNum: { fontFamily: F.display, fontSize: 40, color: C.paper, lineHeight: 52 },
   tvNames: { color: C.muted, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   tvRes: { color: C.paper, fontWeight: '900', paddingHorizontal: 12, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden', marginTop: 4 },
-  teamBatsu: { padding: 12, borderRadius: R.lg, backgroundColor: '#1a0606', borderWidth: 2, borderColor: '#e8202a', gap: 2 },
+  teamBatsu: { padding: 12, borderRadius: R.lg, backgroundColor: '#1a0606', borderWidth: 2, borderColor: '#e21d27', gap: 2 },
   teamBatsuHead: { color: '#ff6b62', fontSize: 12, fontWeight: '900' },
   teamBatsuText: { color: C.paper, fontWeight: '900', fontSize: 14, lineHeight: 22 },
   input: { flex: 1, fontSize: 16, padding: 12, borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', backgroundColor: 'rgba(244,244,245,0.06)', color: C.paper },
