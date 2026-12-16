@@ -1144,9 +1144,12 @@ body.stage.neon .coach { background: #1a1228; border: 1px solid var(--nc); }
 .practice-note { margin: 6px 0 0; font-size: var(--fs-cap); opacity: .7; text-align: center; }
 .practice-bar { margin: -6px 0 0; padding: 6px 12px; border-radius: 999px; background: #7cf06b; color: #0f2a0a; font-size: var(--fs-cap); font-weight: 900; align-self: flex-start; }
 /* 案02 もうひと押し：札の下に質問3つ。押したら札の上に大きく */
-.oshi { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-md, 12px); background: color-mix(in srgb, var(--card-fg) 7%, transparent); }
+/* 小さい画面でも、お題が質問の箱に押しつぶされへんように高さを残す（はみ出た分は札の中をスクロール） */
+body.stage .odai:has(.oshi) .txt { flex-shrink: 0; min-height: 96px; }
+.oshi { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-md, 12px); background: color-mix(in srgb, var(--card-fg) 7%, transparent); }
 .oshi small { font-size: var(--fs-cap); font-weight: 700; opacity: .7; }
-.oshi button { text-align: left; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); color: var(--card-fg); font-size: var(--fs-sm); font-weight: 900; box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-fg) 14%, transparent); }
+.oshi-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px; touch-action: pan-x pan-y; }
+.oshi button { flex: none; white-space: nowrap; text-align: left; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); color: var(--card-fg); font-size: var(--fs-sm); font-weight: 900; box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-fg) 14%, transparent); }
 .oshi button[aria-pressed="true"] { background: color-mix(in srgb, var(--card-edge, #ff5d8f) 25%, var(--card-bg)); }
 .oshi-big { position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: var(--card-bg); color: var(--card-fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; animation: reveal .25s ease-out both; }
 .oshi-big small { font-size: var(--fs-cap); font-weight: 700; opacity: .7; }

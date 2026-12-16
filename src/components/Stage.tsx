@@ -514,12 +514,14 @@ export function OshiBox({ qs, fg, bg, edge, doer }: { qs: string[]; fg: string; 
   const f = fg.slice(0, 7);
   return (
     <View style={[styles.oshi, { backgroundColor: alpha(f, 0.07) }]}>
-      <Text style={[styles.oshiH, { color: alpha(f, 0.7) }]}>もうひと押し（聞いてもええし、流してもええ）</Text>
+      <Text style={[styles.oshiH, { color: alpha(f, 0.7) }]}>もうひと押し（聞いても流してもOK）</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.oshiRow}>
       {qs.map((q, k) => (
         <Tap key={q} onPress={() => { play('tick'); setOpen(k); }} accessibilityState={{ selected: open === k }} style={[styles.oshiQ, { backgroundColor: open === k ? alpha(edge.slice(0, 7), 0.25) : bg, borderColor: alpha(f, 0.14) }]}>
           <Text style={[styles.oshiQT, { color: fg }]}>{q}</Text>
         </Tap>
       ))}
+      </ScrollView>
       <Modal visible={open !== null} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         <View style={styles.oshiWrap}>
           <View style={[styles.oshiBig, { backgroundColor: bg, borderColor: edge }]} accessibilityViewIsModal>
@@ -1466,6 +1468,7 @@ const styles = StyleSheet.create({
   nowText: { color: '#f7f3ea', fontSize: 14, fontWeight: '900', flex: 1 },
   oshi: { gap: 6, padding: 10, borderRadius: R.md, marginBottom: 8 },
   oshiH: { fontSize: 12, fontWeight: '700' },
+  oshiRow: { gap: 6 },
   oshiQ: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
   oshiQT: { fontSize: 15, fontWeight: '900' },
   oshiWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 },

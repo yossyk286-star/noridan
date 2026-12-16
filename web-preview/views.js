@@ -829,7 +829,7 @@ function vCard() {
 // 案02 もうひと押し：答えたあとに聞き手が押せる質問3つ。押したら札の上に大きく出る
 function vOshi(c) {
   const qs = oshiQs(c), g = S.game, k = c.oshiOpen;
-  return `<div class="oshi"><small>もうひと押し（聞いてもええし、流してもええ）</small>${qs.map((q, j) => `<button data-act="oshi" data-k="${j}" aria-pressed="${k === j}">${esc(q)}</button>`).join("")}</div>
+  return `<div class="oshi"><small>もうひと押し（聞いても流してもOK）</small><div class="oshi-row">${qs.map((q, j) => `<button data-act="oshi" data-k="${j}" aria-pressed="${k === j}">${esc(q)}</button>`).join("")}</div></div>
   ${k != null && qs[k] ? `<div class="oshi-big" role="dialog" aria-label="もうひと押し"><small>みんなから ${mName(g.doer)}へ</small><b>${esc(qs[k])}</b><p>答えても、答えへんでもOK。罰はなし<br>話が続いたら、そのまま話してな</p><button class="ghost" data-act="oshiClose">もどる</button></div>` : ""}`;
 }
 // 案06 初めて遊ぶゲームは「練習1周」：始める前のスイッチ（設定の「初めてのゲームは練習1周」がオンで、初めての時だけ最初からオン）
