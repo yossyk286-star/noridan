@@ -30,7 +30,7 @@ const cellXY = (i: number, cols = COLS) => {
 function cellFace(c: Cell, pal: Pal): { bg: string; fg: string; label: string; small?: boolean; stripe?: boolean; top?: boolean } {
   switch (c.type) {
     case 'start':
-      return { bg: '#111214', fg: '#f0f2f6', label: 'START', small: true, top: true };
+      return { bg: '#111214', fg: '#f4f4f5', label: 'START', small: true, top: true };
     case 'goal':
       return { bg: '#ffd23f', fg: '#111214', label: 'GOAL', small: true };
     case 'odai':

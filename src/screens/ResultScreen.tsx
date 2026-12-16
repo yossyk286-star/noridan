@@ -425,7 +425,7 @@ function Podium({ members, rows, landed, land, even = false }: { members: Member
 function Medal({ color }: { color: string }) {
   return (
     <Svg width={38} height={38} viewBox="0 0 24 24">
-      <Path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="#f0f2f6" opacity={0.55} />
+      <Path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="#f4f4f5" opacity={0.55} />
       <Circle cx={12} cy={15} r={7} fill={color} stroke="#111214" strokeWidth={1.6} />
       <Path d="m12 11 1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff" />
     </Svg>
@@ -457,7 +457,7 @@ function StoryCard({ members, rows, top, who, line, ts, why, anon = false }: { m
         </View>
         <View style={st.skull}>
           <Svg width={78} height={78} viewBox="0 0 100 100">
-            <Path d="M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z" fill="#f0f2f6" stroke="#111214" strokeWidth={3} />
+            <Path d="M50 6C25 6 10 23 10 45c0 14 8 23 17 27v11c0 4 3 7 7 7h32c4 0 7-3 7-7V72c9-4 17-13 17-27C90 23 75 6 50 6z" fill="#f4f4f5" stroke="#111214" strokeWidth={3} />
             <Ellipse cx={33} cy={47} rx={11} ry={12} fill="#e8202a" />
             <Ellipse cx={67} cy={47} rx={11} ry={12} fill="#e8202a" />
             <Path d="M50 58l-6 10h12z" fill="#111214" />
@@ -521,20 +521,20 @@ const st = StyleSheet.create({
   skull: { position: 'absolute', right: -14, top: -26, transform: [{ rotate: '10deg' }] },
   h2: { color: C.muted, fontSize: 13, fontWeight: '900', marginTop: 26, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 22 },
-  no: { width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(240,242,246,0.12)', alignItems: 'center', justifyContent: 'center' },
+  no: { width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(244,244,245,0.12)', alignItems: 'center', justifyContent: 'center' },
   noText: { fontFamily: F.display, fontSize: 13, color: C.paper },
   dot: { width: 9, height: 9, borderRadius: 5 },
   name: { width: 100, color: C.paper, fontWeight: '900', fontSize: 15 },
-  track: { flex: 1, height: 9, borderRadius: 5, backgroundColor: 'rgba(240,242,246,0.1)', overflow: 'hidden' },
+  track: { flex: 1, height: 9, borderRadius: 5, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
   ct: { width: 26, textAlign: 'right', fontFamily: F.display, fontSize: 17, color: C.paper },
   more: { color: C.muted, fontSize: 13, fontWeight: '900', marginLeft: 44 },
   tsHead: { fontFamily: F.display, fontSize: 17, color: ROLE.info, marginTop: 14, marginBottom: 6 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  badge: { width: '48%', borderRadius: R.sm, borderWidth: 1, borderColor: 'rgba(255,210,63,0.45)', backgroundColor: 'rgba(240,242,246,0.08)', paddingVertical: 8, paddingHorizontal: 8 },
+  badge: { width: '48%', borderRadius: R.sm, borderWidth: 1, borderColor: 'rgba(255,210,63,0.45)', backgroundColor: 'rgba(244,244,245,0.08)', paddingVertical: 8, paddingHorizontal: 8 },
   badgeTitle: { color: ROLE.info, fontSize: 13, fontWeight: '900' },
   badgeWho: { color: C.paper, fontSize: 15, fontWeight: '900' },
-  foot: { flexDirection: 'row', alignItems: 'baseline', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(240,242,246,0.18)', paddingTop: 12, marginBottom: 30 },
+  foot: { flexDirection: 'row', alignItems: 'baseline', gap: 12, borderTopWidth: 1, borderTopColor: 'rgba(244,244,245,0.18)', paddingTop: 12, marginBottom: 30 },
   footLogo: { fontFamily: F.display, fontSize: 17, color: C.paper },
   footText: { color: C.muted, fontSize: 13, fontWeight: '900' },
 });
@@ -565,7 +565,7 @@ function EndCard({ top, c1, c2, name, title, desc, foot }: { top: string; c1: st
 
 const s = StyleSheet.create({
   ecH: { color: C.paper, fontWeight: '900', fontSize: 15, marginTop: 8 },
-  ecSub: { color: 'rgba(240,242,246,.6)', fontSize: 12, fontWeight: '700', marginBottom: 4 },
+  ecSub: { color: 'rgba(244,244,245,.6)', fontSize: 12, fontWeight: '700', marginBottom: 4 },
   ec: { width: 220, height: 300, borderRadius: 22, borderWidth: 3, borderColor: C.ink, backgroundColor: '#fff7e0', padding: 14, overflow: 'hidden', ...SH.press },
   ecBand: { position: 'absolute', left: -40, right: -40, top: -60, height: 200, transform: [{ rotate: '-12deg' }] },
   ecBand2: { position: 'absolute', left: -40, right: -40, top: 70, height: 60, transform: [{ rotate: '-12deg' }] },
@@ -577,7 +577,7 @@ const s = StyleSheet.create({
   ecFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10, paddingTop: 6, borderTopWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(17,18,20,.3)' },
   ecFootT: { color: C.ink, fontWeight: '900', fontSize: 13 },
   why: { color: C.muted, fontSize: 13, fontWeight: '700' },
-  back: { position: 'absolute', top: 14, left: 16, zIndex: 5, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(240,242,246,0.1)' },
+  back: { position: 'absolute', top: 14, left: 16, zIndex: 5, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,244,245,0.1)' },
   link: { color: C.muted, fontSize: 13, fontWeight: '900', textDecorationLine: 'underline' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tip: { flex: 1, color: C.muted, fontSize: 13, fontWeight: '700' },
@@ -599,13 +599,13 @@ const s = StyleSheet.create({
   av: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   avText: { color: C.ink, fontWeight: '900', fontSize: 15 },
   noText: { color: C.paper, fontWeight: '900', fontSize: 13 },
-  track: { width: '28%', height: 12, borderRadius: 6, backgroundColor: 'rgba(240,242,246,0.1)', overflow: 'hidden' },
+  track: { width: '28%', height: 12, borderRadius: 6, backgroundColor: 'rgba(244,244,245,0.1)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: R.sm },
   shBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   shSheet: { backgroundColor: '#191a1d', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, paddingBottom: 36, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   shTitle: { color: C.paper, fontFamily: F.display, fontSize: 24 },
-  shPrev: { width: 180, height: 320, alignSelf: 'center', borderRadius: R.md, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(240,242,246,0.16)' },
-  shOpt: { flex: 1, paddingVertical: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(240,242,246,0.16)', alignItems: 'center' },
+  shPrev: { width: 180, height: 320, alignSelf: 'center', borderRadius: R.md, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)' },
+  shOpt: { flex: 1, paddingVertical: 12, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', alignItems: 'center' },
   shOptT: { color: C.paper, fontWeight: '900', fontSize: 17 },
   shOptS: { color: C.muted, fontWeight: '700', fontSize: 13, marginTop: 2 },
   shBig: { backgroundColor: C.paper, borderRadius: R.lg, paddingVertical: 16, alignItems: 'center' },
@@ -628,12 +628,12 @@ const s = StyleSheet.create({
   mvpLabel: { color: C.ink, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
   mvpName: { fontFamily: F.display, fontSize: 40, lineHeight: 48, color: C.ink },
   mvpCount: { color: C.ink, fontWeight: '700' },
-  rank: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(240,242,246,0.16)' },
-  no: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(240,242,246,0.1)' },
+  rank: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(244,244,245,0.16)' },
+  no: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,244,245,0.1)' },
   name: { flex: 1, color: C.paper, fontWeight: '900' },
   ct: { width: 28, textAlign: 'right', fontFamily: F.display, fontSize: 20, color: C.paper },
   row: { flexDirection: 'row', gap: 12 },
-  ngRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6, backgroundColor: 'rgba(240,242,246,0.06)' },
+  ngRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, borderLeftWidth: 6, backgroundColor: 'rgba(244,244,245,0.06)' },
   ngName: { color: C.paper, fontWeight: '900', fontSize: 15, flexShrink: 1 },
   ngWord: { color: C.paper, fontFamily: F.display, fontSize: 24 },
   h2: { color: C.muted, fontSize: 13, fontWeight: '900', letterSpacing: 3 },
@@ -642,17 +642,17 @@ const s = StyleSheet.create({
   award: { width: '48.5%', flexGrow: 1, borderWidth: 2, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', gap: 1 },
   awardT: { fontSize: 12, fontWeight: '800' },
   awardN: { color: C.paper, fontSize: 17, fontWeight: '900', textAlign: 'center' },
-  awardD: { color: 'rgba(240,242,246,.6)', fontSize: 11 },
-  title: { flexBasis: '48%', flexGrow: 1, padding: 12, borderRadius: R.lg, borderWidth: 1, borderColor: 'rgba(240,242,246,0.16)', gap: 2 },
+  awardD: { color: 'rgba(244,244,245,.6)', fontSize: 11 },
+  title: { flexBasis: '48%', flexGrow: 1, padding: 12, borderRadius: R.lg, borderWidth: 1, borderColor: 'rgba(244,244,245,0.16)', gap: 2 },
   titleName: { color: ROLE.info, fontWeight: '900', fontSize: 13 },
   titleWho: { fontFamily: F.display, color: C.paper, fontSize: 20, lineHeight: 26 },
   titleDesc: { color: C.muted, fontSize: 13, fontWeight: '700' },
-  ghost: { flex: 1, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(240,242,246,0.16)', padding: 16, alignItems: 'center' },
+  ghost: { flex: 1, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', padding: 16, alignItems: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
   nextH: { color: C.muted, fontSize: 15, fontWeight: '900' },
   nextTile: { flex: 1, minHeight: 64, borderRadius: R.lg, paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', gap: 3 },
   nextName: { color: C.paper, fontSize: 17, fontWeight: '900' },
-  nextMeta: { color: 'rgba(240,242,246,0.75)', fontSize: 13, fontWeight: '700' },
+  nextMeta: { color: 'rgba(244,244,245,0.75)', fontSize: 13, fontWeight: '700' },
   againBig: { borderRadius: R.lg, backgroundColor: C.yuru, paddingVertical: 16, alignItems: 'center', shadowColor: '#b8901a', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
   againSub: { color: C.ink, fontSize: 13, fontWeight: '900', opacity: 0.75, marginTop: 2 },
   againText: { fontFamily: F.display, fontSize: 20, color: C.ink },

@@ -133,10 +133,10 @@ export default function AruScreen({ members, level, night, onQuit, onSettings, o
     case 'reveal':
       card = (
         <ModeCard pal={pal} center bg={hit ? undefined : '#1a0606'} edge={hit ? undefined : '#e8202a'}>
-          <Prog fg={hit ? fg : '#f0f2f6'}>{q}</Prog>
-          <Text style={[s.big, { color: hit ? fg : '#f0f2f6' }]}>{duo ? (yes ? 'ある' : 'ない') : `${yes}人`}</Text>
+          <Prog fg={hit ? fg : '#f4f4f5'}>{q}</Prog>
+          <Text style={[s.big, { color: hit ? fg : '#f4f4f5' }]}>{duo ? (yes ? 'ある' : 'ない') : `${yes}人`}</Text>
           <Text style={[s.result, { color: hit ? T.ok : '#ff7a7a' }]}>{hit ? `ピッタリ！${members[G].name}はセーフ` : `${members[G].name}の予想は${duo ? (guess ? 'ある' : 'ない') : `${guess}人`}。外れたので罰`}</Text>
-          {!duo && <Note fg={hit ? fg : '#f0f2f6'}>誰が「ある」かはないしょ。言いたい人だけ自分から</Note>}
+          {!duo && <Note fg={hit ? fg : '#f4f4f5'}>誰が「ある」かはないしょ。言いたい人だけ自分から</Note>}
         </ModeCard>
       );
       controls = hit

@@ -172,7 +172,7 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
     case 'out':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f0f2f6">{`第${round}回戦`}</Prog>
+          <Prog fg="#f4f4f5">{`第${round}回戦`}</Prog>
           <Text style={s.why}>{why}</Text>
           {zones(false)}
           <Text style={s.lose}>{`${losers.map((i) => members[i].name).join('・')}がアウト`}</Text>
@@ -206,6 +206,6 @@ const s = StyleSheet.create({
   zoneV: { color: '#fff', fontWeight: '900', fontSize: 15, textAlign: 'center' },
   count: { position: 'absolute', alignSelf: 'center', top: '45%', fontFamily: F.display, fontSize: 40, color: '#fff', textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
   why: { fontFamily: F.display, fontSize: 56, color: '#ff3b3b', marginBottom: 8 },
-  lose: { color: '#f0f2f6', fontFamily: F.display, fontSize: 24, marginTop: 10 },
+  lose: { color: '#f4f4f5', fontFamily: F.display, fontSize: 24, marginTop: 10 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '700' },
 });

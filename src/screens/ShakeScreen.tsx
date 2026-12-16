@@ -403,7 +403,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
           <ModeCard pal={pal} center {...(tie ? {} : { bg: '#1a0606', edge: '#e8202a' })}>
-            <Prog fg={tie ? fg : '#f0f2f6'}>{`第${round}回戦の結果`}</Prog>
+            <Prog fg={tie ? fg : '#f4f4f5'}>{`第${round}回戦の結果`}</Prog>
             {board(-1)}
             {RV.ready && (tie
               ? <Text style={[s.lose, { color: fg }]}>全員同じ回数！引き分け</Text>

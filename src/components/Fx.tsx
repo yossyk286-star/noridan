@@ -220,7 +220,7 @@ function MiniFace({ x, y, angel }: { x: number; y: number; angel?: boolean }) {
   }
   return (
     <>
-      <Circle cx={x} cy={y} r={10} fill="#f0f2f6" stroke="#111214" strokeWidth={2} />
+      <Circle cx={x} cy={y} r={10} fill="#f4f4f5" stroke="#111214" strokeWidth={2} />
       <Circle cx={x - 3.6} cy={y - 1} r={2.8} fill="#e8202a" />
       <Circle cx={x + 3.6} cy={y - 1} r={2.8} fill="#e8202a" />
       <Path d={`M${x - 3} ${y + 5}h6`} stroke="#111214" strokeWidth={1.6} strokeLinecap="round" />
@@ -274,7 +274,7 @@ export function GachaMachine({ color = '#111214', lucky, capColor, rare }: { col
         </Svg>
         <Animated.View style={[fx.handle, { transform: [{ rotate: spin }] }]}>
           <Svg width={36} height={43} viewBox="0 0 30 36">
-            <Circle cx={15} cy={18} r={11} fill="#f0f2f6" stroke="#111214" strokeWidth={4} />
+            <Circle cx={15} cy={18} r={11} fill="#f4f4f5" stroke="#111214" strokeWidth={4} />
             <Rect x={12} y={6} width={6} height={24} rx={3} fill="#111214" />
           </Svg>
         </Animated.View>
@@ -291,7 +291,7 @@ export function GachaMachine({ color = '#111214', lucky, capColor, rare }: { col
               </>
             ) : (
               <>
-                <Path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f0f2f6" stroke="#111214" strokeWidth={4} />
+                <Path d="M50 10C28 10 16 25 16 44c0 12 7 20 15 24v10c0 3 3 6 6 6h26c3 0 6-3 6-6V68c8-4 15-12 15-24C84 25 72 10 50 10z" fill="#f4f4f5" stroke="#111214" strokeWidth={4} />
                 <Ellipse cx={36} cy={46} rx={9} ry={10} fill="#e8202a" />
                 <Ellipse cx={64} cy={46} rx={9} ry={10} fill="#e8202a" />
                 <Path d="M50 56l-5 8h10z" fill="#111214" />
@@ -456,7 +456,7 @@ const fx = StyleSheet.create({
   handle: { position: 'absolute', left: 72, top: 152 },
   capHalf: { position: 'absolute', left: 0, right: 0, height: 42, borderWidth: 4, borderColor: '#111214' },
   capT: { top: 0, borderTopLeftRadius: 42, borderTopRightRadius: 42, borderBottomWidth: 2 },
-  capB: { bottom: 0, borderBottomLeftRadius: 42, borderBottomRightRadius: 42, borderTopWidth: 2, backgroundColor: '#f0f2f6' },
+  capB: { bottom: 0, borderBottomLeftRadius: 42, borderBottomRightRadius: 42, borderTopWidth: 2, backgroundColor: '#f4f4f5' },
   capFace: { position: 'absolute', left: 6, top: 6 },
   burst: { position: 'absolute', width: 110, height: 110, borderRadius: 55 },
   crown: { position: 'absolute', top: -13, alignSelf: 'center', transform: [{ rotate: '-8deg' }], zIndex: 2 },
@@ -469,8 +469,8 @@ const fx = StyleSheet.create({
   happyEye: { width: 10, height: 6, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderWidth: 3, borderBottomWidth: 0, borderColor: '#111214' },
   smile: { width: 18, height: 9, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, borderWidth: 3, borderTopWidth: 0, borderColor: '#111214' },
   skull: { width: 100, height: 100, alignSelf: 'center' },
-  skullHead: { position: 'absolute', left: 10, top: 6, width: 80, height: 70, borderRadius: 40, backgroundColor: '#f0f2f6', borderWidth: 3, borderColor: '#111214' },
-  skullJaw: { position: 'absolute', left: 27, top: 64, width: 46, height: 28, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, backgroundColor: '#f0f2f6', borderWidth: 3, borderTopWidth: 0, borderColor: '#111214' },
+  skullHead: { position: 'absolute', left: 10, top: 6, width: 80, height: 70, borderRadius: 40, backgroundColor: '#f4f4f5', borderWidth: 3, borderColor: '#111214' },
+  skullJaw: { position: 'absolute', left: 27, top: 64, width: 46, height: 28, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, backgroundColor: '#f4f4f5', borderWidth: 3, borderTopWidth: 0, borderColor: '#111214' },
   eye: { position: 'absolute', top: 35, width: 24, height: 26, borderRadius: 12, backgroundColor: '#e8202a', overflow: 'hidden' },
   eyeGlow: { ...StyleSheet.absoluteFillObject, backgroundColor: '#ff8a1a' },
   nose: { position: 'absolute', left: 44, top: 58, width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 10, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#111214' },

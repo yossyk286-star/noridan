@@ -204,7 +204,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
   const board = (hi: number, dark: boolean) => {
     const idx = members.map((_, i) => i);
     const rows = idx.filter((i) => res[i]).sort((a, b) => (res[a]!.fly ? 1e9 : res[a]!.ms!) - (res[b]!.fly ? 1e9 : res[b]!.ms!));
-    const c = dark ? '#f0f2f6' : fg;
+    const c = dark ? '#f4f4f5' : fg;
     return (
       <ScrollView style={s.boardScroll} contentContainerStyle={s.board}>
         {rows.map((i, r) => {
@@ -306,7 +306,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       const r = res[who]!;
       card = (
         <ModeCard pal={pal} center bg={r.fly ? '#1a0606' : undefined} edge={r.fly ? '#e8202a' : undefined}>
-          <Prog fg={r.fly ? '#f0f2f6' : fg}>{`${members[who].name}の記録`}</Prog>
+          <Prog fg={r.fly ? '#f4f4f5' : fg}>{`${members[who].name}の記録`}</Prog>
           <Text style={[s.big, { color: r.fly ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1} adjustsFontSizeToFit>{label(r)}</Text>
           {board(who, r.fly)}
         </ModeCard>
@@ -360,7 +360,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
       card = (
         <Pressable style={{ flex: 1 }} onPress={RV.skip}>
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f0f2f6">{`第${round}回戦の結果`}</Prog>
+          <Prog fg="#f4f4f5">{`第${round}回戦の結果`}</Prog>
           {board(-1, true)}
           {RV.ready && <Text style={s.lose}>{`${losers.map((i) => members[i].name).join('・')}が${losers.some((i) => res[i]?.fly) ? (losers.some((i) => !res[i]?.fly && (res[i]?.ms as number) >= LATE) ? 'フライング・遅すぎでアウト' : 'フライング') : losers.some((i) => (res[i]?.ms as number) >= LATE) ? '遅すぎでアウト' : '一番遅い'}`}</Text>}
         </ModeCard>

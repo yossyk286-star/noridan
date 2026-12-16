@@ -435,12 +435,12 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Text style={[s.big, { color: '#ff2a2a' }]}>アウト！</Text>
           {!manual && (
-            <Text style={[s.deg, { color: '#f0f2f6' }]}>
+            <Text style={[s.deg, { color: '#f4f4f5' }]}>
               {peak.toFixed(1)}
               <Text style={s.degSub}>° 傾いた</Text>
             </Text>
           )}
-          <Note fg="#f0f2f6">{(manual ? 'みんなの判定でアウト' : `${outSec.toFixed(1)}秒で${lim}°を超えた`) + (duo.length > 1 ? `\n${duoName}は2人とも罰` : '')}</Note>
+          <Note fg="#f4f4f5">{(manual ? 'みんなの判定でアウト' : `${outSec.toFixed(1)}秒で${lim}°を超えた`) + (duo.length > 1 ? `\n${duoName}は2人とも罰` : '')}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${duoName}に罰ガチャ`} onPress={doGacha} />;
@@ -474,15 +474,15 @@ export default function TiltScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Text style={[s.bigName, { color: '#ff2a2a' }]}>{losers.map((i) => members[i].name).join('と')}</Text>
-          <Note fg="#f0f2f6">2回の平均が一番アウトに近かった</Note>
+          <Note fg="#f4f4f5">2回の平均が一番アウトに近かった</Note>
           <View style={s.rank}>
             {rows.map((r) => {
               const worst = losers.includes(r.i);
               return (
                 <View key={r.i} style={s.rankRow}>
-                  <Text numberOfLines={1} style={[s.rankName, { color: worst ? '#ff2a2a' : '#f0f2f6' }]}>{members[r.i].name}</Text>
-                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: R.sm, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e8202a' : 'rgba(240,242,246,0.55)' }} /></View>
-                  <Text style={[s.rankVal, { color: worst ? '#ff2a2a' : '#f0f2f6' }]}>{r.avg.toFixed(1)}°</Text>
+                  <Text numberOfLines={1} style={[s.rankName, { color: worst ? '#ff2a2a' : '#f4f4f5' }]}>{members[r.i].name}</Text>
+                  <View style={s.rankBar}><View style={{ height: '100%', borderRadius: R.sm, width: `${Math.max(4, (r.avg / mx) * 100)}%`, backgroundColor: worst ? '#e8202a' : 'rgba(244,244,245,0.55)' }} /></View>
+                  <Text style={[s.rankVal, { color: worst ? '#ff2a2a' : '#f4f4f5' }]}>{r.avg.toFixed(1)}°</Text>
                   <Text style={s.rankSub}>{r.a.map((v) => v.toFixed(1)).join(' / ')}</Text>
                 </View>
               );
@@ -594,9 +594,9 @@ const s = StyleSheet.create({
   rank: { width: '100%', gap: 8, marginTop: 8 },
   rankRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, columnGap: 8 },
   rankName: { width: 84, fontSize: 15, fontWeight: '800' },
-  rankBar: { flex: 1, height: 10, borderRadius: R.sm, backgroundColor: 'rgba(240,242,246,0.14)', overflow: 'hidden' },
+  rankBar: { flex: 1, height: 10, borderRadius: R.sm, backgroundColor: 'rgba(244,244,245,0.14)', overflow: 'hidden' },
   rankVal: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  rankSub: { width: '100%', paddingLeft: 92, fontSize: 13, fontWeight: '700', color: 'rgba(240,242,246,0.6)' },
+  rankSub: { width: '100%', paddingLeft: 92, fontSize: 13, fontWeight: '700', color: 'rgba(244,244,245,0.6)' },
   pairSel: { flexDirection: 'row', gap: 8, width: '100%' },
   pairBtn: { flex: 1, paddingVertical: 8, borderRadius: R.md, borderWidth: 1.5, alignItems: 'center' },
   pairText: { fontSize: 13, fontWeight: '900' },

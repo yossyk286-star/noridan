@@ -26,7 +26,7 @@ export function Switch({ on, color }: { on: boolean; color?: string }) {
   );
 }
 const sw = StyleSheet.create({
-  track: { width: 50, height: 30, borderRadius: 15, backgroundColor: 'rgba(240,242,246,0.16)', padding: 3 },
+  track: { width: 50, height: 30, borderRadius: 15, backgroundColor: 'rgba(244,244,245,0.16)', padding: 3 },
   trackOn: { backgroundColor: C.yuru },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#acafb9' },
 });
@@ -61,7 +61,7 @@ export function SwipeSheet({ onClose, style, children }: { onClose: () => void; 
 }
 const sh = StyleSheet.create({
   hit: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 2, paddingBottom: 16, marginTop: -10 },
-  grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(240,242,246,0.25)', marginTop: 10 },
+  grip: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(244,244,245,0.25)', marginTop: 10 },
 });
 
 // ---------- 35 起動：ポンと出る ----------

@@ -169,13 +169,13 @@ export default function HiloScreen({ members, level, night, onQuit, onSettings, 
     case 'reveal':
       card = (
         <ModeCard pal={pal} center bg={ok ? undefined : '#1a0606'} edge={ok ? undefined : '#e8202a'}>
-          <Prog fg={ok ? fg : '#f0f2f6'}>{`${members[who].name}は「${up ? 'ハイ' : 'ロー'}」`}</Prog>
+          <Prog fg={ok ? fg : '#f4f4f5'}>{`${members[who].name}は「${up ? 'ハイ' : 'ロー'}」`}</Prog>
           <View style={s.row}>
             <PlayCard v={cur.v} suit={cur.s} dim />
             <PlayCard v={next.v} suit={next.s} />
           </View>
           <Text style={[s.verdict, { color: ok ? '#1f9d55' : '#ff2a2a' }]}>{ok ? (same ? '同じでセーフ' : '当たり！') : same ? '同じでアウト' : 'ハズレ！'}</Text>
-          <Note fg={ok ? fg : '#f0f2f6'}>{ok ? `${streak}連続` : `${streak}連続で止まった${x > 1 ? '（罰2倍）' : gamble && streak ? `（貯めた${streak}点はゼロ）` : ''}`}</Note>
+          <Note fg={ok ? fg : '#f4f4f5'}>{ok ? `${streak}連続` : `${streak}連続で止まった${x > 1 ? '（罰2倍）' : gamble && streak ? `（貯めた${streak}点はゼロ）` : ''}`}</Note>
         </ModeCard>
       );
       controls = ok && gamble ? (
@@ -226,7 +226,7 @@ const s = StyleSheet.create({
   btnRow: { flexDirection: 'row', gap: 12 },
   dots: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   dot: { width: 14, height: 14, borderRadius: 7 },
-  stop: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(240,242,246,0.2)', alignItems: 'center', justifyContent: 'center', padding: 12 },
+  stop: { minHeight: 54, borderRadius: R.lg, borderWidth: 2, borderColor: 'rgba(244,244,245,0.2)', alignItems: 'center', justifyContent: 'center', padding: 12 },
   stopText: { fontWeight: '900', fontSize: 17 },
   stopSub: { fontWeight: '700', fontSize: 13, marginTop: 2 },
 });

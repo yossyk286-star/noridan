@@ -64,7 +64,7 @@ export function RareFlash({ onDone }: { onDone: () => void }) {
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: v }]} />;
 }
 /** カプセルの上半分の色 */
-export const CAP_COLOR: Record<Cap['c'], string> = { white: '#f0f2f6', red: '#e8202a', gold: '#ffd23f', rainbow: '#ff5d8f' };
+export const CAP_COLOR: Record<Cap['c'], string> = { white: '#f4f4f5', red: '#e8202a', gold: '#ffd23f', rainbow: '#ff5d8f' };
 /** 金・虹カプセルの「金カプセル！」（0.5秒後にドンと出て消える） */
 export function RareLabel({ cap }: { cap: Cap }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -505,7 +505,7 @@ const ls = StyleSheet.create({
   qP: { fontWeight: '700', fontSize: 15, color: C.ink, opacity: 0.7, textAlign: 'center' },
   qBtn: { flex: 1, paddingVertical: 16, borderRadius: R.lg, backgroundColor: '#262629', alignItems: 'center' },
   qBtnText: { color: C.paper, fontWeight: '900', fontSize: 17 },
-  graph: { backgroundColor: 'rgba(240,242,246,0.06)', borderRadius: R.lg, padding: 12, gap: 4 },
-  peak: { backgroundColor: 'rgba(240,242,246,0.06)', borderRadius: R.lg, padding: 12, gap: 2 },
+  graph: { backgroundColor: 'rgba(244,244,245,0.06)', borderRadius: R.lg, padding: 12, gap: 4 },
+  peak: { backgroundColor: 'rgba(244,244,245,0.06)', borderRadius: R.lg, padding: 12, gap: 2 },
   sec: { color: C.muted, fontWeight: '900', fontSize: 13, letterSpacing: 1, marginTop: 6 },
 });

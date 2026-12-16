@@ -214,8 +214,8 @@ export default function BpassScreen({ members, level, night, onQuit, onSettings,
       card = (
         <ModeCard pal={pal} center bg="#1a0d08" edge="#ff4a00">
           <Text style={[s.boom, s.burnt]} numberOfLines={1} adjustsFontSizeToFit>ドカーン！</Text>
-          <HandWho members={members} i={holder} sub="が持ってた" fg="#f0f2f6" />
-          <Note fg="#f0f2f6">{`${passes}回パスで爆発`}</Note>
+          <HandWho members={members} i={holder} sub="が持ってた" fg="#f4f4f5" />
+          <Note fg="#f4f4f5">{`${passes}回パスで爆発`}</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger label={`${members[holder].name}に罰ガチャ`} onPress={() => { P.draw([holder]); setPhase('batsu'); }} />;

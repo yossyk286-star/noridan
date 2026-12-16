@@ -204,8 +204,8 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
           <Text style={[s.verdict, { color: '#ff2a2a' }]}>ブッブー！</Text>
-          <Text style={[s.q, { color: '#f0f2f6' }]}>{`${members[miss].name}は不正解`}</Text>
-          <Text style={[s.note, { color: '#f0f2f6' }]}>{`「${pick}」は違う${level === 'jigoku' ? '（-1点）' : ''}\n${left ? `この問題はまだ${left}人が押せる` : '全員×なので答えを見る'}`}</Text>
+          <Text style={[s.q, { color: '#f4f4f5' }]}>{`${members[miss].name}は不正解`}</Text>
+          <Text style={[s.note, { color: '#f4f4f5' }]}>{`「${pick}」は違う${level === 'jigoku' ? '（-1点）' : ''}\n${left ? `この問題はまだ${left}人が押せる` : '全員×なので答えを見る'}`}</Text>
         </ModeCard>
       );
       controls = <BigButton pal={pal} label={left ? '続ける（ほかの人が押せる）' : '答えを見る'} onPress={afterWrong} />;
@@ -228,7 +228,7 @@ export default function QuizScreen({ members, level, night, onQuit, onSettings, 
     case 'rank':
       card = (
         <ModeCard pal={pal} bg="#1a0606" edge="#e8202a">
-          <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f0f2f6" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
+          <ScoreRank members={members} score={score} losers={losers} rv={RV} fg="#f4f4f5" title={`第${round}回戦の結果`} foot={`${losers.map((i) => members[i].name).join('・')}が最下位`} />
         </ModeCard>
       );
       controls = !RV.ready ? <Text style={[s.hint, { color: pal.muted }]}>タップで飛ばす</Text> : <BigButton pal={pal} danger {...penWho(losers.map((i) => members[i].name), '罰ガチャ')} onPress={() => { P.draw(losers, 1, soleBest(members.map((_, i) => i), (i) => score[i])); setPhase('batsu'); }} />;

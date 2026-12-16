@@ -2,13 +2,14 @@ import type { Level } from './types';
 
 export const C = {
   ink: '#111214',
-  paper: '#f0f2f6',
+  paper: '#f4f4f5',
   yuru: '#ffd23f',
   futsu: '#ff5d8f',
   jigoku: '#0d0b0b',
   blood: '#ff2a2a',
   muted: '#81858e',
-  cream: '#ffffff',
+  cream: '#fafafa',
+  sumi: '#232528',
   night: '#b69cff',
   deep: '#c58bff',
   bombEdge: '#ff7a1a',
@@ -40,9 +41,9 @@ export const MOTION = {
 } as const;
 /** E 影は3段だけ（ノリダンの沈むボタンの影）。光る演出は別 */
 export const SH = {
-  press: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  pressSm: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
-  pressed: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  press: { shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 0, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  pressSm: { shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  pressed: { shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 0, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
 } as const;
 
 /** 2色を混ぜる（Web版の color-mix(in srgb, a p%, b) と同じ） */
@@ -60,9 +61,9 @@ export const LEVEL_SUB: Record<Level, string> = { yurume: '軽いお題・軽い
 /** 地獄度ごとの画面の色。背景はどれも暗い色にそろえて、地獄度の色は札の縁だけに使う（見やすさ優先） */
 export type Pal = { bg: string; fg: string; muted: string; chip: string; cardBg: string; cardFg: string; cardEdge: string; /** ネオン看板の時の管の色 */ neon?: string; /** 地獄（赤黒の配色） */ jigoku?: boolean };
 export const STAGE: Record<Level, Pal> = {
-  yurume: { bg: C.ink, fg: C.paper, muted: 'rgba(240,242,246,0.66)', chip: 'rgba(240,242,246,0.08)', cardBg: C.cream, cardFg: C.ink, cardEdge: C.yuru },
-  futsu: { bg: C.ink, fg: C.paper, muted: 'rgba(240,242,246,0.66)', chip: 'rgba(240,242,246,0.08)', cardBg: C.cream, cardFg: C.ink, cardEdge: C.futsu },
-  jigoku: { bg: C.ink, fg: C.paper, muted: 'rgba(240,242,246,0.66)', chip: 'rgba(240,242,246,0.08)', cardBg: '#170b0b', cardFg: C.blood, cardEdge: C.blood, jigoku: true },
+  yurume: { bg: C.ink, fg: C.paper, muted: 'rgba(244,244,245,0.66)', chip: 'rgba(244,244,245,0.08)', cardBg: C.cream, cardFg: C.sumi, cardEdge: C.yuru },
+  futsu: { bg: C.ink, fg: C.paper, muted: 'rgba(244,244,245,0.66)', chip: 'rgba(244,244,245,0.08)', cardBg: C.cream, cardFg: C.sumi, cardEdge: C.futsu },
+  jigoku: { bg: C.ink, fg: C.paper, muted: 'rgba(244,244,245,0.66)', chip: 'rgba(244,244,245,0.08)', cardBg: '#170b0b', cardFg: C.blood, cardEdge: C.blood, jigoku: true },
 };
 
 /** 夜モード：夜お題・深夜お題が出たら店の照明が落ちてネオン看板になる */

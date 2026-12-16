@@ -459,15 +459,15 @@ export default function WolfScreen({ members, level, night, onQuit, onSettings, 
     case 'group':
       card = groupRoll ? (
         <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
-          <GachaMachine color={group?.lucky ? fg : '#f0f2f6'} lucky={!!group?.lucky} />
+          <GachaMachine color={group?.lucky ? fg : '#f4f4f5'} lucky={!!group?.lucky} />
         </ModeCard>
       ) : (
         <ModeCard pal={pal} center bg={group?.lucky ? undefined : '#1a0606'} edge={group?.lucky ? undefined : '#e8202a'}>
-          <Prog fg={group?.lucky ? fg : '#f0f2f6'}>市民全員の罰</Prog>
+          <Prog fg={group?.lucky ? fg : '#f4f4f5'}>市民全員の罰</Prog>
           {group?.lucky ? <Angel /> : <Skull />}
           <Text style={[s.groupHead, { color: group?.lucky ? fg : textOn(T.dangerBright, fg) }]}>{group?.lucky ? '天使！全員セーフ' : '罰ゲーム'}</Text>
-          <Text style={[s.groupText, { color: group?.lucky ? fg : '#f0f2f6' }]}>{group?.segments.map((x) => x.text).join('')}</Text>
-          <Note fg={group?.lucky ? fg : '#f0f2f6'}>{losers.map((i) => members[i].name).join('・')}</Note>
+          <Text style={[s.groupText, { color: group?.lucky ? fg : '#f4f4f5' }]}>{group?.segments.map((x) => x.text).join('')}</Text>
+          <Note fg={group?.lucky ? fg : '#f4f4f5'}>{losers.map((i) => members[i].name).join('・')}</Note>
         </ModeCard>
       );
       controls = <AcceptButton pal={pal} lucky={!!(group?.lucky)} n={1} next={`次の回戦`} onPress={accept} />;

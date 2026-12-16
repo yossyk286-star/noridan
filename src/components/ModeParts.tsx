@@ -73,7 +73,7 @@ export const MODE_TITLE: Record<Mode, string> = { odai: 'アホお題', sugoroku
 
 /** 3コマの色：準備→本番→罰 */
 /** 38 色の役割：黄・ピンク・赤は意味があるので、説明の番号アイコンは紙色にそろえる */
-const KOMA = ['#f0f2f6', '#f0f2f6', '#f0f2f6'];
+const KOMA = ['#f4f4f5', '#f4f4f5', '#f4f4f5'];
 
 /** 始める前の説明（どのモードも同じ形）。children に地獄度の説明や時間の選択を入れる */
 /** 案06 始める前の「練習」スイッチ（初めて遊ぶゲームの時だけ出て、最初からオン） */
@@ -329,7 +329,7 @@ export function Roulette({ members, fg, onDone, tick }: { members: Member[]; fg:
 /** 名前のタイル（押す用）。count を渡すと右下に小さく出す */
 /** カードの文字色から、人ボタンの中身の色を決める（ゆるめ・普通＝白、地獄＝赤黒にクリーム文字、夜＝うっすら） */
 export function tileColors(fg: string) {
-  if (fg === '#ff2a2a') return { bg: '#241414', fg: '#f0f2f6' };
+  if (fg === '#ff2a2a') return { bg: '#241414', fg: '#f4f4f5' };
   const h = fg.length === 7 ? fg : '#ffffff';
   const lum = (parseInt(h.slice(1, 3), 16) * 299 + parseInt(h.slice(3, 5), 16) * 587 + parseInt(h.slice(5, 7), 16) * 114) / 1000;
   return lum < 128 ? { bg: '#ffffff', fg } : { bg: 'rgba(255,255,255,0.07)', fg };
@@ -432,7 +432,7 @@ export function Peek({ fg, children, note }: { fg: string; children: React.React
 /** 枠だけのボタン（2番目に大事な操作） */
 export function Outline({ label, fg, onPress, style }: { label: string; fg: string; onPress: () => void; style?: object }) {
   return (
-    <Tap onPress={onPress} style={({ pressed }) => [s.outline, { borderColor: alpha(fg.length === 7 ? fg : '#f0f2f6', 0.35), opacity: pressed ? 0.7 : 1 }, style]}>
+    <Tap onPress={onPress} style={({ pressed }) => [s.outline, { borderColor: alpha(fg.length === 7 ? fg : '#f4f4f5', 0.35), opacity: pressed ? 0.7 : 1 }, style]}>
       <Text style={[s.outlineText, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
     </Tap>
   );

@@ -109,7 +109,7 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
             <Text style={[s.topicText, short && { fontSize: 20 }]} adjustsFontSizeToFit numberOfLines={3}>{topic}</Text>
           </View>
           {prev < 0 && (
-            <Tap onPress={() => { pickTopic(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f0f2f6', 0.3) }]}>
+            <Tap onPress={() => { pickTopic(); play('flip'); }} style={[s.swap, { borderColor: alpha(fg.length === 7 ? fg : '#f4f4f5', 0.3) }]}>
               <Icon name="flip" color={fg} size={18} />
               <Text style={[s.swapText, { color: fg }]}>お題を変える</Text>
             </Tap>
@@ -147,9 +147,9 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
     case 'who':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f0f2f6">{`「${members[ck[ci]].name}」を間違えたのは？`}</Prog>
-          <NameTiles members={members} list={members.map((_, i) => i)} fg="#f0f2f6" onPress={(i) => setSel((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]))} count={(i) => (sel.includes(i) ? '← 罰' : '')} />
-          <Note fg="#f0f2f6">何人でも選べる</Note>
+          <Prog fg="#f4f4f5">{`「${members[ck[ci]].name}」を間違えたのは？`}</Prog>
+          <NameTiles members={members} list={members.map((_, i) => i)} fg="#f4f4f5" onPress={(i) => setSel((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]))} count={(i) => (sel.includes(i) ? '← 罰' : '')} />
+          <Note fg="#f4f4f5">何人でも選べる</Note>
         </ModeCard>
       );
       controls = <BigButton pal={pal} danger disabled={!sel.length} label={sel.length ? `${sel.length}人が罰` : '間違えた人を押して'} onPress={() => ckNext(sel)} />;
@@ -157,8 +157,8 @@ export default function JikoScreen({ members, level, night, onQuit, onSettings, 
     case 'miss':
       card = (
         <ModeCard pal={pal} center bg="#1a0606" edge="#e8202a">
-          <Prog fg="#f0f2f6">名前チェック おしまい</Prog>
-          <Text style={[s.lead, { color: '#f0f2f6' }]}>名前を間違えた・呼べへんかった人</Text>
+          <Prog fg="#f4f4f5">名前チェック おしまい</Prog>
+          <Text style={[s.lead, { color: '#f4f4f5' }]}>名前を間違えた・呼べへんかった人</Text>
           <View style={s.chips}>
             {losers.map((i) => (
               <Text key={i} style={[s.chip, { backgroundColor: colorOf(i) }]}>{members[i].name}{miss.filter((x) => x === i).length > 1 ? ` ×${miss.filter((x) => x === i).length}` : ''}</Text>
