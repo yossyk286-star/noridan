@@ -1147,6 +1147,12 @@ body.stage.neon .coach { background: #1a1228; border: 1px solid var(--nc); }
 /* 案02 もうひと押し：札の下に質問3つ。押したら札の上に大きく */
 .oshi { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-md, 12px); background: color-mix(in srgb, var(--card-fg) 7%, transparent); }
 .oshi small { font-size: var(--fs-cap); font-weight: 700; opacity: .7; }
+/* next: 質問3つを縦に積むとお題の字が小さく（375px では消えて）た→横に並べて横スクロール */
+.oshi { flex-shrink: 0; padding: 8px 10px; gap: 4px; }
+.oshi-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -10px; padding: 2px 10px; scroll-padding-inline: 10px; }
+.oshi-row::-webkit-scrollbar { display: none; }
+.oshi-row button { flex: none; white-space: nowrap; }
+@media (max-height: 720px) { .oshi small { display: none; } .oshi { padding: 6px 10px; } .oshi-row button { min-height: 36px; padding: 6px 10px; } .now-line { padding: 6px 12px; font-size: var(--fs-cap); } } /* next: SE の高さでもお題の字が残るように */
 .oshi button { text-align: left; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); color: var(--card-fg); font-size: var(--fs-sm); font-weight: 900; box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-fg) 14%, transparent); }
 .oshi button[aria-pressed="true"] { background: color-mix(in srgb, var(--card-edge, #ff5d8f) 25%, var(--card-bg)); }
 .oshi-big { position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: var(--card-bg); color: var(--card-fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; animation: reveal .25s ease-out both; }
@@ -7880,7 +7886,7 @@ function vCard() {
 // 案02 もうひと押し：答えたあとに聞き手が押せる質問3つ。押したら札の上に大きく出る
 function vOshi(c) {
   const qs = oshiQs(c), g = S.game, k = c.oshiOpen;
-  return `<div class="oshi"><small>もうひと押し（聞いてもええし、流してもええ）</small>${qs.map((q, j) => `<button data-act="oshi" data-k="${j}" aria-pressed="${k === j}">${esc(q)}</button>`).join("")}</div>
+  return `<div class="oshi"><small>もうひと押し（聞いても流してもOK）</small><div class="oshi-row">${qs.map((q, j) => `<button data-act="oshi" data-k="${j}" aria-pressed="${k === j}">${esc(q)}</button>`).join("")}</div></div>
   ${k != null && qs[k] ? `<div class="oshi-big" role="dialog" aria-label="もうひと押し"><small>みんなから ${mName(g.doer)}へ</small><b>${esc(qs[k])}</b><p>答えても、答えへんでもOK。罰はなし<br>話が続いたら、そのまま話してな</p><button class="ghost" data-act="oshiClose">もどる</button></div>` : ""}`;
 }
 // 案06 初めて遊ぶゲームは「練習1周」：始める前のスイッチ（設定の「初めてのゲームは練習1周」がオンで、初めての時だけ最初からオン）
