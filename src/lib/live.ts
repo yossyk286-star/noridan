@@ -164,4 +164,4 @@ export function todNow(d = new Date()): Tod | null {
   const k = h >= 17 && h < 21 ? 'early' : h >= 21 ? 'peak' : h < 5 ? 'late' : null;
   return k ? { k, ...LIVE.night[k] } : null;
 }
-export const TOD_COLOR = { early: '#ffb347', peak: '#ff5d8f', late: '#b69cff' } as const;
+export const TOD_COLOR = { early: '#ffb347', peak: '#ff5d8f', late: '#8ec5ff' } as const; // next: 紫はやめる

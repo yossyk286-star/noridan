@@ -346,7 +346,7 @@ function vDaily() {
   return `<section class="daily" aria-label="今日の1問">
     <p class="daily-h"><b>今日の1問</b><small>全国みんな同じお題。日付が変わると新しくなる</small></p>
     <p class="daily-q">${esc(dailyQ())}</p>
-    ${done ? `${vEmpty("done", "今日の1問はおしまい。また明日", "日付が変わったら新しいお題が出るで")}<p class="daily-r">${done === "ok" ? "🟩".repeat(n) + " 全員一致！" : "🟨".repeat(n) + " ずれた…"}</p>
+    ${done ? `${vEmpty("done", "今日の1問はおしまい。また明日", "日付が変わったら新しいお題が出るで")}<p class="daily-r"><span class="sqs ${done}" aria-hidden="true">${"<i></i>".repeat(n)}</span>${done === "ok" ? "全員一致！" : "ずれた…"}</p>
       <button class="ghost share-ghost" data-act="dailyShare">${ICON.share}<span>結果をシェア</span></button>`
     : `<p class="daily-how">せーので答えを言うて、そろったか押してな</p>
       <div class="row2"><button class="ghost" data-act="daily" data-v="ng">ずれた</button><button class="ghost daily-ok" data-act="daily" data-v="ok">全員そろった！</button></div>`}

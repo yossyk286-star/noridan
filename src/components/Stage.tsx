@@ -202,7 +202,7 @@ function Bump({ n, style, big, label, children, badge, who }: { n: number; style
         if (!isCalm()) { plus.setValue(0); Animated.timing(plus, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }
         Animated.sequence([
           Animated.timing(v, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-          Animated.spring(v, { toValue: 0, friction: 3, tension: 160, useNativeDriver: true }),
+          Animated.timing(v, { toValue: 0, duration: 140, easing: Easing.out(Easing.quad), useNativeDriver: true }), // next: 罰のたびに見るので弾ませへん
         ]).start();
       };
       const left = flyAt - Date.now();
@@ -218,7 +218,7 @@ function Bump({ n, style, big, label, children, badge, who }: { n: number; style
   }, [n]);
   const base = big ? 1.08 : 1;
   return (
-    <Animated.View ref={(r) => { if (who != null) avRefs[who] = r as unknown as View; }} accessible={!!label} accessibilityLabel={label} style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [base, base * 1.35] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}>
+    <Animated.View ref={(r) => { if (who != null) avRefs[who] = r as unknown as View; }} accessible={!!label} accessibilityLabel={label} style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [base, base * 1.12] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}>
       {children}
       {badge && <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: wait ? 0 : 1 }} pointerEvents="none">{badge}</View>}
       {!wait && <Plus1 v={plus} />}
@@ -383,10 +383,10 @@ function useFlipIn(dep: unknown, alert?: boolean) {
   useEffect(() => {
     v.setValue(0);
     shake.setValue(0);
-    const seq = [Animated.timing(v, { toValue: 1, duration: 480, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true })];
+    const seq = [Animated.timing(v, { toValue: 1, duration: 300, easing: Easing.out(Easing.back(1.35)), useNativeDriver: true }) /* next: 毎ターン見る札は0.3秒 */];
     if (alert) {
       seq.push(
-        Animated.sequence([7, -7, 4, -3, 1, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 60, useNativeDriver: true }))),
+        Animated.sequence([7, -7, 4, -3, 1, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 50, useNativeDriver: true }))),
       );
     }
     Animated.sequence(seq).start();

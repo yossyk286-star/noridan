@@ -661,10 +661,10 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
     Animated.timing(tileP, { toValue: 1, duration: TILE_T, easing: Easing.linear, useNativeDriver: true }).start();
   }, [cur]);
   const tileFx = (k: number) => {
-    const a = (Math.min(k, 6) * 24) / TILE_T, b = a + 340 / TILE_T;
+    const a = 0, b = 1;
     const t = tileP.interpolate({ inputRange: [0, a, b, 1], outputRange: [0, 0, 1, 1], extrapolate: 'clamp' });
     const e = t.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, 0.6, 0.87, 0.97, 1] }); // ease-out に近い形
-    return { opacity: e.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1] }), transform: [{ translateX: e.interpolate({ inputRange: [0, 1], outputRange: [32 * tileDir, 0] }) }] };
+    return { opacity: e.interpolate({ inputRange: [0, 1], outputRange: [0.78, 1] }), transform: [{ translateX: e.interpolate({ inputRange: [0, 1], outputRange: [12 * tileDir, 0] }) }] };
   };
   const pillColor = cur === 'deep' ? C.deep : cur === 'date' ? ROLE.turn : C.yuru;
   return (
@@ -746,7 +746,12 @@ function Daily({ n }: { n: number }) {
       {r ? (
         <>
           <Empty kind="done" compact title="今日の1問はおしまい。また明日" />
-          <Text style={s.dailyR}>{`${sq} ${r === 'ok' ? '全員一致！' : 'ずれた…'}`}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
+            <View style={{ flexDirection: 'row', gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {Array.from({ length: n }, (_, k) => <View key={k} style={{ width: 16, height: 16, borderRadius: 4, backgroundColor: r === 'ok' ? '#17804a' : C.yuru }} />)}
+            </View>
+            <Text style={[s.dailyR, { marginBottom: 0 }]}>{r === 'ok' ? '全員一致！' : 'ずれた…'}</Text>
+          </View>
           <Tap onPress={share} style={s.dailyBtn} accessibilityLabel="結果をシェア"><Icon name="share" color={C.paper} size={18} /><Text style={s.dailyBtnT}>結果をシェア</Text></Tap>
         </>
       ) : (
@@ -844,7 +849,7 @@ function go(ref: React.RefObject<View | null>, bg: string, _r: number, run: () =
     run();
   });
 }
-const TILE_T = 340 + 6 * 24;
+const TILE_T = 200; // next: タブを切りかえるたびに見るので、ずらさず短く
 
 function RowStart({ children, style }: { children: (ref: React.RefObject<View | null>) => React.ReactNode; style?: object | object[] }) {
   const ref = useRef<View>(null);

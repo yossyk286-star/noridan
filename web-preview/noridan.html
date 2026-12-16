@@ -87,9 +87,17 @@ body.stage[data-level="jigoku"] { --bg: var(--jigoku); --fg: var(--blood); --mut
   padding-bottom: 24px;
   display: flex; flex-direction: column; gap: 16px;
 }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; -webkit-appearance: none; appearance: none; }
+/* next: ブラウザの初期の見た目を残さへん（入力欄・選ぶ欄・スライダー・チェック・選んだ字・カーソルの色） */
+:where(input, select, textarea) { font: inherit; color: inherit; -webkit-appearance: none; appearance: none; border-radius: var(--r-md); }
+:where(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+input, textarea { caret-color: var(--yuru); }
+:where(input[type=checkbox], input[type=radio], input[type=range], progress) { accent-color: var(--yuru); }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button, input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; }
+::selection { background: color-mix(in srgb, var(--yuru) 45%, transparent); color: inherit; }
+html { scrollbar-color: color-mix(in srgb, var(--fg) 25%, transparent) transparent; scrollbar-width: thin; }
 button:disabled { cursor: default; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--yuru); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--yuru); outline-offset: 2px; }
 mark { background: none; color: inherit; }
 
 /* player-color frame around the whole screen */
@@ -271,9 +279,9 @@ body[data-level="jigoku"] .odai .txt mark { background: none; text-decoration: u
 .odai.event { --card-bg: var(--ink); --card-fg: var(--yuru); box-shadow: 0 0 0 3px var(--yuru); }
 .odai.bombc { --card-bg: #0e0e0e; --card-fg: #fff; box-shadow: 0 0 0 3px #ff7a1a; }
 .badge { display: inline-block; font-size: var(--fs-cap); font-weight: 900; padding: 3px 8px; border-radius: 999px; background: var(--card-fg); color: var(--card-bg); letter-spacing: .04em; }
-.in { animation: flipIn .5s cubic-bezier(.2,1.25,.4,1) both; }
+.in { animation: flipIn .3s var(--ease-puni) both; } /* 毎ターン見る札は短く。弾むのはこの札だけ */
 @keyframes flipIn { from { transform: rotateY(-100deg) scale(.92); opacity: .2; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
-.shake { animation: flipIn .5s cubic-bezier(.2,1.25,.4,1) both, jolt .5s .45s; }
+.shake { animation: flipIn .3s var(--ease-puni) both, jolt .3s .3s; }
 @keyframes jolt { 0%,100%{transform:none} 15%{transform:translate(-7px,2px) rotate(-1.5deg)} 30%{transform:translate(7px,-2px) rotate(1deg)} 45%{transform:translate(-4px,1px)} 60%{transform:translate(3px,0)} 80%{transform:translate(-1px,0)} }
 
 /* bomb art */
@@ -997,7 +1005,7 @@ body.stage.neon .deck::before, body.stage.neon .deck::after { background: color-
 body.stage.neon .turn em { color: #fff; text-shadow: 0 0 8px var(--nc), 0 0 22px var(--nc); }
 .odai.yoru, .odai.deep { --card-bg: #120c1d; --card-fg: #fff; box-shadow: 0 0 0 2px var(--nc), 0 0 16px color-mix(in srgb, var(--nc) 60%, transparent), inset 0 0 18px color-mix(in srgb, var(--nc) 35%, transparent); }
 .odai.yoru { --nc: var(--night); } .odai.deep { --nc: var(--deep); }
-.odai.yoru.in, .odai.deep.in { animation: flipIn .5s cubic-bezier(.2,1.3,.4,1) both, neonOn .9s linear both; }
+.odai.yoru.in, .odai.deep.in { animation: flipIn .3s var(--ease-puni) both, neonOn .3s linear both; }
 .odai.yoru .head, .odai.deep .head { opacity: 1; color: var(--nc); text-shadow: 0 0 6px var(--nc); }
 .odai.yoru .txt, .odai.deep .txt { text-shadow: 0 0 10px color-mix(in srgb, var(--nc) 45%, transparent); }
 .odai.yoru .txt mark, .odai.deep .txt mark { background: none; color: #fff; text-shadow: 0 0 4px #fff, 0 0 12px var(--mc), 0 0 24px var(--mc); text-decoration: none; }
@@ -1513,10 +1521,10 @@ body.stage .vote-grid .pen-tile .nm { font-size: clamp(19px, 5.6vw, 26px); }
 .av .crown { position: absolute; top: -13px; left: 50%; width: 22px; height: 15px; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); animation: crownIn .5s cubic-bezier(.3,1.7,.5,1) both; z-index: 2; }
 .av .crown.still { animation: none; }
 @keyframes crownIn { from { transform: translateX(-50%) translateY(-10px) scale(0) rotate(-40deg); } }
-.av.bump { animation: avBump .6s cubic-bezier(.3,1.8,.5,1) both; }
+.av.bump { animation: avBump .3s var(--ease-out) both; } /* 罰のたびに見るので控えめに */
 .av.bump .cnt { animation: numRoll .3s var(--ease-out) both; } /* 数字がくるっと変わる */
 @keyframes numRoll { from { transform: translateY(70%) rotateX(80deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes avBump { 0% { transform: scale(1); } 30% { transform: scale(1.35) translateY(-4px); } 100% { transform: scale(1); } }
+@keyframes avBump { 0% { transform: scale(1); } 40% { transform: scale(1.12) translateY(-2px); } 100% { transform: scale(1); } }
 @keyframes cntPop { 0% { transform: scale(.4); background: #fff; } 40% { transform: scale(1.6); } 100% { transform: scale(1); } }
 .score { padding-top: 16px; }
 /* メニューの結果発表は目立たせる */
@@ -2149,12 +2157,10 @@ body.bigscreen #app { max-width: 560px; min-height: var(--app-h); }
 /* 27 夜が深まると画面も変わる */
 .logo-wrap { position: relative; }
 .tod-sub { display: block; font-size: var(--fs-cap); font-weight: 900; letter-spacing: .14em; }
-body[data-tod="early"] { --tod: #ffb347; background: linear-gradient(180deg, #2c1a0e, var(--bg) 340px) var(--bg); }
-body[data-tod="peak"] { --tod: #ff5d8f; background: linear-gradient(180deg, #1f0f2e, var(--bg) 340px) var(--bg); }
-body[data-tod="late"] { --tod: #b69cff; background: linear-gradient(180deg, #0b1020, var(--bg) 340px) var(--bg); }
+body[data-tod="early"] { --tod: #ffb347; }
+body[data-tod="peak"] { --tod: #ff5d8f; }
+body[data-tod="late"] { --tod: #8ec5ff; } /* next: 時間帯の色は小さい見出しだけ。背景のグラデと紫はやめる */
 body[data-tod] .tod-sub { color: var(--tod); }
-body[data-tod="peak"] .logo:not(.is-night) { color: var(--tod); text-shadow: 0 0 10px rgba(255,93,143,.6); }
-body[data-tod="late"] .logo:not(.is-night) { color: var(--tod); }
 .tod-deco { position: absolute; left: -16px; right: -16px; top: -20px; height: 110px; pointer-events: none; overflow: hidden; z-index: -1; }
 .tod-deco i { position: absolute; }
 .tod-early i { width: 22px; height: 30px; border-radius: var(--r-md); background: radial-gradient(#ffcf7a, #e0641a); box-shadow: 0 0 16px rgba(255,140,40,.6); top: 4px; opacity: .55; animation: lantern 3s ease-in-out infinite; }
@@ -2308,9 +2314,9 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 .mode-row[disabled] { opacity: .5; }
 /* タブを変えた時の札の入り方。押したタブの向きから、ヌルッと横にすべって入る（右のタブなら右から、左なら左から）。
    完全に透明からにすると一覧が一瞬消えてチラつくので、うっすら見えてる所から */
-@keyframes tileInR { from { opacity: .78; transform: translateX(32px); } to { opacity: 1; transform: none; } }
-@keyframes tileInL { from { opacity: .78; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
-.mode-list.tiles-in .mode-row { animation: tileInR .34s var(--ease-out) both; animation-delay: calc(min(var(--i), 6) * 24ms); }
+@keyframes tileInR { from { opacity: .78; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@keyframes tileInL { from { opacity: .78; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.mode-list.tiles-in .mode-row { animation: tileInR .2s var(--ease-out) both; } /* タブを切りかえるたびに見るので、ずらさず短く */
 .mode-list.tiles-in.from-l .mode-row { animation-name: tileInL; }
 @media (prefers-reduced-motion: reduce) { .mode-list.tiles-in .mode-row { animation: none; } }
 
@@ -2894,6 +2900,10 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .empty-done .ck-d { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ckDraw .3s var(--ease-out) .1s forwards; }
 .empty-err { border-color: color-mix(in srgb, var(--danger-bright) 50%, transparent); }
 .empty-err svg { stroke: var(--danger-text); opacity: 1; }
+.daily-r { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sqs { display: inline-flex; gap: 4px; }
+.sqs i { width: 16px; height: 16px; border-radius: 4px; background: var(--ok); }
+.sqs.ng i { background: var(--yuru); }
 .daily .empty-done { flex-direction: row; justify-content: center; gap: 8px; border: 0; padding: 0; }
 .daily .empty-done svg { width: 20px; height: 20px; margin: 0; }
 .daily .empty-done b { font-size: var(--fs-sm); }
@@ -7438,7 +7448,7 @@ function vDaily() {
   return `<section class="daily" aria-label="今日の1問">
     <p class="daily-h"><b>今日の1問</b><small>全国みんな同じお題。日付が変わると新しくなる</small></p>
     <p class="daily-q">${esc(dailyQ())}</p>
-    ${done ? `${vEmpty("done", "今日の1問はおしまい。また明日", "日付が変わったら新しいお題が出るで")}<p class="daily-r">${done === "ok" ? "🟩".repeat(n) + " 全員一致！" : "🟨".repeat(n) + " ずれた…"}</p>
+    ${done ? `${vEmpty("done", "今日の1問はおしまい。また明日", "日付が変わったら新しいお題が出るで")}<p class="daily-r"><span class="sqs ${done}" aria-hidden="true">${"<i></i>".repeat(n)}</span>${done === "ok" ? "全員一致！" : "ずれた…"}</p>
       <button class="ghost share-ghost" data-act="dailyShare">${ICON.share}<span>結果をシェア</span></button>`
     : `<p class="daily-how">せーので答えを言うて、そろったか押してな</p>
       <div class="row2"><button class="ghost" data-act="daily" data-v="ng">ずれた</button><button class="ghost daily-ok" data-act="daily" data-v="ok">全員そろった！</button></div>`}
