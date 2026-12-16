@@ -189,7 +189,8 @@ export default function BpassScreen({ members, level, night, onQuit, onSettings,
           <Prog fg={fg}>{`第${round}回戦`}</Prog>
           <Text style={[s.topicL, { color: fg }]}>お題</Text>
           <Text style={[s.topic, { color: fg, opacity: 0.35 }]}>？？？</Text>
-          <Note fg={fg}>{`1つ言えたら「パス」を押して次の人（${next}の方）へ手渡し。\nお題はスタートを押したら出る（先に考えるのはナシ）。毎回変わって、だんだん難しくなる`}</Note>
+          <Note fg={fg}>{`1つ言えたら「パス」で${next}へ。
+お題はスタートで出る。だんだん難しくなる`}</Note>
           <HandWho members={members} i={holder} sub="から" fg={fg} />
         </ModeCard>
       );

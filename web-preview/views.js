@@ -1806,7 +1806,7 @@ function vBpass() {
   if (bp.phase === "count") return countStage(bp.n, `${mName(bp.holder)}から、構えて…`, "0になったらお題が出る");
   let card, controls;
   if (bp.phase === "ready") {
-    card = `<div class="odai mode-card center board-card bp-card" id="card"><p class="prog">第${bp.round}回戦</p><p class="bp-topic-l"><span>お題</span></p><p class="bp-topic bp-hidden">？？？</p><p class="hand-note">1つ言えたら「パス」を押して次の人（${mName((bp.holder + 1) % S.members.length)}の方）へ手渡し。<br>お題はスタートを押したら出る（先に考えるのはナシ）。毎回変わって、だんだん難しくなる</p>${bigWho(bp.holder, "から")}</div>`;
+    card = `<div class="odai mode-card center board-card bp-card" id="card"><p class="prog">第${bp.round}回戦</p><p class="bp-topic-l"><span>お題</span></p><p class="bp-topic bp-hidden">？？？</p><p class="hand-note">1つ言えたら「パス」で${mName((bp.holder + 1) % S.members.length)}へ。<br>お題はスタートで出る。だんだん難しくなる</p>${bigWho(bp.holder, "から")}</div>`;
     controls = `<button class="big" data-act="bpGo">3・2・1でスタート</button>`;
   } else if (bp.phase === "play") {
     card = `<div class="odai mode-card center board-card bp-card bp-play" id="card"><p class="bp-topic-l"><span>お題</span><span class="bp-tier ${bp.tier}">${BP_TIER_LABEL[bp.tier] || ""}</span></p><p class="bp-topic">${esc(bp.topic)}</p><div class="bp-bomb" aria-hidden="true">${BOMB_ART}</div>${bigWho(bp.holder, "が持ってる")}<p class="hand-note">${bp.passes}回パス</p></div>`;
@@ -1956,7 +1956,7 @@ function vDeko() {
   if (dk.phase === "batsu") return stageWrap(vCard(), roundEnd("dkAccept", true));
   let card, controls;
   if (dk.phase === "hand") {
-    card = `<div class="odai mode-card center" id="card"><p class="prog">第${dk.round}回戦・${dk.k + 1}/${n}人目</p>${bigWho(dk.who, "の番")}<p class="hand-note">スマホを縦にして<b>おでこに当てる</b>（画面は外向き、自分は見たらアカン）。<br>当てたら<b>下に傾けて正解</b>、わからへんかったら<b>上に傾けてパス</b></p><p class="tl-lim">${dkSec()}秒</p></div>`;
+    card = `<div class="odai mode-card center" id="card"><p class="prog">第${dk.round}回戦・${dk.k + 1}/${n}人目</p>${bigWho(dk.who, "の番")}<p class="hand-note"><b>おでこに当てる</b>（画面は外向き）。<br>当てたら<b>下に傾ける</b>、パスは<b>上に傾ける</b></p><p class="tl-lim">${dkSec()}秒</p></div>`;
     controls = `<button class="big" data-act="dkReady">おでこに当てた、3・2・1</button>`;
   } else if (dk.phase === "count") {
     card = countCard(dk.n, `${mName(dk.who)}、構えて…`);

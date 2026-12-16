@@ -2920,6 +2920,11 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 @keyframes skPulse { 50% { background: color-mix(in srgb, var(--fg) 16%, transparent); } }
 @keyframes skRun { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) { .sk-img { animation: skShow 0s 1s forwards; } .empty-done .ck-d { animation: none; stroke-dashoffset: 0; } }
+/* ===== next: 押せる所は44px以上（Apple の決まり）。見た目が小さい所は、押せる範囲だけ広げる ===== */
+.mem-chip .mc-name, .text-btn, .mode-tabs button, .bar-res, .bar-undo, [data-act=coachOk], [data-act=kgRefuse], .link[data-act=penOpen], .vol-row button { min-height: 44px; }
+.wf-set .seg button { min-width: 44px; }
+.mem-chip .x, .mem .x { position: relative; }
+.mem-chip .x::after, .mem .x::after { content: ""; position: absolute; inset: -6px; }
 </style>
 
 <div class="frame" aria-hidden="true"></div>
