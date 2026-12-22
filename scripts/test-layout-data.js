@@ -22,6 +22,19 @@ const CASES = [
     (x) => { const d = S.game.nz; d.item = x; d.phase = 'hitWho'; },
     (x) => { const d = S.game.nz; d.item = x; d.phase = 'lose'; },
   ] },
+  { mode: 'dare', items: () => [...DATA.dare.hajime, ...DATA.dare.miuchi], views: [
+    (x) => { const d = S.game.da; d.q = x; d.k = 1; d.err = '答えを書いてな'; d.phase = 'write'; },
+    (x) => { const d = S.game.da; d.q = x; d.ans = S.members.map(() => 'ゴリラみたいなやつ'); d.order = S.members.map((_, i) => i); d.r = 0; d.shown = true; d.phase = 'read'; },
+    (x) => { const d = S.game.da; d.q = x; d.king = [0]; d.caught = [1, 2]; d.phase = 'end'; },
+  ] },
+  { mode: 'hint', items: () => Object.values(DATA.deko).flat(), views: [
+    (x) => { const h = S.game.hk; h.word = x; h.err = 'お題そのもの・その一部はアカン'; h.phase = 'write'; },
+    (x) => { const h = S.game.hk; h.word = x; h.writers.forEach((i, k) => { h.hints[i] = k ? 'しろくてまるい' : 'ふわふわ'; }); h.phase = 'check'; },
+    (x) => { const h = S.game.hk; h.word = x; h.ok = false; h.phase = 'result'; },
+  ] },
+  { mode: 'round3', items: () => Object.values(DATA.deko).flat(), views: [
+    (x) => { const r = S.game.r3; r.round = 1; r.deck = [x, 'a']; r.left = 40; r.phase = 'play'; },
+  ] },
 ];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 

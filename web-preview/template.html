@@ -2907,6 +2907,29 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .nz-clock.last10 { color: #e21d27; }
 .nz-hints { margin: 0; padding-left: 1.4em; font-weight: 900; font-size: var(--fs-sm); }
 .dd-ans button small { opacity: .6; margin-left: 2px; }
+.ar-big b.nw, .vote-rule .nw { white-space: nowrap; }
+.nd-in { width: 100%; box-sizing: border-box; min-height: 52px; border-radius: var(--r-md); border: 2px solid color-mix(in srgb, var(--card-fg) 40%, transparent); background: color-mix(in srgb, var(--card-fg) 6%, transparent); color: var(--card-fg); font-size: 18px; font-weight: 900; padding: 8px 12px; }
+.da-pack { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.da-pack button { min-height: 48px; border-radius: var(--r-md); border: 2px solid color-mix(in srgb, var(--card-fg) 35%, transparent); background: transparent; color: var(--card-fg); font-weight: 900; }
+.da-pack button.on { background: var(--card-fg); color: var(--card-bg); }
+.da-ans b { font-size: clamp(32px, 10vw, 52px); }
+.da-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+@media (max-width: 360px) { .da-res { grid-template-columns: 1fr; } .da-res .big { min-height: 48px; } }
+.da-res .big { min-width: 0; width: auto; font-size: clamp(13px, 3.8vw, var(--fs-md)); padding-inline: 4px; white-space: normal; line-height: 1.25; }
+.hk-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; width: 100%; }
+.hk-list button { width: 100%; min-height: 48px; display: grid; grid-template-columns: minmax(0, 5em) minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; padding: 8px 12px; border-radius: var(--r-md); border: 0; border-left: 4px solid var(--mc); background: color-mix(in srgb, var(--card-fg) 8%, transparent); color: var(--card-fg); }
+.hk-list .nm { font-size: var(--fs-cap); font-weight: 900; opacity: .75; }
+.hk-list b { font-size: 18px; }
+.hk-list small { font-size: var(--fs-cap); font-weight: 900; color: #e21d27; }
+.hk-list button.off b { text-decoration: line-through; opacity: .45; }
+.hk-list button:disabled { opacity: 1; }
+.hk-show { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hk-show li { font-family: var(--display); font-size: clamp(22px, 7vw, 32px); padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--card-fg) 10%, transparent); }
+.hk-show li.none { font-family: inherit; font-size: var(--fs-md); opacity: .7; }
+.r3-score { display: flex; gap: 8px; justify-content: center; width: 100%; }
+.r3-score span { flex: 1; max-width: 160px; padding: 8px; border-radius: var(--r-md); font-weight: 900; text-align: center; background: color-mix(in srgb, var(--card-fg) 8%, transparent); }
+.r3-score span.on { box-shadow: 0 0 0 2px var(--card-fg); }
+.r3-score b { font-family: var(--display); font-weight: 400; font-size: 24px; margin-left: 4px; }
 /* 案30 遊び終わりのカード */
 .res-h2 small { display: block; font-size: var(--fs-cap); opacity: .7; font-weight: 700; margin-top: 2px; }
 .end-cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 12px; margin: 0 -16px; }

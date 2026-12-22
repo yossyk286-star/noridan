@@ -414,6 +414,9 @@ const MODE_LIST = [
   { m: "dotchi", ic: "vote", cat: "talk", t: "1問 1分" },
   { m: "donohen", ic: "target", cat: "brain", t: "1問 2分" },
   { m: "nazo", ic: "question", cat: "brain", t: "1問 5分" },
+  { m: "dare", ic: "users", cat: "talk", t: "1問 3分", min: 3 },
+  { m: "hint", ic: "chat", cat: "brain", t: "1問 2分", min: 3 },
+  { m: "round3", ic: "hand", cat: "talk", t: "15分", min: 4 },
   { m: "blind", ic: "blind", cat: "deep", t: "1回 1分", ok: 3 },
   { m: "pocky", ic: "pocky", cat: "deep", t: "1回 1分", ok: 2 },
   { m: "tickle", ic: "tickle", cat: "deep", t: "1回 30秒", ok: 2 },
@@ -3194,7 +3197,7 @@ const app = document.getElementById("app");
 const overlay = document.getElementById("overlay");
 let lastSoundKey = "";
 // 画面ごとの描き方（新しい遊び方はここと MODE_NAME に足す）
-const VIEWS = { dotchi: () => vDotchi(), donohen: () => vDonohen(), nazo: () => vNazo(), icchi: () => vIcchi(), door: () => vDoor(), ogiri: () => vOgiri(), kata: () => vKata(), aru: () => vAru(), hiso: () => vHiso(), jiko: () => vJiko(), king: () => vKing(), draw: () => vDraw(), whack: () => vWhack(), deko: () => vDeko(), doubt: () => vDoubt(), quiz: () => vQuiz(), face: () => vFace(), hug: () => vHug(), tickle: () => vTickle(), blind: () => vBlind(), pocky: () => vPocky(), home: () => vHome(), odai: () => vOdai(), sugoroku: () => vSugo(), memory: () => vMemory(), ito: () => vIto(), gesture: () => vGesture(), homeru: () => vHomeru(), ngword: () => vNg(), vote: () => vVote(), wolf: () => vWolf(), pittari: () => vPittari(), tilt: () => vTilt(), shake: () => vShake(), stop: () => vStop(), rtap: () => vRtap(), yama: () => vYama(), nyok: () => vNyok(), bpass: () => vBpass(), hilo: () => vHilo(), reflex: () => vReflex(), voice: () => vVoice() };
+const VIEWS = { dare: () => vDare(), hint: () => vHint(), round3: () => vRound3(), dotchi: () => vDotchi(), donohen: () => vDonohen(), nazo: () => vNazo(), icchi: () => vIcchi(), door: () => vDoor(), ogiri: () => vOgiri(), kata: () => vKata(), aru: () => vAru(), hiso: () => vHiso(), jiko: () => vJiko(), king: () => vKing(), draw: () => vDraw(), whack: () => vWhack(), deko: () => vDeko(), doubt: () => vDoubt(), quiz: () => vQuiz(), face: () => vFace(), hug: () => vHug(), tickle: () => vTickle(), blind: () => vBlind(), pocky: () => vPocky(), home: () => vHome(), odai: () => vOdai(), sugoroku: () => vSugo(), memory: () => vMemory(), ito: () => vIto(), gesture: () => vGesture(), homeru: () => vHomeru(), ngword: () => vNg(), vote: () => vVote(), wolf: () => vWolf(), pittari: () => vPittari(), tilt: () => vTilt(), shake: () => vShake(), stop: () => vStop(), rtap: () => vRtap(), yama: () => vYama(), nyok: () => vNyok(), bpass: () => vBpass(), hilo: () => vHilo(), reflex: () => vReflex(), voice: () => vVoice() };
 function render(anim) {
   const sc = S.screen;
   const onStage = isStage(sc);
@@ -3571,7 +3574,7 @@ function cue() {
   if (sc === "homeru") { const p = S.game.hm.phase; play(p === "batsu" ? batsuCue() : p === "go" ? "coin" : "flip"); return; }
   if (sc === "ito") { const p = S.game.it.phase; play(p === "batsu" ? batsuCue() : p === "reveal" ? (S.game.it.bad.length ? "buzzer" : "pinpon") : "flip"); return; }
   if (sc === "memory") { const p = S.game.mm.phase; play(p === "skullShow" ? "boom" : p === "fail" || p === "low" ? batsuCue() : p === "matchShow" ? "pinpon" : p === "miss" ? "buzzer" : p === "over" ? "fanfare" : "flip"); if (p === "skullShow") boomFlash(); return; }
-  if (["rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "aru", "hiso", "jiko", "icchi", "door", "ogiri", "kata", "dotchi", "donohen", "nazo"].includes(sc)) { if (S.game.phase === "batsu") batsuCue(); return; }
+  if (["rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "aru", "hiso", "jiko", "icchi", "door", "ogiri", "kata", "dotchi", "donohen", "nazo", "dare", "hint", "round3"].includes(sc)) { if (S.game.phase === "batsu") batsuCue(); return; }
   if (sc === "blind") { const p = S.game.bl.phase; if (p === "batsu") batsuCue(); else if (p === "close" || p === "secret") play("flip"); return; }
   if (sc === "king") { const p = S.game.kg.phase; if (p === "batsu") batsuCue(); else if (p === "order") play("fanfare"); else if (p === "call") play("drumroll"); return; }
   if (sc === "draw") { const p = S.game.dr.phase; if (p === "batsu") batsuCue(); else if (p === "hand") play("flip"); return; }
@@ -4374,7 +4377,7 @@ function onClick(e) {
       g.phase = "play";
       render(true); break;
     }
-    default: liveClick(act, b, g, i) || extraClick(act, b, g, i) || newClick(act, b, g, i) || newClick2(act, b, g, i) || newClick3(act, b, g, i);
+    default: liveClick(act, b, g, i) || extraClick(act, b, g, i) || newClick(act, b, g, i) || newClick2(act, b, g, i) || newClick3(act, b, g, i) || newClick4(act, b, g, i);
   }
 }
 app.addEventListener("click", onClick);
