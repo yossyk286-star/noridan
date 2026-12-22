@@ -472,7 +472,7 @@ const fx = StyleSheet.create({
   skullHead: { position: 'absolute', left: 10, top: 6, width: 80, height: 70, borderRadius: 40, backgroundColor: '#f4f4f5', borderWidth: 3, borderColor: '#111214' },
   skullJaw: { position: 'absolute', left: 27, top: 64, width: 46, height: 28, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, backgroundColor: '#f4f4f5', borderWidth: 3, borderTopWidth: 0, borderColor: '#111214' },
   eye: { position: 'absolute', top: 35, width: 24, height: 26, borderRadius: 12, backgroundColor: '#e21d27', overflow: 'hidden' },
-  eyeGlow: { ...StyleSheet.absoluteFillObject, backgroundColor: '#ff8a1a' },
+  eyeGlow: { ...StyleSheet.absoluteFill, backgroundColor: '#ff8a1a' },
   nose: { position: 'absolute', left: 44, top: 58, width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 10, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#111214' },
   tooth: { position: 'absolute', top: 74, width: 3, height: 16, backgroundColor: '#111214' },
   bombBox: { width: 96, height: 92, alignSelf: 'center' },

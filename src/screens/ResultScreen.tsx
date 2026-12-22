@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { CountUp } from '../components/Motion';
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
@@ -121,7 +122,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
     ],
   };
 
-  const shot = useRef<View>(null); // シェア用のストーリー画像（画面の外に置いて撮る）
+  const shot = useRef<ComponentRef<typeof View>>(null); // シェア用のストーリー画像（画面の外に置いて撮る）
   const [msg, setMsg] = useState('');
   // 結果画像シート：名前を出す／出さん（Aさん・Bさん）をえらべる
   const [shareOpen, setShareOpen] = useState(false);

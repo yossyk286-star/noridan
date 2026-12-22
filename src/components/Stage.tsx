@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TonightLines } from './TonightBits';
 import batsuJson from '../data/batsu.json';
@@ -189,7 +190,7 @@ export function ScoreBar({
 /** 案28 罰ガチャの間は顔アイコンの「罰+1」を遅らせる（札から飛んできて着いた時にポン）。GachaCard が描く時に決める */
 let flyAt = 0;
 /** 顔アイコンの場所（「罰+1」が飛んでいく先） */
-const avRefs: Record<number, View | null> = {};
+const avRefs: Record<number, ComponentRef<typeof View> | null> = {};
 function Bump({ n, style, big, label, children, badge, who }: { n: number; style: object; big?: boolean; /** 読み上げ用 */ label?: string; children: React.ReactNode; /** 罰の数（飛んでくるまで隠す） */ badge?: React.ReactNode; who?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   const plus = useRef(new Animated.Value(1)).current;
@@ -219,7 +220,7 @@ function Bump({ n, style, big, label, children, badge, who }: { n: number; style
   }, [n]);
   const base = big ? 1.08 : 1;
   return (
-    <Animated.View ref={(r) => { if (who != null) avRefs[who] = r as unknown as View; }} accessible={!!label} accessibilityLabel={label} style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [base, base * 1.12] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}>
+    <Animated.View ref={(r) => { if (who != null) avRefs[who] = r as unknown as ComponentRef<typeof View>; }} accessible={!!label} accessibilityLabel={label} style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [base, base * 1.12] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}>
       {children}
       {badge && <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: wait ? 0 : 1 }} pointerEvents="none">{badge}</View>}
       {!wait && <Plus1 v={plus} />}
@@ -665,7 +666,7 @@ export function GachaCard({ members, items: raw }: { pal: Pal; members: Member[]
   const [rolling, setRolling] = useState(true);
   // 案28 罰の数は、札から「罰+1」が飛んでいって着いた時に増やす（それまで上のバーは待つ）
   useMemo(() => { if (!waitSpin) flyAt = Date.now() + GACHA_MS + 900 + 650; }, [raw, waitSpin]);
-  const cardRef = useRef<View>(null);
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (waitSpin) return;
     setRolling(true);

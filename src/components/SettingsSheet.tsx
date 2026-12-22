@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { useRef, useState } from 'react';
 import type React from 'react';
 import { LayoutAnimation, Modal, Platform, Pressable, ScrollView, StyleSheet, UIManager, View } from 'react-native';
@@ -100,7 +101,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
   const { resetSeen } = useSeen();
   useClockHold(visible); // 設定を開いてる間は時計を止める
   const [privacy, setPrivacy] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const placed = useRef(false);
   if (!visible) placed.current = false;
   return (

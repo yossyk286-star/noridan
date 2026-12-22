@@ -236,7 +236,7 @@ export function DealIn({ k, name, initial, color, ghost, onDone, children }: { k
           </Animated.View>
         )}
       </Animated.View>
-      {!!gh && <Animated.View style={[StyleSheet.absoluteFillObject, outStyle]} pointerEvents="none">{gh}</Animated.View>}
+      {!!gh && <Animated.View style={[StyleSheet.absoluteFill, outStyle]} pointerEvents="none">{gh}</Animated.View>}
     </View>
   );
 }
@@ -490,7 +490,7 @@ const s = StyleSheet.create({
   word: { fontFamily: F.display, fontSize: 24 },
   introTitle: { fontFamily: F.display, fontSize: 24 },
   introTag: { fontSize: 12, fontWeight: '900', borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  ho: { ...StyleSheet.absoluteFillObject, zIndex: 30, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24 },
+  ho: { ...StyleSheet.absoluteFill, zIndex: 30, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24 },
   hoTop: { flexDirection: 'row', justifyContent: 'space-between' },
   hoTopText: { fontWeight: '900', fontSize: 14, color: '#111214', opacity: 0.75 },
   hoMid: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
@@ -506,7 +506,7 @@ const s = StyleSheet.create({
   hoAfterText: { fontWeight: '900', fontSize: 14, color: '#111214' },
   hoAv: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#111214' },
   hoAvText: { fontWeight: '900', fontSize: 12, color: '#111214' },
-  dealCover: { ...StyleSheet.absoluteFillObject, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16 },
+  dealCover: { ...StyleSheet.absoluteFill, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16 },
   dealDot: { width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center' },
   dealDotText: { fontFamily: F.display, fontSize: 56 },
   dealName: { fontFamily: F.display, fontSize: 56, lineHeight: 72, color: '#111214', maxWidth: '100%' },

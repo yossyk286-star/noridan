@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 // RN の Text に、日本語の読みやすい折り返し（jawrap）を入れたもの。画面の文字は全部これを通す。
 // 文字列の子だけ触る。名前など入れ子の Text は、それぞれの文字列ごとに処理される
 import { createContext, forwardRef, useContext, type ReactNode } from 'react';
@@ -36,7 +37,7 @@ function withFamily(style: TextProps['style'], parent: string | null): { style: 
   const fam = bodyFamily(f.fontWeight);
   return { style: [style, { fontFamily: fam, fontWeight: 'normal' }], fam };
 }
-export const Text = forwardRef<RNText, TextProps>(function Text({ children, style, ...rest }, ref) {
+export const Text = forwardRef<ComponentRef<typeof RNText>, TextProps>(function Text({ children, style, ...rest }, ref) {
   const parent = useContext(FamilyCtx);
   const w = withFamily(style, parent);
   return (

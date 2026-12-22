@@ -148,7 +148,7 @@ const s = StyleSheet.create({
   ends: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 4 },
   end: { fontWeight: '900', fontSize: 15, flex: 1 },
   meterWrap: { height: 56, marginBottom: 20, justifyContent: 'center', borderRadius: 28, overflow: 'visible' },
-  meter: { ...StyleSheet.absoluteFillObject, borderRadius: 28, overflow: 'hidden' },
+  meter: { ...StyleSheet.absoluteFill, borderRadius: 28, overflow: 'hidden' },
   zone: { position: 'absolute', top: 0, bottom: 0, backgroundColor: 'rgba(255,210,63,.55)', borderLeftWidth: 2, borderRightWidth: 2, borderColor: '#111214', borderStyle: 'dashed' },
   pin: { position: 'absolute', top: -6, bottom: -6, width: 4, marginLeft: -2, borderRadius: 2 },
   pinN: { position: 'absolute', left: -14, width: 32, textAlign: 'center', fontSize: 12, fontWeight: '900' },
