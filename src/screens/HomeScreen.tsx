@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { TOD_COLOR, todNow } from '../lib/live';
 import { MC } from '../lib/tonight';
 import { useEffect, useRef, useState } from 'react';
@@ -124,7 +125,7 @@ function Gear({ onPress }: { onPress: () => void }) {
 
 function StepMembers({ members, isExample, night, groups, restored, onExample, onMembers, onSettings, onNext, lastNote, onStart }: Props & { restored: boolean; onNext: () => void }) {
   const [name, setName] = useState('');
-  const input = useRef<TextInput>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [addMsg, setAddMsg] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const ok = members.length >= 2;
@@ -409,7 +410,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
     if (!t || !e || (e.min && members.length < e.min)) return { m: 'odai' as Mode, label: '迷ったらこれ' };
     return { m: e.m, label: t.k === 'late' ? '深夜のおすすめ' : '今の時間のおすすめ' };
   })();
-  const heroRef = useRef<View>(null);
+  const heroRef = useRef<ComponentRef<typeof View>>(null);
   const { width } = useWindowDimensions();
   return (
     <ScrollView contentContainerStyle={s.wrap}>
@@ -867,7 +868,7 @@ function NightAsk({ kind, onOk, onCancel }: { kind: 'yoru' | 'shinya'; onOk: () 
 }
 
 /** 押した行の位置を測って、そこから札が広がる（33） */
-function go(ref: React.RefObject<View | null>, bg: string, _r: number, run: () => void) {
+function go(ref: React.RefObject<ComponentRef<typeof View> | null>, bg: string, _r: number, run: () => void) {
   const v = ref.current;
   if (!v) { run(); return; }
   v.measureInWindow((x, y, width, height) => {
@@ -877,8 +878,8 @@ function go(ref: React.RefObject<View | null>, bg: string, _r: number, run: () =
 }
 const TILE_T = 200; // next: タブを切りかえるたびに見るので、ずらさず短く
 
-function RowStart({ children, style }: { children: (ref: React.RefObject<View | null>) => React.ReactNode; style?: object | object[] }) {
-  const ref = useRef<View>(null);
+function RowStart({ children, style }: { children: (ref: React.RefObject<ComponentRef<typeof View> | null>) => React.ReactNode; style?: object | object[] }) {
+  const ref = useRef<ComponentRef<typeof View>>(null);
   return <Animated.View ref={ref} collapsable={false} style={style}>{children(ref)}</Animated.View>;
 }
 

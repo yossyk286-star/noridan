@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -101,7 +102,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
   const [word, setWord] = useState('');
   const [chain, setChain] = useState<Step[]>([]);
   // お絵かきの流れを縦長の1枚にして、共有シートで保存・送る
-  const shot = useRef<View>(null);
+  const shot = useRef<ComponentRef<typeof View>>(null);
   const [saveMsg, setSaveMsg] = useState('');
   const saveImage = async () => {
     try {
