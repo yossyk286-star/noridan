@@ -327,9 +327,12 @@ function drawOdai(p) {
       if (tpl && canYoru(tpl, p)) return makeCard(deep ? "深夜お題" : "夜お題", tpl, p, { noNg: true }, { yoru: true });
     }
   }
-  if (dateOn()) return makeCard(`${DATE_REL[S.dateRel].label}・${LV[S.level]}`, draw(`date_${S.dateRel}_${S.level}`, datePool(S.level), p), p);
+  const td = tenTake(p); if (td) return td; // 天丼
+  const lv = airLevel(p); // 空気を読む（パスが続いたらゆるめ・盛り上がってたら地獄をまぜる）
+  if (dateOn()) return makeCard(`${DATE_REL[S.dateRel].label}・${LV[lv]}`, draw(`date_${S.dateRel}_${lv}`, datePool(lv), p), p);
+  const pk = packOdai(p); if (pk) return pk; // 平成パック
   if (!(S.myMix === "only" && S.myOdai.length) && Math.random() < CHANCE.minna) { const t = draw("minna", DATA.odai.minna, p); if (t) return makeCard("全員参加", t, p, {}, { solo: false }); }
-  return makeCard(`アホお題・${LV[S.level]}`, draw(S.level, DATA.odai[S.level], p), p);
+  return makeCard(`アホお題・${LV[lv]}`, draw(lv, DATA.odai[lv], p), p);
 }
 // 「次の自分の番まで語尾が〜」みたいな、しばらく続く罰・お題
 const PERSONAL = /次の(自分の)?番まで/;
@@ -384,6 +387,7 @@ function newGame(mode, again = false) {
   };
   S.ruleSheet = null;
   applyCarry(); // メンバーの出入りでやり直した時は、罰を引き継ぐ
+  if (!again) S.newSeals = [];
   S.screen = mode;
   if (mode === "ngword") { S.game.doer = -1; S.game.ng = { phase: "setup", minutes: oneOf(store.get("nd_ng_min", 10), [3, 5, 10, 15, 0], 10), words: [], viewer: 0, dealing: false, out: null, res: null, left: 0, endAt: 0, topic: null }; render(true); return; }
   if (mode === "vote") { S.game.doer = -1; S.game.vt = { phase: "intro", round: 0 }; if (again) startVoteRound(); render(true); return; }
@@ -622,6 +626,7 @@ function applyAdds() {
   const g = S.game;
   const saved = new Set((g.gacha || []).filter((x) => x.lucky).map((x) => x.i)); // ラッキーの人は罰なし
   (g.gacha || []).forEach((x) => { if (x.lucky && !x.practice && g.st) g.st.lucky[x.i]++; }); // 練習は天使に数えへん
+  (g.gacha || []).forEach((x) => { if (!x.lucky && !x.practice && !x.night && !x.passed) tenAdd({ t: "batsu", key: plainOf(x.html), b: plainOf(x.html), who: x.i }); }); // 天丼：罰の中身
   // 罰の理由（結果発表の内訳用）
   const why = g.addReason || (g.card?.bomb ? "bomb" : "out");
   // 「次の自分の番まで語尾が〜」の罰は、その人の次の番まで上に出す
@@ -927,6 +932,7 @@ function ngPick(exclude, i) {
   if (S.night && i != null && okForYoru(i) && Math.random() < (S.night === "shinya" ? 0.5 : 0.3)) {
     key = S.night === "shinya" && Math.random() < 0.6 ? "shinya" : "yoru";
   }
+  if (S.ryuko && key === S.level && Math.random() < 0.3) { for (let k = 0; k < 10; k++) { const w = draw("ngw_ryuko", DATA.ryuko.list.map((x) => x[0])); if (w && !used.has(w)) return w; } }
   const list = DATA.ngwords.words[key];
   for (let k = 0; k < 50; k++) { const w = draw("ngw_" + key, list); if (w && !used.has(w)) return w; }
   return pick(DATA.ngwords.words[S.level].filter((w) => !used.has(w)));
@@ -1066,6 +1072,7 @@ function voteReveal() {
   vt.top = vt.cands.filter((i) => c[i] === goal);
   if (vt.top.length >= 2 && !vt.runoff) vt.tie = true; // 同票 → 決選投票へ
   else if (vt.top.length >= 2) { vt.lot = vt.top.slice(); vt.top = [vt.lot[rnd(vt.lot.length)]]; } // また同票 → くじで1人
+  if (vt.top.length === 1 && !vt.night) { const mx = Math.max(...cv); const most = vt.cands.filter((i) => c[i] === mx); if (most.length === 1) tenAdd({ t: "vote", key: vt.q, q: plainOf(vt.q).replace(/^この中で/, "").replace(/[？?]$/, ""), who: most[0], good: !!vt.good }); } // 天丼：一番票が多かった人
   g.vt.phase = "reveal";
 }
 

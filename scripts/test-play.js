@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const HTML = 'file://' + path.join(__dirname, '..', 'web-preview', 'noridan.html');
 const STEPS = +(process.env.STEPS || 25);
-const SKIP = /^(quit|home|menu|sheet|step1|reset|endGame|toHome|back|endArm|members|again|other|share|qr|nextPick|scores|undo|rules|end)$/i;
+const SKIP = /^(quit|home|menu|sheet|step1|reset|endGame|toHome|back|endArm|members|again|other|share|qr|nextPick|scores|undo|rules|end|drSave)$/i;
 (async () => {
   const browser = await chromium.launch();
   const modes = await (async () => { const p = await browser.newPage(); await p.goto(HTML); const m = await p.evaluate(() => MODE_LIST.filter((x) => x.cat !== 'deep').map((x) => x.m)); await p.close(); return m; })();

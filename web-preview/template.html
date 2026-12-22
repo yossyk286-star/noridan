@@ -2930,6 +2930,32 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .r3-score span { flex: 1; max-width: 160px; padding: 8px; border-radius: var(--r-md); font-weight: 900; text-align: center; background: color-mix(in srgb, var(--card-fg) 8%, transparent); }
 .r3-score span.on { box-shadow: 0 0 0 2px var(--card-fg); }
 .r3-score b { font-family: var(--display); font-weight: 400; font-size: 24px; margin-left: 4px; }
+.ry-note { display: block; font-size: 11px; font-weight: 700; opacity: .7; margin-top: 2px; line-height: 1.4; }
+.air-ask { border-radius: var(--r-md); padding: 12px; background: color-mix(in srgb, var(--card-fg) 8%, transparent); display: grid; gap: 8px; }
+.air-ask p { margin: 0; font-size: var(--fs-sm); font-weight: 700; }
+.air-ask p b { display: block; font-size: var(--fs-md); }
+.air-ask small { display: block; opacity: .7; font-size: var(--fs-cap); }
+.air-ask button { min-height: 44px; border-radius: var(--r-md); border: 2px solid color-mix(in srgb, var(--card-fg) 35%, transparent); background: transparent; color: var(--card-fg); font-weight: 900; }
+.air-ask button[data-v=yes] { background: var(--card-fg); color: var(--card-bg); }
+.air-note { margin: 0; font-size: var(--fs-cap); font-weight: 900; opacity: .8; }
+.mc-line { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-sm); padding: 8px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--card-fg) 7%, transparent); }
+.mc-line i, .mc-btn i, .mc-chip i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-weight: 900; font-size: 13px; background: #ffd23f; color: #111214; }
+.mc-line b { display: block; font-size: var(--fs-cap); opacity: .75; }
+.mc-btn { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mc-btn small { flex-basis: 100%; font-size: var(--fs-cap); opacity: .7; text-align: left; }
+.mc-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 8px 0; padding: 8px 12px; border-radius: var(--r-md); border: 1px dashed var(--line); }
+.mc-chip span { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); }
+.seal-new { margin: 16px 0; text-align: center; }
+.seal-row, .seal-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.seal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seal { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 18px; border: 2px dashed var(--line); text-align: center; opacity: .55; }
+.seal b { font-family: var(--display); font-weight: 400; font-size: 16px; }
+.seal small { font-size: 11px; font-weight: 700; opacity: .8; }
+.seal.on { opacity: 1; border: 3px solid #111214; background: #ffd23f; color: #111214; box-shadow: 0 4px 0 #111214; transform: rotate(-2deg); }
+.seal-grid .seal.on:nth-child(even) { transform: rotate(2deg); background: #8fe3ff; }
+.seal-new .seal.on { animation: sealIn .5s var(--ease-out, ease-out) both; }
+@keyframes sealIn { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: rotate(-2deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .seal-new .seal.on { animation: none; } }
 /* 案30 遊び終わりのカード */
 .res-h2 small { display: block; font-size: var(--fs-cap); opacity: .7; font-weight: 700; margin-top: 2px; }
 .end-cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 12px; margin: 0 -16px; }

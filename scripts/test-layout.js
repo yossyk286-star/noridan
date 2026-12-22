@@ -11,7 +11,7 @@ const path = require('path');
 const HTML = 'file://' + path.join(__dirname, '..', 'web-preview', 'noridan.html');
 const STEPS = +(process.env.STEPS || 14);
 const JOBS = +(process.env.JOBS || 3);
-const SKIP = /^(quit|home|menu|sheet|step1|reset|endGame|toHome|back|endArm|members|again|other|share|qr|nextPick|scores|undo|rules|end)$/i;
+const SKIP = /^(quit|home|menu|sheet|step1|reset|endGame|toHome|back|endArm|members|again|other|share|qr|nextPick|scores|undo|rules|end|drSave)$/i;
 // わざとそうしてる所（理由つき）。文字列の一部が合えば外す
 const ALLOW = [
   /^字: (START|GOAL)/,          // すごろくの盤のマス（小さいマスに入れる字）

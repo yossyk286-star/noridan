@@ -189,7 +189,7 @@ function newClick3(act, b, g, i) {
       render(true); return true;
     }
     case "dcTalk": g.dc.phase = "talk"; g.dc.left = DC_TALK; render(true); ngClock(g.dc, DC_TALK, "dcClock", () => { play("buzzer"); vib(60); }); return true;
-    case "dcSafe": clearInterval(g.dc.t); g.dc.phase = "safe"; play("fanfare"); render(true); return true;
+    case "dcSafe": sealHit("dotchi"); clearInterval(g.dc.t); g.dc.phase = "safe"; play("fanfare"); render(true); return true;
     case "dcGacha": clearInterval(g.dc.t); startGacha(dcMinor(g.dc), 1, "dotchi", g.dc); render(true); return true;
     case "dcAccept": applyAdds(); g.gacha = []; dcRound(); render(true); return true;
     case "dcNext": dcRound(); render(true); return true;
@@ -199,7 +199,7 @@ function newClick3(act, b, g, i) {
     case "dhSwap": g.dh.pair = dhPair(); play("flip"); render(); return true;
     case "dhGo": g.dh.phase = "guess"; g.doer = -1; render(true); return true;
     case "dhNudge": { const dh = g.dh; dh.guess = Math.max(0, Math.min(100, dh.guess + +b.dataset.v)); play("tick"); render(); return true; }
-    case "dhLock": { const dh = g.dh, d = Math.abs(dh.target - dh.guess); dh.phase = "result"; if (d <= DH_WIN) { dh.pts[dh.host]++; play("fanfare"); vib(30); } else play("buzzer"); render(true); return true; }
+    case "dhLock": { const dh = g.dh, d = Math.abs(dh.target - dh.guess); dh.phase = "result"; if (d <= 3) sealHit("donohen"); if (d <= DH_WIN) { dh.pts[dh.host]++; play("fanfare"); vib(30); } else play("buzzer"); render(true); return true; }
     case "dhGacha": { const dh = g.dh, d = Math.abs(dh.target - dh.guess); startGacha(d >= DH_FAR ? [dh.host] : othersOf(dh.host), 1, "donohen", dh); render(true); return true; }
     case "dhNext": dhRound(); render(true); return true;
     case "dhAccept": applyAdds(); g.gacha = []; dhRound(); render(true); return true;
@@ -213,7 +213,7 @@ function newClick3(act, b, g, i) {
     case "nzHint": g.nz.hint = Math.min(g.nz.item.h.length, g.nz.hint + 1); play("flip"); render(); return true;
     case "nzHit": clearInterval(g.nz.t); g.nz.phase = "hitWho"; render(true); return true;
     case "nzBack": g.nz.phase = "ask"; render(true); nzClockStart(g.nz); return true;
-    case "nzWho": clearInterval(g.nz.t); g.nz.winner = i; g.nz.phase = "hit"; play("fanfare"); vib(30); render(true); return true;
+    case "nzWho": sealHit("nazo"); clearInterval(g.nz.t); g.nz.winner = i; g.nz.phase = "hit"; play("fanfare"); vib(30); render(true); return true;
     case "nzNext": nzRound(); render(true); return true;
     case "nzGacha": startGacha(othersOf(g.nz.host), 1, "nazo", g.nz); render(true); return true;
     case "nzAccept": applyAdds(); g.gacha = []; nzRound(); render(true); return true;

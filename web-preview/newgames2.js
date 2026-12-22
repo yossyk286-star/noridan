@@ -201,7 +201,7 @@ function newClick2(act, b, g, i) {
     // 全員一致
     case "icStart": icRound(); render(true); return true;
     case "icSwap": g.ic.q = draw("icchi_" + (dateOn() ? "date" : S.level), DATA.icchi[dateOn() ? "date" : S.level]); play("flip"); render(); return true;
-    case "icHit": g.ic.score++; g.ic.best = Math.max(g.ic.best, g.ic.score); play("pinpon"); vib(20); icRound(); render(true); return true;
+    case "icHit": g.ic.score++; g.ic.best = Math.max(g.ic.best, g.ic.score); sealHit("icchi"); if (g.ic.score >= 5) sealHit("icchi5"); play("pinpon"); vib(20); icRound(); render(true); return true;
     case "icMiss": g.ic.sel = []; g.ic.phase = "who"; play("buzzer"); vib(60); render(true); return true;
     case "icSel": { const s = g.ic.sel; const k = s.indexOf(i); if (k >= 0) s.splice(k, 1); else s.push(i); render(); return true; }
     case "icWhoOk": g.ic.life--; startGacha([...g.ic.sel], 1, "icchi", g.ic); render(true); return true;
@@ -216,7 +216,7 @@ function newClick2(act, b, g, i) {
     case "drAns2": g.dr2.log.push(b.dataset.v); play("tick"); vib(15); if (g.dr2.log.length >= DR_MAX) { g.dr2.phase = "lose"; play("buzzer"); } render(true); return true;
     case "drHit2": g.dr2.phase = "hitWho"; render(true); return true;
     case "drBack2": g.dr2.phase = "ask"; render(true); return true;
-    case "drWho2": g.dr2.winner = i; g.dr2.wins[i]++; g.dr2.phase = "hit"; play("fanfare"); vib(30); render(true); return true;
+    case "drWho2": sealHit("door"); g.dr2.winner = i; g.dr2.wins[i]++; g.dr2.phase = "hit"; play("fanfare"); vib(30); render(true); return true;
     case "drNext2": drRound2(); render(true); return true;
     case "drGacha2": startGacha(S.members.map((_, k) => k).filter((k) => k !== g.dr2.host), 1, "door", g.dr2); render(true); return true;
     case "drAccept2": applyAdds(); g.gacha = []; drRound2(); render(true); return true;

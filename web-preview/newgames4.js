@@ -195,7 +195,7 @@ function newClick4(act, b, g, i) {
     case "daShow": g.da.shown = true; play("flip"); render(); return true;
     case "daJudge": {
       const da = g.da, w = da.order[da.r], v = b.dataset.v;
-      if (v === "all") { da.caught.push(w); play("buzzer"); } else if (v === "none") { da.king.push(w); da.kings[w]++; play("fanfare"); } else play("pop");
+      if (v === "all") { da.caught.push(w); play("buzzer"); } else if (v === "none") { sealHit("dare"); da.king.push(w); da.kings[w]++; play("fanfare"); } else play("pop");
       da.r++; da.shown = false;
       if (da.r >= S.members.length) da.phase = "end";
       render(true); return true;
@@ -219,7 +219,7 @@ function newClick4(act, b, g, i) {
     }
     case "hkOff": { const o = g.hk.off, k = o.indexOf(i); if (k >= 0) o.splice(k, 1); else o.push(i); play("tick"); render(); return true; }
     case "hkShow": g.hk.phase = "show"; g.doer = g.hk.guesser; play("flip"); render(true); return true;
-    case "hkJudge": g.hk.ok = b.dataset.v === "ok"; if (g.hk.ok) g.hk.hit++; g.hk.phase = "result"; g.doer = -1; play(g.hk.ok ? "fanfare" : "buzzer"); vib(g.hk.ok ? 30 : 60); render(true); return true;
+    case "hkJudge": g.hk.ok = b.dataset.v === "ok"; if (g.hk.ok && !hkDupes(g.hk).length && !g.hk.off.length) sealHit("hint"); if (g.hk.ok) g.hk.hit++; g.hk.phase = "result"; g.doer = -1; play(g.hk.ok ? "fanfare" : "buzzer"); vib(g.hk.ok ? 30 : 60); render(true); return true;
     case "hkGacha": startGacha([...new Set([...hkDupes(g.hk), ...g.hk.off])], 1, "hint", g.hk); render(true); return true;
     case "hkNext": hkRound(); render(true); return true;
     case "hkAccept": applyAdds(); g.gacha = []; hkRound(); render(true); return true;
@@ -233,7 +233,7 @@ function newClick4(act, b, g, i) {
     }
     case "r3Hit": { const r3 = g.r3; r3.deck.shift(); r3.pts[r3.team][r3.round - 1]++; r3.got++; play("pinpon"); vib(20); if (!r3.deck.length) r3EndTurn(r3); render(true); return true; }
     case "r3Pass": { const r3 = g.r3; r3.deck.push(r3.deck.shift()); play("flip"); render(); return true; }
-    case "r3Final": g.r3.phase = "final"; play("fanfare"); render(true); return true;
+    case "r3Final": sealHit("round3"); g.r3.phase = "final"; play("fanfare"); render(true); return true;
     case "r3Gacha": { const r3 = g.r3, a = r3.pts[0].reduce((x, y) => x + y, 0), bb = r3.pts[1].reduce((x, y) => x + y, 0); startGacha([...r3.teams[a < bb ? 0 : 1]], 1, "round3", r3); render(true); return true; }
     case "r3Accept": applyAdds(); g.gacha = []; r3Init(true); render(true); return true;
     case "r3Again": r3Init(true); render(true); return true;
