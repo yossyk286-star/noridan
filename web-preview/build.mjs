@@ -80,6 +80,13 @@ if (process.argv.includes('--site')) {
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+// r7 どのゲームが遊ばれてるかだけ数える（Vercel Web Analytics。名前・お題・結果は送らへん）。
+// ゲームを始めたら住所を /g/ゲーム名 に変えて、そのページを見た数として数える。? や # のうしろは消してから送る
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va("beforeSend", (ev) => { try { if (localStorage.getItem("va-disable")) return null; const u = new URL(ev.url); u.search = ""; u.hash = ""; return { ...ev, url: u.toString() }; } catch { return ev; } });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 `;
   const sitePage = page.replace(GOOGLE_FONTS, await selfFonts(out));
@@ -97,8 +104,8 @@ self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  const key = u.pathname === "/index.html" ? "/" : u.pathname;
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/_vercel/")) return;
+  const key = u.pathname === "/index.html" || u.pathname.startsWith("/g/") ? "/" : u.pathname;
   // 覚えてる分をすぐ出して、裏で新しいのを取りにいく（電波がなかったら覚えてる分だけ）
   e.respondWith(caches.open(CACHE).then((c) => c.match(key).then((hit) => {
     const net = fetch(e.request).then((r) => { if (r && r.ok) c.put(key, r.clone()); return r; }).catch(() => hit);

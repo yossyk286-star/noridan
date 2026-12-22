@@ -360,6 +360,8 @@ const isStage = (sc) => sc in MODE_NAME;
 const modeLine = (g) => modeLine0(g).replace(/・-[^・]*$/, ""); // 案20 まだ1問も終わってへん時は「・-問」を書かへん
 const modeLine0 = (g) => S.medley ? `おまかせメドレー・${S.medley.list.length}ゲーム・${LV[S.level]}` : g.mode === "ngword" ? `NGワード・${LV[S.level]}・アウト${g.pen.reduce((a, b) => a + b, 0)}回` : `${MODE_NAME[g.mode]}・${LV[S.level]}・${g.turn || "-"}${g.mode === "vote" || g.mode === "ito" || g.mode === "pittari" || g.mode === "aru" || g.mode === "hiso" || g.mode === "icchi" || g.mode === "door" || g.mode === "ogiri" || g.mode === "dotchi" || g.mode === "donohen" || g.mode === "nazo" || g.mode === "dare" || g.mode === "hint" ? "問" : g.mode === "round3" ? "回目" : g.mode === "kata" ? "人目" : g.mode === "wolf" ? "回戦" : g.mode === "tilt" ? "回挑戦" : ["shake", "stop", "rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "blind", "pocky", "tickle", "hug", "quiz", "face", "deko", "doubt", "draw", "whack", "jiko"].includes(g.mode) ? "回戦" : g.mode === "king" ? "回" : g.mode === "memory" ? "ペア" : g.mode === "gesture" ? "問正解" : g.mode === "homeru" ? "回" : "ターン"}`;
 function newGame(mode, again = false) {
+  // r7 公開サイトだけ：遊んだゲームを /g/ゲーム名 として数える（もう1回は数えへん）
+  if (!again && window.va && /^https?:$/.test(location.protocol)) { try { history.pushState(null, "", "/g/" + mode); } catch {} }
   if (!S.carryPen) resumeClear(); // 新しく始めたら「さっきの続きから」は消す（続きからの時は消さへん）
   if (S._med) S._med = false; else S.medley = null; // メドレーから呼ばれた時だけメドレーを続ける
   // よく遊ぶモードを数える（もう1回は数えへん）

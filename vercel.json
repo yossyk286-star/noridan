@@ -47,5 +47,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/g/:mode",
+      "destination": "/"
+    }
   ]
 }
