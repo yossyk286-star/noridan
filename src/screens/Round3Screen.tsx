@@ -20,11 +20,11 @@ type Props = { members: Member[]; level: Level; night: Night; onQuit: () => void
 type Phase = 'intro' | 'rule' | 'ready' | 'play' | 'time' | 'roundEnd' | 'final' | 'batsu';
 const WORDS: string[] = Object.values((dekoJson as { cats: Record<string, string[]> }).cats).flat();
 const SEC = 40, CARDS = 30;
-const RULE: [string, string][] = [['説明', 'ふつうに説明してOK。お題の言葉そのものはアカン'], ['ひとこと', '言うてええのは1語だけ。1回目を思い出して'], ['ジェスチャー', '声はなし。身ぶりだけで伝える']];
+const RULE: [string, string][] = [['説明', 'ふつうに説明してOK。お題の言葉そのものはアカン'], ['1語だけ', '1語しか言うたらアカン。1回目を思い出して'], ['ジェスチャー', '声はなし。身ぶりだけで伝える']];
 const shuffle = <X,>(a: X[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const TN = (k: number) => `チーム${k ? 'B' : 'A'}`;
 
-/** 12/22 3ラウンド伝言：2チーム。同じ30枚を、1回目＝ふつうに説明、2回目＝ひとことだけ、3回目＝ジェスチャーだけで当てる。1人40秒。3回の合計で負けたチームが罰 */
+/** 12/22 3ラウンド伝言：2チーム。同じ30枚を、1回目＝ふつうに説明、2回目＝1語だけ、3回目＝ジェスチャーだけで当てる。1人40秒。3回の合計で負けたチームが罰 */
 export default function Round3Screen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
   useKeepAwake();
   const P = usePenalty(members, level, night, 'round3');

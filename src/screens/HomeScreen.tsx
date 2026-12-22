@@ -391,7 +391,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
   const { date, setDate, dateRel, setDateRel } = usePrefs();
   const rel = DATE_REL[dateRel ?? 'first'];
   // デートモード：2人の時だけ、オンなら2人用のお題と罰
-  const dateMode = members.length === 2 && date !== false;
+  const dateMode = members.length === 2 && !MC.name && date !== false;
   const hero = (() => {
     if (dateMode) return { m: 'odai' as Mode, label: 'デートのおすすめ' };
     // 人数で出し分け：2〜3人は傾け・ハイロー、6人以上はウルフ・投票（深夜は時間のおすすめを優先）
@@ -446,7 +446,8 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
         })}
       </View>
 
-      {members.length === 2 && setDate && (
+      {members.length === 2 && !!MC.name && <Text style={s.dateSub}>{`${MC.name}が司会なので、デートモードは出さへん`}</Text>}
+      {members.length === 2 && !MC.name && setDate && (
         <Tap
           onPress={() => setDate(!(date !== false))}
           accessibilityRole="switch"

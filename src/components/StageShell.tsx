@@ -48,7 +48,7 @@ export function usePenalty(members: Member[], level: Level, night: Night, why: W
       else {
         np[x.i] += x.n;
         stats.why[x.i][why] = (stats.why[x.i][why] ?? 0) + x.n;
-        if (!x.practice && !x.night && !x.passed) { const b = segText(x.segments); tenAdd({ t: 'batsu', key: b, b, who: x.i }); } // 天丼：罰の中身
+        if (!x.practice && !x.night && !x.passed) { const b = segText(x.segments); tenAdd({ t: 'batsu', key: b, b, who: members[x.i].name }); } // 天丼：罰の中身
       }
     });
     setPen(np);

@@ -14,7 +14,7 @@ import { GoHome } from './Extras';
 import { LiveSettings } from './Live';
 import { CardSettings } from './CardSettings';
 import { SealBook, TonightPacks, TonightRules } from './TonightBits';
-import { SEALS } from '../lib/tonight';
+import { MC, SEALS } from '../lib/tonight';
 import { useClockHold } from '../lib/useCountdown';
 
 type Props = {
@@ -120,7 +120,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
             <Text style={s.title}>設定</Text>
             {preset && (() => {
               const { level, date, n } = preset;
-              const now: PresetKey | null = date && n === 2 && level === 'yurume' ? 'date' : level === 'jigoku' && night ? 'late' : level === 'yurume' && noTouch && !night ? 'first' : level === 'futsu' && !noTouch && !night ? 'friends' : null;
+              const now: PresetKey | null = date && n === 2 && !MC.name && level === 'yurume' ? 'date' : level === 'jigoku' && night ? 'late' : level === 'yurume' && noTouch && !night ? 'first' : level === 'futsu' && !noTouch && !night ? 'friends' : null;
               const apply = (k: PresetKey) => {
                 if (k === 'first') { preset.onLevel('yurume'); if (!noTouch) onNoTouch(true); preset.onDate(false); if (night) onNight(false); if (!SHY.on) { setShyPref(true); save('nd_shy', true); } }
                 else if (k === 'friends') { preset.onLevel('futsu'); if (noTouch) onNoTouch(false); preset.onDate(false); if (night) onNight(false); if (SHY.on) { setShyPref(false); save('nd_shy', false); } }
@@ -135,7 +135,7 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
                   </View>
                   <View style={s.presetGrid}>
                     {PRESETS.map(([k, t, sub]) => {
-                      const dis = k === 'date' && n !== 2;
+                      const dis = k === 'date' && (n !== 2 || !!MC.name);
                       const on = now === k;
                       return (
                         <Tap key={k} onPress={() => apply(k)} disabled={dis} accessibilityState={{ selected: on, disabled: dis }} style={[s.preset, on && s.presetOn, dis && { opacity: 0.45 }]}>

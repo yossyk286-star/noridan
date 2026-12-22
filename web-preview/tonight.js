@@ -27,7 +27,7 @@ function tenAdd(m) {
   if (!S.tendonOn || !m) return;
   if (m.t === "batsu" && (!m.b || m.b.length > 40)) return;
   if (TEN.memo.some((x) => x.t === m.t && x.key === m.key)) return;
-  TEN.memo.push({ ...m, at: TEN.cards, used: false });
+  TEN.memo.push({ ...m, nm: m.who != null ? S.members[m.who].name : "", at: TEN.cards, used: false });
   if (TEN.memo.length > 30) TEN.memo.shift();
 }
 function tenTake(p) {
@@ -36,13 +36,12 @@ function tenTake(p) {
   const shy = shyOn() || dateOn();
   const ok = TEN.memo.filter((m) => !m.used && TEN.cards - m.at >= 6 && (!shy || (m.t === "vote" && m.good))
     && (m.t !== "batsu" || !SOBER_NG.test(m.b) || !(S.sober || S.members[p]?.so))
-    && (m.who == null || S.members[m.who]));
+    && (m.who == null || S.members.some((x, i) => x.name === m.nm && i !== p))); // 選ばれた本人の番には出さへん
   if (!ok.length || Math.random() >= 0.1) return null;
   const m = ok[Math.floor(Math.random() * ok.length)];
   m.used = true;
   const tpl = DATA.tendon[m.t][Math.floor(Math.random() * DATA.tendon[m.t].length)];
-  const nm = m.who != null ? S.members[m.who].name : "";
-  const t = tpl.replaceAll("{N}", nm).replaceAll("{Q}", m.q || "").replaceAll("{C}", m.c || "").replaceAll("{B}", m.b || "");
+  const t = tpl.replaceAll("{N}", m.nm).replaceAll("{Q}", m.q || "").replaceAll("{C}", m.c || "").replaceAll("{B}", m.b || "");
   if (t.includes("{X}") && S.members.length < 2) return null;
   S.game.st.tendon = (S.game.st.tendon || 0) + 1;
   sealHit("tendon");
@@ -110,7 +109,7 @@ function mcOff() {
 const SEALS = [
   ["first", "はじめの一歩", "ゲームを1回最後まで遊んだ"],
   ["ten", "常連さん", "結果発表まで10回いった"],
-  ["many", "なんでも屋", "ちがうゲームを10種類遊んだ"],
+  ["many", "なんでも屋", "違うゲームを10種類遊んだ"],
   ["big", "大所帯", "8人で遊んだ"],
   ["duo", "ふたりの時間", "デートモードで遊んだ"],
   ["zero", "無傷の帰還", "罰0のまま結果発表（5回以上遊んで）"],

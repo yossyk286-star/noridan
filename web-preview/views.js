@@ -478,7 +478,7 @@ function vHome2() {
   <div class="seg-lv" role="group" aria-label="地獄度（お題・罰の攻め具合）">
     ${Object.entries(LV).map(([k, v]) => `<button class="lv-${k}" data-act="lv" data-v="${k}" aria-pressed="${S.level === k}">${v}</button>`).join("")}
   </div>
-  ${S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" role="switch" aria-checked="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? `2人用のお題と罰（${esc(DATE_REL[S.dateRel].label)}：${esc(DATE_REL[S.dateRel].sub)}）` : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>
+  ${S.members.length === 2 && S.mc ? `<p class="note">${esc(S.mc.name)}が司会なので、デートモードは出さへん</p>` : S.members.length === 2 ? `<button class="date-switch" data-act="dateToggle" role="switch" aria-checked="${!!S.date}"><i aria-hidden="true">${ICON.heart}</i><span><b>デートモード</b><small>${S.date ? `2人用のお題と罰（${esc(DATE_REL[S.dateRel].label)}：${esc(DATE_REL[S.dateRel].sub)}）` : "オフ：いつものお題と罰で遊ぶ"}</small></span><em class="sw" aria-hidden="true"></em></button>
   ${S.date ? `<div class="date-rel" role="group" aria-label="2人の関係"><span>2人の関係</span>${Object.entries(DATE_REL).map(([k, r]) => `<button data-act="dateRel" data-v="${k}" aria-pressed="${S.dateRel === k}">${esc(r.label)}</button>`).join("")}</div>` : ""}` : ""}
   ${vDrinkAsk()}
   ${vResume()}
@@ -571,8 +571,8 @@ function vCardSettings() {
 }
 function vPackSettings() {
   return `<p class="my-h">お題パック<small>アホお題に4枚に1枚くらいまざる</small></p>
-    ${Object.entries(PACK_NAME).map(([k, t]) => `<button class="toggle" data-act="packSet" data-v="${k}" role="switch" aria-checked="${!!S.packs[k]}"><span>${t}<small>${k === "aru" ? "ガラケー・着メロ・プロフ帳みたいな、平成のあるある" : k === "asobi" ? "ケンケンパ・ゴム跳び・秘密基地みたいな、平成の遊び" : "「ナウい」「チョー」みたいな、平成のことば"}</small></span><b>${S.packs[k] ? "ON" : "OFF"}</b></button>`).join("")}
-    <button class="toggle" data-act="ryukoSet" role="switch" aria-checked="${S.ryuko}"><span>NGワードに${DATA.ryuko.year}の流行語<small>「言語化」「ギルティ」みたいな今年よう聞いた言葉がまざる。説明つき</small></span><b>${S.ryuko ? "ON" : "OFF"}</b></button>`;
+    ${Object.entries(PACK_NAME).map(([k, t]) => `<button class="toggle" data-act="packSet" data-v="${k}" role="switch" aria-checked="${!!S.packs[k]}"><span>${t}<small>${k === "aru" ? "ガラケー・着メロ・プロフ帳みたいな、平成のあるある" : k === "asobi" ? "ケンケンパ・ゴム跳び・秘密基地みたいな、平成の遊び" : "「チョー」「超ウケる」みたいな、平成のことば"}</small></span><b>${S.packs[k] ? "ON" : "OFF"}</b></button>`).join("")}
+    <button class="toggle" data-act="ryukoSet" role="switch" aria-checked="${S.ryuko}"><span>NGワードに${DATA.ryuko.year}年の流行語<small>「言語化」「ギルティ」みたいな、${DATA.ryuko.year}年によう聞いた言葉がまざる。説明つき</small></span><b>${S.ryuko ? "ON" : "OFF"}</b></button>`;
 }
 function sgGroup(id, title, n, sub, body) {
   const open = !!(S.sgOpen && S.sgOpen[id]);
@@ -604,7 +604,7 @@ function vSheet() {
       <button class="toggle" data-act="passOn" role="switch" aria-checked="${S.passOn}"><span>パス券<small>1人1回、罰をゆるい罰に替えられる</small></span><b>${S.passOn ? "ON" : "OFF"}</b></button>
       ${vGoHome()}
       <button class="toggle" data-act="water" role="switch" aria-checked="${S.water}"><span>お水タイム<small>30分ごとに「全員お水をひと口」のお知らせ</small></span><b>${S.water ? "ON" : "OFF"}</b></button>`)}
-      ${sgGroup("cards", "お題と罰の札", 8, "お題パック（平成）・今年の流行語・マイお題・マイ罰・もう出さん札・出たお題の記録", vPackSettings() + vCardSettings())}
+      ${sgGroup("cards", "お題と罰の札", 8, "お題パック（平成）・流行語・マイお題・マイ罰・もう出さん札・出たお題の記録", vPackSettings() + vCardSettings())}
       ${sgGroup("seal", "シール帳", SEALS.filter((s) => S.seals[s[0]]).length + "/" + SEALS.length, "遊ぶとたまるシール。このスマホの中だけ", vSealBook())}
       ${sgGroup("live", "演出", 6, "実況・入場・伏せて出す・振ってガチャ・カメラ・メーター", vLiveSettings())}
       ${sgGroup("view", "画面", 6, "番の交代・今やること・考える時間・向かい合わせ・暗い店・大画面", `

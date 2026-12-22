@@ -80,7 +80,7 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   useEffect(() => {
     if (phase !== 'reveal' || duo || round.night || round.runoff) return;
     const most = round.cands.filter((i) => counts[i] === max);
-    if (most.length === 1 && max > 0) tenAdd({ t: 'vote', key: round.q, q: round.q.replace(/^この中で/, '').replace(/[？?]$/, ''), who: most[0], good: round.good });
+    if (most.length === 1 && max > 0) tenAdd({ t: 'vote', key: round.q, q: round.q.replace(/^この中で/, '').replace(/[？?]$/, ''), who: members[most[0]].name, good: round.good });
   }, [phase, round.no]);
   const ruleTag = (
     <Text style={[s.rule, round.good ? s.ruleGood : s.ruleBad]}>

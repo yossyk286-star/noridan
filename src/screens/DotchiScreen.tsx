@@ -142,7 +142,7 @@ export default function DotchiScreen({ members, level, night, onQuit, onSettings
             <Text style={[s.qs, { color: '#f4f4f5' }]}>{q[0]}</Text>
             {bars}
             <Text style={[s.result, { color: '#ff7a7a' }]}>{`少ない方は ${lo.map((i) => members[i].name).join('・')}`}</Text>
-            <Note fg="#f4f4f5">{`罰の前に「なんでそっち？」を${TALK}秒しゃべってな。\n多い方の誰か1人でも説得されたら罰なし`}</Note>
+            <Note fg="#f4f4f5">{`${lo.map((i) => members[i].name).join('・')}は、罰の前に「なんでそっち？」を${TALK}秒で話して。\n多い方の誰か1人でも説得されたら罰なし`}</Note>
             <Outline fg="#f4f4f5" label={`${TALK}秒はかる`} onPress={() => { setLeft(TALK); setPhase('talk'); }} />
           </ModeCard>
         );

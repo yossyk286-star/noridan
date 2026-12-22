@@ -53,7 +53,7 @@ function vDotchi() {
         <p class="vote-rule good">${cnt[0] === cnt[1] ? "同じ数！みんなセーフ" : "全員同じ！みんなセーフ"}</p></div>`, roundEnd("dcNext"));
       return stageWrap(`<div class="odai mode-card center batsu" id="card">${head}
         <p class="vote-rule bad">少ない方は ${lo.map((i) => `<span class="nw">${mName(i)}</span>`).join("・")}</p>
-        <p class="hand-note">罰の前に「なんでそっち？」を${DC_TALK}秒しゃべってな。<br>多い方の誰か1人でも説得されたら罰なし</p>
+        <p class="hand-note">${lo.map((i) => `<span class="nw">${mName(i)}</span>`).join("・")}は、罰の前に「なんでそっち？」を${DC_TALK}秒で話して。<br>多い方の誰か1人でも説得されたら罰なし</p>
         <button class="ya-swap" data-act="dcTalk">${ICON.play}${DC_TALK}秒はかる</button></div>`,
         `<div class="row2"><button class="big ghost" data-act="dcSafe">説得された！</button><button class="big has-pen" data-act="dcGacha">罰ガチャへ</button></div>`);
     }
@@ -116,7 +116,7 @@ function vDonohen() {
         <p class="prog">答え合わせ</p>${dhMeter(dh, { target: true, guess: true })}
         <p class="ar-big">ずれ <b>${diff}</b></p>
         <p class="vote-rule ${win ? "good" : "bad"}">${win ? `ぴったり！${mName(H)}に1点・罰なし` : far ? `ずれすぎ！ヒントを出した${mName(H)}が罰` : `おしい！${pickName(losers)}が罰`}</p>
-        <p class="hand-note">10以内＝出題者に1点／20以上ずれ＝出題者が罰／それ以外＝答えた人が罰</p></div>`,
+        <p class="hand-note">10以内＝出題者に1点／20以上ずれ＝出題者が罰／それ以外＝針を合わせたみんなが罰</p></div>`,
         win ? `<button class="big" data-act="dhNext">次の問題（出題者：${mName(dh.round % S.members.length)}）</button>` : `<button class="big has-pen" data-act="dhGacha">${pickName(losers)}に罰ガチャ</button>`);
     }
   }

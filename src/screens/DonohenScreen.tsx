@@ -125,7 +125,7 @@ export default function DonohenScreen({ members, level, night, onQuit, onSetting
           <Meter pair={pair} fg={win ? fg : '#f4f4f5'} target={target} guess={guess} />
           <Text style={[s.big, { color: win ? fg : '#f4f4f5' }]}>{`ずれ ${diff}`}</Text>
           <Text style={[s.result, { color: win ? T.ok : '#ff7a7a' }]}>{win ? `ぴったり！${members[H].name}に1点・罰なし` : far ? `ずれすぎ！ヒントを出した${members[H].name}が罰` : `おしい！${names(losers)}が罰`}</Text>
-          <Note fg={win ? fg : '#f4f4f5'}>10以内＝出題者に1点／20以上ずれ＝出題者が罰／それ以外＝答えた人が罰</Note>
+          <Note fg={win ? fg : '#f4f4f5'}>10以内＝出題者に1点／20以上ずれ＝出題者が罰／それ以外＝針を合わせたみんなが罰</Note>
         </ModeCard>
       );
       controls = win

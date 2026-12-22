@@ -112,7 +112,7 @@ export function TonightPacks({ Toggle }: { Toggle: ToggleT }) {
       {(Object.keys(PACK_NAME) as (keyof typeof PACK_NAME)[]).map((k) => (
         <Toggle key={k} label={`お題パック：${PACK_NAME[k]}`} sub={PACK_SUB[k]} on={TN.packs[k]} onPress={() => setPack(k, !TN.packs[k])} />
       ))}
-      <Toggle label={`NGワードに${RYUKO.year}年の流行語`} sub="NGワードのお題に、今年の流行語をまぜる。言葉の下にひと言説明つき" on={TN.ryuko} onPress={() => setTonight('ryuko', !TN.ryuko)} />
+      <Toggle label={`NGワードに${RYUKO.year}年の流行語`} sub={`NGワードに、${RYUKO.year}年の流行語をまぜる。言葉の下にひと言説明つき`} on={TN.ryuko} onPress={() => setTonight('ryuko', !TN.ryuko)} />
     </>
   );
 }

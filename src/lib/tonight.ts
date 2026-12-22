@@ -11,7 +11,7 @@ import ryuko from '../data/ryuko.json';
 
 type Pack = 'aru' | 'asobi' | 'kotoba';
 export const PACK_NAME: Record<Pack, string> = { aru: '平成あるある', asobi: '平成の遊び', kotoba: '平成のことば' };
-export const PACK_SUB: Record<Pack, string> = { aru: 'ガラケー・着メロ・プロフ帳みたいな、平成のあるある', asobi: 'ケンケンパ・ゴム跳び・秘密基地みたいな、平成の遊び', kotoba: '「ナウい」「チョー」みたいな、平成のことば' };
+export const PACK_SUB: Record<Pack, string> = { aru: 'ガラケー・着メロ・プロフ帳みたいな、平成のあるある', asobi: 'ケンケンパ・ゴム跳び・秘密基地みたいな、平成の遊び', kotoba: '「チョー」「超ウケる」みたいな、平成のことば' };
 export const HEISEI = heisei as unknown as Record<Pack, string[]>;
 export const RYUKO = ryuko as unknown as { year: number; list: [string, string][] };
 const RYUKO_MAP = new Map(RYUKO.list);
@@ -38,7 +38,7 @@ export function setTonight(k: 'ryuko' | 'tendon' | 'air', on: boolean) { TN[k] =
 export const packOn = () => (Object.keys(PACK_NAME) as Pack[]).filter((k) => TN.packs[k]);
 
 // ===== 天丼 =====
-type Memo = { t: 'vote' | 'king' | 'batsu'; key: string; who?: number; q?: string; c?: string; b?: string; good?: boolean; at: number; used: boolean };
+type Memo = { t: 'vote' | 'king' | 'batsu'; key: string; /** 誰の話か。番号やなく名前で覚える（途中でメンバーが変わっても別の人にならへん） */ who?: string; q?: string; c?: string; b?: string; good?: boolean; at: number; used: boolean };
 const TEN = { memo: [] as Memo[], cards: 0 };
 const TDN = tendon as unknown as Record<'vote' | 'king' | 'batsu', string[]>;
 export function tenAdd(m: Omit<Memo, 'at' | 'used'>) {
@@ -54,7 +54,7 @@ export function tenTake(members: Member[], p: number, opts: { shy: boolean; sobe
   TEN.cards++;
   const ok = TEN.memo.filter((m) => !m.used && TEN.cards - m.at >= 6 && (!opts.shy || (m.t === 'vote' && m.good))
     && (m.t !== 'batsu' || !opts.drinkNg.test(m.b || '') || !(opts.sober || members[p]?.so))
-    && (m.who == null || !!members[m.who]));
+    && (m.who == null || members.some((x, i) => x.name === m.who && i !== p))); // 選ばれた本人の番には出さへん
   if (!ok.length || Math.random() >= 0.1) return null;
   const m = ok[Math.floor(Math.random() * ok.length)];
   const list = TDN[m.t];
@@ -62,7 +62,7 @@ export function tenTake(members: Member[], p: number, opts: { shy: boolean; sobe
   if (tpl.includes('{X}') && members.length < 2) return null;
   m.used = true;
   sealHit('tendon');
-  return tpl.replaceAll('{N}', m.who != null ? members[m.who].name : '').replaceAll('{Q}', m.q || '').replaceAll('{C}', m.c || '').replaceAll('{B}', m.b || '');
+  return tpl.replaceAll('{N}', m.who ?? '').replaceAll('{Q}', m.q || '').replaceAll('{C}', m.c || '').replaceAll('{B}', m.b || '');
 }
 export const segText = (segs: { text: string }[]) => segs.map((x) => x.text).join('').replace(/\s+/g, ' ').trim();
 
@@ -92,7 +92,7 @@ export function airAnswer(mix: boolean) { AIR.ask = false; AIR.mix = mix; AIR.no
 export const SEALS: [string, string, string][] = [
   ['first', 'はじめの一歩', 'ゲームを1回最後まで遊んだ'],
   ['ten', '常連さん', '結果発表まで10回いった'],
-  ['many', 'なんでも屋', 'ちがうゲームを10種類遊んだ'],
+  ['many', 'なんでも屋', '違うゲームを10種類遊んだ'],
   ['big', '大所帯', '8人で遊んだ'],
   ['duo', 'ふたりの時間', 'デートモードで遊んだ'],
   ['zero', '無傷の帰還', '罰0のまま結果発表（5回以上遊んで）'],

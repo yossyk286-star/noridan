@@ -315,7 +315,7 @@ function canYoru(tpl, p) {
   return true;
 }
 // デートモード：メンバーがちょうど2人で、ホームの「デートモード」がオンの時
-const dateOn = () => !!S.date && S.members.length === 2;
+const dateOn = () => !!S.date && !S.mc && S.members.length === 2; // 司会がいる時は3人以上の集まりなので、残り2人でもデートにせえへん
 function drawOdai(p) {
   // 夜は3回に1回くらい、深夜は毎回下ネタ（NGの人の番だけ普通のお題）
   const rate = S.night === "shinya" ? 1 : CHANCE.yoru;

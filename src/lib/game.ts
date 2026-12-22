@@ -15,7 +15,7 @@ import duoJson from '../data/duo.json';
 import oshiJson from '../data/oshi.json';
 import { LEVEL_LABEL } from '../theme';
 import { load, save } from './storage';
-import { HEISEI, PACK_NAME, RYUKO, TN, airLevel, packOn, tenTake } from './tonight';
+import { HEISEI, MC, PACK_NAME, RYUKO, TN, airLevel, packOn, tenTake } from './tonight';
 import type { Card, Cell, GameEvent, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 
 export const BOARD = boardJson as Cell[];
@@ -155,7 +155,7 @@ const CUR_ODAI = /^(yurume|futsu|jigoku|minna|yoru|shinya|date_)/;
 /** 案14 2人の関係：first 初デート／before 付き合う前／couple カップル／friends 友だち2人 */
 export type DateRel = 'first' | 'before' | 'couple' | 'friends';
 export const DATE = { on: true, rel: 'first' as DateRel };
-export const dateOn = (members: { length: number }) => DATE.on && members.length === 2;
+export const dateOn = (members: { length: number }) => DATE.on && !MC.name && members.length === 2; // 司会がいる時は3人以上の集まりなので、残り2人でもデートにせえへん
 const DATE_DATA = dateJson as unknown as { odai: Record<Level, string[]>; batsu: string[]; rel: Record<DateRel, { label: string; sub: string; odai: Record<Level, string[]>; batsu: string[] }>; relNg: Partial<Record<DateRel, string>> };
 export const DATE_REL = DATE_DATA.rel;
 export const DATE_RELS = Object.keys(DATE_REL) as DateRel[];

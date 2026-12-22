@@ -466,7 +466,7 @@ const PRESETS = [
   ["late", "深夜のノリ", "地獄・夜モード"],
 ];
 function presetNow() {
-  if (S.date && S.level === "yurume") return "date";
+  if (dateOn() && S.level === "yurume") return "date";
   if (S.level === "jigoku" && S.night) return "late";
   if (S.level === "yurume" && S.noTouch && !S.night) return "first";
   if (S.level === "futsu" && !S.noTouch && !S.night) return "friends";
@@ -478,7 +478,7 @@ function vPresets() {
   const on = presetNow();
   return `<p class="sheet-sec">今日はどんな集まり？<small>まとめて変わる。あとで1つずつ変えてもOK</small></p>
   <div class="preset-grid" role="group" aria-label="今日はどんな集まり">${PRESETS.map(([k, t, sub]) => {
-    const dis = k === "date" && S.members.length !== 2;
+    const dis = k === "date" && (S.members.length !== 2 || !!S.mc);
     return `<button data-act="preset" data-v="${k}" aria-pressed="${on === k}" ${dis ? "disabled" : ""}>${on === k ? `<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : ""}<b>${t}</b><small>${dis ? "2人の時だけ" : nwJoin(sub)}</small></button>`;
   }).join("")}</div>`;
 }
