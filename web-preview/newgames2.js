@@ -5,7 +5,7 @@
 function ngClock(obj, sec, elId, onEnd) {
   clearInterval(obj.t); obj.left = sec;
   obj.t = setInterval(() => {
-    if (!S.game || (S.game.ic !== obj && S.game.dr2 !== obj && S.game.og !== obj && S.game.kt !== obj)) { clearInterval(obj.t); return; }
+    if (!S.game || !Object.values(S.game).includes(obj)) { clearInterval(obj.t); return; }
     if (clockPausedAt) return;
     obj.left = Math.max(0, obj.left - 1);
     const el = document.getElementById(elId);

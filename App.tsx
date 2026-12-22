@@ -54,6 +54,9 @@ import IcchiScreen from './src/screens/IcchiScreen';
 import DoorScreen from './src/screens/DoorScreen';
 import OgiriScreen from './src/screens/OgiriScreen';
 import KataScreen from './src/screens/KataScreen';
+import DotchiScreen from './src/screens/DotchiScreen';
+import DonohenScreen from './src/screens/DonohenScreen';
+import NazoScreen from './src/screens/NazoScreen';
 import { cleanMembers, load, save } from './src/lib/storage';
 import { play, setSoundEnabled, setVolume } from './src/lib/sound';
 import { setVibeEnabled, Vibration } from './src/lib/vibe';
@@ -82,7 +85,7 @@ import { MED_POOL, MODE_CAT, MODE_MIN } from './src/lib/medley';
 const STAGES: Record<Mode, ComponentType<any>> = {
   odai: OdaiScreen, sugoroku: SugorokuScreen, memory: MemoryScreen, ito: ItoScreen, gesture: GestureScreen, homeru: HomeruScreen,
   ngword: NgWordScreen, vote: VoteScreen, wolf: WolfScreen, pittari: PittariScreen, tilt: TiltScreen, shake: ShakeScreen, stop: StopScreen,
-  rtap: RtapScreen, yama: YamaScreen, nyok: NyokScreen, bpass: BpassScreen, hilo: HiloScreen, reflex: ReflexScreen, voice: VoiceScreen, blind: BlindScreen, pocky: PockyScreen, tickle: TickleScreen, hug: HugScreen, quiz: QuizScreen, face: FaceScreen, deko: DekoScreen, doubt: DoubtScreen, king: KingScreen, draw: DrawScreen, whack: WhackScreen, aru: AruScreen, hiso: HisoScreen, jiko: JikoScreen, icchi: IcchiScreen, door: DoorScreen, ogiri: OgiriScreen, kata: KataScreen,
+  rtap: RtapScreen, yama: YamaScreen, nyok: NyokScreen, bpass: BpassScreen, hilo: HiloScreen, reflex: ReflexScreen, voice: VoiceScreen, blind: BlindScreen, pocky: PockyScreen, tickle: TickleScreen, hug: HugScreen, quiz: QuizScreen, face: FaceScreen, deko: DekoScreen, doubt: DoubtScreen, king: KingScreen, draw: DrawScreen, whack: WhackScreen, aru: AruScreen, hiso: HisoScreen, jiko: JikoScreen, icchi: IcchiScreen, door: DoorScreen, ogiri: OgiriScreen, kata: KataScreen, dotchi: DotchiScreen, donohen: DonohenScreen, nazo: NazoScreen,
 };
 const isStage = (name: string): name is Mode => name in STAGES;
 

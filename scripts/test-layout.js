@@ -116,7 +116,8 @@ async function runOne(browser, cfg, m) {
   return { errs: [...errs], probs: [...probs.entries()] };
 }
 
-(async () => {
+module.exports = { AUDIT, ALLOW, HTML, CONFIGS };
+if (require.main === module) (async () => {
   const browser = await chromium.launch();
   const all = await (async () => { const p = await browser.newPage(); await p.goto(HTML); const r = await p.evaluate(() => MODE_LIST.filter((x) => x.cat !== 'deep').map((x) => ({ m: x.m, min: x.min || 2 }))); await p.close(); return r; })();
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;

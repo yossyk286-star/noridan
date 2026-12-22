@@ -351,11 +351,11 @@ function drawEvent(p) {
 }
 
 // ---------- game state ----------
-const MODE_NAME = { odai: "アホお題", sugoroku: "すごろく", memory: "神経衰弱", ito: "価値観ナンバー", gesture: "早押しジェスチャー", homeru: "褒め殺し", ngword: "NGワード", vote: "ぶっちゃけ投票", wolf: "ワードウルフ", pittari: "ピッタリ予想", tilt: "傾けたらアウト", shake: "全力シェイク", stop: "ピタッとストップ", rtap: "ロシアンタップ", yama: "山手線ゲーム", nyok: "たけのこニョッキ", bpass: "爆弾パス", hilo: "ハイ&ロー", reflex: "反射神経バトル", voice: "声デカ選手権", blind: "目隠し当て", pocky: "ポッキーゲーム", tickle: "こしょばし我慢", hug: "ハグタイム当て", quiz: "早押し雑学クイズ", face: "テンション伝言", deko: "おでこ当て", doubt: "ダウト", king: "王様ゲーム", draw: "お絵かき伝言", whack: "ワニワニタップ", aru: "したことある？", hiso: "ひそひそ指名", jiko: "自己紹介ルーレット", icchi: "全員一致ゲーム", door: "20の扉", ogiri: "大喜利", kata: "カタカナ禁止" };
+const MODE_NAME = { odai: "アホお題", sugoroku: "すごろく", memory: "神経衰弱", ito: "価値観ナンバー", gesture: "早押しジェスチャー", homeru: "褒め殺し", ngword: "NGワード", vote: "ぶっちゃけ投票", wolf: "ワードウルフ", pittari: "ピッタリ予想", tilt: "傾けたらアウト", shake: "全力シェイク", stop: "ピタッとストップ", rtap: "ロシアンタップ", yama: "山手線ゲーム", nyok: "たけのこニョッキ", bpass: "爆弾パス", hilo: "ハイ&ロー", reflex: "反射神経バトル", voice: "声デカ選手権", blind: "目隠し当て", pocky: "ポッキーゲーム", tickle: "こしょばし我慢", hug: "ハグタイム当て", quiz: "早押し雑学クイズ", face: "テンション伝言", deko: "おでこ当て", doubt: "ダウト", king: "王様ゲーム", draw: "お絵かき伝言", whack: "ワニワニタップ", aru: "したことある？", hiso: "ひそひそ指名", jiko: "自己紹介ルーレット", icchi: "全員一致ゲーム", door: "20の扉", ogiri: "大喜利", kata: "カタカナ禁止", dotchi: "どっち派？", donohen: "どのへん？", nazo: "なぞの話" };
 const isStage = (sc) => sc in MODE_NAME;
 // 結果画面などの「アホお題・普通・12ターン」。NGワードは地獄度を使わへん
 const modeLine = (g) => modeLine0(g).replace(/・-[^・]*$/, ""); // 案20 まだ1問も終わってへん時は「・-問」を書かへん
-const modeLine0 = (g) => S.medley ? `おまかせメドレー・${S.medley.list.length}ゲーム・${LV[S.level]}` : g.mode === "ngword" ? `NGワード・${LV[S.level]}・アウト${g.pen.reduce((a, b) => a + b, 0)}回` : `${MODE_NAME[g.mode]}・${LV[S.level]}・${g.turn || "-"}${g.mode === "vote" || g.mode === "ito" || g.mode === "pittari" || g.mode === "aru" || g.mode === "hiso" || g.mode === "icchi" || g.mode === "door" || g.mode === "ogiri" ? "問" : g.mode === "kata" ? "人目" : g.mode === "wolf" ? "回戦" : g.mode === "tilt" ? "回挑戦" : ["shake", "stop", "rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "blind", "pocky", "tickle", "hug", "quiz", "face", "deko", "doubt", "draw", "whack", "jiko"].includes(g.mode) ? "回戦" : g.mode === "king" ? "回" : g.mode === "memory" ? "ペア" : g.mode === "gesture" ? "問正解" : g.mode === "homeru" ? "回" : "ターン"}`;
+const modeLine0 = (g) => S.medley ? `おまかせメドレー・${S.medley.list.length}ゲーム・${LV[S.level]}` : g.mode === "ngword" ? `NGワード・${LV[S.level]}・アウト${g.pen.reduce((a, b) => a + b, 0)}回` : `${MODE_NAME[g.mode]}・${LV[S.level]}・${g.turn || "-"}${g.mode === "vote" || g.mode === "ito" || g.mode === "pittari" || g.mode === "aru" || g.mode === "hiso" || g.mode === "icchi" || g.mode === "door" || g.mode === "ogiri" || g.mode === "dotchi" || g.mode === "donohen" || g.mode === "nazo" ? "問" : g.mode === "kata" ? "人目" : g.mode === "wolf" ? "回戦" : g.mode === "tilt" ? "回挑戦" : ["shake", "stop", "rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "blind", "pocky", "tickle", "hug", "quiz", "face", "deko", "doubt", "draw", "whack", "jiko"].includes(g.mode) ? "回戦" : g.mode === "king" ? "回" : g.mode === "memory" ? "ペア" : g.mode === "gesture" ? "問正解" : g.mode === "homeru" ? "回" : "ターン"}`;
 function newGame(mode, again = false) {
   if (!S.carryPen) resumeClear(); // 新しく始めたら「さっきの続きから」は消す（続きからの時は消さへん）
   if (S._med) S._med = false; else S.medley = null; // メドレーから呼ばれた時だけメドレーを続ける
@@ -397,6 +397,9 @@ function newGame(mode, again = false) {
   if (mode === "door") { drInit2(again); render(true); return; }
   if (mode === "ogiri") { ogInit(again); render(true); return; }
   if (mode === "kata") { ktInit(again); render(true); return; }
+  if (mode === "dotchi") { dcInit(again); render(true); return; }
+  if (mode === "donohen") { dhInit(again); render(true); return; }
+  if (mode === "nazo") { nzInit(again); render(true); return; }
   if (mode === "yama") { S.game.doer = -1; S.game.ya = { phase: "intro", round: 0 }; if (again) yaRound(); render(true); return; }
   if (mode === "nyok") { S.game.doer = -1; S.game.ny = { phase: "intro", round: 0 }; if (again) nyRound(); render(true); return; }
   if (mode === "bpass") { S.game.doer = -1; S.game.bp = { phase: "intro", round: 0 }; if (again) bpRound(); render(true); return; }

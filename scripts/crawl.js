@@ -6,7 +6,7 @@ const HTML = 'file://' + path.join(__dirname, '..', 'web-preview', 'noridan.html
 const OUT = process.argv[2] || path.join(require('os').tmpdir(), 'noridan-crawl');
 const only = process.argv[3] ? process.argv[3].split(',') : null;
 const STEPS = +(process.env.STEPS || 60);
-const MODES = ["odai","king","sugoroku","memory","tilt","shake","stop","reflex","voice","rtap","yama","nyok","bpass","deko","whack","ngword","doubt","homeru","gesture","face","draw","wolf","quiz","ito","hilo","pittari","vote","aru","hiso","jiko","ogiri","icchi","door","kata"]; // 12/22 新しい7ゲームも
+const MODES = ["dotchi","donohen","nazo","odai","king","sugoroku","memory","tilt","shake","stop","reflex","voice","rtap","yama","nyok","bpass","deko","whack","ngword","doubt","homeru","gesture","face","draw","wolf","quiz","ito","hilo","pittari","vote","aru","hiso","jiko","ogiri","icchi","door","kata"]; // 12/22 新しい7ゲームも
 fs.mkdirSync(OUT, { recursive: true });
 const AUDIT = () => {
   const r = { small: [], tiny: [], ovf: [], hscroll: document.documentElement.scrollWidth > innerWidth + 1 };

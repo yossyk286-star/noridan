@@ -2873,6 +2873,40 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .kt-log li.ng { opacity: .75; } .kt-log em { color: #e21d27; font-style: normal; font-size: var(--fs-cap); }
 .kt-rank li { display: flex; justify-content: space-between; padding: 8px 12px; border-left: 4px solid var(--mc); margin-bottom: 4px; background: rgba(17,18,20,.06); border-radius: 8px; }
 .og-time { font-size: 24px !important; }
+/* 12/22 前に選んだ新しい遊び：どっち派？・どのへん？・なぞの話 */
+.dc-q.sm, .nz-q.sm { font-size: var(--fs-md) !important; flex: none; }
+.nz-q { font-size: clamp(18px, 5.4vw, 24px); line-height: 1.55; flex: none; }
+.dc-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; }
+.dc-opt { min-height: 96px; border-radius: var(--r-lg); border: 3px solid currentColor; background: transparent; color: var(--card-fg); font-family: var(--display); font-size: clamp(18px, 5.6vw, 26px); line-height: 1.25; padding: 8px; }
+.dc-opt:active { background: color-mix(in srgb, var(--card-fg) 14%, transparent); }
+.dc-bar { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; text-align: left; padding: 8px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--card-fg) 8%, transparent); }
+.dc-bar span { font-weight: 900; }
+.dc-bar b { font-family: var(--display); font-weight: 400; font-size: 22px; }
+.dc-bar i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--card-fg) var(--w), color-mix(in srgb, var(--card-fg) 12%, transparent) var(--w)); }
+.dc-bar small { grid-column: 1 / -1; font-size: var(--fs-cap); opacity: .75; }
+.dc-bar.lo { box-shadow: 0 0 0 2px #e21d27; }
+.dc-bar.lo b { color: #ff5a5a; }
+.dh-ends { display: flex; justify-content: space-between; gap: 12px; font-weight: 900; width: 100%; }
+.dh-ends span:last-child { text-align: right; }
+.dh-meter { position: relative; width: 100%; height: 56px; border-radius: 28px; margin: 4px 0 20px; background: linear-gradient(90deg, #5ab8ff, #f4f4f5 50%, #ff6a3d); box-shadow: inset 0 0 0 2px rgba(17,18,20,.25); }
+.dh-zone { position: absolute; top: 0; bottom: 0; left: var(--l); width: calc(var(--r) - var(--l)); background: rgba(255,210,63,.55); border-left: 2px dashed #111214; border-right: 2px dashed #111214; }
+.dh-pin { position: absolute; top: -6px; bottom: -6px; left: var(--x); width: 4px; margin-left: -2px; border-radius: 2px; background: #111214; }
+.dh-pin.g { background: #e21d27; }
+.dh-pin b { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; font-size: 12px; font-weight: 900; color: var(--card-fg); white-space: nowrap; }
+.dh-pin.t b { top: auto; bottom: 100%; margin: 0 0 2px; }
+.dh-at b { font-family: var(--display); font-weight: 400; font-size: 40px; margin-left: 4px; }
+.dh-range { display: block; width: 100%; }
+.dh-range input { width: 100%; height: 44px; accent-color: #e21d27; -webkit-appearance: auto; appearance: auto; background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; min-height: 0; }
+.dh-step { display: grid; grid-template-columns: repeat(2, 1fr) auto repeat(2, 1fr); gap: 8px; align-items: center; width: 100%; }
+.dh-step button { min-height: 44px; border-radius: var(--r-md); border: 2px solid color-mix(in srgb, var(--card-fg) 35%, transparent); color: var(--card-fg); background: transparent; font-weight: 900; }
+.dh-step b { font-family: var(--display); font-weight: 400; font-size: 32px; min-width: 2.2em; text-align: center; }
+.nz-a { font-weight: 900; line-height: 1.6; padding: 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--card-fg) 10%, transparent); margin: 0; text-align: left; }
+.nz-cover { min-height: 88px; border-radius: var(--r-md); border: 2px dashed color-mix(in srgb, var(--card-fg) 45%, transparent); background: transparent; color: var(--card-fg); font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.nz-cover svg { width: 24px; height: 24px; }
+.nz-clock { font-family: var(--display); font-weight: 400; font-size: 22px; }
+.nz-clock.last10 { color: #e21d27; }
+.nz-hints { margin: 0; padding-left: 1.4em; font-weight: 900; font-size: var(--fs-sm); }
+.dd-ans button small { opacity: .6; margin-left: 2px; }
 /* 案30 遊び終わりのカード */
 .res-h2 small { display: block; font-size: var(--fs-cap); opacity: .7; font-weight: 700; margin-top: 2px; }
 .end-cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 12px; margin: 0 -16px; }
