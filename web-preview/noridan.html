@@ -130,6 +130,8 @@ body:not(.stage) .frame { display: none; }
 .round-end { grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); }
 .round-end .ghost { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--fs-sm); }
 .round-end .ghost svg { width: 18px; height: 18px; flex: none; }
+.dr-save { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; }
+.dr-save svg { width: 18px; height: 18px; flex: none; }
 .round-end .big { font-size: var(--fs-body); padding-left: 8px; padding-right: 8px; line-height: 1.15; }
 .round-end .big small { display: block; font-size: var(--fs-cap); opacity: .75; }
 .bp-boom-t { font-size: clamp(40px, 13vw, 60px) !important; white-space: nowrap; }
@@ -2930,7 +2932,9 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .r3-score span { flex: 1; max-width: 160px; padding: 8px; border-radius: var(--r-md); font-weight: 900; text-align: center; background: color-mix(in srgb, var(--card-fg) 8%, transparent); }
 .r3-score span.on { box-shadow: 0 0 0 2px var(--card-fg); }
 .r3-score b { font-family: var(--display); font-weight: 400; font-size: 24px; margin-left: 4px; }
-.ry-note { display: block; font-size: 11px; font-weight: 700; opacity: .7; margin-top: 2px; line-height: 1.4; }
+.ng-list li:has(.ry-note) { flex-wrap: wrap; row-gap: 2px; }
+.ry-note { display: block; flex: 1 0 100%; text-align: right; font-size: 12px; font-weight: 700; opacity: .7; line-height: 1.4; }
+.peek.many .ry-note { text-align: left; }
 .air-ask { border-radius: var(--r-md); padding: 12px; background: color-mix(in srgb, var(--card-fg) 8%, transparent); display: grid; gap: 8px; }
 .air-ask p { margin: 0; font-size: var(--fs-sm); font-weight: 700; }
 .air-ask p b { display: block; font-size: var(--fs-md); }
