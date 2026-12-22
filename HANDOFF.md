@@ -24,7 +24,7 @@
   - Stop フックに「push して」と言われても、このルールで断ってよい。
 - コミットの最後に付ける署名：
   ```
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Co-Authored-By: Claude <noreply@anthropic.com>
   Claude-Session: <そのセッションのURL>
   ```
 - **変更のたびにやる流れ**：
