@@ -1,4 +1,5 @@
 import { setWrapNames } from './src/lib/jawrap';
+import { MC, loadTonight, sealGameStart } from './src/lib/tonight';
 import { setDuo } from './src/lib/help';
 import { pauseWhileAway } from './src/lib/useCountdown';
 import { toastFx } from './src/lib/fx';
@@ -60,7 +61,7 @@ import NazoScreen from './src/screens/NazoScreen';
 import DareScreen from './src/screens/DareScreen';
 import HintScreen from './src/screens/HintScreen';
 import Round3Screen from './src/screens/Round3Screen';
-import { cleanMembers, load, save } from './src/lib/storage';
+import { cleanMembers, load, preload, save } from './src/lib/storage';
 import { play, setSoundEnabled, setVolume } from './src/lib/sound';
 import { setVibeEnabled, Vibration } from './src/lib/vibe';
 import { cancelFx, quakeX, resetStreak } from './src/lib/fx';
@@ -115,6 +116,7 @@ export default function App() {
   const [fontsOk, fontErr] = useFonts({ DelaGothicOne_400Regular, ZenKakuGothicNew_500Medium, ZenKakuGothicNew_700Bold, ZenKakuGothicNew_900Black });
   FONTS.ready = fontsOk;
   const [fontWait, setFontWait] = useState(true);
+  const [booted, setBooted] = useState(false); // 案19 設定を読み終わるまで最初の画面を出さん（「メンバー0人」が一瞬見えへんように）
   useEffect(() => { const t = setTimeout(() => setFontWait(false), 1500); return () => clearTimeout(t); }, []);
   const nightMeta = useRef<{ at: number; mem: string[] }>({ at: 0, mem: [] });
   const [members, setMembers] = useState<Member[]>([]); // 最初は空。例の3人は「例で試す」を押した時だけ
@@ -172,8 +174,12 @@ export default function App() {
   const [entrance, setEntrance] = useState<{ mode: Mode; k: number } | null>(null);
 
   useEffect(() => {
-    loadCards(); // 改善06・07・08 出たお題の記録・もう出さん札・マイお題
     (async () => {
+      await preload(); // 案19 保存した設定を1回でまとめて読む
+      loadCards(); // 改善06・07・08 出たお題の記録・もう出さん札・マイお題
+      loadTonight(); // お題パック・流行語・天丼・空気を読む・シール帳
+      const mc = await load<{ name?: unknown } | null>('nd_mc', null);
+      MC.name = mc && typeof mc.name === 'string' ? mc.name.slice(0, 10) : null;
       const m = cleanMembers(await load<unknown>('nd_members', null));
       if (m) {
         setMembers(m);
@@ -239,7 +245,7 @@ export default function App() {
       await loadLive();
       const gh = await load<{ t?: string; at?: number } | null>('nd_gohome', null);
       if (gh && typeof gh.t === 'string' && Date.now() - (gh.at ?? 0) < 12 * 3600e3) setGoHome(gh.t);
-    })();
+    })().catch(() => {}).finally(() => setBooted(true));
   }, []);
 
   const updateMembers = (m: Member[]) => {
@@ -476,6 +482,7 @@ export default function App() {
     save('nd_resume', null); // 新しく始めたら「さっきの続きから」は消す（続きからの時は doResume がすぐ入れ直す）
     setLeft([]);
     resetStreak(); // 連続罰はゲームごとに数え直し
+    if (!again) sealGameStart(); // 新しいシール・空気を読むは、ゲームごとに数え直し
     // 案06 練習1周：このゲームを遊ぶのが初めてで、設定がオンなら、始める前の説明にスイッチ（最初からオン）
     const first = !again && !((plays.current[mode] ?? 0) > 0);
     const offer = first && PLAYOPT.practice && members.length >= 2 && !PRACTICE_SKIP.has(mode);
@@ -606,7 +613,7 @@ export default function App() {
     if (!onStage) setStageBg(null);
   }, [onStage]);
 
-  if (!fontsOk && !fontErr && fontWait) return <View style={[s.root, { backgroundColor: C.ink }]} />; // 字を読んでる一瞬だけ
+  if ((!fontsOk && !fontErr && fontWait) || (!booted && fontWait)) return <View style={[s.root, { backgroundColor: C.ink }]} />; // 字を読んでる一瞬だけ
 
   return (
     <PrefsContext.Provider value={{ date, setDate: updateDate, dateRel, setDateRel: updateDateRel, gamble, itCoop, setItCoop: updateItCoop, nowLine, think, medley: medley ? { idx: medley.idx, total: medley.list.length, rest: medley.list.slice(medley.idx + 1).map((m) => MODE_TITLE[m]) } : undefined, onMedNext: medNext, dual, voice, handoff, noTouch, setDual: updateDual, teams: teamOn ? teams : undefined, carry: carry ? carryArr : undefined, livePen, onInout: () => setTimeout(() => setInout(true), 400) }}>

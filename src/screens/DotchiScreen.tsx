@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -80,7 +81,7 @@ export default function DotchiScreen({ members, level, night, onQuit, onSettings
   );
   const decide = (
     <View style={s.row}>
-      <View style={{ flex: 1 }}><BigButton pal={pal} label="説得された！" onPress={() => { setPhase('safe'); play('fanfare'); }} /></View>
+      <View style={{ flex: 1 }}><BigButton pal={pal} label="説得された！" onPress={() => { setPhase('safe'); play('fanfare'); sealHit('dotchi'); }} /></View>
       <View style={{ flex: 1 }}><BigButton pal={pal} danger label="罰ガチャへ" onPress={() => { P.draw(lo); setPhase('batsu'); }} /></View>
     </View>
   );

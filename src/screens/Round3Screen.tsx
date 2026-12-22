@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -141,7 +142,7 @@ export default function Round3Screen({ members, level, night, onQuit, onSettings
           <Note fg={fg}>{[0, 1].map((k) => `${TN(k)}：${pts[k].map((x, j) => (j < round ? x : '-')).join(' / ')}`).join('\n')}</Note>
         </ModeCard>
       );
-      controls = round < 3 ? <BigButton pal={pal} label={`${round + 1}回目へ`} onPress={() => start(round + 1)} /> : <BigButton pal={pal} label="結果を見る" onPress={() => { setPhase('final'); play('fanfare'); }} />;
+      controls = round < 3 ? <BigButton pal={pal} label={`${round + 1}回目へ`} onPress={() => start(round + 1)} /> : <BigButton pal={pal} label="結果を見る" onPress={() => { setPhase('final'); play('fanfare'); sealHit('round3'); }} />;
       break;
     case 'final': {
       const a = sum(0), b = sum(1), lose = a === b ? -1 : a < b ? 0 : 1;

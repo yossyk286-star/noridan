@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { tenAdd } from '../lib/tonight';
 import type React from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -75,6 +76,12 @@ export default function VoteScreen({ members, level, night, onQuit, onSettings, 
   const tie = !duo && !round.runoff && rawTop.length >= 2;
   const top = round.lot != null ? [round.lot] : tie ? [] : rawTop;
   const tally = useVoteCount(counts, phase === 'reveal');
+  // 天丼：一番票が多かった人を、その夜だけ覚える（夜・深夜の質問と2人の時は覚えへん）
+  useEffect(() => {
+    if (phase !== 'reveal' || duo || round.night || round.runoff) return;
+    const most = round.cands.filter((i) => counts[i] === max);
+    if (most.length === 1 && max > 0) tenAdd({ t: 'vote', key: round.q, q: round.q.replace(/^この中で/, '').replace(/[？?]$/, ''), who: most[0], good: round.good });
+  }, [phase, round.no]);
   const ruleTag = (
     <Text style={[s.rule, round.good ? s.ruleGood : s.ruleBad]}>
       {duo

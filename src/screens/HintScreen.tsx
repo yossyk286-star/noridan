@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -137,7 +138,7 @@ export default function HintScreen({ members, level, night, onQuit, onSettings, 
       controls = (
         <View style={s.row}>
           <View style={{ flex: 1 }}><BigButton pal={pal} danger label="外れた" onPress={() => { setOk(false); setPhase('result'); play('buzzer'); }} /></View>
-          <View style={{ flex: 1 }}><BigButton pal={pal} label="当たった！" onPress={() => { setOk(true); setPhase('result'); play('fanfare'); }} /></View>
+          <View style={{ flex: 1 }}><BigButton pal={pal} label="当たった！" onPress={() => { setOk(true); setPhase('result'); play('fanfare'); if (!out.length) sealHit('hint'); }} /></View>
         </View>
       );
       break;

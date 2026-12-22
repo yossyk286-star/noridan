@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { TonightLines } from './TonightBits';
 import batsuJson from '../data/batsu.json';
 const QUIPS: string[] = batsuJson.quip;
 import { isCalm, Plus1, RollNum } from './Motion';
@@ -466,6 +467,7 @@ export function OdaiCard({
         <SegText fit segments={card.segments} underline={ul} style={[styles.cardText, fitSize(card.segments, small, dual ? 0.74 : 1), { color: look.fg }, textGlow]} />
       </View>
       {art && <View style={{ flex: 1 }} />}
+      {!art && !dual && <TonightLines card={card} fg={look.fg} air={/^(アホお題|空気|天丼|平成)/.test(card.kind) || card.kind === '全員参加'} />}
       {!art && foot}
       </Animated.View>
     </Animated.View>

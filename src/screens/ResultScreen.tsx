@@ -24,6 +24,8 @@ import { dateOn, iniFit, initialOf, shuffle } from '../lib/game';
 import { MED_POOL, MODE_CAT, MODE_MIN } from '../lib/medley';
 import { CAT_COLOR, MODE_LIST } from './HomeScreen';
 import { MODE_TITLE } from '../components/ModeParts';
+import { MC, sealsAtResult } from '../lib/tonight';
+import { SealNew } from '../components/TonightBits';
 
 type Props = {
   members: Member[];
@@ -71,7 +73,9 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
     return [first, second].filter((m): m is Mode => !!m);
   });
   const [tip] = useState(() => resultTip(night ?? false));
-  const { voice } = usePrefs();
+  const { voice, medley } = usePrefs();
+  // 案(シール帳) 結果が出たらシールを数える（1回だけ）
+  useState(() => { sealsAtResult({ mode, n: members.length, date: dateOn(members), mc: !!MC.name, night: !!night, medley: !!medley && medley.idx >= medley.total - 1, turns, pen }); return 0; });
   const line = (mode === 'ngword' ? `NGワード・${LEVEL_LABEL[level]}・アウト${turns}回` : `${MODE_LABEL[mode]}・${LEVEL_LABEL[level]}・${turns}${mode === 'vote' || mode === 'ito' || mode === 'pittari' || mode === 'aru' || mode === 'hiso' || mode === 'icchi' || mode === 'door' || mode === 'ogiri' || mode === 'dotchi' || mode === 'donohen' || mode === 'nazo' || mode === 'dare' || mode === 'hint' ? '問' : mode === 'kata' ? '人目' : mode === 'round3' ? '回目' : mode === 'wolf' ? '回戦' : mode === 'tilt' ? '回挑戦' : ['shake', 'stop', 'rtap', 'yama', 'nyok', 'bpass', 'hilo', 'reflex', 'voice', 'blind', 'pocky', 'tickle', 'hug', 'quiz', 'face', 'deko', 'doubt', 'draw', 'whack', 'jiko'].includes(mode) ? '回戦' : mode === 'king' ? '回' : mode === 'memory' ? 'ペア' : mode === 'gesture' ? '問正解' : mode === 'homeru' ? '回' : 'ターン'}`).replace(/・0[^・\d]*$/, ''); // 案20 まだ1問も終わってへん時は書かへん
   // 戦犯の名前がスロットみたいに回って、止まったら揺れて紙吹雪（それまで下の称号やランキングは隠す）
   const slot = top > 0 && members.length > 2; // 2人やとスロットで回しても意味ないので、すぐ出す
@@ -229,6 +233,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
         {extraTop}
       </View>
       <View style={[{ gap: 20 }, !landed && { opacity: 0 }]} pointerEvents={landed ? 'auto' : 'none'}>
+      <SealNew />
 
       {ts.length > 0 && (
         <View style={{ gap: 8 }}>

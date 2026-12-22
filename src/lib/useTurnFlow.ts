@@ -1,4 +1,5 @@
 import { useReducer, useRef } from 'react';
+import { airPass, segText, tenAdd } from './tonight';
 import { Haptics } from './vibe';
 import { CHANCE, DOUBLE, Decks, PASS, PERSONAL, makeCard, nameSeg, othersOf, pick } from './game';
 import { play } from './sound';
@@ -93,6 +94,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
     saved.forEach((i) => st.stats.lucky[i]++);
     const why: Why = st.addReason ?? (st.card.bomb ? 'bomb' : 'out');
     st.gacha.forEach((g) => !g.lucky && penaltyRule(g.i, g.segments));
+    st.gacha.forEach((g) => { if (!g.lucky && !g.practice && !g.night && !g.passed) { const b = segText(g.segments); tenAdd({ t: 'batsu', key: b, b, who: g.i }); } }); // 天丼：罰の中身
     st.add.forEach((k, i) => {
       if (saved.has(i)) return;
       st.pen[i] += k;
@@ -253,6 +255,7 @@ export function useTurnFlow(members: Member[], decks: Decks, onAdvance: () => vo
     /** 夜お題の「無理」。罰なしで次へ */
     pass: rec(() => {
       st.stats.pass[st.doer]++;
+      airPass();
       st.add = new Map();
       afterCard();
     }),

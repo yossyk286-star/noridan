@@ -1,4 +1,5 @@
 import { TOD_COLOR, todNow } from '../lib/live';
+import { MC } from '../lib/tonight';
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { DATE_REL, DATE_RELS, iniFit, initialOf } from '../lib/game';
@@ -159,6 +160,9 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
     setAddMsg('');
     onMembers(members.map((m, k) => (k === i ? { ...m, name: n } : m)));
   };
+  const [mc, setMc] = useState<string | null>(MC.name);
+  useEffect(() => { if (mc !== MC.name) setMc(MC.name); }, [members]); // 起動時の読み込みが後から来た時
+  const setMcName = (x: string | null) => { MC.name = x; setMc(x); save('nd_mc', x ? { name: x } : null); };
   const toggleNg = (i: number) => onMembers(members.map((m, j) => (j === i ? { ...m, ng: !m.ng } : m)));
   // 案09 人ごとのお酒なし（全員なら設定の「お酒なし」と同じ）
   const toggleSo = (i: number) => onMembers(members.map((m, j) => { if (j !== i) return m; const { so, ...rest } = m; return so ? rest : { ...rest, so: true }; }));
@@ -303,6 +307,21 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
                 <Text style={[s.ngText, members[sel].ng && { color: C.ink }]}>{members[sel].ng ? '下ネタ・タッチNG' : '下ネタ・タッチOK'}</Text>
               </Tap>
             )}
+            {members.length >= 3 && (
+              <Tap onPress={() => { const m = members[sel]; const rest = members.filter((_, j) => j !== sel); setOpen(null); onMembers(mc ? [...rest, { name: mc }] : rest); setMcName(m.name); }} style={[s.ng, s.mcBtn]} accessibilityLabel={`${members[sel].name}を司会にする`}>
+                <Text style={s.mcDot}>司</Text>
+                <Text style={s.ngText}>司会にする（番も罰もなし）</Text>
+              </Tap>
+            )}
+          </View>
+        )}
+        {!!mc && (
+          <View style={s.mcChip}>
+            <Text style={s.mcDot}>司</Text>
+            <Text style={[s.ngText, { flex: 1 }]} numberOfLines={2}>{`${mc}は司会（番も罰もなし）`}</Text>
+            <Tap onPress={() => { if (!members.some((m) => m.name === mc)) onMembers([...members, { name: mc }]); setMcName(null); }} style={s.mcBack} accessibilityLabel="司会をメンバーに戻す">
+              <Text style={s.ngText}>メンバーに戻す</Text>
+            </Tap>
           </View>
         )}
         {members.length > 0 && !isExample ? <Text style={s.note}>{night ? '名前を押すと 男/女・お酒なし・下ネタ・タッチNG を選べる（男/女は深夜のペアゲームだけで使う。入れんでもOK）' : '名前を押すと、その人だけ「お酒なし」にできる（飲む罰が出えへん）'}</Text> : null}
@@ -1047,6 +1066,10 @@ const s = StyleSheet.create({
   nightRule: { color: C.muted, fontSize: 14, lineHeight: 22 },
   ghostBtn: { flex: 1, borderWidth: 2, borderColor: 'rgba(244,244,245,0.16)', borderRadius: R.lg, padding: 16, alignItems: 'center', justifyContent: 'center' },
   ghostText: { color: C.paper, fontWeight: '900' },
+  mcBtn: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  mcDot: { width: 24, height: 24, borderRadius: 12, overflow: 'hidden', backgroundColor: '#ffd23f', color: '#111214', textAlign: 'center', lineHeight: 24, fontWeight: '900', fontSize: 13 },
+  mcChip: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, padding: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,244,245,.3)', borderRadius: R.md },
+  mcBack: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
 });
 
 /** 夜モード中のロゴ：ネオン管。たまにチカチカする */

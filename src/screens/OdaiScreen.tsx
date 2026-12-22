@@ -71,7 +71,7 @@ export default function OdaiScreen({ members, level, night, onQuit, onSettings, 
       flow.show(ev.card, who);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     } else {
-      flow.present(decks.odai(level, members, who, night), who, t > 1);
+      flow.present(decks.odai(level, members, who, night, flow.st.stats.pass[who] ?? 0), who, t > 1);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
   };

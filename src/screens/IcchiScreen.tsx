@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -61,7 +62,7 @@ export default function IcchiScreen({ members, level, night, onQuit, onSettings,
       controls = (
         <View style={s.row}>
           <View style={{ flex: 1 }}><BigButton pal={pal} danger label="ずれた" onPress={() => { setSel([]); setPhase('who'); play('buzzer'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); }} /></View>
-          <View style={{ flex: 1 }}><BigButton pal={pal} label="全員そろった！" onPress={() => { const sc = score + 1; setScore(sc); setBest(Math.max(best, sc)); play('pinpon'); newRound(round + 1); }} /></View>
+          <View style={{ flex: 1 }}><BigButton pal={pal} label="全員そろった！" onPress={() => { const sc = score + 1; setScore(sc); sealHit('icchi'); if (sc >= 5) sealHit('icchi5'); setBest(Math.max(best, sc)); play('pinpon'); newRound(round + 1); }} /></View>
         </View>
       );
       break;

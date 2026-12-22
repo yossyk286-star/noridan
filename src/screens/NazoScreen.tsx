@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -121,7 +122,7 @@ export default function NazoScreen({ members, level, night, onQuit, onSettings, 
           <Prog fg={fg}>本当の話</Prog>
           <Text style={[s.a, { color: fg }]}>{it.a}</Text>
           <Text style={[s.lead, { color: fg }]}>当てたのは誰？</Text>
-          <NameTiles members={members} list={others} fg={fg} onPress={(i) => { setWinner(i); setPhase('hit'); play('fanfare'); }} />
+          <NameTiles members={members} list={others} fg={fg} onPress={(i) => { setWinner(i); setPhase('hit'); play('fanfare'); sealHit('nazo'); }} />
         </ModeCard>
       );
       controls = <Outline fg={pal.fg} label="まだ当ててへん" onPress={() => setPhase('ask')} />;

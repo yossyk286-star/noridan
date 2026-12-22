@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
-import { PanResponder, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
+import { Tap } from '../components/Tap';
 import { Text } from '../components/JaText';
 import { Vibration } from '../lib/vibe';
 import Svg, { Path, Rect } from 'react-native-svg';
@@ -97,6 +100,18 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
   const [order, setOrder] = useState<number[]>([]);
   const [word, setWord] = useState('');
   const [chain, setChain] = useState<Step[]>([]);
+  // お絵かきの流れを縦長の1枚にして、共有シートで保存・送る
+  const shot = useRef<View>(null);
+  const [saveMsg, setSaveMsg] = useState('');
+  const saveImage = async () => {
+    try {
+      const uri = await captureRef(shot, { format: 'png', quality: 1 });
+      if (Platform.OS !== 'web' && (await Sharing.isAvailableAsync())) await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'お絵かき伝言' });
+      else setSaveMsg('この端末では保存できへんかった。スクショで撮ってな');
+    } catch {
+      setSaveMsg('画像にできへんかった。スクショで撮ってな');
+    }
+  };
   const [step, setStep] = useState(0);
   /** 戦犯（何人でも。空なら全員セーフ） */
   const [culprits, setCulprits] = useState<number[]>([]);
@@ -222,6 +237,7 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
       card = (
         <ModeCard pal={pal}>
           <ScrollView contentContainerStyle={{ gap: 12, alignItems: 'center' }}>
+            <View ref={shot} collapsable={false} style={{ gap: 12, alignItems: 'center', width: '100%', backgroundColor: pal.cardBg, paddingVertical: 8 }}>
             <Prog fg={fg}>答え合わせ</Prog>
             <Text style={[s.by, { color: fg }]}>お題</Text>
             <Text style={[s.word, { color: fg }]}>{word}</Text>
@@ -232,6 +248,12 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
               </View>
             ))}
             {same && <Text style={[s.verdict, { color: '#1f9d55' }]}>完璧！</Text>}
+            <Text style={[s.by, { color: fg, opacity: 0.5 }]}>ノリダン・お絵かき伝言</Text>
+            </View>
+            <Tap style={[s.saveBtn, { borderColor: fg }]} onPress={saveImage} accessibilityLabel="絵を1枚の画像にして保存・共有">
+              <Text style={[s.saveText, { color: fg }]}>画像にして保存</Text>
+            </Tap>
+            {!!saveMsg && <Text style={[s.by, { color: fg }]}>{saveMsg}</Text>}
           </ScrollView>
         </ModeCard>
       );
@@ -297,6 +319,8 @@ export default function DrawScreen({ members, level, night, onQuit, onSettings, 
 }
 
 const s = StyleSheet.create({
+  saveBtn: { minHeight: 44, paddingHorizontal: 20, borderWidth: 2, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
+  saveText: { fontWeight: '900', fontSize: 15 },
   src: { fontSize: 16, fontWeight: '900', textAlign: 'center' },
   canvas: { width: '100%', aspectRatio: 1, borderRadius: R.md, overflow: 'hidden', backgroundColor: '#fff' },
   time: { fontSize: 14, fontWeight: '900', textAlign: 'center' },

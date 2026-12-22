@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { segText, tenAdd } from '../lib/tonight';
 import type React from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Text } from './JaText';
@@ -47,6 +48,7 @@ export function usePenalty(members: Member[], level: Level, night: Night, why: W
       else {
         np[x.i] += x.n;
         stats.why[x.i][why] = (stats.why[x.i][why] ?? 0) + x.n;
+        if (!x.practice && !x.night && !x.passed) { const b = segText(x.segments); tenAdd({ t: 'batsu', key: b, b, who: x.i }); } // 天丼：罰の中身
       }
     });
     setPen(np);

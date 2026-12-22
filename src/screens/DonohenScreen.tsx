@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -115,7 +116,7 @@ export default function DonohenScreen({ members, level, night, onQuit, onSetting
           <Note fg={fg}>{`メーターを押すと針が動く。みんなで相談して合わせてな。${members[H].name}はしゃべったらアカン`}</Note>
         </ModeCard>
       );
-      controls = <BigButton pal={pal} label="これで決定" onPress={() => { setPhase('result'); if (diff <= WIN) { play('fanfare'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } else play('buzzer'); }} />;
+      controls = <BigButton pal={pal} label="これで決定" onPress={() => { setPhase('result'); if (diff <= 3) sealHit('donohen'); if (diff <= WIN) { play('fanfare'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } else play('buzzer'); }} />;
       break;
     case 'result':
       card = (

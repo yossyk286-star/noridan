@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit, tenAdd } from '../lib/tonight';
 import type React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -33,6 +34,7 @@ export default function KingScreen({ members, level, night, onQuit, onSettings, 
   const [round, setRound] = useState(0);
   const [k, setK] = useState(0);
   const [king, setKing] = useState(0);
+  const kingCnt = useRef<Record<number, number>>({});
   const [num, setNum] = useState<number[]>(() => Array(n).fill(0));
   const [cmd, setCmd] = useState<Cmd | null>(null);
   const [refuse, setRefuse] = useState<number[]>([]);
@@ -143,7 +145,7 @@ export default function KingScreen({ members, level, night, onQuit, onSettings, 
             <Outline label="別の命令" fg={pal.fg} onPress={() => pickCmd()} style={{ flex: 1 }} />
             <Outline label={cmd ? '自分で考える' : 'おすすめを出す'} fg={pal.fg} onPress={() => (cmd ? setCmd(null) : pickCmd())} style={{ flex: 1 }} />
           </View>
-          <BigButton pal={pal} label="番号を公開" onPress={() => { setPhase('open'); setTurns((t) => t + 1); play('pop'); }} />
+          <BigButton pal={pal} label="番号を公開" onPress={() => { setPhase('open'); setTurns((t) => t + 1); play('pop'); if (cmd && cmd.kind === 'normal') tenAdd({ t: 'king', key: cmd.tpl, c: cmd.tpl.replaceAll('{A}', '番号の人').replaceAll('{B}', 'もう1人') }); kingCnt.current[king] = (kingCnt.current[king] || 0) + 1; if (kingCnt.current[king] >= 3) sealHit('king3'); }} />
         </View>
       );
       break;

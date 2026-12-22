@@ -13,6 +13,8 @@ import type { Level, Night } from '../types';
 import { GoHome } from './Extras';
 import { LiveSettings } from './Live';
 import { CardSettings } from './CardSettings';
+import { SealBook, TonightPacks, TonightRules } from './TonightBits';
+import { SEALS } from '../lib/tonight';
 import { useClockHold } from '../lib/useCountdown';
 
 type Props = {
@@ -164,9 +166,10 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
             <Toggle label="お酒なし（全員）" sub="「飲む」罰やお題を出さへん。1人だけならメンバーの名前を押す" on={sober} onPress={() => onSober(!sober)} />
             <Toggle label="お題の読み上げ" sub="札が出たら声で読む（爆弾の中身は読まへん）" on={voice} onPress={() => onVoice(!voice)} />
             <Text style={s.sec}>まとまりごと</Text>
-            <Group title="遊びのルール" count={9} sub="ダブルチャンス・練習1周・もうひと押し・古今東西・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム">
+            <Group title="遊びのルール" count={11} sub="ダブルチャンス・練習1周・もうひと押し・古今東西・天丼・空気を読む・体に触るのなし・パス券・駆け引き・帰る時間・お水タイム">
               <Toggle label="ダブルチャンス" sub="お題の前にたまに「ダブルチャンスに挑戦するか？」が出る" on={dblOn} onPress={() => onDbl(!dblOn)} />
               <Toggle label="古今東西" sub="お題に「古今東西」「山手線ゲーム」の札を出す" on={kokon} onPress={() => onKokon(!kokon)} />
+              <TonightRules Toggle={Toggle} />
               <Toggle label="駆け引きあり" sub="ハイ&ローで降りられる・ロシアンタップで1回パス" on={gamble} onPress={() => onGamble(!gamble)} />
               <Toggle label="体に触るのなし" sub="くすぐり・ハグ・肩もみ系の罰と命令を出さへん" on={noTouch} onPress={() => onNoTouch(!noTouch)} />
               <Toggle label="初めてのゲームは練習1周" sub="初めて遊ぶゲームは、最初の1周（1回戦）を罰なしの練習にする" on={practice} onPress={() => onPractice(!practice)} />
@@ -175,8 +178,12 @@ export default function SettingsSheet({ visible, sound, vol, vibe, onVol, onVibe
               <GoHome time={goHome} onChange={onGoHome} />
               <Toggle label="お水タイム" sub="30分ごとに「全員お水をひと口」のお知らせ" on={water} onPress={() => onWater(!water)} />
             </Group>
-            <Group title="お題と罰の札" count={4} sub="マイお題・マイ罰・もう出さん札・出たお題の記録">
+            <Group title="お題と罰の札" count={8} sub="平成パック・流行語・マイお題・マイ罰・もう出さん札・出たお題の記録">
+              <TonightPacks Toggle={Toggle} />
               <CardSettings />
+            </Group>
+            <Group title="シール帳" count={SEALS.length} sub="遊ぶと集まるシール。このスマホの中だけ">
+              <SealBook />
             </Group>
             <Group title="演出" count={6} sub="実況・入場・伏せて出す・振ってガチャ・カメラ・メーター">
               <LiveSettings Toggle={Toggle} hideHead />

@@ -15,6 +15,7 @@ import duoJson from '../data/duo.json';
 import oshiJson from '../data/oshi.json';
 import { LEVEL_LABEL } from '../theme';
 import { load, save } from './storage';
+import { HEISEI, PACK_NAME, RYUKO, TN, airLevel, packOn, tenTake } from './tonight';
 import type { Card, Cell, GameEvent, GachaItem, Level, Member, Night, Rule, Segment } from '../types';
 
 export const BOARD = boardJson as Cell[];
@@ -493,8 +494,9 @@ export class Decks {
     return this.draw(key, list, (t) => t, n, who);
   }
 
-  odai(level: Level, members: Member[], p: number, night: Night = false): Card {
+  odai(level0: Level, members: Member[], p: number, night: Night = false, passCount = 0): Card {
     const n = members.length;
+    let level = level0;
     // 夜は3回に1回くらい、深夜は毎回下ネタ（NGの人の番だけ普通のお題）
     const shinya = night === 'shinya' && ALLOW_SHINYA;
     const rate = shinya ? 1 : CHANCE.yoru;
@@ -506,8 +508,22 @@ export class Decks {
         if (tpl && canYoru(tpl, members, p)) return makeCard(deep ? '深夜お題' : '夜お題', tpl, members, p, { noNg: true, yoru: true, shinya });
       }
     }
+    // 天丼：その夜のネタがもう1回（初めまして・デートはほめる投票だけ）
+    if (!(night === 'shinya')) {
+      const td = tenTake(members, p, { shy: CONTENT.shy || dateOn(members), sober: CONTENT.sober, drinkNg: SOBER_NG });
+      if (td && usable(td, n)) return makeCard('天丼', td, members, p, { tendon: true });
+    }
+    // 空気を読む：パスが続いたらゆるめ・盛り上がってたら地獄をまぜる
+    level = airLevel(level0, passCount >= 2, CONTENT.shy || dateOn(members));
     // デートモード：2人用のお題（全員参加はなし）
     if (dateOn(members)) return makeCard(`${(DATE_REL[DATE.rel] ?? DATE_REL.first).label}・${LEVEL_LABEL[level]}`, this.str(`date_${DATE.rel}_${level}`, datePool(level), n, p)!, members, p);
+    // 平成パック：オンのパックから4枚に1枚くらい
+    const packs = packOn();
+    if (packs.length && Math.random() < 0.25) {
+      const k = packs[Math.floor(Math.random() * packs.length)];
+      const t = this.str('heisei_' + k, HEISEI[k], n, p);
+      if (t) return makeCard(PACK_NAME[k], t, members, p);
+    }
     if (!(CARDS.myMix === 'only' && CARDS.myOdai.length) && Math.random() < CHANCE.minna) { // マイだけの時は全員参加の札も出さへん
       const t = this.str('minna', odai.minna, n, p);
       if (t) return makeCard('全員参加', t, members, p, { solo: false });
@@ -539,6 +555,9 @@ export class Decks {
     const shinya = this.night === 'shinya' && ALLOW_SHINYA;
     if (this.night && member && !member.ng && Math.random() < (shinya ? 0.5 : 0.3)) key = shinya && Math.random() < 0.6 ? 'shinya' : 'yoru';
     const words = ngwords.words as Record<string, string[]>;
+    if (TN.ryuko && key === this.level && Math.random() < 0.3) { // 流行語NG：今年の流行語をまぜる
+      for (let k = 0; k < 10; k++) { const w = this.str('ngw_ryuko', RYUKO.list.map((x) => x[0]), 99); if (w && !exclude.includes(w)) return w; }
+    }
     for (let k = 0; k < 50; k++) {
       const w = this.str('ngw_' + key, words[key], 99);
       if (w && !exclude.includes(w)) return w;

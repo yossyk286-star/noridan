@@ -17,7 +17,7 @@ function packOdai(p) {
   return t ? makeCard(PACK_NAME[k], t, p) : null;
 }
 const RYUKO = new Map(DATA.ryuko.list);
-const ryukoNote = (w) => (RYUKO.has(w) ? `<small class="ry-note">${DATA.ryuko.year}の流行語：${esc(RYUKO.get(w))}</small>` : "");
+const ryukoNote = (w) => (RYUKO.has(w) ? `<small class="ry-note">${DATA.ryuko.year}年の流行語：${esc(RYUKO.get(w))}</small>` : "");
 
 // ===== 天丼 =====
 // その夜に起きたこと（投票で選ばれた人・王様の命令・罰の中身）を覚えといて、あとのアホお題に10枚に1枚くらいまぜる。同じネタは1回だけ

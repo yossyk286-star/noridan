@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -104,7 +105,7 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`答えは「${word}」`}</Prog>
           <Text style={[s.lead, { color: fg }]}>当てたのは誰？</Text>
-          <NameTiles members={members} list={members.map((_, i) => i).filter((i) => i !== H)} fg={fg} onPress={(i) => { setWinner(i); setPhase('hit'); play('fanfare'); }} />
+          <NameTiles members={members} list={members.map((_, i) => i).filter((i) => i !== H)} fg={fg} onPress={(i) => { setWinner(i); setPhase('hit'); play('fanfare'); sealHit('door'); }} />
           <Note fg={fg}>{`${log.length}回目で当てた`}</Note>
         </ModeCard>
       );

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { RYUKO, ryukoNote } from '../lib/tonight';
 import { PRACTICE, PRACTICE_TURN, iniFit, initialOf } from '../lib/game';
 import { Switch } from './Motion';
 import React from 'react';
@@ -379,6 +380,7 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
             <View key={j} style={[s.wordCell, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.07) }]}>
               <Text style={[s.wordName, { color: fg, fontSize: 12 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
               <Text style={[s.word, { color: fg, fontSize: 16 }]} numberOfLines={2}>{words[j]}</Text>
+              {!!ryukoNote(words[j]) && <Text style={{ color: fg, opacity: 0.7, fontSize: 11, fontWeight: '700' }} numberOfLines={2}>{`${RYUKO.year}年の流行語`}</Text>}
             </View>
           ),
         )}
@@ -391,7 +393,10 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
         j === skip ? null : (
           <View key={j} style={[s.wordRow, big && { paddingVertical: 20 }, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.07) }]}>
             <Text style={[s.wordName, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
-            <Text style={[s.word, big && { fontSize: 32 }, { color: fg, flexShrink: 1, textAlign: 'right' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{words[j]}</Text>
+            <View style={{ flexShrink: 1, alignItems: 'flex-end' }}>
+              <Text style={[s.word, big && { fontSize: 32 }, { color: fg, textAlign: 'right' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{words[j]}</Text>
+              {!!ryukoNote(words[j]) && <Text style={{ color: fg, opacity: 0.7, fontSize: 12, fontWeight: '700', textAlign: 'right' }}>{`${RYUKO.year}年の流行語：${ryukoNote(words[j])}`}</Text>}
+            </View>
           </View>
         ),
       )}

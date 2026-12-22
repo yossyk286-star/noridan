@@ -1,7 +1,10 @@
 import * as StoreReview from 'expo-store-review';
 import { load, save } from './storage';
 
-const VER = '0.1.0';
+import appJson from '../../app.json';
+
+/** 案19 版は app.json から（版を上げたら、また星のお願いを出せる） */
+const VER = String(appJson.expo.version);
 const DAY = 24 * 60 * 60 * 1000;
 
 /** 初めて開いた日を覚えとく（アプリ起動時に1回呼ぶ） */

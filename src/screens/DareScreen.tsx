@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sealHit } from '../lib/tonight';
 import type React from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../components/JaText';
@@ -54,7 +55,7 @@ export default function DareScreen({ members, level, night, onQuit, onSettings, 
   };
   const judge = (v: 'all' | 'some' | 'none') => {
     const w = order[r];
-    if (v === 'all') { setCaught((c) => [...c, w]); play('buzzer'); } else if (v === 'none') { setKing((c) => [...c, w]); play('fanfare'); } else play('pop');
+    if (v === 'all') { setCaught((c) => [...c, w]); play('buzzer'); } else if (v === 'none') { sealHit('dare'); setKing((c) => [...c, w]); play('fanfare'); } else play('pop');
     setShown(false);
     if (r + 1 >= n) setPhase('end'); else setR(r + 1);
   };

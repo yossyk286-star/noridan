@@ -14,6 +14,8 @@ export type Card = {
   shinya?: boolean;
   segments: Segment[];
   alert?: boolean;
+  /** 天丼の札（その夜のネタがもう1回） */
+  tendon?: boolean;
   /** 元のお題。リベンジで人を入れ替えるときに使う */
   tpl?: string;
   /** その人がやるお題か（リベンジ・ダブルアップの対象） */
