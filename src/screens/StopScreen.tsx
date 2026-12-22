@@ -286,7 +286,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: fg }]}>{x.over ? '×' : r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
               <Text style={[s.v, { color: fg }]}>{num(x.v)}</Text>
               <Text style={[s.d, { color: col }]} numberOfLines={1}>{diffText(x)}</Text>
             </View>,
@@ -295,7 +295,7 @@ export default function StopScreen({ members, level, night, onQuit, onSettings, 
         {wait.map((i) => (
           <View key={i} style={[s.row, { opacity: 0.4 }]}>
             <Text style={[s.rk, { color: fg }]}>-</Text>
-            <Text style={[s.nm, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
+            <Text style={[s.nm, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
             <Text style={[s.v, { color: fg }]} />
             <Text style={[s.d, { color: fg }]}>?</Text>
           </View>

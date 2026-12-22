@@ -222,6 +222,8 @@ const CROWN = `<svg class="crown" viewBox="0 0 24 16" aria-label="罰が一番�
 // 大きく見せる1語の文字サイズ（長い言葉ほど小さく、札からはみ出さんように）
 const wordSize = (t, big = 46) => { const n = [...t].length; const v = n <= 4 ? big : n <= 6 ? big * 0.8 : n <= 8 ? big * 0.64 : n <= 10 ? big * 0.54 : big * 0.46; return `font-size:clamp(${Math.round(v * 0.6)}px, ${(v / 4).toFixed(1)}vw, ${Math.round(v)}px)`; };
 // 案44 おでこ当て：言葉を札の横いっぱいまで（文字数に合わせて自動）
+// 12/22 1つの言葉の大きい字（カタカナ禁止・20の扉）：札の幅に1行で入る大きさまで小さくする（「マッチングアプ／リ」にならんように）。うんと長い時だけ2行
+const ddFit = (t) => { const n = Math.max(1, [...String(t)].length); return n <= 4 ? "" : `font-size:max(24px, min(52px, 11vw, calc((100vw - 112px) / ${n})))`; };
 const fitWord = (t) => { const n = Math.max(2, [...t].length); return `font-size:min(${(80 / n).toFixed(1)}vw, ${Math.round(340 / n)}px, 30vw);white-space:nowrap;line-height:1.1`; };
 // 長押ししてる間だけ中身が見える目隠し（スマホを渡して1人だけ見る画面用）
 // 案48 札のどこを押しても見える（押してる間だけ）。説明の文は「カードのどこ押してもOK」の下に置く
@@ -444,15 +446,15 @@ function vModeTabs() {
     <div class="mode-list ${tabFx ? "tiles-in" : ""}">${shown.map(card).join("")}</div>${shown.length && shown.every((x) => (x.min && S.members.length < x.min) || (x.ok && okN < x.ok)) ? vEmpty("none", "この人数で遊べるのがない", `あと${Math.min(...shown.map((x) => Math.max((x.min || 2) - S.members.length, x.ok ? x.ok - okN : 0)))}人入れるか、ほかのタブを見てな`, `<button class="ghost" data-act="modeTab" data-v="all">すべてを見る</button>`) : ""}`;
 }
 
-// 改善09 その日最初にゲームを選ぶ時だけ「今日は飲む？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる）
+// 改善09 その日最初にゲームを選ぶ時だけ「罰はどうする？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる）。12/22 前は「今日は飲む？」。審査で最初に目に入る字なので罰の選び方として聞く
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 function vDrinkAsk() {
   if (store.get("nd_drinkday", "") === todayKey()) return "";
-  return `<section class="drink-ask" aria-label="今日は飲む？">
-    <p class="h2">今日は飲む？</p>
+  return `<section class="drink-ask" aria-label="罰はどうする？">
+    <p class="h2">罰はどうする？</p>
     <div class="row2">
-      <button data-act="drinkPick" data-v="yes"><b>お酒あり</b><small>罰に「ひと口」も出る（ソフドリOK）</small></button>
-      <button data-act="drinkPick" data-v="no"><b>お酒なし</b><small>飲む罰・お題は出えへん</small></button>
+      <button data-act="drinkPick" data-v="yes"><b>ひと口もあり</b><small>ソフドリOK</small></button>
+      <button data-act="drinkPick" data-v="no"><b>飲まへん罰だけ</b><small>飲む罰なし</small></button>
     </div>
     <p class="note">あとで設定の「お酒なし」で変えられる</p>
   </section>`;
@@ -667,7 +669,7 @@ function nextText(base) {
   if (!g.add.size && mustPick(g.card?.tpl)) return `${penHead(g.card.tpl).replace(/は？$/, "")}を選んで`;
   if (!g.add.size) return `${clearText(g.card?.tpl) || "アウトなし"}・${base}`;
   const names = [...g.add.keys()].map((i) => esc(S.members[i].name));
-  return names.length > 2 ? `${names.length}人に罰・${base}<small class="big-who">${names.join("・")}</small>` : `${names.join("・")}に罰・${base}`;
+  return names.length > 2 ? `${names.length}人に罰・${base}<small class="big-who">${names.map((x) => `<span class="nw">${x}</span>`).join("・")}</small>` : `${names.join("・")}に罰・${base}`;
 }
 
 function vControls() {
@@ -1219,7 +1221,7 @@ function vHandoff(i, left, right, btn) {
 const NG_MIN = [3, 5, 10, 15, 0];
 const mName = (i) => esc(S.members[i].name);
 // 改善03 下のボタンで3人以上に罰の時は「3人に罰ガチャ」を大きく、名前は2行目に小さく（字が切れへんように）
-const penWho = (list, tail, pre = "") => list.length >= 3 ? `${pre}${list.length}人に${tail}<small class="big-who">${list.map(mName).join("・")}</small>` : `${pre}${list.map(mName).join("・")}に${tail}`;
+const penWho = (list, tail, pre = "") => list.length >= 3 ? `${pre}${list.length}人に${tail}<small class="big-who">${list.map((i) => `<span class="nw">${mName(i)}</span>`).join("・")}</small>` : `${pre}${list.map(mName).join("・")}に${tail}`;
 const bigWho = (i, sub) => `<div class="hand-who" style="--mc:${colorOf(i)}"><span class="hand-dot">${ini(i)}</span><b>${mName(i)}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
 function ngWordsFor(viewer) {
   const ng = S.game.ng;
@@ -1268,7 +1270,7 @@ function vNgCard() {
     case "over": return `<div class="odai mode-card center" id="card">
       <p class="ng-timer">0:00</p>
       <p class="ng-lead">タイムアップ！</p>
-      <p class="hand-note">最後に<b>自分のNGワード当てタイム</b>。<br>自分のワードを当てたら勝ち、外したら罰</p>
+      <p class="hand-note">最後に<b>自分のNGワード当てタイム。</b><br>自分のワードを当てたら勝ち、外したら罰</p>
     </div>`;
     // タイムアップ後：1人ずつ自分のワードを当てる。当てたら勝ち、外したら罰
     case "guess": return `<div class="odai mode-card center" id="card">
@@ -1787,7 +1789,7 @@ function vNyok() {
     }).join("")}</div>`;
   };
   if (ny.phase === "hand") {
-    const card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${ny.round}回戦</p>${tableArt(S.members.length)}${zones(false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分に近い角に指を置いて待つ</b>。<br>「1ニョッキ！」と言いながら押す</p></div>`;
+    const card = `<div class="odai mode-card center board-card" id="card"><p class="prog">第${ny.round}回戦</p>${tableArt(S.members.length)}${zones(false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分に近い角に指を置いて待つ。</b><br>「1ニョッキ！」と言いながら押す</p></div>`;
     return stageWrap(card, `<button class="big" data-act="nyGo">準備OK</button>`);
   }
   if (ny.phase === "play") {
@@ -2179,7 +2181,7 @@ function vReflexMulti() {
   const head = `第${rf.round}回戦${many ? `・${rf.h + 1}組目（全${rf.heats.length}組）` : ""}`;
   let card, controls;
   if (rf.phase === "mhand") {
-    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">${head}</p><p class="ng-lead">${heat.map(mName).join("・")}</p>${tableArt(S.members.length)}${rfZones(heat, false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分に近い角に指を置いて待つ</b>。<br>緑になる前に触ったらフライング</p></div>`;
+    card = `<div class="odai mode-card center board-card" id="card"><p class="prog">${head}</p><p class="ng-lead">${heat.map(mName).join("・")}</p>${tableArt(S.members.length)}${rfZones(heat, false)}<p class="hand-note">スマホを真ん中に置いて、<b>自分に近い角に指を置いて待つ。</b><br>緑になる前に触ったらフライング</p></div>`;
     controls = `<button class="big" data-act="rfGo">準備OK</button>`;
   } else if (rf.phase === "mwait") {
     card = `<div class="odai mode-card center rf-play rf-multi" id="card"><div class="rf-box ${rf.color} multi" id="rfBox">${rfZones(heat, true)}<b class="rf-label">${rfLabel(rf.color)}</b></div></div>`;
@@ -2196,7 +2198,7 @@ function vReflexMulti() {
 // 声デカ選手権
 function vVoice() {
   const g = S.game, vc = g.vc, n = S.members.length;
-  if (vc.phase === "intro") return vIntroStage("voice", { extra: `${lvBox(S.level === "jigoku" ? "一番小さい人の罰が2倍" : "一番小さい人が罰", false)}<div class="med-n sg-size" role="group" aria-label="声の出し方"><button data-act="vcQuiet" data-v="0" aria-pressed="${!S.vcQuiet}">叫ぶ<small>全力で大声</small></button><button data-act="vcQuiet" data-v="1" aria-pressed="${S.vcQuiet}">小声版<small>居酒屋・個室向け。ささやきでOK</small></button></div><p class="how-note">次にマイクの許可を聞かれるので「許可」を押してな。録音はせえへん（大きさを測るだけ）</p>`, btn: "スタート", act: "vcStart" });
+  if (vc.phase === "intro") return vIntroStage("voice", { extra: `${lvBox(S.level === "jigoku" ? "一番小さい人の罰が2倍" : "一番小さい人が罰", false)}<div class="med-n sg-size" role="group" aria-label="声の出し方"><button data-act="vcQuiet" data-v="0" aria-pressed="${!S.vcQuiet}">叫ぶ<small>全力で大声</small></button><button data-act="vcQuiet" data-v="1" aria-pressed="${S.vcQuiet}">小声版<small>お店や個室で。ささやき声でOK</small></button></div><p class="how-note">次にマイクの許可を聞かれるので「許可」を押してな。録音はせえへん（大きさを測るだけ）</p>`, btn: "スタート", act: "vcStart" });
   if (vc.phase === "batsu") return stageWrap(vCard(), roundEnd("vcAccept", true));
   const rows = () => { const idx = S.members.map((_, i) => i), lose = vc.phase === "rank" ? vc.losers : []; return [...idx.filter((i) => vc.res[i] != null).sort((a, b) => vc.res[b] - vc.res[a]).map((i) => ({ i, v: vc.res[i], bad: lose.includes(i) })), ...idx.filter((i) => vc.res[i] == null).map((i) => ({ i, v: "?", wait: true }))]; };
   let card, controls;
@@ -2858,7 +2860,7 @@ const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6,
 const dieFace = (n) => (n ? Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[n].includes(k) ? "on" : ""}"></i>`).join("") : `<em>?</em>`);
 function vSugo() {
   const g = S.game;
-  if (g.intro) return vIntroStage("sugoroku", { tag: `${GOAL}マス`, extra: lvBox("", false) + `<div class="med-n sg-size" role="group" aria-label="盤の長さ"><button data-act="sgMini" data-v="0" aria-pressed="${!S.sgMini}">ふつう<small>30マス</small></button><button data-act="sgMini" data-v="1" aria-pressed="${S.sgMini}">ミニ<small>20マス・15分くらい</small></button></div>`, btn: `${mName(0)}からスタート`, act: "introGo" });
+  if (g.intro) return vIntroStage("sugoroku", { tag: `${GOAL}マス`, extra: lvBox("", false) + `<div class="med-n sg-size" role="group" aria-label="盤の長さ"><button data-act="sgMini" data-v="0" aria-pressed="${!S.sgMini}">ふつう<small>30マス</small></button><button data-act="sgMini" data-v="1" aria-pressed="${S.sgMini}">ミニ<small>20マス・約15分</small></button></div>`, btn: `${mName(0)}からスタート`, act: "introGo" });
   const busy = g.rolling || g.hopping;
   const sheet = g.rolled && !g.hopping;
   const label = g.rolling ? "コロコロ…" : g.hopping ? `${g.die}マス進む！` : g.skip[g.cur] ? "1回休み（タップで確認）" : "タップで振る";
@@ -3244,7 +3246,7 @@ function render(anim) {
     S.dealT = setTimeout(() => document.body.classList.remove("dealing"), 1100); // 渡す人の押しまちがい防止
     if (dealGhost) { document.body.appendChild(dealGhost); setTimeout(() => dealGhost.remove(), 600); }
   }
-  jaWrap(app);
+  jaWrap(app); fitNames(app);
   rvSetup(anim);
   drSetup();
   if (moved) { app.classList.remove("enter-fwd", "enter-back"); void app.offsetWidth; app.classList.add("enter-" + dir); window.scrollTo(0, 0); if (mvFrom && S.navFrom === "home" + 2 && key !== "home2" && dir === "fwd") mvExpand("fwd"); else if (mvFrom && key === "home2" && dir === "back") { mvExpand("back"); mvFrom = null; } }
@@ -3256,7 +3258,7 @@ function render(anim) {
     const reopen = kind === "sheet" && overlay._kind !== "sheet";
     paint(overlay, html, !!kind && overlay._kind === kind); overlay._kind = kind;
     if (reopen && S.sheetY) { const sh = overlay.querySelector(".sheet"); if (sh) sh.scrollTop = S.sheetY; } } // 設定を開き直した時も、前に触ってた所から
-  jaWrap(overlay);
+  jaWrap(overlay); fitNames(overlay);
   if (onStage) { fixHeight(); fitCard(); fitIntro(); if (sc === "sugoroku") sgFit(); }
   if (anim) { window.scrollTo(0, 0); cue(); if (S.gIntro) { clearTimeout(S.speakT); S.speakT = setTimeout(speakNow, GACHA_T * 1000); } else speakNow(); postFx(); }
   if (!onStage && sc !== "result") stopSpeak();
@@ -3307,15 +3309,32 @@ function jaMerge(parts, cap) {
     r.push(p);
   }
   while (r.length > 1 && vis(r[r.length - 1]) <= 3 && !/[、。]$/.test(r[r.length - 2]) && r[r.length - 2].length + r[r.length - 1].length <= cap) r.splice(r.length - 2, 2, r[r.length - 2] + r[r.length - 1]);
-  // 1行に入らんほど長い切れ端は、漢字・カナの後ろの助詞のところで割る（途中で「方|向音痴」と割れるより読みやすい）
+  // 1行に入らんほど長い切れ端は、行に入る長さで割る。割る所は「助詞の後ろ」「カタカナ→ひらがな」「ひらがな→漢字・カタカナ」の変わり目か「閉じかっこの後ろ」（漢字→ひらがなは、後ろにひらがなが3字以上続く時だけ「無視／したことある」。「言／う」「変／わる」にはせえへん）。
+  // 「？」「。」「」」・小さい字・のばし棒の前と、最後の1字の前では割らへん（12/22「なのは／？」「マッチングアプ／リ」の直し）
   const fin = [];
+  const ok = (p, i) => i >= 2 && p.length - i >= 2 && !/[、。，．？！?!」』）〕…ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]/.test(p[i]) &&
+    ((/[をにがはでともへの]/.test(p[i - 1]) && /[一-龥ァ-ヶー0-9A-Za-z]/.test(p[i - 2])) || (/[ァ-ヶー]/.test(p[i - 1]) && /[ぁ-ゖ]/.test(p[i])) || (/[ぁ-ゖ]/.test(p[i - 1]) && /[一-龥ァ-ヶ]/.test(p[i])) || (/[一-龥]/.test(p[i - 1]) && /^[ぁ-ゖ]{3}/.test(p.slice(i))) || /[」』）]/.test(p[i - 1]));
   for (const p of r) {
     if (p.length <= cap) { fin.push(p); continue; }
-    let st = 0;
-    for (let i = 1; i < p.length - 2; i++) if (/[をにがはでともの]/.test(p[i]) && /[一-龥ァ-ヶー0-9A-Za-z]/.test(p[i - 1]) && /[一-龥ァ-ヶ0-9A-Za-z「]/.test(p[i + 1]) && i + 1 - st >= 3) { fin.push(p.slice(st, i + 1)); st = i + 1; }
+    let st = 0, cand = -1;
+    for (let i = 1; i <= p.length; i++) {
+      if (i < p.length && i > st && ok(p, i)) cand = i;
+      if (i - st > cap && cand > st) { fin.push(p.slice(st, cand)); st = cand; cand = -1; }
+    }
     fin.push(p.slice(st));
   }
   return fin;
+}
+// 12/22 名前の札・チップで長い名前が「けんた…」と切れる時は、まず字を小さくして入れる（12pxまで。それでも入らん時だけ…）
+const FIT_SEL = ".pen-tile .nm, .vc-name, .sk-nm, .roul-chip b, .who b, .meta .kind, .mem-chip .mc-name";
+function fitNames(root) {
+  if (!root) return;
+  for (const el of root.querySelectorAll(FIT_SEL)) {
+    if (el.style.fontSize) el.style.fontSize = "";
+    if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 1) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    el.style.fontSize = Math.max(12, Math.floor(fs * el.clientWidth / el.scrollWidth * 10) / 10) + "px";
+  }
 }
 const WRAP_MEMO = new Map();
 function jaWrap(root) {
@@ -3331,8 +3350,13 @@ function jaWrap(root) {
   for (const [blk, nodes] of blocks) {
     const S = nodes.map((t) => t.nodeValue).join("");
     if (S.length < 7) continue;
-    const fs = parseFloat(getComputedStyle(blk).fontSize) || 16, cw = blk.clientWidth;
-    const cap = cw > 0 ? Math.max(4, Math.floor(cw / fs)) : 99;   // 1行に入る文字数の目安
+    // 12/22 字の大きさは中の字（<b>や<small>）の一番大きいので、幅は内側（余白を引く）で測る。前はかたまりの外側で測ってたので、1行に入る字数を多く見てた
+    const bs = getComputedStyle(blk);
+    const fs = Math.max(...nodes.map((t) => parseFloat(getComputedStyle(t.parentElement || blk).fontSize) || 0), parseFloat(bs.fontSize) || 16);
+    const boxW = (el) => { while (el && el !== blk && getComputedStyle(el).display === "inline") el = el.parentElement; el = el || blk; const s = getComputedStyle(el); return el.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0); };
+    const cw = Math.min(...nodes.map((t) => boxW(t.parentElement)).filter((w) => w > 0), boxW(blk) || 1e9);
+    const ls = parseFloat(bs.letterSpacing) || 0;
+    const cap = cw > 0 ? Math.max(4, Math.floor(cw / (fs + ls))) : 99;   // 1行に入る文字数の目安（字間も入れる）
     const P = nodes.map((t) => (t.parentElement?.closest("mark") && t.nodeValue.length >= 2 ? "名".repeat(t.nodeValue.length) : t.nodeValue)).join(""); // 名前は「名名名」にして分ける（名前の中で分けられんように）
     const key = cap + "|" + P;   // 15 同じ文と幅なら切れ目は同じ → 覚えておいて BudouX を何回も回さへん
     let parts = WRAP_MEMO.get(key);
@@ -3343,8 +3367,9 @@ function jaWrap(root) {
     nodes.forEach((t, idx) => {
       const v = t.nodeValue, inName = !!t.parentElement?.closest("mark"); let res = "";
       for (let i = 0; i < v.length; i++) {
-        if (cut.has(off + i) && !inName) res += "\u200b";   // 名前（mark）の中では切らへん
+        if (cut.has(off + i) && !inName && !/[、。，．？！?!」』）]/.test(v[i])) res += "\u200b";   // 名前（mark）の中では切らへん。「。」「？」の前でも切らへん（12/22）
         else if (i > 0 && ((/[」』）]/.test(v[i - 1]) && WRAP_TAIL.test(v.slice(i))) || /[〜～・]/.test(v[i - 1]))) res += "\u2060"; // 「…」と の間はブラウザ標準でも折れるので、糊（WJ）で止める
+        else if (i > 0 && /[、。，．？！?!」』）]/.test(v[i]) && !/[\s\u200b\u2060]/.test(v[i - 1])) res += "\u2060"; // 12/22 「？」「」」「。」だけが次の行に落ちんように、前の字とくっつける（はみ出す時の折り返しでも）
         res += v[i];
       }
       // 次のノードの頭が切れ目で、そっちが名前の中なら、こっちの最後に置く

@@ -212,7 +212,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: c }]}>{res[i]!.fly ? '×' : r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? T.dangerBright : c }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.nm, { color: bad ? T.dangerBright : c }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
               <Text style={[s.v, { color: bad ? T.dangerBright : c }]}>{label(res[i]!)}</Text>
             </View>,
           );
@@ -220,7 +220,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
         {idx.filter((i) => !res[i]).map((i) => (
           <View key={i} style={[s.row, { opacity: 0.4 }]}>
             <Text style={[s.rk, { color: c }]}>-</Text>
-            <Text style={[s.nm, { color: c }]} numberOfLines={1}>{members[i].name}</Text>
+            <Text style={[s.nm, { color: c }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
             <Text style={[s.v, { color: c }]}>?</Text>
           </View>
         ))}
@@ -246,7 +246,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
                   style={[s.zone, { borderColor: z?.fly ? '#ff3b3b' : colorOf(i), backgroundColor: z ? (z.fly ? 'rgba(232,32,42,0.75)' : alpha(colorOf(i), 0.55)) : alpha(colorOf(i), 0.14), borderStyle: z ? 'solid' : 'dashed' }]}
                 >
                   <View style={top && { transform: [{ rotate: '180deg' }] }}>
-                    <Text style={[s.zoneName, { color: live ? '#fff' : fg }]} numberOfLines={1}>{members[i].name}</Text>
+                    <Text style={[s.zoneName, { color: live ? '#fff' : fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
                     {!!z && <Text style={s.zoneV}>{label(z)}</Text>}
                   </View>
                 </View>
@@ -345,7 +345,7 @@ export default function ReflexScreen({ members, level, night, onQuit, onSettings
             {rows.map((i, r) => (
               <View key={i} style={s.row}>
                 <Text style={[s.rk, { color: fg }]}>{res[i]!.fly ? '×' : r + 1}</Text>
-                <Text style={[s.nm, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
+                <Text style={[s.nm, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
                 <Text style={[s.v, { color: res[i]!.fly ? textOn(T.dangerBright, fg) : fg }]}>{label(res[i]!)}</Text>
               </View>
             ))}

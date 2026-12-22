@@ -177,7 +177,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: c }]}>{r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? T.dangerBright : c }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.nm, { color: bad ? T.dangerBright : c }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
               <Text style={[s.v, { color: bad ? T.dangerBright : c }]}>{mic ? res[i] : bad ? '一番小さい' : ''}</Text>
             </View>,
           );
@@ -185,7 +185,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
         {idx.filter((i) => res[i] == null).map((i) => (
           <View key={i} style={[s.row, { opacity: 0.4 }]}>
             <Text style={[s.rk, { color: c }]}>-</Text>
-            <Text style={[s.nm, { color: c }]} numberOfLines={1}>{members[i].name}</Text>
+            <Text style={[s.nm, { color: c }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
             <Text style={[s.v, { color: c }]}>?</Text>
           </View>
         ))}
@@ -212,7 +212,7 @@ export default function VoiceScreen({ members, level, night, onQuit, onSettings,
           <View style={s.pickGrid}>
             {members.map((m, i) => (
               <Tap key={i} onPress={() => pick(i)} style={[s.pickBtn, { borderColor: colorOf(i), backgroundColor: alpha(colorOf(i), 0.18) }]}>
-                <Text style={[s.pickText, { color: fg }]} numberOfLines={1}>{m.name}</Text>
+                <Text style={[s.pickText, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
               </Tap>
             ))}
           </View>

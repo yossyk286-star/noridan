@@ -427,7 +427,7 @@ export function OdaiCard({
         {who && <Who {...who} fg={neon ? '#fff' : look.fg} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, marginLeft: 'auto', opacity: 0.85 }}>
           {!plainKind(card) && (
-            <Text style={[styles.kind, { color: neon ? look.edge : look.fg, opacity: neon ? 1 : undefined, flexShrink: 1 }, textGlow]} numberOfLines={1}>{card.kind.match(/（(.*)）$/)?.[1] ?? card.kind}</Text>
+            <Text style={[styles.kind, { color: neon ? look.edge : look.fg, opacity: neon ? 1 : undefined, flexShrink: 1 }, textGlow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{card.kind.match(/（(.*)）$/)?.[1] ?? card.kind}</Text>
           )}
           {!!cardTag(card) && art === undefined && (() => {
             const t = cardTag(card);
@@ -937,7 +937,7 @@ function PenGrid({ pal, members, flow }: { pal: Pal; members: Member[]; flow: Tu
                 (on || pressed) && { paddingRight: 40 },
               ]}
             >
-              <Text style={[styles.penName, { color: on ? onText : pal.fg }]} numberOfLines={1}>{m.name}</Text>
+              <Text style={[styles.penName, { color: on ? onText : pal.fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
               <Text style={[styles.penMeta, { color: on ? onText : pal.fg }]}>
                 {/* 案8 2人の時「いまの番 ↻ 罰1」の罰が切れるので、印があったら罰は2行目へ */}
                 {(() => { const tag = `${i === st.doer && !many ? 'いまの番' : ''}${st.rev[i] ? ' リベンジ権' : ''}`.trim(); const p = on ? '' : `罰${st.pen[i]}`; return tag && p ? `${tag}\n${p}` : tag || p; })()}
@@ -1470,7 +1470,7 @@ const styles = StyleSheet.create({
   nowText: { color: '#f4f4f5', fontSize: 14, fontWeight: '900', flex: 1 },
   oshi: { gap: 4, paddingVertical: 8, paddingHorizontal: 8, borderRadius: R.md, marginBottom: 8, flexShrink: 0 },
   oshiH: { fontSize: 12, fontWeight: '700' },
-  oshiQ: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  oshiQ: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
   oshiQT: { fontSize: 14, fontWeight: '900' },
   oshiWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 },
   oshiBig: { borderRadius: R.xl, borderWidth: 3, padding: 24, gap: 12, alignItems: 'center', minHeight: 360, justifyContent: 'center' },
@@ -1483,7 +1483,7 @@ const styles = StyleSheet.create({
   thinkT: { fontSize: 12, fontWeight: '900' },
   thinkTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
   thinkFill: { height: '100%', borderRadius: 4 },
-  notMe: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5 },
+  notMe: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5 },
   notMeT: { fontSize: 12, fontWeight: '900' },
   cardHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 8, rowGap: 8 },
   kind: { fontSize: 12, fontWeight: '900', letterSpacing: 0.3, opacity: 0.7 },
@@ -1550,7 +1550,7 @@ const styles = StyleSheet.create({
   footUndoT: { fontSize: 12, fontWeight: '900' },
   outToast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, borderRadius: R.lg, backgroundColor: '#f4f4f5' },
   outToastT: { flex: 1, color: '#111214', fontWeight: '900', fontSize: 12 },
-  outToastBtn: { minHeight: 40, paddingHorizontal: 16, borderRadius: R.full, backgroundColor: '#111214', justifyContent: 'center' },
+  outToastBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: R.full, backgroundColor: '#111214', justifyContent: 'center' },
   outToastBtnT: { color: '#ffd23f', fontWeight: '900', fontSize: 12 },
   outRing: { width: 28, height: 4, borderRadius: 2, backgroundColor: 'rgba(17,18,20,0.15)', overflow: 'hidden' },
   outRingFill: { height: 4, backgroundColor: '#111214' },

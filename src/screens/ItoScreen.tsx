@@ -254,7 +254,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
             {order.map((i, k) => (
               <View key={i} style={[s.line, { borderLeftColor: colorOf(i), backgroundColor: alpha('#888888', 0.12) }]}>
                 <Text style={[s.lineNo, { color: fg }]}>{k + 1}</Text>
-                <Text style={[s.lineName, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
+                <Text style={[s.lineName, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
               </View>
             ))}
             {left.length > 0 && (
@@ -294,7 +294,7 @@ export default function ItoScreen({ members, level, night, onQuit, onSettings, o
             {order.map((i, k) => (
               <View key={i} style={[s.line, { borderLeftColor: colorOf(i), backgroundColor: bad.includes(i) ? 'rgba(255,59,59,0.14)' : alpha('#888888', 0.12) }]}>
                 <Text style={[s.lineNo, { color: fg }]}>{k + 1}</Text>
-                <Text style={[s.lineName, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
+                <Text style={[s.lineName, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
                 <Text style={[s.lineNum, { color: bad.includes(i) ? textOn(T.dangerBright, fg) : fg }]}>{nums[i]}</Text>
               </View>
             ))}

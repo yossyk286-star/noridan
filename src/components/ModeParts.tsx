@@ -318,7 +318,7 @@ export function Roulette({ members, fg, onDone, tick }: { members: Member[]; fg:
             <View style={[s.roulDot, { backgroundColor: colorOf(i), opacity: on ? 1 : 0.45 }]}>
               <Text style={[s.roulDotText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
             </View>
-            <Text style={[s.roulName, { color: fg, opacity: on ? 1 : 0.55 }]} numberOfLines={1}>{m.name}</Text>
+            <Text style={[s.roulName, { color: fg, opacity: on ? 1 : 0.55 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
           </View>
         );
       })}
@@ -377,7 +377,7 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
         {members.map((m, j) =>
           j === skip ? null : (
             <View key={j} style={[s.wordCell, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.07) }]}>
-              <Text style={[s.wordName, { color: fg, fontSize: 12 }]} numberOfLines={1}>{m.name}</Text>
+              <Text style={[s.wordName, { color: fg, fontSize: 12 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
               <Text style={[s.word, { color: fg, fontSize: 16 }]} numberOfLines={2}>{words[j]}</Text>
             </View>
           ),
@@ -390,7 +390,7 @@ export function WordList({ members, words, skip, fg, big, compact }: { members: 
       {members.map((m, j) =>
         j === skip ? null : (
           <View key={j} style={[s.wordRow, big && { paddingVertical: 20 }, { borderLeftColor: colorOf(j), backgroundColor: alpha(fg.length === 7 ? fg : '#111214', 0.07) }]}>
-            <Text style={[s.wordName, { color: fg }]} numberOfLines={1}>{m.name}</Text>
+            <Text style={[s.wordName, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
             <Text style={[s.word, big && { fontSize: 32 }, { color: fg, flexShrink: 1, textAlign: 'right' }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{words[j]}</Text>
           </View>
         ),

@@ -72,7 +72,7 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center>
           <Prog fg={fg}>{`${members[H].name}だけ見て`}</Prog>
           <Text style={[s.lbl, { color: fg }]}>お題</Text>
-          <Text style={[s.word, { color: fg }]} adjustsFontSizeToFit numberOfLines={2}>{word}</Text>
+          <Text style={[s.word, { color: fg }]} adjustsFontSizeToFit minimumFontScale={0.45} numberOfLines={[...word].length <= 10 ? 1 : 2}>{word}</Text>{/* 12/22 1つの言葉は1行に縮める（「マッチングアプ／リ」にならんように） */}
           <Note fg={fg}>{`ほかの人は「はい・いいえ」で答えられる質問をして当てる。${members[H].name}は答えるだけ`}</Note>
           <Outline fg={fg} label="お題を変える" onPress={() => { pick(); play('flip'); }} />
         </ModeCard>
@@ -91,7 +91,7 @@ export default function DoorScreen({ members, level, night, onQuit, onSettings, 
           <View style={s.ans}>
             {(['y', 'n', 'm'] as A[]).map((a) => (
               <Tap key={a} style={[s.ansBtn, { backgroundColor: a === 'y' ? '#c9f2c4' : a === 'n' ? '#ffd0e2' : '#e2e5ef' }]} onPress={() => ans(a)} accessibilityLabel={ANS[a]}>
-                <Text style={s.ansText}>{ANS[a]}</Text>
+                <Text style={s.ansText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{ANS[a]}</Text>
               </Tap>
             ))}
           </View>

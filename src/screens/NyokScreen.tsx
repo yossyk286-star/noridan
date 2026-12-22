@@ -126,7 +126,7 @@ export default function NyokScreen({ members, level, night, onQuit, onSettings, 
                   style={[s.zone, { borderColor: o ? '#ff3b3b' : colorOf(i), backgroundColor: o ? 'rgba(232,32,42,0.75)' : t ? alpha(colorOf(i), 0.55) : alpha(colorOf(i), 0.14), borderStyle: t || o ? 'solid' : 'dashed' }]}
                 >
                   <View style={top ? { transform: [{ rotate: '180deg' }] } : undefined} pointerEvents="none">
-                    <Text style={[s.zoneName, { color: isLive ? '#fff' : fg }]} numberOfLines={1}>{members[i].name}</Text>
+                    <Text style={[s.zoneName, { color: isLive ? '#fff' : fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
                     {(o || t) && <Text style={s.zoneV}>{o ? 'アウト' : `${t!.no}ニョッキ`}</Text>}
                   </View>
                 </View>

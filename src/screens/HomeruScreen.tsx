@@ -139,7 +139,7 @@ export default function HomeruScreen({ members, level, night, onQuit, onSettings
       <View style={[s.dot, { backgroundColor: colorOf(i) }]}>
         <Text style={[s.dotText, iniFit(initialOf(members, i))]}>{initialOf(members, i)}</Text>
       </View>
-      <Text style={[s.pName, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
+      <Text style={[s.pName, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
       <Text style={[s.pLabel, { color: fg }]}>{label}</Text>
     </View>
   );

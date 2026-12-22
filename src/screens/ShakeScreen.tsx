@@ -288,7 +288,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
           return rvWrap(i, r, bad,
             <View key={i} style={[s.row, i === hi && { borderColor: colorOf(i) }]}>
               <Text style={[s.rk, { color: fg }]}>{r + 1}</Text>
-              <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1}>{members[i].name}</Text>
+              <Text style={[s.nm, { color: bad ? textOn(T.dangerBright, fg) : fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
               <View style={s.barBox}>
                 <View style={[s.bar, { width: `${((cnt[i] as number) / max) * 100}%`, backgroundColor: bad ? '#ff3b3b' : colorOf(i) }]} />
               </View>
@@ -300,7 +300,7 @@ export default function ShakeScreen({ members, level, night, onQuit, onSettings,
         {wait.map((i) => (
           <View key={i} style={[s.row, { opacity: 0.4 }]}>
             <Text style={[s.rk, { color: fg }]}>-</Text>
-            <Text style={[s.nm, { color: fg }]} numberOfLines={1}>{members[i].name}</Text>
+            <Text style={[s.nm, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{members[i].name}</Text>
             <View style={s.barBox} />
             <Text style={[s.num, { color: fg }]}>?</Text>
           </View>

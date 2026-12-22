@@ -353,7 +353,7 @@ export default function NgWordScreen({ members, level, night, onQuit, onSettings
               {members.map((m, i) => (
                 <RevealItem key={i} k={i} rv={RV} lose={!ghit[i]}>
                   <View style={[s.gRow, { borderLeftColor: colorOf(i), backgroundColor: ghit[i] ? 'rgba(31,157,85,0.12)' : 'rgba(255,59,59,0.12)' }]}>
-                    <Text style={[s.gName, { color: ghit[i] ? fg : '#e21d27' }]} numberOfLines={1}>{m.name}</Text>
+                    <Text style={[s.gName, { color: ghit[i] ? fg : '#e21d27' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
                     <Text style={[s.gWord, { color: fg }]}>{`「${words[i]}」`}</Text>
                     <Text style={[s.gRes, { color: ghit[i] ? '#1f9d55' : '#e21d27' }]}>{ghit[i] ? '当てた！' : '外した'}</Text>
                   </View>

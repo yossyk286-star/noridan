@@ -91,7 +91,7 @@ export default function KataScreen({ members, level, night, onQuit, onSettings, 
         <ModeCard pal={pal} center last10={left <= 10}>
           <Prog fg={fg}>{`説明する人：${members[W].name}（ほかの人は当てる）`}</Prog>
           <Text style={[s.lbl, { color: fg }]}>お題</Text>
-          <Text style={[s.word, { color: fg }]} adjustsFontSizeToFit numberOfLines={2}>{word}</Text>
+          <Text style={[s.word, { color: fg }]} adjustsFontSizeToFit minimumFontScale={0.45} numberOfLines={[...word].length <= 10 ? 1 : 2}>{word}</Text>{/* 12/22 1つの言葉は1行に縮める（「マッチングアプ／リ」にならんように） */}
           <Text style={s.rule}>カタカナを言うたらアウト</Text>
           <Text style={[s.time, { color: left <= 10 ? '#e21d27' : fg }]}>{mmss(left)}</Text>
           <Note fg={fg}>{`当たったら「当たった」。カタカナを言うたら、聞いてた人が「言うた！」を押す\nいま ${hits}問`}</Note>

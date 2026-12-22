@@ -569,7 +569,7 @@ body.stage .odai.board-card { overflow-y: auto; justify-content: flex-start !imp
 .rf-zones { display: grid; gap: 12px; width: 100%; height: 100%; min-height: 200px; }
 .rf-box .rf-zones { min-height: 0; }
 .rf-zone { display: grid; place-items: center; border-radius: var(--r-lg); border: 3px dashed color-mix(in srgb, var(--mc) 80%, transparent); background: color-mix(in srgb, var(--mc) 14%, transparent); touch-action: none; }
-.rf-zone span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rf-zone span { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; min-width: 0; }
 .rf-zone.top span { transform: rotate(180deg); }
 .rf-zone b { font-family: var(--display); font-weight: 400; font-size: clamp(18px, 6vw, 26px); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .mode-card .rf-zone b { color: inherit; text-shadow: none; }
@@ -814,7 +814,7 @@ body[data-level="jigoku"] .sg-cell .in { box-shadow: 0 0 0 1px rgba(255,42,42,.3
 .res-sub { margin: 0; color: var(--muted); font-weight: 700; }
 .mvp { padding: 24px 20px; border-radius: var(--r-xl); background: var(--paper); color: var(--ink); display: flex; flex-direction: column; gap: 4px; animation: flipIn .7s cubic-bezier(.2,1.3,.4,1) both; box-shadow: 0 10px 0 rgba(0,0,0,.35); }
 /* 結果発表：左上の戻るボタンと、下の「遊び方を選ぶ」「メンバーを変える」 */
-.res-back { position: absolute; top: 14px; left: 0; z-index: 5; width: 40px; height: 40px; border-radius: 50%; background: rgba(244,244,245,.1); }
+.res-back { position: absolute; top: 12px; left: 0; z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: rgba(244,244,245,.1); }
 .res-back svg { width: 20px; height: 20px; }
 .result { position: relative; }
 .result .row2 .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1167,7 +1167,7 @@ body.stage.neon .coach { background: #1a1228; border: 1px solid var(--nc); }
 .oshi-row::-webkit-scrollbar { display: none; }
 .oshi-row button { flex: none; white-space: nowrap; }
 @media (max-height: 720px) { .oshi small { display: none; } .oshi { padding: 8px 8px; } .oshi-row button { min-height: 36px; padding: 8px 8px; } .now-line { padding: 8px 12px; font-size: var(--fs-cap); } } /* next: SE の高さでもお題の字が残るように */
-.oshi button { text-align: left; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); color: var(--card-fg); font-size: var(--fs-sm); font-weight: 900; box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-fg) 14%, transparent); }
+.oshi button { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); color: var(--card-fg); font-size: var(--fs-sm); font-weight: 900; box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-fg) 14%, transparent); }
 /* main から：小さい画面でも、お題が質問の箱に押しつぶされへんように高さを残す */
 body.stage .odai:has(.oshi) .txt { flex-shrink: 0; min-height: 96px; }
 .oshi button[aria-pressed="true"] { background: color-mix(in srgb, var(--card-edge, #ff5d8f) 25%, var(--card-bg)); }
@@ -1284,7 +1284,8 @@ body.stage[data-level="jigoku"] { --acc: var(--blood); --card-edge: var(--blood)
 .ng-min-wrap { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 .ng-min-h { margin: 0; font-size: var(--fs-cap); font-weight: 900; letter-spacing: .1em; opacity: .65; }
 .ng-min { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; }
-.ng-min button { padding: 12px 0; border-radius: var(--r-md); border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); font-weight: 900; font-size: var(--fs-sm); white-space: nowrap; }
+@media (max-width: 340px) { .ng-min { gap: 4px; } } /* 12/22 小さいスマホでも1つ44px幅 */
+.ng-min button { padding: 12px 0; min-height: 44px; border-radius: var(--r-md); border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); font-weight: 900; font-size: var(--fs-sm); white-space: nowrap; }
 .ng-min button[aria-pressed="true"] { background: var(--card-fg); color: var(--card-bg); border-color: transparent; }
 .prog { margin: 0; font-size: var(--fs-cap); font-weight: 900; letter-spacing: .08em; opacity: .65; line-break: strict; }
 .hand-who { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -1677,7 +1678,8 @@ body.neon .intro-back { border-color: color-mix(in srgb, var(--nc) 60%, transpar
 .qz-ready.many .table-art { width: min(44%, 150px); }
 .qz-ready.many .qz-zones { min-height: 0; flex: none; }
 .qz-ready.many .qz-zone { min-height: 64px; padding: 8px 4px; }
-.qz-ready.many .qz-zone b { font-size: var(--fs-cap); overflow-wrap: anywhere; }
+.qz-ready.many .qz-zone b { font-size: var(--fs-cap); }
+.qz-zone b, .rf-zone b { max-width: 100%; word-break: break-all; text-wrap: balance; text-align: center; } /* 12/22 小さいマスの長い名前は2行で半分ずつ（ゆうす／け にせん） */
 .qz-zone.out { opacity: .3; border-style: solid; }
 .qz-opts { display: grid; grid-template-columns: minmax(0,1fr); grid-auto-rows: minmax(52px, 1fr); gap: 12px; width: 100%; flex: 1; min-height: 0; }
 .qz-opt { min-height: 52px; width: 100%; text-align: left; }
@@ -2403,8 +2405,8 @@ body.boot .last-group .lg-row > *:nth-child(4) { animation-delay: .39s; }
 
 /* 押せる範囲は最低44px（第3弾の見直し）：見た目の大きさは変えずに、当たり判定だけ広げる */
 .seg-lv button, .du-votes button, .kg-list button, .wf-set .seg button, .ya-swap, .revenge { min-height: 44px; }
-.koma-more, .link, .res-link, .rule-out, .coach button, .av.more { position: relative; }
-.koma-more::after, .link::after, .res-link::after, .rule-out::after, .coach button::after, .av.more::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.koma-more, .link, .res-link, .rule-out, .coach button, .av.more, .oshi button, .card-notme, .undo-toast button { position: relative; }
+.koma-more::after, .link::after, .res-link::after, .rule-out::after, .coach button::after, .av.more::after, .oshi button::after, .card-notme::after, .undo-toast button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 /* ===== 見直し案5：読みやすさ（長い文の字・小さい字・色・改行） ===== */
 .odai .txt, .vote-q, .qz-q, .odai .txt span { font-family: var(--body) !important; font-weight: 900 !important; line-height: 1.5 !important; letter-spacing: .02em; }
 .qz-opt .nm, .mode-card .ng-lead { font-family: var(--body) !important; font-weight: 900 !important; }
@@ -2425,7 +2427,7 @@ html { line-break: strict; } /* word-break:auto-phrase は jaWrap の切れ目�
 .nm, .name, .prog b, .who b { white-space: nowrap; }
 #card .txt, .odai .txt { overflow-wrap: normal; } /* 長い文節は途中で割らずに、字を小さくして収める（fitCard） */
 mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん */
-@media (max-width: 360px) { .mem-pill .dot:nth-child(n+5) { display: none; } } /* 狭い画面は丸を4つまで（人数は「N人」で分かる） */
+@media (max-width: 360px) { .mem-pill .dot:nth-child(n+4) { display: none; } } /* 狭い画面は丸を3つまで（人数は「N人」で分かる。12/22 4つやと320pxで「変える」が歯車に重なってた） */
 .round-end .ghost { flex: 0 0 auto; } .round-end .ghost span { white-space: nowrap; } /* 「結果発表へ」を「へ」だけ次の行に落とさへん */
 
 /* B 札の上の文字ボタンは黄色い字やと読めへん（1.4）→ 札の字の色＋黄色い下線 */
@@ -2457,7 +2459,7 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 /* 案36 アウトの取り消し（5秒） */
 .undo-toast { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: var(--r-lg); background: var(--fg); color: var(--bg); font-weight: 900; font-size: var(--fs-cap); box-shadow: 0 0 0 1px var(--line); animation: rise .3s var(--ease-out) both; transition: opacity .2s ease, transform .2s var(--ease-out); }
 .undo-toast span { flex: 1; min-width: 0; }
-.undo-toast button { min-height: 40px; padding: 0 16px; border-radius: var(--r-full); background: var(--bg); color: #ffd23f; font-weight: 900; font-size: var(--fs-cap); }
+.undo-toast button { min-height: 44px; padding: 0 16px; border-radius: var(--r-full); background: var(--bg); color: #ffd23f; font-weight: 900; font-size: var(--fs-cap); }
 .undo-toast.gone { opacity: 0; transform: translateY(8px); pointer-events: none; }
 .ut-ring { width: 24px; height: 24px; flex: none; transform: rotate(-90deg); }
 .ut-ring circle { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 56.55; animation: utRing var(--left, 5s) linear forwards; }
@@ -2585,7 +2587,7 @@ mark[style*="--mc"] { white-space: nowrap; } /* 名前は途中で折らへん *
 /* 案8 当てはまらんは札の右下に小さく・考える時間のバー */
 .card-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .card-foot > :first-child { flex: 1; min-width: 0; }
-.card-notme { flex: none; padding: 8px 12px; min-height: 40px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--card-fg) 30%, transparent); background: color-mix(in srgb, var(--card-fg) 6%, transparent); color: var(--card-fg); font-size: var(--fs-cap); font-weight: 900; white-space: nowrap; }
+.card-notme { flex: none; padding: 8px 12px; min-height: 44px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--card-fg) 30%, transparent); background: color-mix(in srgb, var(--card-fg) 6%, transparent); color: var(--card-fg); font-size: var(--fs-cap); font-weight: 900; white-space: nowrap; }
 .card-notme:active { transform: translateY(1px); }
 .think { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; font-size: var(--fs-cap); font-weight: 900; color: color-mix(in srgb, var(--card-fg) 65%, transparent); }
 .think em { font-style: normal; font-variant-numeric: tabular-nums; }
@@ -2862,7 +2864,8 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .dd-log li { font-size: var(--fs-cap); font-weight: 900; padding: 4px 8px; border-radius: 999px; background: rgba(17,18,20,.08); }
 .dd-log small { opacity: .55; margin-right: 4px; }
 .dd-ans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
-.dd-ans button { min-height: 56px; border-radius: var(--r-md); font-weight: 900; font-size: var(--fs-md); color: var(--ink); }
+.dd-ans button { min-height: 56px; border-radius: var(--r-md); font-weight: 900; font-size: clamp(14px, 4.6vw, var(--fs-md)); white-space: nowrap; color: var(--ink); }
+.big-who .nw { white-space: nowrap; } /* 12/22 名前の途中（こうへ／い）で折り返さん */
 .dd-ans .y { background: #c9f2c4; } .dd-ans .n { background: #ffd0e2; } .dd-ans .m { background: #e2e5ef; }
 .kt-rule { color: #e21d27; font-weight: 900; margin: 4px 0; }
 .kt-log, .kt-rank { list-style: none; padding: 0; margin: 8px 0; text-align: left; width: 100%; max-width: 320px; }

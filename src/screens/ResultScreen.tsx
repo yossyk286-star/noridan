@@ -254,7 +254,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
             <Text style={s.h2}>{mode === 'gesture' ? 'ジェスチャーの点数' : '神経衰弱の点数'}</Text>
             {members.map((m, j) => ({ m, j })).sort((a, b) => scores[b.j] - scores[a.j]).map(({ m, j }) => (
               <View key={j} style={[s.ngRow, { borderLeftColor: colorOf(j) }]}>
-                <Text style={s.ngName} numberOfLines={1}>{m.name}</Text>
+                <Text style={s.ngName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
                 <Text style={s.ngWord}>{scores[j]}点</Text>
               </View>
             ))}
@@ -265,7 +265,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
             <Text style={s.h2}>みんなのNGワード</Text>
             {members.map((m, j) => (
               <View key={j} style={[s.ngRow, { borderLeftColor: colorOf(j) }]}>
-                <Text style={s.ngName} numberOfLines={1}>{m.name}</Text>
+                <Text style={s.ngName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
                 <Text style={s.ngWord}>{words[j]}</Text>
               </View>
             ))}
@@ -580,7 +580,7 @@ const s = StyleSheet.create({
   ecFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 8, paddingTop: 8, borderTopWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(17,18,20,.3)' },
   ecFootT: { color: C.ink, fontWeight: '900', fontSize: 12 },
   why: { color: C.muted, fontSize: 12, fontWeight: '700' },
-  back: { position: 'absolute', top: 14, left: 16, zIndex: 5, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,244,245,0.1)' },
+  back: { position: 'absolute', top: 12, left: 16, zIndex: 5, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,244,245,0.1)' },
   link: { color: C.muted, fontSize: 12, fontWeight: '900', textDecorationLine: 'underline' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tip: { flex: 1, color: C.muted, fontSize: 12, fontWeight: '700' },

@@ -75,7 +75,7 @@ function vDoor() {
       `<button class="big" data-act="drSee2">${mName(H)}です。お題を見る</button>`);
     case "word": return stageWrap(`<div class="odai mode-card center" id="card">
       <p class="prog">${mName(H)}だけ見て</p><small class="dd-lbl">お題</small>
-      <p class="ar-big dd-word"><b>${esc(d.word)}</b></p>
+      <p class="ar-big dd-word"><b style="${ddFit(d.word)}">${esc(d.word)}</b></p>
       <p class="hand-note">ほかの人は「はい・いいえ」で答えられる質問をして当てる。${mName(H)}は答えるだけ</p>
       <button class="ya-swap" data-act="drSwap2">${ICON.flip}お題を変える</button></div>`,
       `<button class="big" data-act="drGo2">覚えた、みんなに見せる</button>`);
@@ -169,7 +169,7 @@ function vKata() {
       `<button class="big" data-act="ktGo">${mName(W)}です。スタート</button>`);
     case "play": return stageWrap(`<div class="odai mode-card center" id="card">
       <p class="prog">説明する人：${mName(W)}（ほかの人は当てる）</p><small class="dd-lbl">お題</small>
-      <p class="ar-big dd-word"><b>${esc(kt.word)}</b></p>
+      <p class="ar-big dd-word"><b style="${ddFit(kt.word)}">${esc(kt.word)}</b></p>
       <p class="kt-rule">カタカナを言うたらアウト</p>
       <p class="jk-time" id="ktTime" aria-live="off">${clockTxt(kt.left || 0)}</p>
       <p class="hand-note">当たったら「当たった」。カタカナを言うたら、聞いてた人が「言うた！」を押す<br>いま ${hits}問</p></div>`,

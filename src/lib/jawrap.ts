@@ -48,12 +48,18 @@ export function jaMerge(parts: string[], cap: number): string[] {
     r.push(p);
   }
   while (r.length > 1 && vis(r[r.length - 1]) <= 3 && !/[、。]$/.test(r[r.length - 2]) && r[r.length - 2].length + r[r.length - 1].length <= cap + 1) r.splice(r.length - 2, 2, r[r.length - 2] + r[r.length - 1]);
-  // 1行に入らんほど長い切れ端は、漢字・カナの後ろの助詞のところで割る
+  // 1行に入らんほど長い切れ端は、行に入る長さで割る。割る所は「助詞の後ろ」「カタカナ→ひらがな」「ひらがな→漢字・カタカナ」の変わり目か「閉じかっこの後ろ」（漢字→ひらがなは、後ろにひらがなが3字以上続く時だけ「無視／したことある」。「言／う」「変／わる」にはせえへん）。
+  // 「？」「。」「」」・小さい字・のばし棒の前と、最後の1字の前では割らへん（12/22「なのは／？」「マッチングアプ／リ」の直し）
   const fin: string[] = [];
+  const ok = (p: string, i: number) => i >= 2 && p.length - i >= 2 && !/[、。，．？！?!」』）〕…ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]/.test(p[i]) &&
+    ((/[をにがはでともへの]/.test(p[i - 1]) && /[一-龥ァ-ヶー0-9A-Za-z]/.test(p[i - 2])) || (/[ァ-ヶー]/.test(p[i - 1]) && /[ぁ-ゖ]/.test(p[i])) || (/[ぁ-ゖ]/.test(p[i - 1]) && /[一-龥ァ-ヶ]/.test(p[i])) || (/[一-龥]/.test(p[i - 1]) && /^[ぁ-ゖ]{3}/.test(p.slice(i))) || /[」』）]/.test(p[i - 1]));
   for (const p of r) {
     if (p.length <= cap) { fin.push(p); continue; }
-    let st = 0;
-    for (let i = 1; i < p.length - 2; i++) if (/[をにがはでともの]/.test(p[i]) && /[一-龥ァ-ヶー0-9A-Za-z]/.test(p[i - 1]) && /[一-龥ァ-ヶ0-9A-Za-z「]/.test(p[i + 1]) && i + 1 - st >= 3) { fin.push(p.slice(st, i + 1)); st = i + 1; }
+    let st = 0, cand = -1;
+    for (let i = 1; i <= p.length; i++) {
+      if (i < p.length && i > st && ok(p, i)) cand = i;
+      if (i - st > cap && cand > st) { fin.push(p.slice(st, cand)); st = cand; cand = -1; }
+    }
     fin.push(p.slice(st));
   }
   return fin;

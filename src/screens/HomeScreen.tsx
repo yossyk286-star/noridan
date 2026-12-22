@@ -259,7 +259,7 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
             <View key={`${m.name}-${i}`} style={[s.chip, sel === i && { borderColor: colorOf(i) }]}>
               <Tap onPress={() => setOpen(sel === i ? null : i)} accessibilityLabel={`${m.name}の男女・お酒なしを選ぶ`} accessibilityState={{ expanded: sel === i }} style={s.chipName}>
                 <Dot i={i} name={initialOf(members, i)} size={30} />
-                <Text style={s.chipText} numberOfLines={1}>{m.name}</Text>
+                <Text style={s.chipText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{m.name}</Text>
                 {!!m.sex && <Text style={s.chipSub}>{m.sex === 'm' ? '男' : '女'}</Text>}
                 {(m.so || allSober) && <View accessibilityLabel="お酒なし"><Icon name="cup" color={ROLE.info} size={15} /></View>}
                 {night && m.ng && <Text style={[s.chipSub, { color: C.night }]}>NG</Text>}
@@ -340,7 +340,8 @@ function StepMembers({ members, isExample, night, groups, restored, onExample, o
   );
 }
 
-/** 改善09 その日最初にゲームを選ぶ時だけ「今日は飲む？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる） */
+/** 改善09 その日最初にゲームを選ぶ時だけ「罰はどうする？」（中身は設定の「お酒なし」と同じ。あとで設定から変えられる）
+ *  12/22 前は「今日は飲む？／お酒あり」。審査で最初に目に入る字なので、飲むことやなく罰の選び方として聞く */
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 function DrinkAsk({ onPick }: { onPick: (sober: boolean) => void }) {
   const [show, setShow] = useState(false);
@@ -348,17 +349,17 @@ function DrinkAsk({ onPick }: { onPick: (sober: boolean) => void }) {
   if (!show) return null;
   const pick = (sober: boolean) => { onPick(sober); save('nd_drinkday', todayKey()); setShow(false); };
   return (
-    <View style={s.drink} accessibilityLabel="今日は飲む？">
-      <Text style={s.drinkH}>今日は飲む？</Text>
+    <View style={s.drink} accessibilityLabel="罰はどうする？">
+      <Text style={s.drinkH}>罰はどうする？</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {/* 05 お酒あり・なしは同じ見た目 */}
         <Tap style={s.drinkBtn} onPress={() => pick(false)} accessibilityRole="button">
-          <Text style={s.drinkB}>お酒あり</Text>
-          <Text style={s.drinkS}>罰に「ひと口」も出る（ソフドリOK）</Text>
+          <Text style={s.drinkB}>ひと口もあり</Text>
+          <Text style={s.drinkS}>ソフドリOK</Text>
         </Tap>
         <Tap style={s.drinkBtn} onPress={() => pick(true)} accessibilityRole="button">
-          <Text style={s.drinkB}>お酒なし</Text>
-          <Text style={s.drinkS}>飲む罰・お題は出えへん</Text>
+          <Text style={s.drinkB}>飲まへん罰だけ</Text>
+          <Text style={s.drinkS}>飲む罰なし</Text>
         </Tap>
       </View>
       <Text style={s.drinkNote}>あとで設定の「お酒なし」で変えられる</Text>
@@ -398,7 +399,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
           <Icon name="back" color={C.paper} />
         </Tap>
         <Tap onPress={onBack} style={s.memPill} accessibilityLabel="メンバーを変える">
-          {members.slice(0, width < 361 ? 4 : 6).map((m, i) => (
+          {members.slice(0, width < 361 ? 3 : 6).map((m, i) => (
             <Dot key={i} i={i} name={initialOf(members, i)} size={28} />
           ))}
           <Text style={s.memPillText}>{members.length}人</Text>
