@@ -51,6 +51,9 @@ for (const [f, n] of Object.entries(need)) {
 const help = JSON.parse(fs.readFileSync(path.join(data, 'help.json'), 'utf8'));
 for (const m of ['aru', 'hiso', 'jiko']) if (!help[m]?.how?.length || !help[m]?.rules?.length) ng(`help.json に ${m} の説明がない`);
 
+// 12/24 いまどこ？の表：知らんゲーム名がないこと
+const place = JSON.parse(fs.readFileSync(path.join(data, 'place.json'), 'utf8'));
+for (const [k, l] of Object.entries(place.hide)) for (const m of Object.keys(l)) if (!help[m]) ng(`place.json ${k} に知らん遊び ${m}`);
 // 5) 案7 お酒の話は「お酒なし」で必ず外れること（投票・ピッタリ・褒め殺しも）／2人のピッタリに {P} が残らんこと
 const SOBER = new RegExp(re(web, 'SOBER_NG').slice(1, -1));
 const ALC = /酒|飲み(?!物|会)|飲ん|酔/; // 「飲み会」の話は飲ませへんので残す

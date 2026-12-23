@@ -370,7 +370,8 @@ function quickPicks(n = S.members.length) {
 }
 function vQuickPicks() {
   const n = S.members.length;
-  const rows = quickPicks(n).map((m) => MODE_LIST.find((x) => x.m === m)).filter((x) => x && !(x.min && n < x.min));
+  const rows = quickPicks(n).map((m) => MODE_LIST.find((x) => x.m === m)).filter((x) => x && !(x.min && n < x.min) && !placeNg(x.m));
+  if (!rows.length) return "";
   return `<section class="quick-picks" aria-label="この${n}人のおすすめ"><p class="h2">この${n}人なら、まずこれ</p>
     ${rows.map((x) => `<button class="qp cat-${x.cat}" data-act="start" data-m="${x.m}"><i class="tab-dot cat-${x.cat}" aria-hidden="true"></i><span><b>${esc(MODE_NAME[x.m])}</b><small>${esc(HELP[x.m]?.desc || "")}</small></span><em>すぐ始める${ICON.next}</em></button>`).join("")}
     ${n === 2 ? `<p class="note">2人の時は、次の画面で「デートモード」も選べる</p>` : ""}</section>`;
@@ -419,19 +420,22 @@ const MODE_LIST = [
   { m: "dare", ic: "users", cat: "talk", t: "1問 3分", min: 3 },
   { m: "hint", ic: "chat", cat: "brain", t: "1問 2分", min: 3 },
   { m: "round3", ic: "hand", cat: "talk", t: "15分", min: 4 },
+  { m: "chin", ic: "dice", cat: "phone", t: "1回 2分" },
+  { m: "sessha", ic: "cam", cat: "phone", t: "1問 2分" },
+  { m: "gyaku", ic: "voice", cat: "phone", t: "1回 1分" },
   { m: "blind", ic: "blind", cat: "deep", t: "1回 1分", ok: 3 },
   { m: "pocky", ic: "pocky", cat: "deep", t: "1回 1分", ok: 2 },
   { m: "tickle", ic: "tickle", cat: "deep", t: "1回 30秒", ok: 2 },
   { m: "hug", ic: "hug", cat: "deep", t: "1回 30秒", ok: 2 },
 ];
 // デートモードの時だけ出す「デート向け」（2人で気まずくならへん遊び方）
-const DATE_MODES = ["odai", "ito", "homeru", "quiz", "hilo", "stop", "deko", "rtap", "reflex", "bpass", "aru", "icchi", "door", "kata", "dotchi", "donohen", "nazo"];
+const DATE_MODES = ["odai", "ito", "homeru", "quiz", "hilo", "stop", "deko", "rtap", "reflex", "bpass", "aru", "icchi", "door", "kata", "dotchi", "donohen", "nazo", "chin", "sessha", "gyaku"];
 const MODE_TABS = [["date", "デート向け"], ["fav", "よく遊ぶ"], ["all", "すべて"], ["basic", "定番"], ["phone", "スマホで勝負"], ["talk", "話す・ノリ"], ["brain", "頭を使う"], ["deep", "深夜"]];
 const CAT_DOT = ["basic", "phone", "talk", "brain", "deep"];
 const modePlays = () => { const v = store.get("nd_plays", {}); return v && typeof v === "object" ? v : {}; };
 function vModeTabs() {
   const deep = S.night === "shinya" && !S.noTouch, plays = modePlays();
-  const list = MODE_LIST.filter((x) => x.cat !== "deep" || deep);
+  const list = MODE_LIST.filter((x) => (x.cat !== "deep" || deep) && !placeNg(x.m)); // 12/24 いまどこ？で合わへん遊びは出さへん
   const favs = list.filter((x) => plays[x.m] > 0).sort((a, b) => plays[b.m] - plays[a.m]).slice(0, 6);
   const dl = dateOn() ? DATE_MODES.map((m) => list.find((x) => x.m === m)).filter(Boolean) : [];
   const tabs = MODE_TABS.filter(([k]) => (k !== "deep" || deep) && (k !== "fav" || favs.length) && (k !== "date" || dl.length));
@@ -450,7 +454,7 @@ function vModeTabs() {
     return `<button class="mode-row cat-${x.cat} ${big ? "big-tile" : ""}" style="--i:${k}" data-act="start" data-m="${x.m}" ${why ? "disabled" : ""}><i class="mode-ic">${ICON[x.ic] || ""}</i><span class="mr-tx"><b>${esc(MODE_NAME[x.m])}</b><span class="mr-d">${esc(HELP[x.m]?.desc || "")}</span><span class="mr-m">${why || `<i>${ICON.clock}${esc(x.t.replace(/^1回 /, ""))}</i><i>${ICON.ppl}${ppl}</i>`}</span></span></button>`;
   };
   const count = (k) => (k === "date" ? dl.length : k === "fav" ? favs.length : k === "all" ? list.length : list.filter((x) => x.cat === k).length);
-  return `<div class="mode-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${k === "deep" ? "deep" : k === "date" ? "date" : ""}" data-act="modeTab" data-v="${k}" aria-selected="${k === tab}">${k === "fav" ? "★ " : ""}${CAT_DOT.includes(k) ? `<i class="tab-dot cat-${k}" aria-hidden="true"></i>` : ""}${t}<em>${count(k)}</em></button>`).join("")}</div>
+  return `${vPlace(deep)}<div class="mode-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${k === "deep" ? "deep" : k === "date" ? "date" : ""}" data-act="modeTab" data-v="${k}" aria-selected="${k === tab}">${k === "fav" ? "★ " : ""}${CAT_DOT.includes(k) ? `<i class="tab-dot cat-${k}" aria-hidden="true"></i>` : ""}${t}<em>${count(k)}</em></button>`).join("")}</div>
     <div class="mode-list ${tabFx ? "tiles-in" : ""}">${shown.map(card).join("")}</div>${shown.length && shown.every((x) => (x.min && S.members.length < x.min) || (x.ok && okN < x.ok)) ? vEmpty("none", "この人数で遊べるのがない", `あと${Math.min(...shown.map((x) => Math.max((x.min || 2) - S.members.length, x.ok ? x.ok - okN : 0)))}人入れるか、ほかのタブを見てな`, `<button class="ghost" data-act="modeTab" data-v="all">すべてを見る</button>`) : ""}`;
 }
 
@@ -3211,7 +3215,7 @@ const app = document.getElementById("app");
 const overlay = document.getElementById("overlay");
 let lastSoundKey = "";
 // 画面ごとの描き方（新しい遊び方はここと MODE_NAME に足す）
-const VIEWS = { dare: () => vDare(), hint: () => vHint(), round3: () => vRound3(), dotchi: () => vDotchi(), donohen: () => vDonohen(), nazo: () => vNazo(), icchi: () => vIcchi(), door: () => vDoor(), ogiri: () => vOgiri(), kata: () => vKata(), aru: () => vAru(), hiso: () => vHiso(), jiko: () => vJiko(), king: () => vKing(), draw: () => vDraw(), whack: () => vWhack(), deko: () => vDeko(), doubt: () => vDoubt(), quiz: () => vQuiz(), face: () => vFace(), hug: () => vHug(), tickle: () => vTickle(), blind: () => vBlind(), pocky: () => vPocky(), home: () => vHome(), odai: () => vOdai(), sugoroku: () => vSugo(), memory: () => vMemory(), ito: () => vIto(), gesture: () => vGesture(), homeru: () => vHomeru(), ngword: () => vNg(), vote: () => vVote(), wolf: () => vWolf(), pittari: () => vPittari(), tilt: () => vTilt(), shake: () => vShake(), stop: () => vStop(), rtap: () => vRtap(), yama: () => vYama(), nyok: () => vNyok(), bpass: () => vBpass(), hilo: () => vHilo(), reflex: () => vReflex(), voice: () => vVoice() };
+const VIEWS = { chin: () => vChin(), sessha: () => vSessha(), gyaku: () => vGyaku(), dare: () => vDare(), hint: () => vHint(), round3: () => vRound3(), dotchi: () => vDotchi(), donohen: () => vDonohen(), nazo: () => vNazo(), icchi: () => vIcchi(), door: () => vDoor(), ogiri: () => vOgiri(), kata: () => vKata(), aru: () => vAru(), hiso: () => vHiso(), jiko: () => vJiko(), king: () => vKing(), draw: () => vDraw(), whack: () => vWhack(), deko: () => vDeko(), doubt: () => vDoubt(), quiz: () => vQuiz(), face: () => vFace(), hug: () => vHug(), tickle: () => vTickle(), blind: () => vBlind(), pocky: () => vPocky(), home: () => vHome(), odai: () => vOdai(), sugoroku: () => vSugo(), memory: () => vMemory(), ito: () => vIto(), gesture: () => vGesture(), homeru: () => vHomeru(), ngword: () => vNg(), vote: () => vVote(), wolf: () => vWolf(), pittari: () => vPittari(), tilt: () => vTilt(), shake: () => vShake(), stop: () => vStop(), rtap: () => vRtap(), yama: () => vYama(), nyok: () => vNyok(), bpass: () => vBpass(), hilo: () => vHilo(), reflex: () => vReflex(), voice: () => vVoice() };
 function render(anim) {
   const sc = S.screen;
   const onStage = isStage(sc);
@@ -3226,7 +3230,9 @@ function render(anim) {
   document.body.classList.toggle("stage", onStage);
   document.body.dataset.sc = sc; // 32 横向きの時に「縦にしてな」を出すのに使う
   if (S.game?.mode !== "tilt" && tiltHeatNow > 0) tiltHeat(0);
-  if (vcMic.stream && S.screen !== "voice") vcRelease(); // 声デカを出たらマイクを止める
+  if (vcMic.stream && S.screen !== "voice" && S.screen !== "gyaku") vcRelease(); // 声デカ・逆さまものまねを出たらマイクを止める
+  if (S.screen !== "gyaku" && (gyA || gyB || gyRec)) gyDrop(); // 声と写真は、その遊びを出たら消す
+  if (S.screen !== "sessha" && ssPic) ssDrop();
   if (onStage) document.body.style.setProperty("--pc", S.game.doer >= 0 ? colorOf(S.game.doer) : modeFrame());
   // 夜お題の間だけ照明が落ちてネオン看板に。ホームも夜モード中はネオン
   const c = onStage ? S.game.card : null;
@@ -3588,7 +3594,7 @@ function cue() {
   if (sc === "homeru") { const p = S.game.hm.phase; play(p === "batsu" ? batsuCue() : p === "go" ? "coin" : "flip"); return; }
   if (sc === "ito") { const p = S.game.it.phase; play(p === "batsu" ? batsuCue() : p === "reveal" ? (S.game.it.bad.length ? "buzzer" : "pinpon") : "flip"); return; }
   if (sc === "memory") { const p = S.game.mm.phase; play(p === "skullShow" ? "boom" : p === "fail" || p === "low" ? batsuCue() : p === "matchShow" ? "pinpon" : p === "miss" ? "buzzer" : p === "over" ? "fanfare" : "flip"); if (p === "skullShow") boomFlash(); return; }
-  if (["rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "aru", "hiso", "jiko", "icchi", "door", "ogiri", "kata", "dotchi", "donohen", "nazo", "dare", "hint", "round3"].includes(sc)) { if (S.game.phase === "batsu") batsuCue(); return; }
+  if (["rtap", "yama", "nyok", "bpass", "hilo", "reflex", "voice", "aru", "hiso", "jiko", "icchi", "door", "ogiri", "kata", "dotchi", "donohen", "nazo", "dare", "hint", "round3", "chin", "sessha", "gyaku"].includes(sc)) { if (S.game.phase === "batsu") batsuCue(); return; }
   if (sc === "blind") { const p = S.game.bl.phase; if (p === "batsu") batsuCue(); else if (p === "close" || p === "secret") play("flip"); return; }
   if (sc === "king") { const p = S.game.kg.phase; if (p === "batsu") batsuCue(); else if (p === "order") play("fanfare"); else if (p === "call") play("drumroll"); return; }
   if (sc === "draw") { const p = S.game.dr.phase; if (p === "batsu") batsuCue(); else if (p === "hand") play("flip"); return; }
@@ -4391,7 +4397,7 @@ function onClick(e) {
       g.phase = "play";
       render(true); break;
     }
-    default: liveClick(act, b, g, i) || extraClick(act, b, g, i) || newClick(act, b, g, i) || newClick2(act, b, g, i) || newClick3(act, b, g, i) || newClick4(act, b, g, i) || tonightClick(act, b, g, i);
+    default: liveClick(act, b, g, i) || extraClick(act, b, g, i) || newClick(act, b, g, i) || newClick2(act, b, g, i) || newClick3(act, b, g, i) || newClick4(act, b, g, i) || newClick5(act, b, g, i, e) || tonightClick(act, b, g, i);
   }
 }
 app.addEventListener("click", onClick);

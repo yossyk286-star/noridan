@@ -385,13 +385,13 @@ function todHero() {
     const pair = n <= 3 ? ["tilt", "hilo"] : n >= 6 ? ["wolf", "vote"] : null;
     if (pair) {
       const m = pair[new Date().getDate() % 2], e = MODE_LIST.find((x) => x.m === m);
-      if (e && !(e.min && n < e.min)) return { m, label: `${n}人のおすすめ` };
+      if (e && !(e.min && n < e.min) && !placeNg(m)) return { m, label: `${n}人のおすすめ` };
     }
   }
   const t = todNow();
   if (!t || t.hero === "odai") return { m: "odai", label: "迷ったらこれ" };
   const e = MODE_LIST.find((x) => x.m === t.hero);
-  if (!e || (e.min && S.members.length < e.min)) return { m: "odai", label: "迷ったらこれ" };
+  if (!e || placeNg(t.hero) || (e.min && S.members.length < e.min)) return { m: "odai", label: "迷ったらこれ" };
   return { m: t.hero, label: t.k === "late" ? "深夜のおすすめ" : "今の時間のおすすめ" };
 }
 

@@ -2907,6 +2907,30 @@ body.stage .vote-grid .pen-tile { align-items: center; }
 .nz-cover svg { width: 24px; height: 24px; }
 .nz-clock { font-family: var(--display); font-weight: 400; font-size: 22px; }
 .nz-clock.last10 { color: #e21d27; }
+/* 12/24 チンチロ・接写クイズ・逆さまものまね・いまどこ？ */
+.vote-rule.mid5 { align-self: center; text-align: center; }
+.cc-dice { display: flex; justify-content: center; gap: 12px; margin: 16px 0 8px; }
+.die3d.cc-die { width: min(84px, 24vw); height: min(84px, 24vw); animation: none; }
+.die3d.cc-die.roll { animation: tumble .3s linear infinite; }
+.die3d.cc-die.roll:nth-child(2) { animation-delay: -.1s; } .die3d.cc-die.roll:nth-child(3) { animation-delay: -.2s; }
+.ss-pic { position: relative; overflow: hidden; border-radius: var(--r-lg); width: fit-content; max-width: 100%; margin: 8px auto; background: #000; flex: 0 1 auto; min-height: 0; }
+.ss-pic img { display: block; max-width: 100%; max-height: min(46vh, 420px); transition: transform .35s var(--ease-out); -webkit-touch-callout: none; user-select: none; }
+.ss-aim { position: absolute; transform: translate(-50%, -50%); border: 3px solid #ffd23f; border-radius: 8px; box-shadow: 0 0 0 2px rgba(17,18,20,.7); pointer-events: none; }
+.ss-cam { box-sizing: border-box; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; overflow: hidden; }
+.ss-cam svg { width: 24px; height: 24px; flex: none; }
+.ss-cam input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 100px; cursor: pointer; }
+.ss-end { display: flex; flex-direction: column; gap: 8px; }
+.gy-play { display: flex; align-items: center; justify-content: center; gap: 12px; align-self: stretch; min-height: 72px; margin: 16px 0 8px; padding: 12px 16px; border-radius: var(--r-lg); background: #4dd4ff; color: #111214; font-weight: 900; font-size: 20px; }
+.gy-play svg { width: 28px; height: 28px; flex: none; }
+.place-box { margin: 16px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.place-box .h2, .place-box .note { margin: 0; }
+.place-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+.place-row button { min-height: 44px; padding: 0 4px; border-radius: 999px; border: 1.5px solid rgba(244,244,245,.28); color: var(--paper); font-weight: 900; font-size: var(--fs-cap); white-space: nowrap; }
+.place-row button[aria-pressed="true"] { background: var(--yuru, #ffd23f); border-color: transparent; color: var(--ink); }
+.place-note { min-height: 44px; display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-cap); font-weight: 700; color: var(--muted); }
+.place-note b { color: var(--yuru, #ffd23f); }
+.place-list { list-style: none; margin: 0; padding: 12px 16px; border-radius: var(--r-lg); background: rgba(244,244,245,.06); display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-cap); }
+.place-list li { display: flex; justify-content: space-between; gap: 12px; } .place-list span { color: var(--muted); text-align: right; }
 .nz-hints { margin: 0; padding-left: 1.4em; font-weight: 900; font-size: var(--fs-sm); }
 .dd-ans button small { opacity: .6; margin-left: 2px; }
 .ar-big b.nw, .vote-rule .nw { white-space: nowrap; }

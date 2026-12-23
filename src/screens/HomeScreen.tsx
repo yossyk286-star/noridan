@@ -21,6 +21,7 @@ import type { IconName } from '../components/Icon';
 import { load, save } from '../lib/storage';
 import { play } from '../lib/sound';
 import { MODE_TITLE } from '../components/ModeParts';
+import { PLACES, pickPlace, placeNg, usePlace } from '../lib/place';
 
 type Props = {
   members: Member[];
@@ -393,6 +394,7 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
   const rel = DATE_REL[dateRel ?? 'first'];
   // デートモード：2人の時だけ、オンなら2人用のお題と罰
   const dateMode = members.length === 2 && !MC.name && date !== false;
+  const place = usePlace(); // 12/24 いまどこ？で合わへん遊びはおすすめにも出さへん
   const hero = (() => {
     if (dateMode) return { m: 'odai' as Mode, label: 'デートのおすすめ' };
     // 人数で出し分け：2〜3人は傾け・ハイロー、6人以上はウルフ・投票（深夜は時間のおすすめを優先）
@@ -402,12 +404,12 @@ function StepMode({ members, level, night, onLevel, onNight, onStart, onSettings
       if (pair) {
         const m = pair[new Date().getDate() % 2];
         const e = MODE_LIST.find((x) => x.m === m);
-        if (e && !(e.min && n < e.min)) return { m, label: `${n}人のおすすめ` };
+        if (e && !placeNg(m, place) && !(e.min && n < e.min)) return { m, label: `${n}人のおすすめ` };
       }
     }
     const t = night ? null : todNow();
     const e = t && t.hero !== 'odai' ? MODE_LIST.find((x) => x.m === t.hero) : null;
-    if (!t || !e || (e.min && members.length < e.min)) return { m: 'odai' as Mode, label: '迷ったらこれ' };
+    if (!t || !e || placeNg(e.m, place) || (e.min && members.length < e.min)) return { m: 'odai' as Mode, label: '迷ったらこれ' };
     return { m: e.m, label: t.k === 'late' ? '深夜のおすすめ' : '今の時間のおすすめ' };
   })();
   const heroRef = useRef<ComponentRef<typeof View>>(null);
@@ -621,13 +623,16 @@ export const MODE_LIST: { m: Mode; ic: IconName; cat: Cat; t: string; min?: numb
   { m: 'dare', ic: 'users', cat: 'talk', t: '1問 3分', min: 3 },
   { m: 'hint', ic: 'chat', cat: 'brain', t: '1問 2分', min: 3 },
   { m: 'round3', ic: 'hand', cat: 'talk', t: '15分', min: 4 },
+  { m: 'chin', ic: 'dice', cat: 'phone', t: '1回 2分' },
+  { m: 'sessha', ic: 'cam', cat: 'phone', t: '1問 2分' },
+  { m: 'gyaku', ic: 'voice', cat: 'phone', t: '1回 1分' },
   { m: 'blind', ic: 'blind', cat: 'deep', t: '1回 1分', ok: 3 },
   { m: 'pocky', ic: 'pocky', cat: 'deep', t: '1回 1分', ok: 2 },
   { m: 'tickle', ic: 'tickle', cat: 'deep', t: '1回 30秒', ok: 2 },
   { m: 'hug', ic: 'hug', cat: 'deep', t: '1回 30秒', ok: 2 },
 ];
 /** デートモードの「デート向け」タブに並べるゲーム（この順） */
-const DATE_MODES: Mode[] = ['odai', 'ito', 'homeru', 'quiz', 'hilo', 'stop', 'deko', 'rtap', 'reflex', 'bpass', 'aru', 'icchi', 'door', 'kata', 'dotchi', 'donohen', 'nazo'];
+const DATE_MODES: Mode[] = ['odai', 'ito', 'homeru', 'quiz', 'hilo', 'stop', 'deko', 'rtap', 'reflex', 'bpass', 'aru', 'icchi', 'door', 'kata', 'dotchi', 'donohen', 'nazo', 'chin', 'sessha', 'gyaku'];
 const TABS: [string, string][] = [['fav', '★ よく遊ぶ'], ['all', 'すべて'], ['basic', '定番'], ['phone', 'スマホで勝負'], ['talk', '話す・ノリ'], ['brain', '頭を使う'], ['deep', '深夜']];
 
 /** 遊んだ回数を数える（「よく遊ぶ」タブ用）。App がゲームを始める時に呼ぶ */
@@ -648,7 +653,12 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
   const { noTouch } = usePrefs();
   // 「体に触るのなし」の時は深夜の触る遊びを出さへん
   const deep = night === 'shinya' && !noTouch;
-  const list = MODE_LIST.filter((x) => x.cat !== 'deep' || deep);
+  // 12/24 いまどこ？：場所に合わへん遊びは出さへん
+  const place = usePlace();
+  const [hidOpen, setHidOpen] = useState(false);
+  const all = MODE_LIST.filter((x) => x.cat !== 'deep' || deep);
+  const list = all.filter((x) => !placeNg(x.m, place));
+  const hid = all.filter((x) => placeNg(x.m, place));
   const favs = list.filter((x) => (plays[x.m] ?? 0) > 0).sort((a, b) => plays[b.m] - plays[a.m]).slice(0, 6);
   // デートモード：先頭に「デート向け」（この順で並べる）
   const dl = dateMode ? DATE_MODES.map((m) => list.find((x) => x.m === m)).filter((x): x is (typeof MODE_LIST)[number] => !!x) : [];
@@ -697,6 +707,33 @@ function ModeTabs({ members, night, onStart, dateMode, heroM }: { members: Membe
   const pillColor = cur === 'deep' ? C.deep : cur === 'date' ? ROLE.turn : C.yuru;
   return (
     <View style={{ gap: 12 }}>
+      <View style={{ gap: 8 }} accessibilityLabel="いまどこ？">
+        <Text style={s.placeH}>いまどこ？</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {PLACES.map(([k, t]) => (
+            <Tap key={k} onPress={() => { pickPlace(k); setHidOpen(false); play('tick'); }} accessibilityState={{ selected: place === k }} style={[s.place, place === k && { backgroundColor: C.yuru, borderColor: C.yuru }]}>
+              <Text style={[s.placeT, place === k && { color: C.ink }]} numberOfLines={1} adjustsFontSizeToFit>{t}</Text>
+            </Tap>
+          ))}
+        </View>
+        {hid.length > 0 && (
+          <Tap onPress={() => setHidOpen((v) => !v)} accessibilityState={{ expanded: hidOpen }} style={s.placeNote}>
+            <Text style={s.placeNoteT}>{`合わへん${hid.length}こを隠してる`}</Text>
+            <Text style={[s.placeNoteT, { color: C.yuru }]}>{hidOpen ? 'とじる' : '見る'}</Text>
+          </Tap>
+        )}
+        {hid.length > 0 && hidOpen && (
+          <View style={s.placeList}>
+            {hid.map((x) => (
+              <View key={x.m} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                <Text style={[s.placeNoteT, { color: C.paper }]}>{MODE_TITLE[x.m]}</Text>
+                <Text style={s.placeNoteT}>{placeNg(x.m, place)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {!!place && !hid.length && <Text style={s.placeNoteT}>ここなら全部遊べる</Text>}
+      </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
         {pillOn && <Animated.View pointerEvents="none" style={[s.tabPill, { left: px, width: pw, backgroundColor: pillColor }]} />}
         {tabs.map(([k, t]) => {
@@ -796,9 +833,11 @@ function Daily({ n }: { n: number }) {
 }
 
 function QuickPicks({ members, onStart, shy }: { members: Member[]; onStart: (m: Mode) => void; shy?: boolean }) {
+  const place = usePlace();
   const n = members.length;
   const ids: Mode[] = n === 2 ? ['odai', 'ito', 'hilo'] : shy ? ['jiko', 'aru', 'ito'] : n >= 6 ? ['wolf', 'vote', 'odai'] : ['odai', 'king', 'wolf'];
-  const rows = ids.map((m) => MODE_LIST.find((x) => x.m === m)).filter((x): x is (typeof MODE_LIST)[number] => !!x && !(x.min && n < x.min));
+  const rows = ids.map((m) => MODE_LIST.find((x) => x.m === m)).filter((x): x is (typeof MODE_LIST)[number] => !!x && !(x.min && n < x.min) && !placeNg(x.m, place));
+  if (!rows.length) return null;
   return (
     <View style={{ gap: 8, marginTop: 8 }} accessibilityLabel={`この${n}人のおすすめ`}>
       <Text style={s.h2}>{`この${n}人なら、まずこれ`}</Text>
@@ -978,6 +1017,12 @@ const s = StyleSheet.create({
   chipSub: { color: C.muted, fontWeight: '900', fontSize: 12 },
   detail: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: R.lg, borderWidth: 1.5 },
   tab: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: 'rgba(244,244,245,0.08)' },
+  placeH: { color: C.paper, fontWeight: '900', fontSize: 14 },
+  place: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(244,244,245,0.28)' },
+  placeT: { color: C.paper, fontWeight: '900', fontSize: 12 },
+  placeNote: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  placeNoteT: { color: C.muted, fontWeight: '700', fontSize: 12 },
+  placeList: { gap: 8, paddingVertical: 12, paddingHorizontal: 16, borderRadius: R.lg, backgroundColor: 'rgba(244,244,245,0.06)' },
   tabPill: { position: 'absolute', top: 2, bottom: 2, borderRadius: 999 },
   tabText: { color: C.muted, fontWeight: '900', fontSize: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },

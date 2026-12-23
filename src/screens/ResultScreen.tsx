@@ -23,6 +23,7 @@ import { C, F, LEVEL_LABEL, ROLE, colorOf, R, SH } from '../theme';
 import type { Level, Member, Mode, Night } from '../types';
 import { dateOn, iniFit, initialOf, shuffle } from '../lib/game';
 import { MED_POOL, MODE_CAT, MODE_MIN } from '../lib/medley';
+import { placeNg } from '../lib/place';
 import { CAT_COLOR, MODE_LIST } from './HomeScreen';
 import { MODE_TITLE } from '../components/ModeParts';
 import { MC, sealsAtResult } from '../lib/tonight';
@@ -53,7 +54,7 @@ type Props = {
   scores?: number[];
 };
 
-const MODE_LABEL: Record<Mode, string> = { odai: 'アホお題', sugoroku: 'すごろく', memory: '神経衰弱', ito: '価値観ナンバー', gesture: '早押しジェスチャー', homeru: '褒め殺し', ngword: 'NGワード', vote: 'ぶっちゃけ投票', wolf: 'ワードウルフ', pittari: 'ピッタリ予想', tilt: '傾けたらアウト', shake: '全力シェイク', stop: 'ピタッとストップ', rtap: 'ロシアンタップ', yama: '山手線ゲーム', nyok: 'たけのこニョッキ', bpass: '爆弾パス', hilo: 'ハイ&ロー', reflex: '反射神経バトル', voice: '声デカ選手権', blind: '目隠し当て', pocky: 'ポッキーゲーム', tickle: 'こしょばし我慢', hug: 'ハグタイム当て', quiz: '早押し雑学クイズ', face: 'テンション伝言', deko: 'おでこ当て', doubt: 'ダウト', king: '王様ゲーム', draw: 'お絵かき伝言', whack: 'ワニワニタップ', aru: 'したことある？', hiso: 'ひそひそ指名', jiko: '自己紹介ルーレット', icchi: '全員一致ゲーム', door: '20の扉', ogiri: '大喜利', kata: 'カタカナ禁止', dotchi: 'どっち派？', donohen: 'どのへん？', nazo: 'なぞの話', dare: '誰が書いた？', hint: 'ヒントかぶり消し', round3: '3ラウンド伝言' };
+const MODE_LABEL: Record<Mode, string> = { odai: 'アホお題', sugoroku: 'すごろく', memory: '神経衰弱', ito: '価値観ナンバー', gesture: '早押しジェスチャー', homeru: '褒め殺し', ngword: 'NGワード', vote: 'ぶっちゃけ投票', wolf: 'ワードウルフ', pittari: 'ピッタリ予想', tilt: '傾けたらアウト', shake: '全力シェイク', stop: 'ピタッとストップ', rtap: 'ロシアンタップ', yama: '山手線ゲーム', nyok: 'たけのこニョッキ', bpass: '爆弾パス', hilo: 'ハイ&ロー', reflex: '反射神経バトル', voice: '声デカ選手権', blind: '目隠し当て', pocky: 'ポッキーゲーム', tickle: 'こしょばし我慢', hug: 'ハグタイム当て', quiz: '早押し雑学クイズ', face: 'テンション伝言', deko: 'おでこ当て', doubt: 'ダウト', king: '王様ゲーム', draw: 'お絵かき伝言', whack: 'ワニワニタップ', aru: 'したことある？', hiso: 'ひそひそ指名', jiko: '自己紹介ルーレット', icchi: '全員一致ゲーム', door: '20の扉', ogiri: '大喜利', kata: 'カタカナ禁止', dotchi: 'どっち派？', donohen: 'どのへん？', nazo: 'なぞの話', dare: '誰が書いた？', hint: 'ヒントかぶり消し', round3: '3ラウンド伝言', chin: 'チンチロ', sessha: '接写クイズ', gyaku: '逆さまものまね' };
 
 export default function ResultScreen({ members, pen, turns, stats, night, mode, level, onHome, onMembers, onAgain, onStart, words, scores, extraTop, extraBottom }: Props) {
   const rows = members.map((m, i) => ({ m, i, n: pen[i] ?? 0 })).sort((a, b) => b.n - a.n);
@@ -67,7 +68,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   const ts = allTs.filter((_, k) => !aw?.used.has(k));
   // 次はこれどう？：今の人数に合う短めのゲームを、今と違う種類から2つ
   const [nextP] = useState<Mode[]>(() => {
-    const ok = shuffle(MED_POOL.filter((m) => m !== mode && members.length >= (MODE_MIN[m] ?? 2)));
+    const ok = shuffle(MED_POOL.filter((m) => m !== mode && !placeNg(m) && members.length >= (MODE_MIN[m] ?? 2)));
     const cat = (m: Mode) => MODE_CAT[m];
     const first = ok.find((m) => cat(m) !== MODE_CAT[mode]) ?? ok[0];
     const second = ok.find((m) => m !== first && cat(m) !== cat(first) && cat(m) !== MODE_CAT[mode]) ?? ok.find((m) => m !== first && cat(m) !== cat(first)) ?? ok.find((m) => m !== first);
@@ -77,7 +78,7 @@ export default function ResultScreen({ members, pen, turns, stats, night, mode, 
   const { voice, medley } = usePrefs();
   // 案(シール帳) 結果が出たらシールを数える（1回だけ）
   useState(() => { sealsAtResult({ mode, n: members.length, date: dateOn(members), mc: !!MC.name, night: !!night, medley: !!medley && medley.idx >= medley.total - 1, turns, pen }); return 0; });
-  const line = (mode === 'ngword' ? `NGワード・${LEVEL_LABEL[level]}・アウト${turns}回` : `${MODE_LABEL[mode]}・${LEVEL_LABEL[level]}・${turns}${mode === 'vote' || mode === 'ito' || mode === 'pittari' || mode === 'aru' || mode === 'hiso' || mode === 'icchi' || mode === 'door' || mode === 'ogiri' || mode === 'dotchi' || mode === 'donohen' || mode === 'nazo' || mode === 'dare' || mode === 'hint' ? '問' : mode === 'kata' ? '人目' : mode === 'round3' ? '回目' : mode === 'wolf' ? '回戦' : mode === 'tilt' ? '回挑戦' : ['shake', 'stop', 'rtap', 'yama', 'nyok', 'bpass', 'hilo', 'reflex', 'voice', 'blind', 'pocky', 'tickle', 'hug', 'quiz', 'face', 'deko', 'doubt', 'draw', 'whack', 'jiko'].includes(mode) ? '回戦' : mode === 'king' ? '回' : mode === 'memory' ? 'ペア' : mode === 'gesture' ? '問正解' : mode === 'homeru' ? '回' : 'ターン'}`).replace(/・0[^・\d]*$/, ''); // 案20 まだ1問も終わってへん時は書かへん
+  const line = (mode === 'ngword' ? `NGワード・${LEVEL_LABEL[level]}・アウト${turns}回` : `${MODE_LABEL[mode]}・${LEVEL_LABEL[level]}・${turns}${mode === 'vote' || mode === 'ito' || mode === 'pittari' || mode === 'aru' || mode === 'hiso' || mode === 'icchi' || mode === 'door' || mode === 'ogiri' || mode === 'dotchi' || mode === 'donohen' || mode === 'nazo' || mode === 'dare' || mode === 'hint' || mode === 'sessha' ? '問' : mode === 'kata' ? '人目' : mode === 'round3' || mode === 'gyaku' ? '回目' : mode === 'wolf' ? '回戦' : mode === 'tilt' ? '回挑戦' : ['shake', 'stop', 'rtap', 'yama', 'nyok', 'bpass', 'hilo', 'reflex', 'voice', 'blind', 'pocky', 'tickle', 'hug', 'quiz', 'face', 'deko', 'doubt', 'draw', 'whack', 'jiko'].includes(mode) ? '回戦' : mode === 'king' ? '回' : mode === 'memory' ? 'ペア' : mode === 'gesture' ? '問正解' : mode === 'homeru' ? '回' : 'ターン'}`).replace(/・0[^・\d]*$/, ''); // 案20 まだ1問も終わってへん時は書かへん
   // 戦犯の名前がスロットみたいに回って、止まったら揺れて紙吹雪（それまで下の称号やランキングは隠す）
   const slot = top > 0 && members.length > 2; // 2人やとスロットで回しても意味ないので、すぐ出す
   const SLOT_MS = 2400;

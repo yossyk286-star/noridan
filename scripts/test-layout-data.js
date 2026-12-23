@@ -32,6 +32,11 @@ const CASES = [
     (x) => { const h = S.game.hk; h.word = x; h.writers.forEach((i, k) => { h.hints[i] = k ? 'しろくてまるい' : 'ふわふわ'; }); h.phase = 'check'; },
     (x) => { const h = S.game.hk; h.word = x; h.ok = false; h.phase = 'result'; },
   ] },
+  { mode: 'gyaku', items: () => Object.entries(DATA.gyaku).filter(([k]) => k[0] !== '_').flatMap(([, v]) => v), views: [
+    (x) => { const d = S.game.gy; d.word = x; d.err = 'マイクが使えへん。スマホの設定でマイクを許可してな'; d.phase = 'handA'; },
+    (x) => { const d = S.game.gy; gyA = gyB = { x: new Float32Array(9), rate: 9 }; d.word = x; d.phase = 'judge'; },
+    (x) => { const d = S.game.gy; d.word = x; d.ok = false; d.phase = 'result'; },
+  ] },
   { mode: 'round3', items: () => Object.values(DATA.deko).flat(), views: [
     (x) => { const r = S.game.r3; r.round = 1; r.deck = [x, 'a']; r.left = 40; r.phase = 'play'; },
   ] },

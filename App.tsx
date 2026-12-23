@@ -61,6 +61,9 @@ import NazoScreen from './src/screens/NazoScreen';
 import DareScreen from './src/screens/DareScreen';
 import HintScreen from './src/screens/HintScreen';
 import Round3Screen from './src/screens/Round3Screen';
+import ChinScreen from './src/screens/ChinScreen';
+import SesshaScreen from './src/screens/SesshaScreen';
+import GyakuScreen from './src/screens/GyakuScreen';
 import { cleanMembers, load, preload, save } from './src/lib/storage';
 import { play, setSoundEnabled, setVolume } from './src/lib/sound';
 import { setVibeEnabled, Vibration } from './src/lib/vibe';
@@ -80,6 +83,7 @@ import SettingsSheet from './src/components/SettingsSheet';
 import { C, FONTS, NEON_BG, STAGE, setDim } from './src/theme';
 import type { Level, Member, Mode, Night } from './src/types';
 import { MED_POOL, MODE_CAT, MODE_MIN } from './src/lib/medley';
+import { placeNg } from './src/lib/place';
 
 /**
  * 遊び方ごとの画面。新しい遊び方はここに1行足すだけ（ホームのカードと説明は別）。
@@ -89,7 +93,7 @@ import { MED_POOL, MODE_CAT, MODE_MIN } from './src/lib/medley';
 const STAGES: Record<Mode, ComponentType<any>> = {
   odai: OdaiScreen, sugoroku: SugorokuScreen, memory: MemoryScreen, ito: ItoScreen, gesture: GestureScreen, homeru: HomeruScreen,
   ngword: NgWordScreen, vote: VoteScreen, wolf: WolfScreen, pittari: PittariScreen, tilt: TiltScreen, shake: ShakeScreen, stop: StopScreen,
-  rtap: RtapScreen, yama: YamaScreen, nyok: NyokScreen, bpass: BpassScreen, hilo: HiloScreen, reflex: ReflexScreen, voice: VoiceScreen, blind: BlindScreen, pocky: PockyScreen, tickle: TickleScreen, hug: HugScreen, quiz: QuizScreen, face: FaceScreen, deko: DekoScreen, doubt: DoubtScreen, king: KingScreen, draw: DrawScreen, whack: WhackScreen, aru: AruScreen, hiso: HisoScreen, jiko: JikoScreen, icchi: IcchiScreen, door: DoorScreen, ogiri: OgiriScreen, kata: KataScreen, dotchi: DotchiScreen, donohen: DonohenScreen, nazo: NazoScreen, dare: DareScreen, hint: HintScreen, round3: Round3Screen,
+  rtap: RtapScreen, yama: YamaScreen, nyok: NyokScreen, bpass: BpassScreen, hilo: HiloScreen, reflex: ReflexScreen, voice: VoiceScreen, blind: BlindScreen, pocky: PockyScreen, tickle: TickleScreen, hug: HugScreen, quiz: QuizScreen, face: FaceScreen, deko: DekoScreen, doubt: DoubtScreen, king: KingScreen, draw: DrawScreen, whack: WhackScreen, aru: AruScreen, hiso: HisoScreen, jiko: JikoScreen, icchi: IcchiScreen, door: DoorScreen, ogiri: OgiriScreen, kata: KataScreen, dotchi: DotchiScreen, donohen: DonohenScreen, nazo: NazoScreen, dare: DareScreen, hint: HintScreen, round3: Round3Screen, chin: ChinScreen, sessha: SesshaScreen, gyaku: GyakuScreen,
 };
 const isStage = (name: string): name is Mode => name in STAGES;
 
@@ -502,7 +506,7 @@ export default function App() {
   };
   /** おまかせメドレー：人数に合う長くないゲームを、種類が続かんように並べる */
   const startMedley = () => {
-    const ok = MED_POOL.filter((m) => members.length >= (MODE_MIN[m] ?? 2));
+    const ok = MED_POOL.filter((m) => !placeNg(m) && members.length >= (MODE_MIN[m] ?? 2));
     const pool = ok.slice().sort(() => Math.random() - 0.5);
     const list: Mode[] = [];
     while (list.length < medN && pool.length) {

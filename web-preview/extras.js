@@ -350,10 +350,10 @@ document.addEventListener("submit", (e) => { if (e.target.id === "inoutForm") in
 // ===== 第8弾 G5：おまかせメドレー =====
 // 人数に合うゲームを自動で並べて、次々流す。罰は全部のゲームで足し算（結果発表は最後に1回）
 // 長いゲーム・準備が長いゲーム（すごろく・神経衰弱・NGワード・ワードウルフ・お絵かき・テンション伝言・アホお題）は入れへん
-const MED_POOL = ["king", "yama", "nyok", "rtap", "bpass", "hilo", "ito", "vote", "pittari", "quiz", "reflex", "voice", "doubt", "homeru", "gesture", "whack", "deko", "tilt", "shake", "stop"];
+const MED_POOL = ["king", "yama", "nyok", "rtap", "bpass", "hilo", "ito", "vote", "pittari", "quiz", "reflex", "voice", "doubt", "homeru", "gesture", "whack", "deko", "tilt", "shake", "stop", "chin"];
 function medPick(n) {
   const people = S.members.length;
-  const ok = MED_POOL.filter((m) => { const x = MODE_LIST.find((y) => y.m === m); return x && (!x.min || people >= x.min); });
+  const ok = MED_POOL.filter((m) => { const x = MODE_LIST.find((y) => y.m === m); return x && !placeNg(m) && (!x.min || people >= x.min); });
   const cat = (m) => MODE_LIST.find((y) => y.m === m).cat;
   const pool = shuffle(ok), out = [];
   // 同じ種類が続かんように、できるだけ前と違う種類を選ぶ
@@ -405,7 +405,7 @@ function nextPicks() {
   const g = S.game;
   if (g.nextP) return g.nextP;
   const n = S.members.length, kind = (m) => MODE_LIST.find((y) => y.m === m)?.cat;
-  const ok = shuffle(MED_POOL.filter((m) => m !== g.mode && (!MODE_LIST.find((y) => y.m === m).min || n >= MODE_LIST.find((y) => y.m === m).min)));
+  const ok = shuffle(MED_POOL.filter((m) => m !== g.mode && !placeNg(m) && (!MODE_LIST.find((y) => y.m === m).min || n >= MODE_LIST.find((y) => y.m === m).min)));
   const out = [];
   const first = ok.find((m) => kind(m) !== kind(g.mode)) || ok[0];
   if (first) out.push(first);
