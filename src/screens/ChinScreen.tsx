@@ -23,6 +23,8 @@ type Yaku = { t: string; v: number };
 const TRY = 3;
 /** m/s²（重力ぬき）。これより強く振ったら投げる */
 const HI = 13;
+/** これより小さい揺れが STILL ミリ秒続いたら、手が止まったとみなす */
+const LOW = 4, STILL = 300;
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 
 /** 強さ：ピンゾロ 300 ＞ ゾロ目 200+目 ＞ シゴロ 100 ＞ 目 1〜6 ＞ 目なし 0 ＞ ヒフミ -1（Web版の ccJudge と同じ） */
@@ -53,6 +55,9 @@ export default function ChinScreen({ members, level, night, onQuit, onSettings, 
   const [losers, setLosers] = useState<number[]>([]);
   const [sensor, setSensor] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 投げたあとは、いっぺん手が止まるまで次を投げへん（振り続けてると勝手に2投目が始まるから）
+  const hot = useRef(false);
+  const moved = useRef(0);
   const who = (k + Math.max(1, round) - 1) % n;
 
   const newRound = (r: number) => { setRound(r); setK(0); setRes(members.map(() => null)); setLosers([]); setDice(null); setTries(0); setPhase('roll'); };
@@ -68,7 +73,10 @@ export default function ChinScreen({ members, level, night, onQuit, onSettings, 
         DeviceMotion.setUpdateInterval(50);
         sub = DeviceMotion.addListener((e: { acceleration?: { x: number; y: number; z: number } | null }) => {
           const a = e.acceleration;
-          if (a && Math.hypot(a.x, a.y, a.z) > HI) throwRef.current();
+          if (!a) return;
+          const m = Math.hypot(a.x, a.y, a.z), t = Date.now();
+          if (m > LOW) moved.current = t; else if (hot.current && t - moved.current > STILL) hot.current = false;
+          if (!hot.current && m > HI) throwRef.current();
         });
         setSensor(true);
       } catch {}
@@ -80,6 +88,8 @@ export default function ChinScreen({ members, level, night, onQuit, onSettings, 
   throwRef.current = () => {
     if (phaseRef.current !== 'roll' || isClockPaused()) return;
     phaseRef.current = 'rolling';
+    hot.current = true;
+    moved.current = Date.now();
     setPhase('rolling');
     const t = tries + 1;
     setTries(t);

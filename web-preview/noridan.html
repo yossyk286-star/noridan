@@ -7192,7 +7192,7 @@ document.addEventListener("keydown", (e) => {
 
 // ===== チンチロ =====
 // 1人ずつサイコロ3つ、役が出るまで3回まで。一番弱い人が罰（ヒフミは2倍）。お金やお酒の量は賭けへん
-const CC_TRY = 3, CC_HI = 13;
+const CC_TRY = 3, CC_HI = 13, CC_LOW = 4, CC_STILL = 300; // CC_LOW より小さい揺れが CC_STILL ミリ秒続いたら、手が止まったとみなす
 // 強さ：ピンゾロ 300 ＞ ゾロ目 200+目 ＞ シゴロ 100 ＞ 目 1〜6 ＞ 目なし 0 ＞ ヒフミ -1
 function ccJudge(d) {
   const [a, b, c] = [...d].sort((x, y) => x - y);
@@ -7213,7 +7213,7 @@ function ccTurn() { const g = S.game, cc = g.cc; cc.who = (cc.k + cc.round - 1) 
 function ccThrow() {
   const g = S.game, cc = g?.cc;
   if (S.screen !== "chin" || !cc || cc.phase !== "roll" || clockPausedAt || S.menu) return;
-  cc.phase = "rolling"; cc.tries++; vib(30); render();
+  cc.phase = "rolling"; cc.tries++; cc.hot = true; cc.moved = Date.now(); vib(30); render();
   let k = 0;
   const step = () => {
     if (S.game?.cc !== cc || cc.phase !== "rolling") return;
@@ -7230,7 +7230,13 @@ function ccThrow() {
   };
   step();
 }
-function ccTick(x, y, z) { if (S.game?.cc?.phase === "roll" && Math.hypot(x, y, z) > CC_HI) ccThrow(); }
+// 投げたあとは、いっぺん手が止まるまで次を投げへん（振り続けてると勝手に2投目が始まるから）
+function ccTick(x, y, z) {
+  const cc = S.game?.cc, m = Math.hypot(x, y, z);
+  if (!cc) return;
+  if (m > CC_LOW) cc.moved = Date.now(); else if (cc.hot && Date.now() - cc.moved > CC_STILL) cc.hot = false;
+  if (cc.phase === "roll" && !cc.hot && m > CC_HI) ccThrow();
+}
 const ccDice = (cc, roll) => `<div class="cc-dice" role="img" aria-label="${cc.dice && !roll ? cc.dice.join("・") : "サイコロ3つ"}">${[0, 1, 2].map((j) => `<span class="die3d cc-die ${roll ? "roll" : ""}">${dieFace(cc.dice ? cc.dice[j] : 0)}</span>`).join("")}</div>`;
 const ccRows = (cc) => S.members.map((_, i) => i).filter((i) => cc.res[i]).sort((a, b) => cc.res[b].v - cc.res[a].v).map((i) => ({ i, v: cc.res[i].t, bad: cc.phase === "rank" && cc.losers.includes(i) }));
 function vChin() {
@@ -7262,6 +7268,8 @@ function vChin() {
 // 1人がテーブルの物をめっちゃ近くで撮る。拡大した所から少しずつ引いて当てる。写真は S.game に入れず、この変数だけ（その問題が終わったら消す）
 const SS_ZOOM = [7, 4.5, 3, 1.9, 1];
 let ssPic = null;
+// わくの真ん中（%）を、拡大の中心に直す。端の方でも、わくで囲んだ所がそのまま最初の1枚になる
+const ssOrg = (v) => { const h = 50 / SS_ZOOM[0]; return Math.max(0, Math.min(100, ((v - h) / (100 - 2 * h)) * 100)); };
 const ssDrop = () => { ssPic = null; };
 function ssInit(again) { ssDrop(); S.game.doer = -1; S.game.ss = { phase: "intro", round: 0 }; if (again) ssRound(); }
 function ssRound() {
@@ -7285,7 +7293,7 @@ async function ssLoad(file) {
   URL.revokeObjectURL(u);
   if (S.game?.ss === ss && S.screen === "sessha") render(true);
 }
-const ssImg = (ss, z, act = "") => `<div class="ss-pic" ${act ? `data-act="${act}"` : ""}><img src="${ssPic}" alt="${act ? "撮った写真" : "拡大した写真"}" draggable="false" style="transform-origin:${ss.cx}% ${ss.cy}%;transform:scale(${z})">${act ? `<i class="ss-aim" style="left:${ss.cx}%;top:${ss.cy}%;width:${(100 / SS_ZOOM[0]).toFixed(1)}%;height:${(100 / SS_ZOOM[0]).toFixed(1)}%"></i>` : ""}</div>`;
+const ssImg = (ss, z, act = "") => `<div class="ss-pic" ${act ? `data-act="${act}"` : ""}><img src="${ssPic}" alt="${act ? "撮った写真" : "拡大した写真"}" draggable="false" style="transform-origin:${ssOrg(ss.cx)}% ${ssOrg(ss.cy)}%;transform:scale(${z})">${act ? `<i class="ss-aim" style="left:${ss.cx}%;top:${ss.cy}%;width:${(100 / SS_ZOOM[0]).toFixed(1)}%;height:${(100 / SS_ZOOM[0]).toFixed(1)}%"></i>` : ""}</div>`;
 const ssCam = (label, cls = "big") => `<label class="${cls} ss-cam">${ICON.cam || ""}<span>${label}</span><input type="file" accept="image/*" capture="environment" data-ss="1" aria-label="${label}"></label>`;
 function vSessha() {
   const g = S.game, ss = g.ss;
@@ -7405,8 +7413,8 @@ function vGyaku() {
 }
 
 // ===== いまどこ？ =====
-// 場所を選ぶと、合わへん遊びを一覧・おすすめ・メドレーから外す。日が変わったら選び直し。表は src/data/place.json
-const PLACE = DATA.place, plDay = () => new Date().toDateString();
+// 場所を選ぶと、合わへん遊びを一覧・おすすめ・メドレーから外す。朝5時になったら選び直し。表は src/data/place.json
+const PLACE = DATA.place, plDay = () => new Date(Date.now() - 5 * 3600000).toDateString();
 S.place = (() => { const v = store.get("nd_place", null); return v && v.day === plDay() && PLACE.hide[v.v] ? v.v : ""; })();
 const placeNg = (m) => (S.place && PLACE.hide[S.place]?.[m]) || "";
 function vPlace(deep) {

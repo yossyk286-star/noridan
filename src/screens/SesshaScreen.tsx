@@ -22,6 +22,8 @@ type Pic = { uri: string; w: number; h: number };
 const ZOOM = [7, 4.5, 3, 1.9, 1];
 const MARGIN = 0.5 / ZOOM[0];
 const inside = (v: number) => Math.max(MARGIN, Math.min(1 - MARGIN, v));
+/** わくの真ん中を、拡大の中心に直す。端の方でも、わくで囲んだ所がそのまま最初の1枚になる（Web版の ssOrg と同じ） */
+const org = (v: number) => (v - MARGIN) / (1 - 2 * MARGIN);
 
 /** 接写クイズ：1人が近くの物をめっちゃ寄って撮る。拡大した所から少しずつ引いて当てる。写真はその問題が終わったら消す */
 export default function SesshaScreen({ members, level, night, onQuit, onSettings, onFinish, skipIntro }: Props) {
@@ -85,7 +87,7 @@ export default function SesshaScreen({ members, level, night, onQuit, onSettings
   const W = Math.min(maxW, maxH * ratio), H = W / ratio;
   const view = (zoom: number) => pic && (
     <View style={[s.pic, { width: W, height: H }]}>
-      <Image source={{ uri: pic.uri }} style={{ position: 'absolute', width: W * zoom, height: H * zoom, left: -at.x * W * (zoom - 1), top: -at.y * H * (zoom - 1) }} />
+      <Image source={{ uri: pic.uri }} style={{ position: 'absolute', width: W * zoom, height: H * zoom, left: -org(at.x) * W * (zoom - 1), top: -org(at.y) * H * (zoom - 1) }} />
     </View>
   );
   let card: React.ReactNode = null;

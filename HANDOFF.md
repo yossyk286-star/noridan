@@ -130,7 +130,7 @@ noridan/
 - **言い回し**：「できへんかった」に統一（「できんかった」は使わない）。
 
 - **12/24 選んだ4案**：チンチロ（`chin`）・接写クイズ（`sessha`）・逆さまものまね（`gyaku`）・いまどこ？。Web は `web-preview/newgames5.js`、アプリは `ChinScreen` / `SesshaScreen` / `GyakuScreen` と `src/lib/place.ts`・`reverse.ts`。
-  - どこで何を隠すかは `src/data/place.json` の表だけ直せば両方に効く（一覧・おすすめ・メドレー・「次はこれどう？」から外れる。日が変わったら選び直し）。
+  - どこで何を隠すかは `src/data/place.json` の表だけ直せば両方に効く（一覧・おすすめ・メドレー・「次はこれどう？」から外れる。朝5時になったら選び直し）。
   - 写真と声は `S.game` に入れへん。その問題・その回が終わるか、遊びを出たら消す。
   - アプリの逆さま再生（expo-audio の `useAudioStream`）とカメラは、実機でまだ確かめてへん。
 
